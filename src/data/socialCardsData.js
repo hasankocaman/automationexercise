@@ -28,8 +28,8 @@ export const socialCardsData = {
                 en: "Learn test automation by doing",
             },
             hook: {
-                tr: "Selenium'dan Kubernetes'e 30'dan fazla konu: filmle izle, sandbox'ta dene, mülakat sorularıyla pekiştir.",
-                en: "30+ topics from Selenium to Kubernetes: watch the film, try it in a sandbox, then drill interview questions.",
+                tr: "Selenium'dan Kubernetes'e 30'dan fazla konu: filmle izle, sandbox'ta dene, mülakatla pekiştir.",
+                en: "30+ topics from Selenium to Kubernetes: a film to watch, a sandbox to try and interview questions to drill.",
             },
         },
         '/jmeter': {
@@ -40,8 +40,8 @@ export const socialCardsData = {
                 en: "JMeter: catch the silent failures",
             },
             hook: {
-                tr: "500 sanal kullanıcı, tek satır CSV. Thread Group'tan Listener'a zinciri filmle izle, sandbox'ta dene.",
-                en: "500 virtual users, one CSV row. Watch the chain from Thread Group to Listener, then try it yourself.",
+                tr: "Assertion yoksa 200 dönen hata sayfası PASS görünür. Thread Group'tan Listener'a zinciri filmle izle.",
+                en: "With no Assertion, an error page returned with 200 passes. Follow the chain from Thread Group to Listener.",
             },
         },
         '/selenium': {
@@ -76,7 +76,7 @@ export const socialCardsData = {
                 en: "SQL: verify your own test data",
             },
             hook: {
-                tr: "Sorguyu tarayıcıda çalıştır, sonucu anında gör: SELECT'ten JOIN'e her konu denenebilir bir veritabanıyla.",
+                tr: "Sorguyu tarayıcıda çalıştır, sonucu anında gör: SELECT'ten JOIN'e, canlı bir veritabanında.",
                 en: "Run the query in your browser and see the result at once: every topic from SELECT to JOIN on a live database.",
             },
         },
@@ -181,11 +181,11 @@ export const socialCardsData = {
             mark: 'VS',
             headline: {
                 tr: "Playwright mı, Selenium mu?",
-                en: "Playwright or Selenium? Choose with examples",
+                en: "Playwright or Selenium?",
             },
             hook: {
                 tr: "pytest, Selenium ve Playwright'ı yan yana koy: async/await, locator, fixture ve trade-off'lar.",
-                en: "Compare pytest, Selenium and Playwright in one QA stack: async/await, locators, fixtures and trade-offs.",
+                en: "Compare pytest, Selenium and Playwright side by side: async/await, locators and fixtures.",
             },
         },
         '/test-automation': {
@@ -238,7 +238,7 @@ export const socialCardsData = {
             mark: 'Pm',
             accent: '#ff6c37',
             headline: {
-                tr: "Postman: isteği teste çevir",
+                tr: "Postman: request'i teste çevir",
                 en: "Postman: turn requests into tests",
             },
             hook: {
@@ -561,11 +561,11 @@ export const socialCardsData = {
             mark: 'API',
             accent: '#f59e0b',
             headline: {
-                tr: "Sözleşmeyi test etmeden oku",
+                tr: "Test etmeden önce sözleşmeyi oku",
                 en: "Read a real OpenAPI contract",
             },
             hook: {
-                tr: "Etiketli endpoint'ler, istek gövdeleri ve cevap şemaları: gerçek bir OpenAPI belgesi.",
+                tr: "Tag'li endpoint'ler, request body'leri ve response şemaları: gerçek bir OpenAPI belgesi.",
                 en: "Endpoints grouped by tag, request bodies and response schemas: a real OpenAPI contract.",
             },
         },

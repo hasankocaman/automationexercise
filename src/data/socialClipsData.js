@@ -172,7 +172,7 @@ export const socialClipsData = {
                     en: "Check 2: is it visible? display:none or visibility:hidden means it waits.",
                 },
                 {
-                    tr: "Kontrol 3: stabil mi? Konum 2 kare sabit kalana kadar bekler.",
+                    tr: "Kontrol 3: stabil mi? Konum 2 frame boyunca sabit kalana kadar bekler.",
                     en: "Check 3: is it stable? It waits until the position holds for 2 frames.",
                 },
                 {
@@ -338,27 +338,27 @@ export const socialClipsData = {
             },
             beats: [
                 {
-                    tr: "Senaryo 1: main hiç ilerlemedi, feature kolu tek başına commit attı.",
+                    tr: "Senaryo 1: main hiç ilerlemedi, feature branch'i tek başına commit attı.",
                     en: "Scenario 1: main never moved while the feature branch kept committing.",
                 },
                 {
-                    tr: "Fast-forward: main işaretçisi feature'ın ucuna kayar, yeni commit oluşmaz.",
+                    tr: "Fast-forward: main, feature'ın ucuna kayar; yeni bir commit oluşmaz.",
                     en: "Fast-forward: main simply slides to the tip of feature. No new commit.",
                 },
                 {
-                    tr: "Senaryo 2: iki kol da ilerledi; Git ortak atayı bulup 3 yönlü merge dener.",
+                    tr: "Senaryo 2: iki branch de ilerledi; Git ortak atayı bulup 3-way merge dener.",
                     en: "Scenario 2: both moved. Git finds the common ancestor and tries a 3-way merge.",
                 },
                 {
-                    tr: "Farklı satırlar değiştiyse Git kendisi birleştirir; gerçek bir çakışma yok.",
+                    tr: "Farklı satırlar değiştiyse Git kendisi birleştirir; gerçek bir conflict yok.",
                     en: "Different lines changed: Git merges it alone. There is no real collision.",
                 },
                 {
-                    tr: "Aynı satır iki tarafta değiştiyse Git durur ve dosyaya işaretçileri yazar.",
+                    tr: "Aynı satır iki tarafta değiştiyse Git durur, dosyaya marker'ları yazar.",
                     en: "Same line changed on both sides: Git stops and writes markers into the file.",
                 },
                 {
-                    tr: "İnsan doğru içeriği seçer, işaret satırlarını siler, git add ve commit eder.",
+                    tr: "İnsan doğru içeriği seçer, marker satırlarını siler, git add ve commit eder.",
                     en: "A human picks the content, deletes the markers, then git add and commit.",
                 },
                 {
@@ -375,7 +375,7 @@ export const socialClipsData = {
                 linkedin: {
                     tr: [
                         "Merge conflict bir hata değildir: Git'in iki doğru var, birini sen seç deme biçimidir.",
-                        "Bu klip merge'ün iki yüzünü gösteriyor: hiçbir şeyin çakışmadığı fast-forward ve aynı satırın iki tarafta değiştiği gerçek çakışma. Çakışmada Git tahmin etmez, durur ve kararı sana bırakır.",
+                        "Bu klip merge'ün iki yüzünü gösteriyor: hiçbir şeyin çakışmadığı fast-forward ve aynı satırın iki tarafta değiştiği gerçek conflict. Conflict'te Git tahmin etmez, durur ve kararı sana bırakır.",
                         "Sitede filmin etkileşimli hâli, komut pratiği ve mülakat soruları var.",
                     ],
                     en: [
@@ -453,7 +453,7 @@ export const socialClipsData = {
             path: '/postman/writing-automated-tests',
             filmId: 'pm-test-script-timing-film',
             hook: {
-                tr: "pm.test() cevaptan önce mi, sonra mı çalışır?",
+                tr: "pm.test() response'tan önce mi, sonra mı çalışır?",
                 en: "Does pm.test() run before or after the response?",
             },
             beats: [
@@ -462,23 +462,23 @@ export const socialClipsData = {
                     en: "You wrote pm.response.json() in the Tests tab. When does that run?",
                 },
                 {
-                    tr: "Send: istek ağa çıkar. Tests sekmesindeki kod henüz hiç çalışmadı.",
+                    tr: "Send: request ağa çıkar. Tests sekmesindeki kod henüz hiç çalışmadı.",
                     en: "Send: the request goes out. The Tests code has not run at all yet.",
                 },
                 {
-                    tr: "Sunucu isteği işler; bu süreç boyunca Tests kodu hâlâ çalışmıyor.",
+                    tr: "Sunucu request'i işler; bu süreç boyunca Tests kodu hâlâ çalışmıyor.",
                     en: "The server processes the request. Tests still has not run.",
                 },
                 {
-                    tr: "Cevap gelince Tests çalışır; pm.response artık gerçek veriyle dolu.",
+                    tr: "Response gelince Tests çalışır; pm.response artık gerçek veriyle dolu.",
                     en: "The response arrives, then Tests runs. pm.response now holds real data.",
                 },
                 {
-                    tr: "Aynı kodu Pre-request Script'e yazarsan istekten önce çalışır ve çöker.",
+                    tr: "Aynı kodu Pre-request Script'e yazarsan request'ten önce çalışır ve çöker.",
                     en: "The same code in Pre-request Script runs before sending, and crashes.",
                 },
                 {
-                    tr: "Pre-request istekten önce (token, veri), Tests cevaptan sonra (assertion).",
+                    tr: "Pre-request: request'ten önce (token, veri). Tests: response'tan sonra.",
                     en: "Pre-request runs before (tokens, data). Tests runs after (assertions).",
                 },
             ],
@@ -490,7 +490,7 @@ export const socialClipsData = {
             post: {
                 linkedin: {
                     tr: [
-                        "Postman'de Tests sekmesine pm.response.json() yazdın. Bu kod istekten önce mi, cevaptan sonra mı çalışır?",
+                        "Postman'de Tests sekmesine pm.response.json() yazdın. Bu kod request'ten önce mi, response'tan sonra mı çalışır?",
                         "Bu klip sırayı adım adım gösteriyor ve aynı kodu yanlışlıkla Pre-request Script'e yazınca neden çöktüğünü açıklıyor: o aşamada pm.response henüz yok. Sekme adlarındaki pre ve test kelimeleri tam olarak zamanlamayı anlatıyor.",
                         "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
                     ],
@@ -501,7 +501,7 @@ export const socialClipsData = {
                     ],
                 },
                 x: {
-                    tr: "Postman'de pm.test() cevaptan önce mi sonra mı çalışır? Pre-request ile Tests farkı yarım dakikada.",
+                    tr: "Postman'de pm.test() response'tan önce mi sonra mı çalışır? Pre-request ile Tests farkı yarım dakikada.",
                     en: "In Postman, does pm.test() run before or after the response? The Pre-request versus Tests difference, in half a minute.",
                 },
             },
@@ -520,7 +520,7 @@ export const socialClipsData = {
                     en: "In Python an empty list, 0 and None are all falsy. But is 0 really nothing?",
                 },
                 {
-                    tr: "API cevabında retry_count 0 geliyor: anlamlı bir değer, veri yokluğu değil.",
+                    tr: "Response'ta retry_count 0 geliyor: anlamlı bir değer, veri yokluğu değil.",
                     en: "The API returns retry_count = 0: a meaningful value, not missing data.",
                 },
                 {
@@ -548,7 +548,7 @@ export const socialClipsData = {
             post: {
                 linkedin: {
                     tr: [
-                        "API cevabında retry_count 0 geliyor, yani test ilk denemede geçti. Kod ise if retry_count: diye soruyor ve Python 0'ı boş sayıyor.",
+                        "API response'unda retry_count 0 geliyor, yani test ilk denemede geçti. Kod ise if retry_count: diye soruyor ve Python 0'ı boş sayıyor.",
                         "Bu klip sonucunu gösteriyor: log satırı hiç çalışmıyor, rapor hata vermeden sessiz kalıyor. Doğrusu varlığı soran if retry_count is not None. Java'da if (x) yalnızca boolean kabul ettiği için bu risk yok.",
                         "Sitede filmin etkileşimli hâli, tarayıcıda çalışan Python alıştırmaları ve mülakat soruları var.",
                     ],
@@ -578,7 +578,7 @@ export const socialClipsData = {
                     en: "Deployment, ReplicaSet, Pod: why three layers? Is one Pod not enough?",
                 },
                 {
-                    tr: "Deployment hedefi söyler: bu şablondan hep 3 kopya. Kendisi Pod yaratmaz.",
+                    tr: "Deployment hedefi söyler: bu template'ten hep 3 kopya. Kendisi Pod yaratmaz.",
                     en: "The Deployment states the target: always 3 copies. It creates no Pods itself.",
                 },
                 {
@@ -586,7 +586,7 @@ export const socialClipsData = {
                     en: "The ReplicaSet has one job: compare how many Pods exist with how many should.",
                 },
                 {
-                    tr: "ReplicaSet aynı etiketle 3 Pod yaratır; gerçek container'lar çalışmaya başlar.",
+                    tr: "ReplicaSet aynı label ile 3 Pod yaratır; gerçek container'lar artık çalışıyor.",
                     en: "The ReplicaSet creates 3 Pods with one label. Real containers are now running.",
                 },
                 {
@@ -632,23 +632,23 @@ export const socialClipsData = {
             },
             beats: [
                 {
-                    tr: "parallel {} bloğu açılır: altındaki tüm aşamalar aynı anda başlar.",
+                    tr: "parallel {} bloğu açılır: altındaki tüm stage'ler aynı anda başlar.",
                     en: "A parallel {} block opens: every stage under it starts at the same time.",
                 },
                 {
-                    tr: "İki ayrı aşama tanımlı: UI Tests - Chrome ve UI Tests - Firefox.",
+                    tr: "İki ayrı stage tanımlı: UI Tests - Chrome ve UI Tests - Firefox.",
                     en: "Two separate stages: UI Tests - Chrome and UI Tests - Firefox.",
                 },
                 {
-                    tr: "Jenkins Chrome koluna Executor 1'i, Firefox koluna Executor 2'yi verir.",
-                    en: "Jenkins gives Executor 1 to Chrome and Executor 2 to Firefox.",
+                    tr: "Her stage'in kendi agent'ı varsa Jenkins ikisine ayrı Executor verir.",
+                    en: "With an agent per stage, Jenkins gives each branch its own executor.",
                 },
                 {
-                    tr: "İki kol playwright test komutlarını aynı duvar saatinde, eşzamanlı koşar.",
+                    tr: "İki branch playwright test komutlarını aynı anda, yan yana koşar.",
                     en: "Both branches run their playwright test commands at the same wall-clock time.",
                 },
                 {
-                    tr: "İki kol bitince parallel {} sonuçları tek bir üst aşama kararına birleştirir.",
+                    tr: "İkisi bitince parallel {} sonuçları tek bir üst stage kararında birleştirir.",
                     en: "When both finish, parallel {} merges the results into one stage decision.",
                 },
                 {
@@ -665,12 +665,12 @@ export const socialClipsData = {
                 linkedin: {
                     tr: [
                         "Chrome ve Firefox testlerini Jenkins'te sırayla koşarsan pipeline süresi neredeyse iki katına çıkar.",
-                        "Bu klip parallel {} bloğunun nasıl çalıştığını gösteriyor: iki kol iki ayrı Executor'a düşüyor, aynı anda koşuyor ve sonuçlar tek bir aşama kararında birleşiyor. Süre iki testin toplamı değil, daha yavaş olanın süresi kadar oluyor.",
+                        "Bu klip parallel {} bloğunun nasıl çalıştığını gösteriyor: iki branch aynı anda koşuyor (her stage'in kendi agent'ı varsa ayrı Executor'larda) ve sonuçlar tek bir stage kararında birleşiyor. Süre iki testin toplamı değil, daha yavaş olanın süresi kadar oluyor.",
                         "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
                     ],
                     en: [
                         "If you run Chrome and Firefox tests one after another in Jenkins, the pipeline time nearly doubles.",
-                        "This clip shows how a parallel {} block works: the two branches land on two separate Executors, run at the same time and merge into one stage decision. The time becomes that of the slower branch, not the sum of both.",
+                        "This clip shows how a parallel {} block works: the two branches run at the same time (on separate executors when each stage has its own agent) and merge into one stage decision. The time becomes that of the slower branch, not the sum of both.",
                         "The site has the interactive film, a sandbox and interview questions.",
                     ],
                 },
