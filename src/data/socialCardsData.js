@@ -409,6 +409,178 @@ export const socialCardsData = {
                 en: "LLMs, function calling, RAG testing and red teaming. 50+ interview questions.",
             },
         },
+        // ── Dalga 3: temel kavramlar ve özel sayfalar ───────────────────────
+        '/what-is-testing': {
+            mark: 'Test',
+            headline: {
+                tr: "Yazılım testi: temelden başla",
+                en: "Software testing: start here",
+            },
+            hook: {
+                tr: "ISTQB prensipleri, QA ile QC farkı, SDET rolü ve test türleri: örneklerle ve kısa filmlerle.",
+                en: "ISTQB principles, QA vs QC, the SDET role and testing types, with real examples and short films.",
+            },
+        },
+        '/manual-testing': {
+            mark: 'MT',
+            headline: {
+                tr: "Manuel test: ilk test case'in",
+                en: "Manual testing: write the case",
+            },
+            hook: {
+                tr: "Test case yazımı, keşifsel test, bug raporu ve severity: etkileşimli alıştırmalarla öğren.",
+                en: "Test case writing, exploratory testing, bug reports and severity, with interactive exercises.",
+            },
+        },
+        '/algorithms': {
+            mark: 'Alg',
+            headline: {
+                tr: "Algoritma: koddan önce düşün",
+                en: "Algorithms: think before code",
+            },
+            hook: {
+                tr: "Tarif, girdi-çıktı, karar, döngü, bellek ve hata ayıklama: görsel oyunlar ve akış şemalarıyla.",
+                en: "Recipes, decisions, loops, memory and debugging: visual games and flowcharts.",
+            },
+        },
+        '/advanced-algorithms': {
+            mark: 'O(n)',
+            headline: {
+                tr: "Algoritmayı QA işine uygula",
+                en: "Algorithms that solve QA problems",
+            },
+            hook: {
+                tr: "Sıralama, binary search, graph traversal ve state machine: görsel laboratuvarlarda dene.",
+                en: "Sorting, binary search, graph traversal, state machines and complexity in visual labs.",
+            },
+        },
+        '/qa-mentor': {
+            mark: 'Map',
+            headline: {
+                tr: "QA kariyer yol haritanı çiz",
+                en: "Your personal QA career map",
+            },
+            hook: {
+                tr: "Deneyim seviyene, hedeflerine ve araç tercihlerine göre adım adım yol haritası.",
+                en: "A step-by-step roadmap built from your experience level, goals and tool preferences.",
+            },
+        },
+        '/sprint': {
+            mark: 'Spr',
+            headline: {
+                tr: "Sprint: bug'ı merge'e taşı",
+                en: "Sprint: take a bug to merge",
+            },
+            hook: {
+                tr: "Bug'ı analiz et, test case yaz, otomatikleştir, CI hatasını oku, merge'den önce doğrula.",
+                en: "Analyze the bug report, write the test case, automate it, read the CI failure, gate the merge.",
+            },
+        },
+        '/portfolio': {
+            mark: 'Port',
+            headline: {
+                tr: "Pratiğini somut kanıta çevir",
+                en: "Turn your practice into proof",
+            },
+            hook: {
+                tr: "Çözdüğün görevler, kapattığın bug'lar ve ustalaştığın konular tek sayfada; Markdown olarak dışa aktar.",
+                en: "Missions solved, bugs closed and topics mastered, on one page you can export.",
+            },
+        },
+        '/leaderboard': {
+            mark: 'XP',
+            headline: {
+                tr: "XP tablosunda yerini al",
+                en: "See where you rank on XP",
+            },
+            hook: {
+                tr: "Ders ve quiz tamamlayarak XP kazan; ilk 10 LearnQA.dev üyesini gör.",
+                en: "Earn XP by completing lessons and quizzes, and see the top 10 LearnQA.dev members.",
+            },
+        },
+        '/java-document': {
+            mark: 'Jv',
+            accent: '#f89820',
+            headline: {
+                tr: "Java: QA için referans rehber",
+                en: "Java: a reference for QA",
+            },
+            hook: {
+                tr: "Collection'lar, OOP, exception yönetimi, concurrency ve test desenleri: pratik bir referans.",
+                en: "Collections, OOP, exceptions, concurrency and testing patterns in one practical reference.",
+            },
+        },
+        '/git-document': {
+            mark: 'Git',
+            accent: '#f05032',
+            headline: {
+                tr: "Git ve GitHub: QA için rehber",
+                en: "Git and GitHub: a QA reference",
+            },
+            hook: {
+                tr: "Kurulum, hesap ayarları, branch açma, conflict çözme, stash ve rebase: kısa ve pratik.",
+                en: "Installation, accounts, branching, conflict resolution, stash and rebase: short and practical.",
+            },
+        },
+        '/basit-backend': {
+            mark: 'BB',
+            headline: {
+                tr: "Backend'i elle kur, sonra test et",
+                en: "Build a backend, then test it",
+            },
+            hook: {
+                tr: "DBeaver ile PostgreSQL şeması, mock veri, Next.js TypeScript API route'ları, endpoint ve header denemeleri.",
+                en: "A PostgreSQL schema in DBeaver, mock data and Next.js TypeScript API routes you can test.",
+            },
+        },
+        '/qa-shop-spec': {
+            mark: 'Spec',
+            accent: '#f59e0b',
+            headline: {
+                tr: "QA Shop: ürünü önce anla",
+                en: "QA Shop: the product first",
+            },
+            hook: {
+                tr: "16 user story, iş kuralları ve veri modeli: test yazmadan önce okuyacağın ürün belgesi.",
+                en: "16 user stories, business rules and the data model: read it before you write a test.",
+            },
+        },
+        '/qa-shop-backlog': {
+            mark: 'Epic',
+            accent: '#f59e0b',
+            headline: {
+                tr: "Backlog'u baştan sona oku",
+                en: "Read a real backlog end to end",
+            },
+            hook: {
+                tr: "8 iş gereksinimi, 6 epic, 16 user story ve ayrı frontend ve backend story'leri.",
+                en: "8 business requirements, 6 epics, 16 user stories and separate frontend and backend stories.",
+            },
+        },
+        '/qa-shop-api': {
+            mark: 'API',
+            accent: '#f59e0b',
+            headline: {
+                tr: "Sözleşmeyi test etmeden oku",
+                en: "Read a real OpenAPI contract",
+            },
+            hook: {
+                tr: "Etiketli endpoint'ler, istek gövdeleri ve cevap şemaları: gerçek bir OpenAPI belgesi.",
+                en: "Endpoints grouped by tag, request bodies and response schemas: a real OpenAPI contract.",
+            },
+        },
+        '/qa-shop-setup': {
+            mark: 'Dkr',
+            accent: '#f59e0b',
+            headline: {
+                tr: "Test ortamını makinede kur",
+                en: "Run the test stack locally",
+            },
+            hook: {
+                tr: "Docker kurulumu, DBeaver bağlantısı, OpenAPI sözleşmesi ve Postman ile ilk endpoint testi.",
+                en: "Docker setup, a DBeaver connection, the OpenAPI contract and a first Postman test.",
+            },
+        },
     },
 }
 
@@ -418,10 +590,4 @@ export const socialCardsData = {
 // Bu liste yalnızca KISALIR. Bir sayfanın kartını yazınca satırını buradan sil;
 // kartı olan bir sayfayı listede bırakmak build'i kırar (ölü kayıt), listede
 // olmayan kartsız sayfa da kırar.
-export const PENDING_CARDS = [
-    // Temel kavramlar ve özel sayfalar
-    '/what-is-testing', '/manual-testing', '/algorithms',
-    '/advanced-algorithms', '/qa-mentor', '/sprint', '/portfolio',
-    '/leaderboard', '/java-document', '/git-document', '/basit-backend',
-    '/qa-shop-spec', '/qa-shop-backlog', '/qa-shop-api', '/qa-shop-setup',
-]
+export const PENDING_CARDS = []

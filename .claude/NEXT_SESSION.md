@@ -46,25 +46,28 @@ mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
 
 ### 📊 Durum satırları (Sonnet bunları günceller)
 
-- **Paylaşım kartları:** 33 / 48 yazıldı (6 pilot + Dalga 1'in 12 + Dalga 2'nin
-  15 sayfası). `PENDING_CARDS`: 15 sayfa. Sıradaki: Dalga 3 (temel kavramlar
-  ve özel sayfalar) — plan §5.1, S3 promptu. Bu dalga bitince liste BOŞALIR.
+- **Paylaşım kartları:** 48 / 48 yazıldı — TAMAMLANDI. `PENDING_CARDS` BOŞ.
+  Yeni bir route eklenirse kartı da yazılır (ya da sayfa `PENDING_CARDS`'a
+  eklenir; ikisi de yoksa build kırılır).
   - Yerleşim kuralı (Dalga 1'de öğrenildi): üreteç kanca kısalınca başlığa daha
     büyük boyut verir ve ~20 karakteri aşan satır üçüncü satıra düşer. Başlığı
     iki satıra sığdırmak için her satır ≤ ~19 karakter olmalı (örn. "Gauge:
     senaryoyu / Markdown ile yaz"); kancanın son satırında tek kelime
-    kalmamalı. Metni düzenleyince `--sheet --only=<sayfa>` ile BAK.
-  - Dalga 2'de yöntem değişti: yazmadan ÖNCE satır kırılımını görmek için
-    üreteçin `layoutCard` mantığını birebir taklit eden bir ölçüm betiği
-    (scratch, depoda YOK) kullanıldı; daha önce gerçek render'larla
-    kalibre edildi (TS EN, Git TR "kapılma", chip payı 2 px aynen çıktı).
-    15 sayfa tek turda temiz geçti — Dalga 1'de 3-4 tur sürüyordu. Betik
-    kalıcı hâle getirilmek istenirse `build-og-images.mjs`'in `layoutCard`'ı
-    export edilip `--explain` bayrağı eklenebilir (üreteç Opus alanı).
-  - Dalga 2'de doğrulanan ve kartlara yazılan sayılar veriden ölçüldü
-    (mülakat sorusu: Postman/Azure/Jira/LLM Agents 51 → "50+", diğerleri 50).
-    Güvenlik sayfasında "film 0, playground 0" çıktı; kart yalnızca sayfada
-    gerçekten olan Lego animasyonu ve simülasyondan söz ediyor.
+    kalmamalı; başlığın ikinci satırı da tek kelime olmamalı.
+  - Dalga 2-3'te yazmadan ÖNCE satır kırılımı bir ölçüm betiğiyle görüldü
+    (üreteçin `layoutCard` mantığını birebir taklit eder; scratch, depoda
+    YOK; gerçek render'larla kalibre edildi). 30 sayfa 1-2 turda temiz geçti
+    — Dalga 1'de 3-4 tur sürüyordu. Kalıcı hâle getirilmek istenirse
+    `build-og-images.mjs`'in `layoutCard`'ı export edilip `--explain` bayrağı
+    eklenebilir (üreteç Opus alanı).
+  - Sayılar veriden ölçüldü (mülakat sorusu: Postman/Azure/Jira/LLM Agents 51
+    → "50+", diğerleri 50; backlog 8 gereksinim / 6 epic / 16 user story).
+    /security'de film ve playground yok; kart yalnızca sayfada olan Lego
+    animasyonu ve simülasyondan söz ediyor.
+  - ⚠ **Site içi tutarsızlık (düzeltilmedi, kapsam dışı):** `seo.js` içinde
+    /qa-shop-spec "41 endpoint", /qa-shop-api "46 endpoint" diyor. Kartlara
+    endpoint sayısı YAZILMADI. Hangisinin doğru olduğu ölçülüp `seo.js`'te
+    ve `qaShopSpecData.js`'te ("4… endpoint") birleştirilmeli.
 - **Sosyal klipler:** 1 klip (`jmeter-virtual-user`). Sıradaki: Dalga 1
   (5 sayfa) — plan §5.2, S4 promptu. Kart Dalga 1 bittikten sonra başlar.
 
