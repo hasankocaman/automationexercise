@@ -390,5 +390,295 @@ export const socialClipsData = {
                 },
             },
         },
+        {
+            id: 'cypress-only-ghost',
+            path: '/cypress/writing-and-organizing-tests',
+            filmId: 'cypress-only-danger-film',
+            hook: {
+                tr: "it.only() commit'e girerse 47 test nereye gider?",
+                en: "Where do 47 tests go when it.only() ships?",
+            },
+            beats: [
+                {
+                    tr: "Bir describe'ta 48 test var, biri kırık. Geliştirici it.only() yazar.",
+                    en: "A describe has 48 tests and one is failing. The developer adds it.only().",
+                },
+                {
+                    tr: "Yerelde 48 testi beklememek için yalnızca bu teste it.only() ekler.",
+                    en: "To avoid waiting for 48 tests, it.only() runs just this one locally.",
+                },
+                {
+                    tr: ".only() aktifken Mocha diğer 47 testi tümden atlar: bu bir hata değil.",
+                    en: "While .only() is active, Mocha skips the other 47 tests. That is by design.",
+                },
+                {
+                    tr: "Hata düzelir ama .only() silinmez; commit ve push gider, review de yakalamaz.",
+                    en: "The bug is fixed but .only() stays: committed, pushed, missed in review.",
+                },
+                {
+                    tr: "CI yeşil görünür ama diğer 47 test hiç koşmadı: regresyon kapsamı sıfır.",
+                    en: "CI looks green, but the other 47 tests never ran: zero regression coverage.",
+                },
+                {
+                    tr: ".only() commit'e girmeden lint kuralı ya da pre-commit hook ile yakala.",
+                    en: "Catch .only() before it ships: a lint rule or a pre-commit hook.",
+                },
+            ],
+            cta: {
+                tr: "Filmin tamamı ve sandbox:",
+                en: "Full film and sandbox:",
+            },
+            tags: ['Cypress', 'TestAutomation', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "48 testlik bir describe'ta biri kırık. Geliştirici o teste it.only() ekliyor, hatayı düzeltiyor ve .only()'yi silmeyi unutup commit ediyor.",
+                        "Bu klip sonucunu gösteriyor: CI yeşil, ama diğer 47 test hiç koşmadı ve regresyon kapsamı sıfır bir PR merge ediliyor. Çözüm .only() ve .skip()'i CI'a gelmeden lint kuralı ya da pre-commit hook ile yakalamak.",
+                        "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "One test in a 48-test describe is failing. The developer adds it.only(), fixes the bug and forgets to remove .only() before committing.",
+                        "This clip shows the result: CI is green, but the other 47 tests never ran, and a PR with zero regression coverage gets merged. The fix is to catch .only() and .skip() before CI with a lint rule or a pre-commit hook.",
+                        "The site has the interactive film, a sandbox and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "it.only() commit'e girerse CI yeşil görünür ama diğer 47 test hiç koşmaz. Nasıl yakalanır? Yarım dakikada.",
+                    en: "Ship it.only() and CI looks green while the other 47 tests never run. How do you catch it? In half a minute.",
+                },
+            },
+        },
+        {
+            id: 'postman-script-timing',
+            path: '/postman/writing-automated-tests',
+            filmId: 'pm-test-script-timing-film',
+            hook: {
+                tr: "pm.test() cevaptan önce mi, sonra mı çalışır?",
+                en: "Does pm.test() run before or after the response?",
+            },
+            beats: [
+                {
+                    tr: "Tests sekmesine pm.response.json() yazdın: bu kod ne zaman çalışır?",
+                    en: "You wrote pm.response.json() in the Tests tab. When does that run?",
+                },
+                {
+                    tr: "Send: istek ağa çıkar. Tests sekmesindeki kod henüz hiç çalışmadı.",
+                    en: "Send: the request goes out. The Tests code has not run at all yet.",
+                },
+                {
+                    tr: "Sunucu isteği işler; bu süreç boyunca Tests kodu hâlâ çalışmıyor.",
+                    en: "The server processes the request. Tests still has not run.",
+                },
+                {
+                    tr: "Cevap gelince Tests çalışır; pm.response artık gerçek veriyle dolu.",
+                    en: "The response arrives, then Tests runs. pm.response now holds real data.",
+                },
+                {
+                    tr: "Aynı kodu Pre-request Script'e yazarsan istekten önce çalışır ve çöker.",
+                    en: "The same code in Pre-request Script runs before sending, and crashes.",
+                },
+                {
+                    tr: "Pre-request istekten önce (token, veri), Tests cevaptan sonra (assertion).",
+                    en: "Pre-request runs before (tokens, data). Tests runs after (assertions).",
+                },
+            ],
+            cta: {
+                tr: "Filmin tamamı ve sandbox:",
+                en: "Full film and sandbox:",
+            },
+            tags: ['Postman', 'APITesting', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "Postman'de Tests sekmesine pm.response.json() yazdın. Bu kod istekten önce mi, cevaptan sonra mı çalışır?",
+                        "Bu klip sırayı adım adım gösteriyor ve aynı kodu yanlışlıkla Pre-request Script'e yazınca neden çöktüğünü açıklıyor: o aşamada pm.response henüz yok. Sekme adlarındaki pre ve test kelimeleri tam olarak zamanlamayı anlatıyor.",
+                        "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "You wrote pm.response.json() in the Postman Tests tab. Does that code run before the request or after the response?",
+                        "This clip walks the order step by step and explains why the same code crashes in the Pre-request Script: pm.response does not exist yet at that stage. The words pre and test in the tab names describe the timing exactly.",
+                        "The site has the interactive film, a sandbox and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "Postman'de pm.test() cevaptan önce mi sonra mı çalışır? Pre-request ile Tests farkı yarım dakikada.",
+                    en: "In Postman, does pm.test() run before or after the response? The Pre-request versus Tests difference, in half a minute.",
+                },
+            },
+        },
+        {
+            id: 'python-truthy-zero',
+            path: '/python/strings-and-booleans',
+            filmId: 'py-truthy-falsy-film',
+            hook: {
+                tr: "if retry_count: değeri 0 ise ne olur?",
+                en: "What does if retry_count: do when the value is 0?",
+            },
+            beats: [
+                {
+                    tr: "Python'da boş liste, 0 ve None falsy sayılır; ama 0 gerçekten hiçbir şey mi?",
+                    en: "In Python an empty list, 0 and None are all falsy. But is 0 really nothing?",
+                },
+                {
+                    tr: "API cevabında retry_count 0 geliyor: anlamlı bir değer, veri yokluğu değil.",
+                    en: "The API returns retry_count = 0: a meaningful value, not missing data.",
+                },
+                {
+                    tr: "if retry_count: yazılmış; Python 0'ı boş sayar ve koşul False olur.",
+                    en: "The code says if retry_count: and Python treats 0 as empty, so it is False.",
+                },
+                {
+                    tr: "Log satırı hiç çalışmaz; rapor sessiz kalır, hata bile fırlatılmaz.",
+                    en: "The log line never runs. The report goes silent and no error is raised.",
+                },
+                {
+                    tr: "Doğrusu: if retry_count is not None. Değeri değil varlığı sorar.",
+                    en: "The fix: if retry_count is not None. It asks about presence, not value.",
+                },
+                {
+                    tr: "if x: kısa ama 0, boş string ve boş liste için bilinçli bir seçim olmalı.",
+                    en: "if x: is short, but for 0 or empty values it must be a deliberate choice.",
+                },
+            ],
+            cta: {
+                tr: "Filmin tamamı ve sandbox:",
+                en: "Full film and sandbox:",
+            },
+            tags: ['Python', 'Testing', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "API cevabında retry_count 0 geliyor, yani test ilk denemede geçti. Kod ise if retry_count: diye soruyor ve Python 0'ı boş sayıyor.",
+                        "Bu klip sonucunu gösteriyor: log satırı hiç çalışmıyor, rapor hata vermeden sessiz kalıyor. Doğrusu varlığı soran if retry_count is not None. Java'da if (x) yalnızca boolean kabul ettiği için bu risk yok.",
+                        "Sitede filmin etkileşimli hâli, tarayıcıda çalışan Python alıştırmaları ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "The API returns retry_count 0, meaning the test passed on the first try. The code asks if retry_count: and Python treats 0 as empty.",
+                        "This clip shows the result: the log line never runs and the report goes silent without an error. The right check asks about presence: if retry_count is not None. Java does not have this risk because if (x) accepts only a boolean.",
+                        "The site has the interactive film, in-browser Python exercises and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "if retry_count: değeri 0 ise Python ne yapar? Log sessizce kaybolur. Doğru kontrol yarım dakikada.",
+                    en: "What does Python do with if retry_count: when the value is 0? The log silently disappears. The right check, in half a minute.",
+                },
+            },
+        },
+        {
+            id: 'kubernetes-self-healing',
+            path: '/kubernetes/core-kubernetes-concepts',
+            filmId: 'kubernetes-core-selfheal-film',
+            hook: {
+                tr: "Bir Pod çökerse Kubernetes neden fark eder?",
+                en: "A Pod crashes. How does Kubernetes notice?",
+            },
+            beats: [
+                {
+                    tr: "Deployment, ReplicaSet, Pod: üç katman neden? Tek bir Pod yetmez mi?",
+                    en: "Deployment, ReplicaSet, Pod: why three layers? Is one Pod not enough?",
+                },
+                {
+                    tr: "Deployment hedefi söyler: bu şablondan hep 3 kopya. Kendisi Pod yaratmaz.",
+                    en: "The Deployment states the target: always 3 copies. It creates no Pods itself.",
+                },
+                {
+                    tr: "ReplicaSet tek işi yapar: kaç Pod var, kaç olmalı diye sürekli karşılaştırır.",
+                    en: "The ReplicaSet has one job: compare how many Pods exist with how many should.",
+                },
+                {
+                    tr: "ReplicaSet aynı etiketle 3 Pod yaratır; gerçek container'lar çalışmaya başlar.",
+                    en: "The ReplicaSet creates 3 Pods with one label. Real containers are now running.",
+                },
+                {
+                    tr: "Pod 2 çöker: 2 Pod kaldı, hedef hâlâ 3. ReplicaSet sürekli izler, bunu görür.",
+                    en: "Pod 2 crashes: 2 Pods left, target still 3. The ReplicaSet is watching.",
+                },
+                {
+                    tr: "Boşluk görülünce yeni Pod 2 istenir ve sayı 3'e döner. Script bunu yapmaz.",
+                    en: "On seeing the gap it requests a new Pod 2 and the count is back to 3.",
+                },
+            ],
+            cta: {
+                tr: "Filmin tamamı ve sandbox:",
+                en: "Full film and sandbox:",
+            },
+            tags: ['Kubernetes', 'DevOps', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "Kubernetes'te Deployment, ReplicaSet ve Pod diye üç katman var. Tek bir Pod neden yetmiyor?",
+                        "Bu klip cevabı bir Pod çöküşü üzerinden gösteriyor: Deployment hedefi söylüyor, ReplicaSet kaç Pod var ve kaç olmalı diye sürekli karşılaştırıyor ve fark görünce yenisini istiyor. Tek seferlik bir script bunu yapamaz, işini bitirip gider.",
+                        "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "Kubernetes has three layers: Deployment, ReplicaSet and Pod. Why is a single Pod not enough?",
+                        "This clip answers through a Pod crash: the Deployment states the target, the ReplicaSet keeps comparing how many Pods exist with how many should, and requests a new one when it sees the gap. A one-off script cannot do that, it finishes and leaves.",
+                        "The site has the interactive film, a sandbox and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "Bir Pod çökerse Kubernetes bunu nasıl fark eder? Deployment, ReplicaSet ve Pod katmanları yarım dakikada.",
+                    en: "When a Pod crashes, how does Kubernetes notice? The Deployment, ReplicaSet and Pod layers, in half a minute.",
+                },
+            },
+        },
+        {
+            id: 'jenkins-parallel-stages',
+            path: '/jenkins/advanced-jenkins',
+            filmId: 'jenkins-parallel-stages-film',
+            hook: {
+                tr: "Chrome ve Firefox testi: sırayla mı, aynı anda mı?",
+                en: "Chrome and Firefox tests: in turn or at once?",
+            },
+            beats: [
+                {
+                    tr: "parallel {} bloğu açılır: altındaki tüm aşamalar aynı anda başlar.",
+                    en: "A parallel {} block opens: every stage under it starts at the same time.",
+                },
+                {
+                    tr: "İki ayrı aşama tanımlı: UI Tests - Chrome ve UI Tests - Firefox.",
+                    en: "Two separate stages: UI Tests - Chrome and UI Tests - Firefox.",
+                },
+                {
+                    tr: "Jenkins Chrome koluna Executor 1'i, Firefox koluna Executor 2'yi verir.",
+                    en: "Jenkins gives Executor 1 to Chrome and Executor 2 to Firefox.",
+                },
+                {
+                    tr: "İki kol playwright test komutlarını aynı duvar saatinde, eşzamanlı koşar.",
+                    en: "Both branches run their playwright test commands at the same wall-clock time.",
+                },
+                {
+                    tr: "İki kol bitince parallel {} sonuçları tek bir üst aşama kararına birleştirir.",
+                    en: "When both finish, parallel {} merges the results into one stage decision.",
+                },
+                {
+                    tr: "parallel {} olmasa Firefox beklerdi; toplam süre neredeyse iki katına çıkardı.",
+                    en: "Without parallel {}, Firefox waits for Chrome and the time nearly doubles.",
+                },
+            ],
+            cta: {
+                tr: "Filmin tamamı ve sandbox:",
+                en: "Full film and sandbox:",
+            },
+            tags: ['Jenkins', 'CICD', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "Chrome ve Firefox testlerini Jenkins'te sırayla koşarsan pipeline süresi neredeyse iki katına çıkar.",
+                        "Bu klip parallel {} bloğunun nasıl çalıştığını gösteriyor: iki kol iki ayrı Executor'a düşüyor, aynı anda koşuyor ve sonuçlar tek bir aşama kararında birleşiyor. Süre iki testin toplamı değil, daha yavaş olanın süresi kadar oluyor.",
+                        "Sitede filmin etkileşimli hâli, sandbox ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "If you run Chrome and Firefox tests one after another in Jenkins, the pipeline time nearly doubles.",
+                        "This clip shows how a parallel {} block works: the two branches land on two separate Executors, run at the same time and merge into one stage decision. The time becomes that of the slower branch, not the sum of both.",
+                        "The site has the interactive film, a sandbox and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "Chrome ve Firefox testlerini Jenkins'te sırayla koşarsan süre neredeyse ikiye katlanır. parallel {} yarım dakikada.",
+                    en: "Run Chrome and Firefox tests one after another in Jenkins and the time nearly doubles. parallel {} in half a minute.",
+                },
+            },
+        },
     ],
 }

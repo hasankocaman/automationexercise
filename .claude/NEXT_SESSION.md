@@ -68,13 +68,17 @@ mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
     /qa-shop-spec "41 endpoint", /qa-shop-api "46 endpoint" diyor. Kartlara
     endpoint sayısı YAZILMADI. Hangisinin doğru olduğu ölçülüp `seo.js`'te
     ve `qaShopSpecData.js`'te ("4… endpoint") birleştirilmeli.
-- **Sosyal klipler:** 6 klip tanımlı ve kaydedildi (TR + EN dikey; çıktı
-  `social-out/<id>/`, depoya girmez): `jmeter-virtual-user` (pilot) +
-  Dalga 1'in 5 klibi: `selenium-sleep-bill`, `playwright-five-checks`,
-  `sql-null-trap`, `docker-works-on-my-machine`, `git-merge-two-faces`.
-  Sıradaki: Dalga 2 (5 sayfa: /cypress, /postman, /python, /kubernetes,
-  /jenkins) — plan §5.2, S5 promptu.
-  - Film SEÇİMİ doğruluk süzgecinden geçti: Dalga 1'de 8 aday film
+- **Sosyal klipler:** 11 klip tanımlı ve kaydedildi (TR + EN dikey; çıktı
+  `social-out/<id>/`, depoya girmez). Planın klip dalgaları (S4 + S5)
+  TAMAMLANDI:
+  - Pilot: `jmeter-virtual-user`
+  - Dalga 1: `selenium-sleep-bill`, `playwright-five-checks`,
+    `sql-null-trap`, `docker-works-on-my-machine`, `git-merge-two-faces`
+  - Dalga 2: `cypress-only-ghost`, `postman-script-timing`,
+    `python-truthy-zero`, `kubernetes-self-healing`, `jenkins-parallel-stages`
+  Sıradaki klip işi YOK: planın §6 kararı gereği ilk iki dalga YAYINLANIP
+  2 hafta ölçülmeden yeni klip üretilmez. Kullanıcı adımları aşağıda.
+  - Film SEÇİMİ doğruluk süzgecinden geçti: iki dalgada 15 aday film
     okundu, biri elendi (aşağıda). Klip siteden çok daha geniş kitleye gider,
     filmdeki teknik yanlış "aslında öyle değil" yorumlarıyla karşılanır.
   - Kaydedici kancayı hem açılış kartına hem üst başlık alanına basar. Üst
@@ -94,6 +98,17 @@ mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
        + `font-size` ölçeklemesi).
     3. `validateClips` 60 karakterlik hook sınırını doğruluyor ama üst
        başlık alanına SIĞIP sığmadığını yalnızca kayıt anında görüyor.
+    4. Dalga 2'de aynı kusur teyit edildi: kapanış kartında
+       "learnqa.dev/en/kubernetes" sağ kenarda kırpılıyor; film sahnesindeki
+       sol kenar etiketi de kırpılıyor ("liştirici (yerelde debug ediyor)").
+       Yani kusur Dalga 1'e özgü değil, geometrinin kendisinden kaynaklanıyor.
+  - ⚠ **Film içeriği tutarsızlığı (düzeltilmedi, klip kapsamı dışı):**
+    `postmanData.js` `pm-test-script-timing-film`'in hayalet aktörü
+    "response HENÜZ yok — ReferenceError" yazıyor (satır ~520), oysa aynı
+    filmin kod satırı doğru olarak `TypeError: Cannot read properties of
+    undefined` diyor. Pre-request'te `pm.response` undefined olduğu için
+    `pm.response.json()` TypeError atar; ReferenceError yalnızca tanımsız
+    bir DEĞİŞKEN adı için olur. Klip bu etiketi söylemiyor ("çöker").
   - MP4 hâlâ üretilmedi (FFmpeg kurulu değil, aşağıdaki kullanıcı adımı).
 
 ### 🐞 Yol üstünde bulunan içerik hatası (düzeltildi)
