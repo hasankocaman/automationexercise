@@ -46,14 +46,25 @@ mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
 
 ### 📊 Durum satırları (Sonnet bunları günceller)
 
-- **Paylaşım kartları:** 18 / 48 yazıldı (6 pilot + Dalga 1'in 12 sayfası).
-  `PENDING_CARDS`: 30 sayfa. Sıradaki: Dalga 2 (15 sayfa: API, DevOps, cloud) —
-  plan §5.1, S2 promptu.
-  - Dalga 1'de öğrenilen yerleşim kuralı: üreteç kanca kısalınca başlığa daha
+- **Paylaşım kartları:** 33 / 48 yazıldı (6 pilot + Dalga 1'in 12 + Dalga 2'nin
+  15 sayfası). `PENDING_CARDS`: 15 sayfa. Sıradaki: Dalga 3 (temel kavramlar
+  ve özel sayfalar) — plan §5.1, S3 promptu. Bu dalga bitince liste BOŞALIR.
+  - Yerleşim kuralı (Dalga 1'de öğrenildi): üreteç kanca kısalınca başlığa daha
     büyük boyut verir ve ~20 karakteri aşan satır üçüncü satıra düşer. Başlığı
     iki satıra sığdırmak için her satır ≤ ~19 karakter olmalı (örn. "Gauge:
     senaryoyu / Markdown ile yaz"); kancanın son satırında tek kelime
     kalmamalı. Metni düzenleyince `--sheet --only=<sayfa>` ile BAK.
+  - Dalga 2'de yöntem değişti: yazmadan ÖNCE satır kırılımını görmek için
+    üreteçin `layoutCard` mantığını birebir taklit eden bir ölçüm betiği
+    (scratch, depoda YOK) kullanıldı; daha önce gerçek render'larla
+    kalibre edildi (TS EN, Git TR "kapılma", chip payı 2 px aynen çıktı).
+    15 sayfa tek turda temiz geçti — Dalga 1'de 3-4 tur sürüyordu. Betik
+    kalıcı hâle getirilmek istenirse `build-og-images.mjs`'in `layoutCard`'ı
+    export edilip `--explain` bayrağı eklenebilir (üreteç Opus alanı).
+  - Dalga 2'de doğrulanan ve kartlara yazılan sayılar veriden ölçüldü
+    (mülakat sorusu: Postman/Azure/Jira/LLM Agents 51 → "50+", diğerleri 50).
+    Güvenlik sayfasında "film 0, playground 0" çıktı; kart yalnızca sayfada
+    gerçekten olan Lego animasyonu ve simülasyondan söz ediyor.
 - **Sosyal klipler:** 1 klip (`jmeter-virtual-user`). Sıradaki: Dalga 1
   (5 sayfa) — plan §5.2, S4 promptu. Kart Dalga 1 bittikten sonra başlar.
 

@@ -233,6 +233,182 @@ export const socialCardsData = {
                 en: "From branch to pull request to GitHub Actions: visual workflows, command practice and 50+ interview questions.",
             },
         },
+        // ── Dalga 2: API, DevOps, cloud ─────────────────────────────────────
+        '/postman': {
+            mark: 'Pm',
+            accent: '#ff6c37',
+            headline: {
+                tr: "Postman: isteği teste çevir",
+                en: "Postman: turn requests into tests",
+            },
+            hook: {
+                tr: "Collection, environment, pm.test ve Newman ile CI'da koşan API testleri. 50+ mülakat sorusu.",
+                en: "Collections, pm.test and Newman: API tests that run in CI. 50+ interview questions.",
+            },
+        },
+        '/bruno': {
+            mark: 'Bru',
+            headline: {
+                tr: "Bruno: Git'te yaşayan API testi",
+                en: "Bruno: API tests that live in Git",
+            },
+            hook: {
+                tr: "Düz metin .bru dosyaları, CLI otomasyonu ve Postman karşılaştırması. 50 mülakat sorusu.",
+                en: "Plain-text .bru files, CLI automation, CI/CD and a Postman comparison. 50 interview questions.",
+            },
+        },
+        '/api-testing': {
+            mark: 'API',
+            headline: {
+                tr: "API testi: önce API'yi yaz",
+                en: "API testing: build it first",
+            },
+            hook: {
+                tr: "API'yi Java, Express ve NestJS ile yaz; DevTools, Swagger, Postman ve REST Assured ile test et.",
+                en: "Build the API in Java, Express or NestJS, then test it with DevTools, Swagger, Postman and REST Assured.",
+            },
+        },
+        '/rest-assured': {
+            mark: 'RA',
+            headline: {
+                tr: "REST Assured: Java'da API testi",
+                en: "REST Assured: API tests in Java",
+            },
+            hook: {
+                tr: "Hamcrest assertion'ları, POJO serialization ve test chaining. 50 mülakat sorusu.",
+                en: "Hamcrest assertions, POJO serialization and request chaining. 50 interview questions.",
+            },
+        },
+        '/docker': {
+            mark: 'Dkr',
+            accent: '#2496ed',
+            headline: {
+                tr: "Docker: her makinede aynı test",
+                en: "Docker: the same test everywhere",
+            },
+            hook: {
+                tr: "Image, volume, Compose ve Selenium Grid: testi container'da koştur. 50 mülakat sorusu.",
+                en: "Images, volumes, networks, Compose and Selenium Grid: run tests in containers. 50 interview questions.",
+            },
+        },
+        '/jenkins': {
+            mark: 'Jen',
+            accent: '#d33833',
+            headline: {
+                tr: "Jenkins: testi pipeline'a bağla",
+                en: "Jenkins: put tests in a pipeline",
+            },
+            hook: {
+                tr: "Jenkinsfile, credentials, pytest ve Playwright koşumu, Slack raporu. 50 mülakat sorusu.",
+                en: "Jenkinsfile, credentials, pytest and Playwright runs, Slack reports. 50 interview questions.",
+            },
+        },
+        '/kubernetes': {
+            mark: 'K8s',
+            accent: '#326ce5',
+            headline: {
+                tr: "Kubernetes: test ortamını kur",
+                en: "Kubernetes: build a test environment",
+            },
+            hook: {
+                tr: "Pod, deployment, service, kubectl ve YAML: elle dene, hatayı gör. 50 mülakat sorusu.",
+                en: "Pods, deployments, services, kubectl and YAML manifests, hands-on. 50 interview questions.",
+            },
+        },
+        '/kafka': {
+            mark: 'Kfk',
+            headline: {
+                tr: "Kafka: mesajın yolunu izle",
+                en: "Kafka: follow a message's path",
+            },
+            hook: {
+                tr: "Producer, consumer, topic ve partition mantığı, Spring Boot test senaryoları. 50 mülakat sorusu.",
+                en: "Producers, consumers, topics, partitions and Spring Boot scenarios. 50 interview questions.",
+            },
+        },
+        '/linux': {
+            mark: 'Lx',
+            accent: '#fcc624',
+            headline: {
+                tr: "Linux: CI agent'ta yolunu bul",
+                en: "Linux: don't get lost on a CI agent",
+            },
+            hook: {
+                tr: "Dosya sistemi, izinler, pipe, process ve bash script: terminalde hata ayıklamayı öğren. 50 mülakat sorusu.",
+                en: "Permissions, pipes, processes and bash: debug in the terminal. 50 interview questions.",
+            },
+        },
+        '/aws': {
+            mark: 'AWS',
+            accent: '#ff9900',
+            headline: {
+                tr: "AWS: testlerini buluta taşı",
+                en: "AWS: take tests to the cloud",
+            },
+            hook: {
+                tr: "AWS CLI kurulumu, S3, EC2 ve CodeBuild ile QA senaryoları, sık hatalar. 50 mülakat sorusu.",
+                en: "AWS CLI setup, S3, EC2 and CodeBuild for QA, plus common errors. 50 interview questions.",
+            },
+        },
+        '/azure': {
+            mark: 'Az',
+            accent: '#0078d4',
+            headline: {
+                tr: "Azure: pipeline'ı QA için kur",
+                en: "Azure: set up a QA pipeline",
+            },
+            hook: {
+                tr: "Azure DevOps pipeline'ları, Azure CLI, test ortamları ve sık hatalar. 50+ mülakat sorusu.",
+                en: "Azure DevOps pipelines, Azure CLI, test environments and common errors. 50+ interview questions.",
+            },
+        },
+        '/jira': {
+            mark: 'Jira',
+            accent: '#2684ff',
+            headline: {
+                tr: "Jira: bug raporunu doğru yaz",
+                en: "Jira: bug reports that get fixed",
+            },
+            hook: {
+                tr: "Bug raporu, workflow, JQL, Scrum ve Kanban panoları, Xray ve REST API ile otomasyon. 50+ mülakat sorusu.",
+                en: "Bug reports, workflows, JQL, Scrum and Kanban boards, Xray and REST API automation. 50+ interview questions.",
+            },
+        },
+        '/security': {
+            mark: 'Sec',
+            accent: '#ef4444',
+            headline: {
+                tr: "OWASP Top 10'u saldırı gözüyle gör",
+                en: "OWASP Top 10, attacker's view",
+            },
+            hook: {
+                tr: "SQLi, XSS, JWT, IDOR ve SSRF: Lego animasyonları ve simülasyonlarla dene. 50 mülakat sorusu.",
+                en: "SQLi, XSS, JWT, IDOR and SSRF in Lego animations. 50 interview questions.",
+            },
+        },
+        '/claude-ai': {
+            mark: 'AI',
+            accent: '#d97757',
+            headline: {
+                tr: "Claude ile test case üret",
+                en: "Claude: generate test cases",
+            },
+            hook: {
+                tr: "Prompt engineering, bug analizi, Selenium ve Playwright otomasyonu, Claude Code ve MCP. 50 mülakat sorusu.",
+                en: "Prompt engineering, test cases, Playwright, Claude Code and MCP. 50 interview questions.",
+            },
+        },
+        '/llm-agents': {
+            mark: 'LLM',
+            headline: {
+                tr: "Kendi test agent'ını yaz",
+                en: "Build your own test agent",
+            },
+            hook: {
+                tr: "LLM, function calling, RAG testi ve red teaming: ilk agent laboratuvarın. 50+ mülakat sorusu.",
+                en: "LLMs, function calling, RAG testing and red teaming. 50+ interview questions.",
+            },
+        },
     },
 }
 
@@ -243,10 +419,6 @@ export const socialCardsData = {
 // kartı olan bir sayfayı listede bırakmak build'i kırar (ölü kayıt), listede
 // olmayan kartsız sayfa da kırar.
 export const PENDING_CARDS = [
-    // API, DevOps, cloud
-    '/postman', '/bruno', '/api-testing', '/rest-assured', '/docker',
-    '/jenkins', '/kubernetes', '/kafka', '/linux', '/aws', '/azure', '/jira',
-    '/security', '/claude-ai', '/llm-agents',
     // Temel kavramlar ve özel sayfalar
     '/what-is-testing', '/manual-testing', '/algorithms',
     '/advanced-algorithms', '/qa-mentor', '/sprint', '/portfolio',
