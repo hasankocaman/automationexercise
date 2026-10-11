@@ -372,10 +372,10 @@ export const ROUTE_SEO = [
         // user story ve kabul kriteri anahtar kelimeleri açıklamada duruyor.
         path: '/qa-shop-spec',
         title: 'Free API and Database Testing Playground | LearnQA.dev',
-        description: 'Practise on a real PostgreSQL and a 41-endpoint REST API: 16 user stories with acceptance criteria, business rules and a measured error catalog. No signup.',
+        description: 'Practise on a real PostgreSQL and a 46-endpoint REST API: 16 user stories with acceptance criteria, business rules and a measured error catalog. No signup.',
         tr: {
             title: 'Ücretsiz API ve Database Test Ortamı | LearnQA.dev',
-            description: 'Gerçek PostgreSQL ve 41 endpoint\'li REST API ile ücretsiz test pratiği: 16 user story, kabul kriterleri, iş kuralları ve ölçülmüş hata kataloğu. Kayıt gerekmez.',
+            description: 'Gerçek PostgreSQL ve 46 endpoint\'li REST API ile ücretsiz test pratiği: 16 user story, kabul kriterleri, iş kuralları ve ölçülmüş hata kataloğu. Kayıt gerekmez.',
         },
     },
     {

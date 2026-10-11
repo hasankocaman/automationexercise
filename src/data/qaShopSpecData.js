@@ -65,8 +65,8 @@ export const qaShopSpecData = {
         // bölümleri bundan SONRA gelir — merak uyandıktan sonra.
         bigPicture: {
             pitch: {
-                tr: 'QA Shop, test pratiği yapman için kurulmuş ücretsiz bir e-ticaret sistemidir: gerçek bir PostgreSQL veritabanı, ona bağlı 41 endpoint\'li bir REST API ve ikisini kullanan bir dükkân arayüzü. Kendi makinende tek komutla ayağa kalkar, kayıt istemez, ve içindeki veri gerçektir — sepete eklediğin ürünün stoğu gerçekten düşer.',
-                en: 'QA Shop is a free e-commerce system built for you to practice testing on: a real PostgreSQL database, a REST API with 41 endpoints on top of it, and a store interface that uses both. It comes up on your own machine with one command, needs no signup, and its data is real — the stock of an item you add to your cart genuinely decreases.',
+                tr: 'QA Shop, test pratiği yapman için kurulmuş ücretsiz bir e-ticaret sistemidir: gerçek bir PostgreSQL veritabanı, ona bağlı 46 endpoint\'li bir REST API ve ikisini kullanan bir dükkân arayüzü. Kendi makinende tek komutla ayağa kalkar, kayıt istemez, ve içindeki veri gerçektir — sepete eklediğin ürünün stoğu gerçekten düşer.',
+                en: 'QA Shop is a free e-commerce system built for you to practice testing on: a real PostgreSQL database, a REST API with 46 endpoints on top of it, and a store interface that uses both. It comes up on your own machine with one command, needs no signup, and its data is real — the stock of an item you add to your cart genuinely decreases.',
             },
             // Animasyon veri akışını GÖSTERİR, süs değildir: paket arayüzden
             // çıkar, serviste iş kuralına çarpar, veritabanında satır yazar.

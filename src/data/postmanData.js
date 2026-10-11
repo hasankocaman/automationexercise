@@ -517,7 +517,7 @@ const pmTestScriptTimingFilm = {
     { id: 'server', emoji: '🌐', label: { tr: 'Sunucu İşler', en: 'Server Processes' }, color: '#8b5cf6' },
     { id: 'response', emoji: '📥', label: { tr: 'Response Gelir', en: 'Response Arrives' }, color: '#f59e0b' },
     { id: 'testscript', emoji: '🧪', label: { tr: '"Tests" Script\'i Çalışır', en: '"Tests" Script Runs' }, color: '#22c55e' },
-    { id: 'ghost', emoji: '👻', label: { tr: 'response HENÜZ yok — ReferenceError', en: 'response does NOT exist yet — ReferenceError' }, color: '#ef4444' },
+    { id: 'ghost', emoji: '👻', label: { tr: 'response HENÜZ yok — TypeError', en: 'response does NOT exist yet — TypeError' }, color: '#ef4444' },
   ],
   scenes: [
     {
