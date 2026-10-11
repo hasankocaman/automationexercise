@@ -68,8 +68,33 @@ mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
     /qa-shop-spec "41 endpoint", /qa-shop-api "46 endpoint" diyor. Kartlara
     endpoint sayısı YAZILMADI. Hangisinin doğru olduğu ölçülüp `seo.js`'te
     ve `qaShopSpecData.js`'te ("4… endpoint") birleştirilmeli.
-- **Sosyal klipler:** 1 klip (`jmeter-virtual-user`). Sıradaki: Dalga 1
-  (5 sayfa) — plan §5.2, S4 promptu. Kart Dalga 1 bittikten sonra başlar.
+- **Sosyal klipler:** 6 klip tanımlı ve kaydedildi (TR + EN dikey; çıktı
+  `social-out/<id>/`, depoya girmez): `jmeter-virtual-user` (pilot) +
+  Dalga 1'in 5 klibi: `selenium-sleep-bill`, `playwright-five-checks`,
+  `sql-null-trap`, `docker-works-on-my-machine`, `git-merge-two-faces`.
+  Sıradaki: Dalga 2 (5 sayfa: /cypress, /postman, /python, /kubernetes,
+  /jenkins) — plan §5.2, S5 promptu.
+  - Film SEÇİMİ doğruluk süzgecinden geçti: Dalga 1'de 8 aday film
+    okundu, biri elendi (aşağıda). Klip siteden çok daha geniş kitleye gider,
+    filmdeki teknik yanlış "aslında öyle değil" yorumlarıyla karşılanır.
+  - Kaydedici kancayı hem açılış kartına hem üst başlık alanına basar. Üst
+    başlık alanı 2 satırdır (~50 karakter); 60 karakter sınırı tek başına
+    YETMEZ — Selenium EN kancası (58) bu yüzden kayıtta durdu, kısaltıldı.
+    Kancayı yazarken ~50 karakterde tut.
+  - ⚠ **Kaydedici/geometri kusurları (Opus alanı, düzeltilmedi):**
+    1. Sahne 400 CSS px genişliğinde; filmin son sahnesinde sağ kenardaki
+       etiketler kırpılıyor ("Güvenilir + h…", "Her yerde ye…") ve Git
+       filminin son sahnesinde üç etiket üst üste biniyor. Öneri: `FORMATS.
+       vertical.stage` için `cssWidth: 520`, `scale` ≈ 1.92 (aktör konumu %
+       olduğundan düzen bozulmaz).
+    2. Kapanış kartında adres `card.size * 0.7` punto basılıyor: Playwright
+       EN'de "learnqa.dev/en/playwright" sağ kenarda kırpılıyor, Git'te
+       "learnqa.dev/git-" / "github" diye iki satıra bölünüyor. Öneri:
+       punto adres uzunluğuna göre küçültülsün (ya da `white-space: nowrap`
+       + `font-size` ölçeklemesi).
+    3. `validateClips` 60 karakterlik hook sınırını doğruluyor ama üst
+       başlık alanına SIĞIP sığmadığını yalnızca kayıt anında görüyor.
+  - MP4 hâlâ üretilmedi (FFmpeg kurulu değil, aşağıdaki kullanıcı adımı).
 
 ### 🐞 Yol üstünde bulunan içerik hatası (düzeltildi)
 
@@ -83,6 +108,16 @@ Config'in gerçek davranışıyla örtüşmüyor (`Sharing mode` varsayılanı z
 `All threads`tir ve o kipte her thread sıradaki satırı alır; "herkes aynı
 satırı okur" durumu `Current thread` kipinde olur). Dokunulmadı — filmin
 kurgusu yeniden yazılmalı. Düzelene kadar klip adayı DEĞİL.
+
+🐞 **İkinci içerik hatası (Dalga 1 klip seçiminde bulundu, DÜZELTİLMEDİ):**
+`git-force-push-rescue-film` (/git-github → "Real Work Risks") kurtarma
+adımını yanlış anlatıyor: "`git reflog` ezilen commit'lerin eski hash'ini
+tutar, `git reset --hard <eski-hash>` ile geri dön". Ekibin ezilen
+commit'leri YEREL makinede hiç yoktu (push reddedildiği için fetch
+edilmemişti); reflog yalnızca senin HEAD'inin geçmişini tutar. Gerçek
+kurtarma: o commit'leri hâlâ tutan bir ekip arkadaşının kopyası, GitHub'ın
+olay/PR geçmişi ya da `git reflog origin/main` (yalnızca fetch edildiyse).
+Film yeniden yazılmalı; o zamana kadar klip adayı DEĞİL.
 
 ### 🙋 Kullanıcıya kalan adımlar
 
