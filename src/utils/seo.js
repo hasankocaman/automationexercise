@@ -627,6 +627,45 @@ export function canonicalUrl(pathname) {
     return `${SITE_URL}${normalized}`
 }
 
+// ─── Paylaşım önizleme görseli (og:image) ───────────────────────────────────
+//
+// Her indekslenen sayfanın iki dilde birer 1200×630 kartı vardır; dosyaları
+// build sırasında scripts/build-og-images.mjs üretir (public/og/, depoya
+// girmez). Sekme adresleri (/sql/sql-joins) kendi görselini taşımaz, HUB'ınkini
+// kullanır; indekslenmeyen ve dinamik sayfalar ana sayfanın kartına düşer.
+//
+// Adres üç yerde basılır — statik kabuk, çalışma anı (SeoMeta) ve yayın kapısı
+// — ve üçü de BU fonksiyonu çağırır; adresi başka bir yerde elle kurma.
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 }
+
+// Sosyal ağlar görseli ADRES bazında günlerce önbellekler. Kart şablonu ya da
+// çok sayıda kart metni değiştiğinde bu sayı artırılır; artırılmazsa paylaşılan
+// linkler eski görseli göstermeye devam eder.
+export const OG_IMAGE_VERSION = 1
+
+/** Kartı olan (indekslenen, dinamik olmayan) ROUTE_SEO girdileri. */
+export function ogCardRoutes() {
+    return ROUTE_SEO.filter((entry) => !entry.noindex && !entry.dynamic)
+}
+
+/** `/sql/sql-joins` → `sql`, `/` → `home`, kartı olmayan sayfa → `home`. */
+export function ogImageSlug(routePath) {
+    const first = stripLocalePrefix(routePath).split('/').filter(Boolean)[0]
+    if (!first) return 'home'
+    const hub = ROUTE_SEO.find((entry) => entry.path === `/${first}`)
+    return hub && !hub.noindex && !hub.dynamic ? first : 'home'
+}
+
+/** Site köküne göre görsel yolu: `/og/sql-tr.png`. */
+export function ogImagePath(routePath, locale) {
+    return `/og/${ogImageSlug(routePath)}-${locale === 'en' ? 'en' : 'tr'}.png`
+}
+
+/** Etikete yazılan mutlak adres (sürüm parametresiyle). */
+export function ogImageUrl(routePath, locale) {
+    return `${SITE_URL}${ogImagePath(routePath, locale)}?v=${OG_IMAGE_VERSION}`
+}
+
 /**
  * Bir route için hreflang alternatif listesi.
  * `x-default` İngilizce sürümü işaret eder (daha geniş kitle).

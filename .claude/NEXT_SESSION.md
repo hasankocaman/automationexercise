@@ -10,9 +10,84 @@
 
 ---
 
-## 🚩 OTURUM DEVİR NOTU (2026-09-01 · Opus · dördüncü tur) — BURADAN BAŞLA
+## 🚩 OTURUM DEVİR NOTU (2026-10-11 · Opus) — BURADAN BAŞLA
 
 > Çelişki olursa BU bölüm günceldir.
+
+### 🧭 Giriş: "siteye video/animasyon kütüphanesi ekleyelim" önerisi ölçüldü
+
+Dışarıdan gelen öneri (HyperFrames ile MP4, GSAP/Lottie ile canlı animasyon)
+"sayfalar framework'süz vanilla JS" öncülüne dayanıyordu — proje React 18 +
+Vite. Ölçüm: sitede **sıfır** animasyon kütüphanesi ve açık yok (571 kod
+bloğuna 744 animasyon), 35 dosyada ~450 `video-scene` filmi. Karar: **ders
+sayfasına MP4 gömülmez, sayfa içi kütüphane eklenmez**; videonun yeri site
+dışı. Asıl eksik başka çıktı: **sitede hiç `og:image` yoktu.**
+
+Plan, gerekçe, dalga envanteri ve Sonnet promptları:
+**`Documents/social-preview-and-clips-plan.md`**
+
+### ✅ Opus payı bitti (commit ATILMADI — çalışma ağacında)
+
+| Ne | Dosya |
+|---|---|
+| Kart üreteci: SVG zemin + gömülü yazı tipi → 1200×630 PNG, önbellekli | `scripts/build-og-images.mjs`, `scripts/assets/fonts/` |
+| Kart metinleri: 6 pilot yazıldı, 42 sayfa `PENDING_CARDS`'ta (yedek kart alıyor) | `src/data/socialCardsData.js` |
+| Adres yardımcıları (`ogImagePath/Url`, `OG_IMAGE_VERSION`) | `src/utils/seo.js` |
+| Etiketler üç yerde + `twitter:card` → `summary_large_image` | `index.html`, `generate-static-routes.mjs`, `SeoMeta.jsx` |
+| Yayın kapısı: 996 kabukta etiket + dosya dist'te + 1200×630 | `scripts/check-dist-seo.mjs` |
+| Tarayıcı/HTTP testi (bot gibi ham HTML okur) | `tests/social-preview.spec.ts` |
+| Klip kaydedici + doğrulama karesi + gönderi metni üretimi | `scripts/record-social-clip.mjs` |
+| Pilot klip: JMeter, TR + EN dikey, TR kare | `src/data/socialClipsData.js` → `social-out/` (depoya girmez) |
+
+Kapıların üçü de BOZUK girdiyle bilerek sınandı ve kırmızıya döndü: eksik
+görsel dosyası, kabukta yanlış adres, yanlış boyut; kartsız sayfa, ölü
+bekleyen kayıt, pikselce sığmayan başlık, tanım sorusu başlık; yanlış sekme,
+mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
+
+### 📊 Durum satırları (Sonnet bunları günceller)
+
+- **Paylaşım kartları:** 18 / 48 yazıldı (6 pilot + Dalga 1'in 12 sayfası).
+  `PENDING_CARDS`: 30 sayfa. Sıradaki: Dalga 2 (15 sayfa: API, DevOps, cloud) —
+  plan §5.1, S2 promptu.
+  - Dalga 1'de öğrenilen yerleşim kuralı: üreteç kanca kısalınca başlığa daha
+    büyük boyut verir ve ~20 karakteri aşan satır üçüncü satıra düşer. Başlığı
+    iki satıra sığdırmak için her satır ≤ ~19 karakter olmalı (örn. "Gauge:
+    senaryoyu / Markdown ile yaz"); kancanın son satırında tek kelime
+    kalmamalı. Metni düzenleyince `--sheet --only=<sayfa>` ile BAK.
+- **Sosyal klipler:** 1 klip (`jmeter-virtual-user`). Sıradaki: Dalga 1
+  (5 sayfa) — plan §5.2, S4 promptu. Kart Dalga 1 bittikten sonra başlar.
+
+### 🐞 Yol üstünde bulunan içerik hatası (düzeltildi)
+
+`jmeter-virtual-user-journey-film` "sunucu 500 dönse bile JMeter PASS sayar"
+diyordu. Yanlış: JMeter 4xx/5xx'i Assertion olmadan da FAIL sayar; PASS
+görünen şey 200 ile dönen hata sayfasıdır. Filmin iki altyazısı (TR+EN)
+düzeltildi (`jmeterData.js`).
+
+⚠️ **Açık kalan:** `jmeter-csv-scope-film`'in ikinci sahnesi CSV Data Set
+Config'in gerçek davranışıyla örtüşmüyor (`Sharing mode` varsayılanı zaten
+`All threads`tir ve o kipte her thread sıradaki satırı alır; "herkes aynı
+satırı okur" durumu `Current thread` kipinde olur). Dokunulmadı — filmin
+kurgusu yeniden yazılmalı. Düzelene kadar klip adayı DEĞİL.
+
+### 🙋 Kullanıcıya kalan adımlar
+
+1. `winget install Gyan.FFmpeg` — MP4 çıktısı için (X yalnızca MP4/MOV alır;
+   şu an çıktı yalnızca WebM). Kaydedicinin MP4 yolu bu makinede FFmpeg
+   olmadığı için **hiç çalıştırılmadı**; kurunca ilk kayıtta doğrula.
+2. Yayından sonra önizlemeyi doğrula: LinkedIn Post Inspector + X taslağı.
+3. Klipleri yükle; metin `social-out/<id>/post-<dil>.txt` içinde hazır.
+
+### ⚙️ Ortam notu
+
+Oturum başında `node_modules` ve Playwright tarayıcıları YOKTU; `npm ci` ve
+`npx playwright install chromium` ile kuruldu (tarayıcı önbelleği
+`D:\dev-cache\ms-playwright`). Yalnızca chromium kuruldu — çok tarayıcılı
+suite (firefox/webkit) için ayrıca kurulum gerekir.
+
+---
+
+## 🗂️ Önceki devir notu (2026-09-01 · Opus · dördüncü tur)
 
 ### 🧭 Giriş: dış değerlendirme geldi, yarısı doğruydu
 

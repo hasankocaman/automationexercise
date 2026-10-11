@@ -40,3 +40,11 @@ qa-shop/urunler/
 # unutuldugunda site eski koleksiyonu dagitirdi; zip ayrica ikili bir dosya ve
 # her uretimde gecmisi kirletirdi. Uretim: npm run qa-shop:indirmeler
 public/qa-shop/indirilebilir/
+
+# Paylasim onizleme gorselleri (og:image) — TUREVDIR, her build yeniden uretir
+# (scripts/build-og-images.mjs). Kart metni src/data/socialCardsData.js icinde.
+public/og/
+
+# Sosyal medya klipleri ve kontrol sayfalari — yerel cikti, depoya girmez
+# (scripts/record-social-clip.mjs).
+social-out/

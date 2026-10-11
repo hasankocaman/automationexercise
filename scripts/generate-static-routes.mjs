@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LOCALES, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath, seoFor } from '../src/utils/seo.js'
+import { LOCALES, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath, ogImageUrl, seoFor } from '../src/utils/seo.js'
 import { INTERVIEW_SHOWCASE } from '../src/data/generated/interviewShowcase.js'
 import { interviewWarmupData } from '../src/data/interviewWarmupData.js'
 // QA Shop kabukları veri dosyalarından TÜRETİLİR, elle kopyalanmaz. Elle
@@ -1101,6 +1101,7 @@ function replaceMeta(html, seo, locale) {
     const title = escapeHtml(seo.title)
     const description = escapeHtml(seo.description)
     const canonical = escapeHtml(canonicalHref)
+    const ogImage = escapeHtml(ogImageUrl(seo.path, locale))
     const structuredData = structuredDataFor(seo, url, locale)
     const hreflangTags = alternatesFor(seo.canonicalPath || seo.path)
         .map((alt) => `    <link rel="alternate" hreflang="${alt.hreflang}" href="${escapeHtml(alt.href)}" data-seo-hreflang="true" />`)
@@ -1122,6 +1123,10 @@ function replaceMeta(html, seo, locale) {
         .replace(/<meta property="og:url" content=".*?" \/>/, `<meta property="og:url" content="${canonical}" />`)
         .replace(/<meta name="twitter:title" content=".*?" \/>/, `<meta name="twitter:title" content="${title}" />`)
         .replace(/<meta name="twitter:description" content=".*?" \/>/, `<meta name="twitter:description" content="${description}" />`)
+        // Sosyal ağ botları JS çalıştırmaz: önizleme görselini YALNIZCA bu
+        // kabuktan okurlar. Sekme kabukları hub'ın görselini taşır.
+        .replace(/<meta property="og:image" content=".*?" \/>/, `<meta property="og:image" content="${ogImage}" />`)
+        .replace(/<meta name="twitter:image" content=".*?" \/>/, `<meta name="twitter:image" content="${ogImage}" />`)
         .replace('<div id="root"></div>', `<div id="root">\n${seo.isSection ? sectionFallbackContent(seo, locale) : fallbackContent(seo, seo.content, locale)}\n    </div>`)
         .replace('</head>', `${robotsTag}${hreflangTags}\n    <script type="application/ld+json">\n${structuredData}\n    </script>\n  </head>`)
 }
