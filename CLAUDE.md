@@ -298,6 +298,17 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
   | uç / uç nokta | `endpoint` |
   | yığın (Docker / teknoloji yığını) | `stack` |
   | kusur | `defect` |
+  | kol (Git / Jenkins) | `branch` |
+  | aşama (Jenkinsfile) | `stage` |
+  | işaretçi (conflict) | `marker` |
+  | istek / cevap (HTTP) | `request` / `response` |
+
+  Son dört satır (2026-10-11) sosyal klip metinlerinde yazıldı ve incelemede
+  yakalandı. "kol" sitenin Git ve Jenkins içeriğinde HİÇ geçmiyordu; yani
+  yazan, sitenin dilini değil kendi çevirisini kullanmıştı. Bir terimden emin
+  değilsen o sayfanın TR içeriğinde SAY (ölçülen: `branch` 456 / "dal" 19 /
+  "kol" 0 · `stage` 408 / "aşama" 14 · `marker` 32 / "işaretçi" 6) ve çoğunluğa
+  uy. Sayım iki dakika sürer; tahmin, kullanıcının anlamadığı bir kelime üretir.
 
   Kural terimin KENDİSİNE bağlıdır, kelimeye değil: `playwrightData.js`'teki
   "kiracı ofis" bir BİNA benzetmesidir (gerçek dünya anlamı), yazılım terimi

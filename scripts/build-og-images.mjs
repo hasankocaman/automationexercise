@@ -20,6 +20,8 @@
 //   node scripts/build-og-images.mjs --check    yalnızca doğrula, dosya yazma
 //   node scripts/build-og-images.mjs --force    önbelleği yok say
 //   node scripts/build-og-images.mjs --sheet    tüm kartları tek sayfada göster
+//   node scripts/build-og-images.mjs --explain  satır kırılımını yazdır (görsel üretmez)
+//   node scripts/build-og-images.mjs --explain --only=jmeter,sql
 //   node scripts/build-og-images.mjs --sheet --only=home,jmeter,sql
 //                                               yalnızca o sayfaların kartlarını göster
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,6 +73,7 @@ const args = new Set(process.argv.slice(2))
 const CHECK_ONLY = args.has('--check')
 const FORCE = args.has('--force')
 const SHEET = args.has('--sheet')
+const EXPLAIN = args.has('--explain')
 // Kontrol sayfasını daraltır; üretim ve doğrulama HER ZAMAN tüm sayfaları kapsar.
 // Sayfa adı eğik çizgisiz de yazılabilir (`jmeter`, ana sayfa için `home`): Git Bash
 // eğik çizgiyle başlayan argümanı dosya yoluna çevirip bozuyor.
@@ -374,6 +377,76 @@ async function readManifest() {
     try { return JSON.parse(await readFile(MANIFEST_PATH, 'utf8')) } catch { return {} }
 }
 
+// ─── Satır kırılımı raporu (--explain) ───────────────────────────────────────
+//
+// Kartın NASIL dizildiğini görsel üretmeden gösterir: başlık boyutu, satırlar ve
+// kanca ile adres çipi arasındaki pay. Kart yazarken asıl zorluk karakter
+// sınırı değil satır kırılımıdır: üreteç başlık boyutunu kancanın yüksekliğine
+// göre seçtiği için kancayı kısaltmak başlığı BÜYÜTÜR ve iki satırlık başlık
+// üçe düşer. Bunu görselde aramak kart başına üç-dört tur sürüyordu; rapor
+// kırılımı yazarken gösterir.
+//
+// Kırılım, Pango'nun yaptığını taklit eden açgözlü bir dizimle bulunur:
+// boşlukta ve "-" ile "/" sonrasında kırılabilir. Gerçek render'larla
+// karşılaştırılarak doğrulandı; yine de son söz görseldedir (--sheet).
+
+function breakUnits(text) {
+    const units = []
+    text.split(' ').forEach((word, wi) => {
+        const pieces = word.match(/[^-/]+[-/]?|[-/]/g) || [word]
+        pieces.forEach((piece, pi) => units.push({ text: piece, sep: pi === 0 && wi > 0 ? ' ' : '' }))
+    })
+    return units
+}
+
+async function wrapLines(text, style) {
+    const lines = []
+    let current = ''
+    for (const unit of breakUnits(text)) {
+        const candidate = current ? current + unit.sep + unit.text : unit.text
+        const { width } = await renderText(candidate, { ...style, width: undefined })
+        if (!current || width <= TEXT_WIDTH) current = candidate
+        else { lines.push(current); current = unit.text }
+    }
+    if (current) lines.push(current)
+    return lines
+}
+
+async function explain(routes) {
+    const shown = ONLY.length ? routes.filter((entry) => ONLY.includes(entry.path)) : routes
+    if (!shown.length) {
+        console.error(`✗ --only ile eşleşen sayfa yok: ${ONLY.join(', ')}`)
+        process.exit(1)
+    }
+    let warned = 0
+    for (const entry of shown) {
+        for (const locale of LOCALES) {
+            const card = cardFor(entry, locale)
+            const layout = await layoutCard(card)
+            const where = `${entry.path} [${locale}]${card.fallback ? ' (yedek kart)' : ''}`
+            if (!layout) { console.log(`✗ ${where}  SIĞMIYOR`); warned += 1; continue }
+
+            const headStyle = { size: layout.size, weight: 800, color: '#ffffff', lineHeight: HEADLINE_LEADING, tracking: -layout.size * 0.018 }
+            const head = await wrapLines(card.headline, headStyle)
+            const hook = await wrapLines(card.hook, { size: HOOK_SIZE, weight: 400, color: '#cbd5e1', lineHeight: 1.14 })
+            const room = TEXT_BOTTOM - (layout.hookTop + layout.hook.height)
+
+            const notes = []
+            if (head.length > 2) notes.push(`başlık ${head.length} satır`)
+            if (head.length > 2 && !head.at(-1).includes(' ')) notes.push('başlığın son satırı tek kelime')
+            if (hook.length > 1 && !hook.at(-1).includes(' ')) notes.push('kancanın son satırı tek kelime')
+            if (hook.length > 3) notes.push(`kanca ${hook.length} satır`)
+            if (room < 12) notes.push(`adres çipine yalnızca ${room} px kaldı`)
+            if (notes.length) warned += 1
+
+            console.log(`${notes.length ? '⚠' : '✓'} ${where}  ${layout.size} px, pay ${room} px${notes.length ? `  →  ${notes.join(', ')}` : ''}`)
+            console.log(`    B: ${head.join(' / ')}`)
+            console.log(`    K: ${hook.join(' / ')}`)
+        }
+    }
+    console.log(warned ? `\n${warned} kartta uyarı var. Uyarı build'i kırmaz; görsele bakıp karar ver (--sheet).` : '\nUyarı yok.')
+}
+
 // ─── Ana akış ────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -382,6 +455,11 @@ async function main() {
     if (errors.length) {
         console.error(`✗ Paylaşım kartı verisi geçersiz (${errors.length}):\n  ${errors.join('\n  ')}`)
         process.exit(1)
+    }
+
+    if (EXPLAIN) {
+        await explain(routes)
+        return
     }
 
     if (!CHECK_ONLY) await mkdir(OUT_DIR, { recursive: true })

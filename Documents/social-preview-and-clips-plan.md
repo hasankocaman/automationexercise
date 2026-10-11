@@ -63,6 +63,12 @@ taşınmaz; ayrı bir kompozisyon hattı kurmak, kliplerin trafik getirdiği
   hangi sorunu çözeceksin).
 - `hook` somut olmalı: bir sayı, bir senaryo ya da bir sonuç. Doğrulanamayan
   sayı yazılmaz (sitede gerçekten olan şey sayılır).
+- **Satır kırılımı:** başlık iki satır olmalı ve hiçbir satırda tek kelime
+  kalmamalı; kancanın son satırında da tek kelime kalmamalı. Üreteç başlık
+  boyutunu kancanın yüksekliğine göre seçer: kanca kısalınca başlık BÜYÜR ve
+  satır başına ~19 karakteri aşan başlık üçüncü satıra düşer. Kırılımı tahmin
+  etme: `npm run og:images -- --explain --only=<sayfa>` satırları yazdırır
+  (görsel üretmez, birkaç saniye); temiz çıkınca `--sheet` ile görsele bak.
 - Kartı henüz yazılmamış sayfa `PENDING_CARDS` listesinde durur ve SEO
   başlığından türetilen yedek kartı alır. Liste yalnızca KISALIR; kartı
   yazılmış bir sayfayı listede bırakmak da build'i kırar (ölü kayıt).
@@ -82,6 +88,18 @@ taşınmaz; ayrı bir kompozisyon hattı kurmak, kliplerin trafik getirdiği
 - Mülakat sekmesindeki filmler klip yapılmaz (quiz barajının arkasındadır).
 - CLAUDE.md §25: klip bir pratik alanının cevabını (kusurun yeri, beklenen
   status kodu) göstermez. `/qa-shop` klibi dükkânı tanıtır, avı çözmez.
+- **Filmin EKRANA basılan her metnini doğrula, yalnızca altyazıyı değil.**
+  Klipte filmin altyazısı gizlenir ama aktör etiketleri ekranda kalır ve
+  altyazıyla çelişebilir. İlk incelemede iki örnek çıktı: Cypress filminin
+  altyazısı "1/1 PASS" derken etiketi "48/48 PASS" yazıyordu; Postman filminin
+  kodu `TypeError` derken etiketi "ReferenceError" yazıyordu. Kayıttan sonra
+  karelerdeki ETİKETLERİ de oku.
+- **Terimi sitenin KULLANDIĞI hâliyle yaz — tahminle değil, ölçerek.** TR
+  metinde yazılım terimi İngilizce kalır (CLAUDE.md §8). İlk klip dalgalarında
+  sitede HİÇ geçmeyen Türkçeleştirmeler yazılmıştı; ölçüm (TR ağacında geçiş
+  sayısı): `branch` 456 / "dal" 19 / "kol" 0 · `stage` 408 / "aşama" 14 ·
+  `marker` 32 / "işaretçi" 6 · `label` 59 / "etiket" 27. Emin değilsen o
+  sayfanın veri dosyasında say.
 
 ---
 
@@ -162,6 +180,7 @@ yayılmaz.
 npm run og:images                 # kartları üret (değişmeyeni atlar)
 npm run og:images -- --check      # yalnızca doğrula, dosya yazma
 npm run og:images -- --force      # önbelleği yok say
+npm run og:images -- --explain --only=jmeter,sql      # satır kırılımını yazdır (görsel üretmez)
 npm run og:images -- --sheet      # tüm kartları tek sayfada göster → social-out/og-sheet.png
 npm run og:images -- --sheet --only=home,jmeter,sql   # yalnızca o sayfalar (BÜYÜK gösterir)
 
@@ -169,7 +188,12 @@ npm run social:clip -- --list                       # tanımlı klipler
 npm run social:clip -- --check                      # klip verisini doğrula (build zincirinde koşar)
 npm run social:clip -- --id jmeter-virtual-user     # TR + EN, dikey
 npm run social:clip -- --id jmeter-virtual-user --lang tr --format square
+npm run social:clip -- --id jmeter-virtual-user --lang tr --snap   # kayıt YOK: her sahneden bir kare (~20 sn)
 ```
+
+`--snap` metni ya da kadrajı değiştirdikten sonra İLK bakılacak yerdir: tam
+kayıt klip başına ~1 dakika sürer, önizleme aynı kadrajı kayıt yapmadan
+gösterir (`…-snap.png`). Kayıt, önizleme temiz çıktıktan sonra yapılır.
 
 Ön koşul: `npm ci` ve `npx playwright install chromium` (kaydedici o tarayıcıyı
 ve onun kodlayıcısını kullanır). Kaydedici YAYINLANAN siteyi kaydeder: önce
@@ -235,6 +259,10 @@ Listede bırakırsan build "ölü kayıt" diye kırılır.
 DOĞRULAMA (her 4-5 karttan sonra, hepsi bitince tekrar):
 1. node --check src/data/socialCardsData.js
 2. npm run og:images            → sığmayan kartı adıyla söyler; kısalt.
+   npm run og:images -- --explain --only=<yazdığın sayfalar>
+   → her kartın satır kırılımını yazdırır. Uyarı (üç satırlık başlık, son
+   satırda tek kelime, adres çipine dar pay) kalmayana kadar metni düzelt.
+   Kancayı kısaltmak başlığı BÜYÜTÜR; kırılımı tahmin etme, bu çıktıya bak.
 3. npm run og:images -- --sheet --only=<yazdığın sayfalar, virgülle>
    (sayfa adını EĞİK ÇİZGİSİZ yaz: cypress,python — ana sayfa için home)
    → social-out/og-sheet.png dosyasını AÇ ve BAK: taşan metin, boş kutu,
@@ -316,6 +344,12 @@ Yazım kuralları:
   → sitede ne var.
 - TR'de yazılım terimleri İngilizce; EN'de Türkçe karakter yok; emoji yok;
   em dash yok. Apostroflu TR dizeleri çift tırnakla yaz.
+- Terimi KENDİN çevirme, sitenin yazdığı hâliyle yaz: branch (kol/dal değil),
+  stage (aşama değil), marker (işaretçi değil), request/response (istek/cevap
+  değil), label, template. Emin değilsen o sayfanın veri dosyasında say.
+- Filmin altyazısıyla yetinme: AKTÖR ETİKETLERİNİ de oku (`actors[].label`).
+  Klipte altyazı gizlenir ama etiketler ekranda kalır; altyazıyla çelişen bir
+  etiket klibi yanlış gösterir. Çelişki görürsen o filmi seçme ve raporla.
 - /qa-shop ile ilgili hiçbir klipte kusurun yeri ya da beklenen status kodu
   geçmez.
 
@@ -324,7 +358,10 @@ KAYIT (her klip için):
 2. npm run social:clip -- --check
 3. npm run build      (dalga başına BİR kez yeter; veri dosyası klibi
    etkilemez, kaydedici siteyi kaydeder)
-4. npm run social:clip -- --id <id>
+4. npm run social:clip -- --id <id> --snap
+   → kayıt yapmadan her sahneden bir kare (~20 sn/dil). *-snap.png dosyalarına
+   BAK; metin ya da kadraj sorunu varsa burada düzelt. Temizse:
+   npm run social:clip -- --id <id>
 5. social-out/<id>/ altındaki İKİ *-sheet.png dosyasını AÇ ve BAK:
    - Her karede sahne dolu mu (aktörler görünüyor mu)?
    - beat metni taşıyor ya da kesiliyor mu?
@@ -376,6 +413,9 @@ Dalga değerleri:
   kalitesinde hareket grafiği değildir.
 - **FFmpeg yoksa çıktı yalnızca WebM'dir** (Playwright'ın kendi kodlayıcısı
   VP8'den başkasını bilmez). LinkedIn ve YouTube WebM kabul eder, X etmez.
+- **Sahne etiketleri küçüktür.** Kadraj, kenardaki etiket kırpılmasın diye
+  sahneyi çerçevenin içine payla oturtur; bunun bedeli etiketlerin 1080 px
+  genişlikte ~26 px basılmasıdır. Klibin anlatımını `beat` taşır, etiket değil.
 - **`jmeter-csv-scope-film` klip yapılmadan önce gözden geçirilmeli.** Kancası
   güçlü ("500 kullanıcı, tek satır") ama ikinci sahnenin anlatımı CSV Data Set
   Config'in gerçek davranışıyla örtüşmüyor: `Sharing mode` varsayılanı zaten

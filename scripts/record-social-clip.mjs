@@ -25,6 +25,9 @@
 //   node scripts/record-social-clip.mjs --id jmeter-virtual-user
 //   node scripts/record-social-clip.mjs --id jmeter-virtual-user --lang tr --format square
 //   node scripts/record-social-clip.mjs --all
+//   node scripts/record-social-clip.mjs --id jmeter-virtual-user --snap
+//       kayıt yapmadan kadrajı gösterir (her sahneden bir kare); metni ya da
+//       kadrajı değiştirince ~20 saniyede sonucu görmek için
 //
 // Kayıt YAYINLANAN siteyi kullanır: önce `npm run build`.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -53,15 +56,21 @@ const OUTRO_MS = 3000
 
 const LIMITS = { hook: 60, beat: 78, cta: 48, linkedin: 600, x: 200, tags: 3 }
 
-// Kadrajlar. `stage`: filmin sahnesi CSS pikselinde bu boyuta getirilir ve
-// `scale` ile büyütülür — aktör konumları yüzde olduğu için sahne yeniden
-// boyutlanınca düzen bozulmaz.
+// Kadrajlar. `stage` ekranda görünen ÇERÇEVEDİR (x, y, width, height). Filmin
+// sahnesi CSS pikselinde `cssWidth × cssHeight` boyutuna getirilir ve çerçevenin
+// içine `inset` kadar pay bırakacak şekilde büyütülür — aktör konumları yüzde
+// olduğu için sahne yeniden boyutlanınca düzen bozulmaz.
+//
+// NEDEN iç pay: filmde aktör etiketleri aktörün ORTASINA hizalıdır ve kenara
+// yakın bir aktörün etiketi sahnenin dışına taşar. Sahne çerçeveyle aynı
+// boyuttayken taşan kısım kırpılıyordu ("Güvenilir + h…"). Artık sahne taşmaya
+// izin verir, çerçeve de o taşmayı içine alacak kadar geniştir.
 const FORMATS = {
     vertical: {
         width: 1080, height: 1920,
         // Üstte ~110 px ve altta ~320 px BOŞ bırakılır: Shorts / Reels / TikTok
         // o bantlara kendi arayüzünü (başlık, beğeni, açıklama) bindirir.
-        stage: { x: 40, y: 420, cssWidth: 400, cssHeight: 276, scale: 2.5 },
+        stage: { x: 40, y: 420, width: 1000, height: 690, cssWidth: 400, cssHeight: 276, inset: 64 },
         brand: { x: 56, y: 120, size: 42 },
         title: { x: 56, y: 214, width: 968, size: 62, height: 150 },
         beat: { x: 56, y: 1172, width: 968, size: 56, height: 232 },
@@ -72,7 +81,7 @@ const FORMATS = {
     },
     square: {
         width: 1080, height: 1080,
-        stage: { x: 60, y: 132, cssWidth: 480, cssHeight: 300, scale: 2 },
+        stage: { x: 60, y: 132, width: 960, height: 600, cssWidth: 480, cssHeight: 300, inset: 50 },
         brand: { x: 60, y: 40, size: 34 },
         title: null,
         beat: { x: 60, y: 770, width: 960, size: 42, height: 170 },
@@ -81,6 +90,20 @@ const FORMATS = {
         card: { pad: 64, size: 70, sub: 36 },
         thumb: { width: 360, height: 360 },
     },
+}
+
+/** Çerçeve tanımından sahnenin gerçek konumunu, boyutunu ve ölçeğini türetir. */
+function stageBox(format) {
+    const s = format.stage
+    const scale = (s.width - 2 * s.inset) / s.cssWidth
+    const height = s.cssHeight * scale
+    return {
+        scale,
+        left: s.x + s.inset,
+        top: Math.round(s.y + (s.height - height) / 2),
+        width: s.cssWidth * scale,
+        height,
+    }
 }
 
 // ─── Argümanlar ──────────────────────────────────────────────────────────────
@@ -270,7 +293,7 @@ const MP4_ARGS = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt'
 // göremez, her şeyi `spec` ile alır.
 
 function mountClipInPage(spec) {
-    const { format, accent, filmTitle, brand, hook, cta, url, sceneCount, fadeMs } = spec
+    const { format, box, accent, filmTitle, brand, hook, cta, url, sceneCount, fadeMs } = spec
 
     // 1) Filmi bul: aynı sekmede birden fazla film olabilir, başlıkla seçilir.
     const blocks = [...document.querySelectorAll('[data-testid="video-scene-block"]')]
@@ -301,11 +324,21 @@ function mountClipInPage(spec) {
       body * { visibility: hidden !important; }
       [data-clip-stage], [data-clip-stage] * { visibility: visible !important; }
       [data-clip-stage] {
-          position: fixed !important; left: ${s.x}px !important; top: ${s.y}px !important;
+          position: fixed !important; left: ${box.left}px !important; top: ${box.top}px !important;
           width: ${s.cssWidth}px !important; height: ${s.cssHeight}px !important; margin: 0 !important;
-          transform: scale(${s.scale}) !important; transform-origin: top left !important;
-          z-index: 2147483000 !important; box-shadow: 0 0 0 1px ${accent}55, 0 10px 40px #000a !important;
+          transform: scale(${box.scale}) !important; transform-origin: top left !important;
+          z-index: 2147483000 !important;
+          /* Zemin ve kenarlık çerçeveye devredildi; sahne taşan etiketi kırpmaz. */
+          overflow: visible !important; background: transparent !important;
+          border-color: transparent !important; box-shadow: none !important;
       }
+      /* Kök yığın bağlamında negatif z-index: html zemininin ÜSTÜNDE, sayfa
+         içeriğinin ALTINDA boyanır — sahne hangi yığın bağlamında olursa olsun
+         çerçevenin önünde kalır. */
+      #clip-frame { position: fixed; z-index: -1; left: ${s.x}px; top: ${s.y}px;
+          width: ${s.width}px; height: ${s.height}px; border-radius: 30px;
+          background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #2e106566 100%);
+          box-shadow: 0 0 0 1.5px ${accent}55, 0 10px 40px #000a; }
       #clip-overlay { position: fixed; inset: 0; z-index: 2147483600; pointer-events: none;
           font-family: Inter, 'Segoe UI', system-ui, sans-serif; color: #fff; }
       #clip-overlay * { box-sizing: border-box; }
@@ -323,7 +356,8 @@ function mountClipInPage(spec) {
       .clip-pips i.on { background: ${accent}; }
       .clip-url { display: flex; align-items: center; gap: 0.5em; color: #e2e8f0;
           font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 500; }
-      .clip-url::before { content: ''; width: 0.42em; height: 0.42em; border-radius: 50%; background: ${accent}; }
+      /* flex: none — adres tek satıra sıkıştırıldığında nokta ezilip çizgiye dönüşüyordu. */
+      .clip-url::before { content: ''; flex: none; width: 0.42em; height: 0.42em; border-radius: 50%; background: ${accent}; }
       .clip-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
           gap: 0.5em; padding: ${format.card.pad}px; opacity: 0; transition: opacity ${fadeMs}ms ease;
           background:
@@ -355,18 +389,40 @@ function mountClipInPage(spec) {
     `
     document.documentElement.appendChild(overlay)
 
+    const frame = document.createElement('div')
+    frame.id = 'clip-frame'
+    document.documentElement.appendChild(frame)
+
     overlay.querySelectorAll('.clip-brand span').forEach((el) => { el.textContent = brand })
     if (format.title) overlay.querySelector('.clip-title').textContent = hook
     overlay.querySelectorAll('.clip-url').forEach((el) => { el.textContent = url })
     overlay.querySelector('[data-card="intro"] h1').textContent = hook
     overlay.querySelector('[data-card="outro"] p').textContent = cta
-    overlay.querySelector('[data-card="outro"] .clip-url').style.fontSize = `${Math.round(format.card.size * 0.7)}px`
-    overlay.querySelector('[data-card="outro"] .clip-url').style.color = '#fff'
+    const outroUrl = overlay.querySelector('[data-card="outro"] .clip-url')
+    outroUrl.style.fontSize = `${Math.round(format.card.size * 0.7)}px`
+    outroUrl.style.color = '#fff'
+    outroUrl.style.whiteSpace = 'nowrap'
 
     const beatBox = overlay.querySelector('.clip-beat')
     const beatText = beatBox.querySelector('span')
     const pips = [...overlay.querySelectorAll('.clip-pips i')]
     const overflows = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
+
+    // Sabit punto, metnin uzunluğuna göre taşıyordu: "learnqa.dev/en/playwright"
+    // kapanış kartında sağ kenarda kırpılıyor, 58 karakterlik bir kanca da üst
+    // başlığın üçüncü satırına düşüp kaydı durduruyordu. Metin, sığana kadar
+    // küçültülür; alt sınırın altına inmesi gerekiyorsa `fits` yine raporlar.
+    const shrinkToFit = (el, minSize, isOverflowing) => {
+        let size = parseFloat(getComputedStyle(el).fontSize)
+        while (isOverflowing(el) && size > minSize) {
+            size -= 2
+            el.style.fontSize = `${size}px`
+        }
+    }
+    shrinkToFit(outroUrl, 34, (el) => el.scrollWidth > el.clientWidth + 1)
+    if (format.title) shrinkToFit(overlay.querySelector('.clip-title'), 44, overflows)
+    const introCard = overlay.querySelector('[data-card="intro"]')
+    shrinkToFit(introCard.querySelector('h1'), 60, () => introCard.scrollHeight > introCard.clientHeight + 1)
 
     window.__clip = {
         setBeat(index, text) {
@@ -387,6 +443,7 @@ function mountClipInPage(spec) {
             const intro = overlay.querySelector('[data-card="intro"]')
             if (intro.scrollHeight > intro.clientHeight + 1 || intro.querySelector('h1').scrollWidth > intro.clientWidth) problems.push('açılış kartı (hook) kadraja sığmıyor')
             if (format.title && overflows(overlay.querySelector('.clip-title'))) problems.push('üst başlık (hook) alanına sığmıyor')
+            if (outroUrl.scrollWidth > outroUrl.clientWidth + 1) problems.push('kapanış kartındaki adres kadraja sığmıyor')
             beats.forEach((text, i) => {
                 beatText.textContent = text
                 if (overflows(beatBox)) problems.push(`beats[${i}] alanına sığmıyor: "${text}"`)
@@ -435,9 +492,14 @@ function postText(clip, locale) {
     ].join('\n')
 }
 
-async function recordClip({ browser, baseUrl, clip, info, locale, formatName, encoders }) {
+/**
+ * Klibin sayfasını açar, kadrajı kurar ve kaydetmeden ÖNCE doğrular: sahne
+ * beklenen yerde mi, metinler sığıyor mu. Kayıt da önizleme de buradan başlar;
+ * ikisinin farklı bir kadraj görmesi mümkün olmasın diye ortak.
+ */
+async function openClip({ browser, baseUrl, clip, info, locale, formatName }) {
     const format = FORMATS[formatName]
-    const { film, hubPath, beatMs } = info
+    const { film, hubPath } = info
     const accent = socialCardsData.cards[hubPath]?.accent || DEFAULT_ACCENT
     const outDir = join(OUT_ROOT, clip.id)
     const base = join(outDir, `${clip.id}-${locale}-${formatName}`)
@@ -460,8 +522,9 @@ async function recordClip({ browser, baseUrl, clip, info, locale, formatName, en
         await page.evaluate(() => document.fonts.ready)
 
         const beats = clip.beats.map((beat) => beat[locale])
+        const box = stageBox(format)
         const mounted = await page.evaluate(mountClipInPage, {
-            format, accent, fadeMs: FADE_MS,
+            format, box, accent, fadeMs: FADE_MS,
             filmTitle: pick(film.title, locale).trim(),
             brand: 'LearnQA.dev',
             hook: clip.hook[locale],
@@ -474,15 +537,61 @@ async function recordClip({ browser, baseUrl, clip, info, locale, formatName, en
         // Kadraj gerçekten kuruldu mu? Bir ata `position: fixed`i bozarsa sahne
         // beklenen yerde durmaz; kaydetmeden önce ÖLÇ.
         const rect = await page.evaluate(() => window.__clip.stageRect())
-        const expected = { x: format.stage.x, y: format.stage.y, width: format.stage.cssWidth * format.stage.scale, height: format.stage.cssHeight * format.stage.scale }
+        const expected = { x: box.left, y: box.top, width: box.width, height: box.height }
         for (const key of Object.keys(expected)) {
             if (Math.abs(rect[key] - expected[key]) > 2) {
-                throw new Error(`Sahne kadraja oturmadı (${key}: beklenen ${expected[key]}, ölçülen ${rect[key]}). Sayfa yapısı kadrajı bozuyor.`)
+                throw new Error(`Sahne kadraja oturmadı (${key}: beklenen ${Math.round(expected[key])}, ölçülen ${rect[key]}). Sayfa yapısı kadrajı bozuyor.`)
             }
         }
         const problems = await page.evaluate((list) => window.__clip.fits(list), beats)
         if (problems.length) throw new Error(`Metin kadraja sığmıyor:\n    ${problems.join('\n    ')}`)
         await sleep(400)
+        return { context, page, beats, format, base, outDir }
+    } catch (err) {
+        await context.close()
+        throw err
+    }
+}
+
+/**
+ * Kayıt yapmadan kadrajı gösterir: açılış kartı, her sahne ve kapanış kartı
+ * tek görselde. Bir klibi kaydetmek ~1 dakika sürer; metni ya da kadrajı
+ * değiştirince sonucu ~20 saniyede görmek için.
+ */
+async function snapClip(args) {
+    const { default: sharp } = await import('sharp')
+    const { context, page, beats, format, base } = await openClip(args)
+    try {
+        const shots = [await page.screenshot()]
+        await page.evaluate(() => { window.__clip.setBeat(0, ''); window.__clip.card('intro', false) })
+        for (const [i, text] of beats.entries()) {
+            await page.evaluate(([index, value]) => { if (index > 0) window.__clip.seek(index); window.__clip.setBeat(index, value) }, [i, text])
+            await sleep(1300)   // aktör geçişi 0,8 sn sürer; bitmeden çekilen kare ara durumu gösterir
+            shots.push(await page.screenshot())
+        }
+        await page.evaluate(() => window.__clip.card('outro', true))
+        await sleep(FADE_MS + 250)
+        shots.push(await page.screenshot())
+
+        const { width: tw, height: th } = format.thumb
+        const cols = Math.min(5, shots.length)
+        const rows = Math.ceil(shots.length / cols)
+        const pad = 10
+        const thumbs = await Promise.all(shots.map((shot) => sharp(shot).resize(tw, th).png().toBuffer()))
+        const out = `${base}-snap.png`
+        await sharp({ create: { width: pad + cols * (tw + pad), height: pad + rows * (th + pad), channels: 3, background: '#334155' } })
+            .composite(thumbs.map((input, i) => ({ input, left: pad + (i % cols) * (tw + pad), top: pad + Math.floor(i / cols) * (th + pad) })))
+            .png().toFile(out)
+        return out
+    } finally {
+        await context.close()
+    }
+}
+
+async function recordClip({ browser, baseUrl, clip, info, locale, formatName, encoders }) {
+    const { beatMs } = info
+    const { context, page, beats, format, base, outDir } = await openClip({ browser, baseUrl, clip, info, locale, formatName })
+    try {
 
         // ── Kare yakalama ──
         const writers = encoders.map((enc) => ({ ...enc, proc: startEncoder(enc.bin, enc.args, `${base}.${enc.ext}`) }))
@@ -633,6 +742,12 @@ async function main() {
             for (const locale of locales) {
                 const label = `${clip.id} [${locale}, ${formatName}]`
                 try {
+                    if (hasFlag('snap')) {
+                        const out = await snapClip({ browser, baseUrl, clip, info: resolved.get(clip.id), locale, formatName })
+                        console.log(`✓ ${label}: önizleme (kayıt YOK)`)
+                        console.log(`  ${out}  ← AÇ ve BAK`)
+                        continue
+                    }
                     const result = await recordClip({ browser, baseUrl, clip, info: resolved.get(clip.id), locale, formatName, encoders })
                     await writeContactSheet({ file: `${result.base}.webm`, marks: result.marks, format: result.format, ffmpegBin: webmBin, out: `${result.base}-sheet.png` })
                     console.log(`✓ ${label}: ${result.seconds.toFixed(1)} sn, ${result.unique} özgün kare → ${encoders.map((e) => `.${e.ext}`).join(' + ')}`)

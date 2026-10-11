@@ -26,113 +26,90 @@ dışı. Asıl eksik başka çıktı: **sitede hiç `og:image` yoktu.**
 Plan, gerekçe, dalga envanteri ve Sonnet promptları:
 **`Documents/social-preview-and-clips-plan.md`**
 
-### ✅ Opus payı bitti (commit ATILMADI — çalışma ağacında)
+### ✅ Altyapı (Opus)
 
 | Ne | Dosya |
 |---|---|
 | Kart üreteci: SVG zemin + gömülü yazı tipi → 1200×630 PNG, önbellekli | `scripts/build-og-images.mjs`, `scripts/assets/fonts/` |
-| Kart metinleri: 6 pilot yazıldı, 42 sayfa `PENDING_CARDS`'ta (yedek kart alıyor) | `src/data/socialCardsData.js` |
+| Kart metinleri: 48 sayfa, iki dilli | `src/data/socialCardsData.js` |
 | Adres yardımcıları (`ogImagePath/Url`, `OG_IMAGE_VERSION`) | `src/utils/seo.js` |
 | Etiketler üç yerde + `twitter:card` → `summary_large_image` | `index.html`, `generate-static-routes.mjs`, `SeoMeta.jsx` |
 | Yayın kapısı: 996 kabukta etiket + dosya dist'te + 1200×630 | `scripts/check-dist-seo.mjs` |
 | Tarayıcı/HTTP testi (bot gibi ham HTML okur) | `tests/social-preview.spec.ts` |
 | Klip kaydedici + doğrulama karesi + gönderi metni üretimi | `scripts/record-social-clip.mjs` |
-| Pilot klip: JMeter, TR + EN dikey, TR kare | `src/data/socialClipsData.js` → `social-out/` (depoya girmez) |
+| Klip tanımları: 11 klip | `src/data/socialClipsData.js` → `social-out/` (depoya girmez) |
 
 Kapıların üçü de BOZUK girdiyle bilerek sınandı ve kırmızıya döndü: eksik
 görsel dosyası, kabukta yanlış adres, yanlış boyut; kartsız sayfa, ölü
 bekleyen kayıt, pikselce sığmayan başlık, tanım sorusu başlık; yanlış sekme,
 mülakat sekmesindeki film, sahne sayısı uyuşmazlığı, gönderide URL.
 
-### 📊 Durum satırları (Sonnet bunları günceller)
+### 📊 Durum
 
-- **Paylaşım kartları:** 48 / 48 yazıldı — TAMAMLANDI. `PENDING_CARDS` BOŞ.
-  Yeni bir route eklenirse kartı da yazılır (ya da sayfa `PENDING_CARDS`'a
-  eklenir; ikisi de yoksa build kırılır).
-  - Yerleşim kuralı (Dalga 1'de öğrenildi): üreteç kanca kısalınca başlığa daha
-    büyük boyut verir ve ~20 karakteri aşan satır üçüncü satıra düşer. Başlığı
-    iki satıra sığdırmak için her satır ≤ ~19 karakter olmalı (örn. "Gauge:
-    senaryoyu / Markdown ile yaz"); kancanın son satırında tek kelime
-    kalmamalı; başlığın ikinci satırı da tek kelime olmamalı.
-  - Dalga 2-3'te yazmadan ÖNCE satır kırılımı bir ölçüm betiğiyle görüldü
-    (üreteçin `layoutCard` mantığını birebir taklit eder; scratch, depoda
-    YOK; gerçek render'larla kalibre edildi). 30 sayfa 1-2 turda temiz geçti
-    — Dalga 1'de 3-4 tur sürüyordu. Kalıcı hâle getirilmek istenirse
-    `build-og-images.mjs`'in `layoutCard`'ı export edilip `--explain` bayrağı
-    eklenebilir (üreteç Opus alanı).
-  - Sayılar veriden ölçüldü (mülakat sorusu: Postman/Azure/Jira/LLM Agents 51
-    → "50+", diğerleri 50; backlog 8 gereksinim / 6 epic / 16 user story).
-    /security'de film ve playground yok; kart yalnızca sayfada olan Lego
-    animasyonu ve simülasyondan söz ediyor.
-  - ⚠ **Site içi tutarsızlık (düzeltilmedi, kapsam dışı):** `seo.js` içinde
-    /qa-shop-spec "41 endpoint", /qa-shop-api "46 endpoint" diyor. Kartlara
-    endpoint sayısı YAZILMADI. Hangisinin doğru olduğu ölçülüp `seo.js`'te
-    ve `qaShopSpecData.js`'te ("4… endpoint") birleştirilmeli.
-- **Sosyal klipler:** 11 klip tanımlı ve kaydedildi (TR + EN dikey; çıktı
-  `social-out/<id>/`, depoya girmez). Planın klip dalgaları (S4 + S5)
-  TAMAMLANDI:
+- **Paylaşım kartları:** 48 / 48 yazıldı. `PENDING_CARDS` BOŞ. Yeni bir route
+  eklenirse kartı da yazılır (ya da sayfa `PENDING_CARDS`'a eklenir; ikisi de
+  yoksa build kırılır).
+- **Sosyal klipler:** 11 klip tanımlı, TR + EN dikey kaydedildi (çıktı
+  `social-out/<id>/`, depoya girmez). Yeni klip işi YOK: plandaki karar gereği
+  ilk iki dalga YAYINLANIP 2 hafta ölçülmeden yenisi üretilmez.
   - Pilot: `jmeter-virtual-user`
   - Dalga 1: `selenium-sleep-bill`, `playwright-five-checks`,
     `sql-null-trap`, `docker-works-on-my-machine`, `git-merge-two-faces`
   - Dalga 2: `cypress-only-ghost`, `postman-script-timing`,
     `python-truthy-zero`, `kubernetes-self-healing`, `jenkins-parallel-stages`
-  Sıradaki klip işi YOK: planın §6 kararı gereği ilk iki dalga YAYINLANIP
-  2 hafta ölçülmeden yeni klip üretilmez. Kullanıcı adımları aşağıda.
-  - Film SEÇİMİ doğruluk süzgecinden geçti: iki dalgada 15 aday film
-    okundu, biri elendi (aşağıda). Klip siteden çok daha geniş kitleye gider,
-    filmdeki teknik yanlış "aslında öyle değil" yorumlarıyla karşılanır.
-  - Kaydedici kancayı hem açılış kartına hem üst başlık alanına basar. Üst
-    başlık alanı 2 satırdır (~50 karakter); 60 karakter sınırı tek başına
-    YETMEZ — Selenium EN kancası (58) bu yüzden kayıtta durdu, kısaltıldı.
-    Kancayı yazarken ~50 karakterde tut.
-  - ⚠ **Kaydedici/geometri kusurları (Opus alanı, düzeltilmedi):**
-    1. Sahne 400 CSS px genişliğinde; filmin son sahnesinde sağ kenardaki
-       etiketler kırpılıyor ("Güvenilir + h…", "Her yerde ye…") ve Git
-       filminin son sahnesinde üç etiket üst üste biniyor. Öneri: `FORMATS.
-       vertical.stage` için `cssWidth: 520`, `scale` ≈ 1.92 (aktör konumu %
-       olduğundan düzen bozulmaz).
-    2. Kapanış kartında adres `card.size * 0.7` punto basılıyor: Playwright
-       EN'de "learnqa.dev/en/playwright" sağ kenarda kırpılıyor, Git'te
-       "learnqa.dev/git-" / "github" diye iki satıra bölünüyor. Öneri:
-       punto adres uzunluğuna göre küçültülsün (ya da `white-space: nowrap`
-       + `font-size` ölçeklemesi).
-    3. `validateClips` 60 karakterlik hook sınırını doğruluyor ama üst
-       başlık alanına SIĞIP sığmadığını yalnızca kayıt anında görüyor.
-    4. Dalga 2'de aynı kusur teyit edildi: kapanış kartında
-       "learnqa.dev/en/kubernetes" sağ kenarda kırpılıyor; film sahnesindeki
-       sol kenar etiketi de kırpılıyor ("liştirici (yerelde debug ediyor)").
-       Yani kusur Dalga 1'e özgü değil, geometrinin kendisinden kaynaklanıyor.
-  - ⚠ **Film içeriği tutarsızlığı (düzeltilmedi, klip kapsamı dışı):**
-    `postmanData.js` `pm-test-script-timing-film`'in hayalet aktörü
-    "response HENÜZ yok — ReferenceError" yazıyor (satır ~520), oysa aynı
-    filmin kod satırı doğru olarak `TypeError: Cannot read properties of
-    undefined` diyor. Pre-request'te `pm.response` undefined olduğu için
-    `pm.response.json()` TypeError atar; ReferenceError yalnızca tanımsız
-    bir DEĞİŞKEN adı için olur. Klip bu etiketi söylemiyor ("çöker").
-  - MP4 hâlâ üretilmedi (FFmpeg kurulu değil, aşağıdaki kullanıcı adımı).
+- **Dal:** işin tamamı `feat/social-preview-cards` dalında, `main`'e
+  birleştirilmedi ve push edilmedi.
 
-### 🐞 Yol üstünde bulunan içerik hatası (düzeltildi)
+### 🔎 İnceleme (2026-10-11 · Opus) — Sonnet'in işi baştan doğrulandı
 
-`jmeter-virtual-user-journey-film` "sunucu 500 dönse bile JMeter PASS sayar"
-diyordu. Yanlış: JMeter 4xx/5xx'i Assertion olmadan da FAIL sayar; PASS
-görünen şey 200 ile dönen hata sayfasıdır. Filmin iki altyazısı (TR+EN)
-düzeltildi (`jmeterData.js`).
+Sonnet kartları (3 dalga, 42 sayfa) ve klipleri (2 dalga, 10 klip) yazdı.
+Özetine güvenilmeden yeniden ölçüldü. Genel sonuç: iş SAĞLAM — iddialar
+sayfa verisiyle örtüşüyor, kapsam dışına çıkılmamış (4 commit yalnızca iki veri
+dosyasına ve bu dosyaya dokunuyor), doğrulama gerçekten yapılmış. Ama şunlar
+çıktı ve düzeltildi:
 
-⚠️ **Açık kalan:** `jmeter-csv-scope-film`'in ikinci sahnesi CSV Data Set
-Config'in gerçek davranışıyla örtüşmüyor (`Sharing mode` varsayılanı zaten
-`All threads`tir ve o kipte her thread sıradaki satırı alır; "herkes aynı
-satırı okur" durumu `Current thread` kipinde olur). Dokunulmadı — filmin
-kurgusu yeniden yazılmalı. Düzelene kadar klip adayı DEĞİL.
+| # | Bulgu | Kimin | Düzeltme |
+|---|---|---|---|
+| 1 | Klip metinlerinde sitede HİÇ geçmeyen Türkçeleştirmeler: "kol" (branch), "aşama" (stage), "işaretçi" (marker), "istek/cevap", "etiket", "şablon" | Sonnet | 28 dize düzeltildi; kural plan belgesine ve CLAUDE.md terim tablosuna işlendi |
+| 2 | Cypress filminin aktör etiketi "48/48 PASS" diyordu, kendi altyazısı "1/1 PASS" — klipte ekranda çelişki | Film (Sonnet görmedi) | Etiket düzeltildi (`cypressData.js`) |
+| 3 | Postman filminin etiketi "ReferenceError", kodu `TypeError` | Film (Sonnet buldu, bıraktı) | Etiket düzeltildi (`postmanData.js`) |
+| 4 | `git-force-push-rescue-film` kurtarmayı yanlış anlatıyordu (HEAD reflog'u ekibin commit'lerini tutmaz) | Film (Sonnet buldu, bıraktı) | İki sahne yeniden yazıldı: `git reflog show origin/main` + `push --force-with-lease origin <hash>:main` |
+| 5 | "41 endpoint" / "46 endpoint" tutarsızlığı | Site (Sonnet buldu, bıraktı) | Ölçüldü: sözleşmede 46 işlem var. `seo.js` ve `qaShopSpecData.js`'te 4 yer düzeltildi |
+| 6 | JMeter kartının kancası ("500 kullanıcı, tek satır CSV") yanlış olduğu bilinen CSV filmine yaslanıyordu | **Opus (pilot)** | Kanca doğru filme bağlandı |
+| 7 | Pilot kartların üçünde kancanın son satırında tek kelime kalıyordu — Sonnet'in kendi kartlarına uyguladığı standardın altında | **Opus (pilot)** | `/`, `/jmeter`, `/sql` yeniden yazıldı |
+| 8 | Kapanış kartında uzun adres kırpılıyordu; 58 karakterlik kanca üst başlığa sığmıyordu; sahne kenarındaki aktör etiketi kırpılıyordu | **Opus (kaydedici)** | Metin sığana kadar küçülüyor; sahne çerçevenin içine payla oturuyor ve taşmaya izin veriyor |
+| 9 | Jenkins klibi "Jenkins iki kola ayrı Executor verir" diyordu; bu yalnızca her stage'in kendi agent'ı varsa doğru | Film + Sonnet | Klip metni koşullu hâle getirildi. Film etiketi ("Executor 1/2") olduğu gibi duruyor |
+| 10 | `/postman` kartında "isteği", `/qa-shop-api` kartında belirsiz başlık ("Sözleşmeyi test etmeden oku") | Sonnet | Düzeltildi |
 
-🐞 **İkinci içerik hatası (Dalga 1 klip seçiminde bulundu, DÜZELTİLMEDİ):**
-`git-force-push-rescue-film` (/git-github → "Real Work Risks") kurtarma
-adımını yanlış anlatıyor: "`git reflog` ezilen commit'lerin eski hash'ini
-tutar, `git reset --hard <eski-hash>` ile geri dön". Ekibin ezilen
-commit'leri YEREL makinede hiç yoktu (push reddedildiği için fetch
-edilmemişti); reflog yalnızca senin HEAD'inin geçmişini tutar. Gerçek
-kurtarma: o commit'leri hâlâ tutan bir ekip arkadaşının kopyası, GitHub'ın
-olay/PR geçmişi ya da `git reflog origin/main` (yalnızca fetch edildiyse).
-Film yeniden yazılmalı; o zamana kadar klip adayı DEĞİL.
+**Yeni araç:** `npm run social:clip -- --id <id> --lang tr --snap` kayıt
+yapmadan her sahneden bir kare çıkarır (~20 sn). Metin/kadraj değişince
+önce buna bakılır; tam kayıt sonra yapılır.
+
+**Sonnet'in doğru yaptığı ve korunması gereken yöntem:** kart satır kırılımını
+yazmadan önce üreteçin `layoutCard` mantığını taklit eden bir betikle ölçtü
+ve gerçek render'larla kalibre etti; Java alıştırmasının regex kontrolü
+olduğunu koddan görüp "tarayıcıda çalışan" iddiasını karttan çıkardı; film
+seçerken 15 adayı okuyup hatalı olanı eledi. O betik scratch'ti; incelemede
+üretece kalıcı olarak taşındı: `npm run og:images -- --explain --only=<sayfa>`
+satır kırılımını, başlık boyutunu ve adres çipine kalan payı yazdırır.
+
+### ⚠️ Açık kalanlar
+
+- **`jmeter-csv-scope-film`** hâlâ yanlış: ikinci sahnesi CSV Data Set
+  Config'in gerçek davranışıyla örtüşmüyor (`Sharing mode` varsayılanı zaten
+  `All threads`tir ve o kipte her thread sıradaki satırı alır; "herkes aynı
+  satırı okur" durumu `Current thread` kipinde olur). Kurgu yeniden
+  yazılmalı. Klip adayı DEĞİL.
+- **`jenkins-parallel-stages-film`** aktör etiketleri koşulsuz "Executor 1 /
+  Executor 2" diyor; `parallel` dalları aynı agent'ta tek executor üstünde de
+  koşabilir. Film altyazısı koşullu hâle getirilmeli.
+- **Postman TR içeriği `request` ve "istek"i karışık kullanıyor** (96'ya 159;
+  `response` 151, "yanıt" 68, "cevap" 12). Kullanıcı kuralı `request`. Toplu
+  dönüşüm riskli (CLAUDE.md §23.3) — ayrı bir iş.
+- **MP4 hâlâ üretilmedi** (FFmpeg kurulu değil). Kaydedicinin MP4 yolu bu
+  makinede hiç çalıştırılmadı.
+- **Kartlar CI'da (Linux) hiç üretilmedi.** Yazı tipi depoda olduğu için aynı
+  çıkması gerekir; ilk yayında bir karta bakılmalı.
 
 ### 🙋 Kullanıcıya kalan adımlar
 
