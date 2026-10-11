@@ -215,8 +215,8 @@ const jmeterVirtualUserJourneyFilm = {
     },
     {
       caption: {
-        tr: 'Adım 4 — Assertion, dönen yanıtı kontrol eder: durum kodu 200 mü? Body beklenen metni içeriyor mu? Assertion olmadan JMeter her yanıtı otomatik olarak "başarılı" sayar — bir hata sayfası bile PASS görünebilir.',
-        en: 'Step 4 — The Assertion checks the returned response: is the status code 200? Does the body contain the expected text? Without an assertion, JMeter marks every response as "success" automatically — even an error page could show as PASS.',
+        tr: 'Adım 4 — Assertion, dönen yanıtı kontrol eder: durum kodu 200 mü? Body beklenen metni içeriyor mu? Assertion olmadan JMeter yalnızca durum koduna bakar: 4xx ve 5xx yanıtlarını kendiliğinden FAIL sayar, ama 200 ile dönen bir hata sayfası PASS görünür.',
+        en: 'Step 4 — The Assertion checks the returned response: is the status code 200? Does the body contain the expected text? Without an assertion, JMeter only looks at the status code: it fails 4xx and 5xx responses on its own, but an error page returned with 200 shows as PASS.',
       },
       code: { tr: `Response Code == 200 ?`, en: `Response Code == 200 ?` },
       positions: {
@@ -239,8 +239,8 @@ const jmeterVirtualUserJourneyFilm = {
     },
     {
       caption: {
-        tr: 'Final (kontrast) — Assertion\'sız bir test hayal et: sunucu 500 Internal Server Error dönse bile JMeter bunu PASS sayar, çünkü hiç kimse yanıtı kontrol etmedi. Assertion eklemek, sessiz bir production hatasını erken yakalamakla aynı şeydir.',
-        en: 'Final (the contrast) — imagine a test with no Assertion: even if the server returns 500 Internal Server Error, JMeter marks it PASS, because nobody checked the response. Adding an Assertion is the difference between catching a production failure early and shipping it silently.',
+        tr: 'Final (kontrast) — Assertion\'sız bir test hayal et: sunucu 200 OK ile birlikte "Bir hata oluştu" sayfası dönse JMeter bunu PASS sayar, çünkü body\'yi hiç kimse kontrol etmedi. Assertion eklemek, sessiz bir production hatasını erken yakalamakla aynı şeydir.',
+        en: 'Final (the contrast) — imagine a test with no Assertion: if the server returns 200 OK with a "Something went wrong" page, JMeter marks it PASS, because nobody checked the body. Adding an Assertion is the difference between catching a production failure early and shipping it silently.',
       },
       positions: {
         server: { x: 24, y: 30, scale: 0.9 },
