@@ -1025,10 +1025,11 @@ test('ana sayfa — test altyapısı afişi üst şeritte ve DÜKKÂNA gidiyor',
     await expect(banner, 'test altyapısı afişi yok').toBeVisible();
     await expect(banner).toHaveAttribute('href', '/qa-shop');
 
-    // Sayfanın ÜST şeridinde mi: kategori kartlarından yukarıda olmalı
+    // Sayfanın ÜST bölümünde mi: QA Mentor ve Dersler grid'inin hemen altında,
+    // ancak ana oyun alanından (<main>) yukarıda olmalı.
     const bannerBox = await banner.boundingBox();
-    const navBox = await page.locator('[data-testid="main-navigation"]').boundingBox();
-    expect(bannerBox!.y, 'afiş kategori kartlarının altında kalmış').toBeLessThan(navBox!.y);
+    const mainBox = await page.locator('main').boundingBox();
+    expect(bannerBox!.y, 'afiş ana oyun alanının altında kalmış').toBeLessThan(mainBox!.y);
 
     // İddiayı somutlaştıran rakamlar afişte
     const text = await banner.innerText();

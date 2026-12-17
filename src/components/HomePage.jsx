@@ -638,6 +638,168 @@ function HomePage() {
                 </Link>
             </div>
 
+            {/* ── Dersler / Category Cards Grid — QA Mentor Banner'ının hemen altında ── */}
+            <nav
+                className="container mx-auto px-3 pt-4 md:px-6 md:pt-5"
+                data-testid="main-navigation"
+                aria-label={language === 'tr' ? 'Ders kategorileri' : 'Lesson categories'}
+            >
+                <div className="home-lessons-showcase p-3 md:p-4 transition-colors duration-300">
+                    {/* Dikkat çekici bölüm başlığı */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wide uppercase ${
+                                darkMode ? 'bg-indigo-600/40 text-indigo-200 border border-indigo-400/40' : 'bg-indigo-100 text-indigo-700 border border-indigo-200'
+                            }`}>
+                                <span className="h-2 w-2 rounded-full bg-fuchsia-400 animate-ping" />
+                                {language === 'tr' ? 'DERSLER' : 'LESSONS'}
+                            </span>
+                            <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                {language === 'tr' ? '📚 Hemen Öğrenmeye Başla' : '📚 Start Learning Right Away'}
+                            </h2>
+                        </div>
+                        <p className={`text-[11px] md:text-xs font-semibold ${darkMode ? 'text-indigo-200/80' : 'text-indigo-700'}`}>
+                            {language === 'tr'
+                                ? '✨ Parlayan butonlar en çok tercih edilen başlangıç dersleridir'
+                                : '✨ Highlighted buttons are the top recommended starter lessons'}
+                        </p>
+                    </div>
+
+                    {/* Category grid — 2 cols on sm, 3 on md, 4 on lg */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
+
+                        {/* 1. Programlama Dilleri */}
+                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800/90 border-indigo-700/50 shadow-lg' : 'bg-white border-indigo-200 shadow-sm'}`}>
+                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-indigo-900/50 border-indigo-700/40' : 'bg-indigo-50 border-indigo-100'}`}>
+                                <span className="text-sm">🐍</span>
+                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-indigo-200' : 'text-indigo-700'}`}>{t('home.category.languages')}</span>
+                            </div>
+                            <div className="p-2.5 flex flex-wrap gap-1.5">
+                                <span className="relative inline-block">
+                                    <Link to="/java" data-testid="nav-java" className={`inline-flex items-center ${nb('orange')} home-featured-lesson-btn home-featured-amber`}>☕ Java</Link>
+                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">③</span>
+                                </span>
+                                <Link to="/python" data-testid="nav-python" className={nb('yellow')}>🐍 Python</Link>
+                                <Link to="/typescript" data-testid="nav-typescript" className={`inline-flex items-center ${nb('indigo')} home-featured-lesson-btn home-featured-indigo`}>💻 TS</Link>
+                                <Link to="/javascript" data-testid="nav-javascript" className={nb('yellow')}>🟨 JS</Link>
+                                <Link to="/sql" data-testid="nav-sql" className={nb('blue')}>🗄️ SQL</Link>
+                                <span className="relative inline-block">
+                                    <Link
+                                        to="/algorithms"
+                                        data-testid="nav-algorithms"
+                                        className={`inline-flex items-center ${nb('violet')} home-featured-lesson-btn home-featured-rose hover:scale-125 hover:backdrop-blur-xl hover:bg-white/20 hover:border-white/40 hover:shadow-[0_12px_32px_rgba(34,211,238,0.35)]`}
+                                        style={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
+                                    >
+                                        {t('home.learnAlgorithms')}
+                                    </Link>
+                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">①</span>
+                                </span>
+                                <a href="https://hasankocaman.github.io/boltJSTScompare/" className={nb('blue')}>JS↔TS</a>
+                                <button onClick={() => { setActiveSection('lang-compare'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>🔀 {language === 'tr' ? '3 Dil' : '3 Languages'}</button>
+                            </div>
+                        </div>
+
+                        {/* 2. Test Otomasyon */}
+                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800/90 border-emerald-700/50 shadow-lg' : 'bg-white border-emerald-200 shadow-sm'}`}>
+                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-emerald-900/40 border-emerald-700/40' : 'bg-emerald-50 border-emerald-100'}`}>
+                                <span className="text-sm">🧪</span>
+                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-emerald-200' : 'text-emerald-700'}`}>{t('home.category.testTools')}</span>
+                            </div>
+                            <div className="p-2.5 flex flex-wrap gap-1.5">
+                                <span className="relative inline-block">
+                                    <Link to="/what-is-testing" data-testid="nav-what-is-testing" className={`inline-flex items-center ${nb('violet')} home-featured-lesson-btn home-featured-violet`}>{t('home.learnTesting')}</Link>
+                                    <span aria-hidden="true" className="absolute -top-2.5 -left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
+                                        {language === 'tr' ? '🚀 Buradan başla' : '🚀 Start here'}
+                                    </span>
+                                </span>
+                                <span className="relative inline-block">
+                                    <Link to="/manual-testing" data-testid="nav-manual-testing" className={`inline-flex items-center ${nb('blue')} home-featured-lesson-btn home-featured-sky`}>{t('home.learnManualTesting')}</Link>
+                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">②</span>
+                                </span>
+                                <Link to="/selenium" data-testid="nav-selenium" className={`inline-flex items-center ${nb('emerald')} home-featured-lesson-btn home-featured-emerald`}>🟢 Selenium</Link>
+                                <Link to="/playwright" data-testid="nav-playwright" className={`inline-flex items-center ${nb('purple')} home-featured-lesson-btn home-featured-fuchsia`}>🎭 Playwright</Link>
+                                <Link to="/cypress" data-testid="nav-cypress" className={nb('purple')}>🌲 Cypress</Link>
+                                <Link to="/qa-frontend" data-testid="nav-qa-frontend" className={nb('purple')}>🖥️ {language === 'tr' ? 'QA için Frontend' : 'Frontend for QA'}</Link>
+                                <Link to="/rest-assured" data-testid="nav-rest-assured" className={nb('emerald')}>🧪 REST Assured</Link>
+                                <Link to="/gauge" data-testid="nav-gauge" className={nb('orange')}>📏 Gauge</Link>
+                                <Link to="/jira" data-testid="nav-jira" className={nb('blue')}>📋 Jira</Link>
+                                <Link to="/appium" data-testid="nav-appium" className={nb('green')}>📱 Appium</Link>
+                                <Link to="/browserstack" data-testid="nav-browserstack" className={nb('orange')}>☁️ BrowserStack</Link>
+                                <span className="relative inline-block">
+                                    <Link to="/claude-ai" data-testid="nav-claude-ai" className={`inline-flex items-center gap-1.5 ${nb('orange')}`}>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" className="flex-shrink-0" aria-hidden="true">
+                                            <g>
+                                                <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" />
+                                                <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" />
+                                                <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" />
+                                                <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" />
+                                                <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
+                                                <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
+                                                <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
+                                                <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
+                                            </g>
+                                        </svg>
+                                        Claude AI
+                                    </Link>
+                                    <span aria-hidden="true" className="absolute -top-2.5 -right-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
+                                        {language === 'tr' ? 'YENİ' : 'NEW'}
+                                    </span>
+                                </span>
+                                <Link to="/llm-agents" data-testid="nav-llm-agents" className={nb('violet')}>🧠 LLM & Agents</Link>
+                                <Link to="/security" data-testid="nav-security" className={nb('red')}>🔒 {language === 'tr' ? 'Siber Güvenlik' : 'Cyber Security'}</Link>
+                                <button onClick={() => { setActiveSection('comparison'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>⚖️ {language === 'tr' ? 'Karşılaştır' : 'Compare Tools'}</button>
+                            </div>
+                        </div>
+
+                        {/* 3. API & Performans */}
+                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800/90 border-orange-700/50 shadow-lg' : 'bg-white border-orange-200 shadow-sm'}`}>
+                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-orange-900/40 border-orange-700/40' : 'bg-orange-50 border-orange-100'}`}>
+                                <span className="text-sm">⚡</span>
+                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-orange-200' : 'text-orange-700'}`}>{t('home.category.performanceApi')}</span>
+                            </div>
+                            <div className="p-2.5 flex flex-wrap gap-1.5">
+                                <Link to="/jmeter" data-testid="nav-jmeter" className={nb('orange')}>📊 JMeter</Link>
+                                <Link to="/postman" data-testid="nav-postman" className={`inline-flex items-center ${nb('orange')} home-featured-lesson-btn home-featured-orange`}>📮 Postman</Link>
+                                <Link to="/api-testing" data-testid="nav-api-testing" className={nb('indigo')}>🔌 API Testing</Link>
+                                <Link to="/bruno" data-testid="nav-bruno" className={nb('blue')}>📦 Bruno</Link>
+                            </div>
+                        </div>
+
+                        {/* 4. DevOps & Cloud */}
+                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800/90 border-cyan-700/50 shadow-lg' : 'bg-white border-cyan-200 shadow-sm'}`}>
+                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-cyan-900/40 border-cyan-700/40' : 'bg-cyan-50 border-cyan-100'}`}>
+                                <span className="text-sm">🛠️</span>
+                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-cyan-200' : 'text-cyan-700'}`}>{t('home.category.devOps')}</span>
+                            </div>
+                            <div className="p-2.5 flex flex-wrap gap-1.5">
+                                <Link to="/docker" data-testid="nav-docker" className={nb('cyan')}>🐳 Docker</Link>
+                                <Link to="/git-github" data-testid="nav-git-github" className={`inline-flex items-center ${nb('emerald')} home-featured-lesson-btn home-featured-teal`}>🔀 Git/GitHub</Link>
+                                <Link to="/linux" data-testid="nav-linux" className={nb('orange')}>🐧 Linux</Link>
+                                {isAdmin && <Link to="/backend" data-testid="nav-backend" className={nb('cyan')}>🧩 {language === 'tr' ? 'Basit Backend' : 'Simple Backend'}</Link>}
+                                {/* QA Shop pratik ortamının üç sayfası. Sıra
+                                    DÜKKÂNLA BAŞLAR: çalışan sistemi kurcalamak
+                                    ilk adımdır, okumak değil. Şartname ve
+                                    kurulum arkasından gelir — biri "neyi
+                                    bekliyordum" sorusunun, öbürü "kendi
+                                    veritabanıma nasıl bakarım" sorusunun
+                                    cevabı ve ikisi de ancak kurcalayan biri
+                                    için anlamlı. */}
+                                <Link to="/qa-shop" data-testid="nav-qa-shop-card" className={nb('violet')}>🛒 {language === 'tr' ? 'QA Shop Dükkân' : 'QA Shop Store'}</Link>
+                                <Link to="/qa-shop-spec" data-testid="nav-qa-shop-spec-card" className={nb('indigo')}>📋 {language === 'tr' ? 'QA Shop Şartname' : 'QA Shop Spec'}</Link>
+                                <Link to="/qa-shop-backlog" data-testid="nav-qa-shop-backlog-card" className={nb('violet')}>🗂️ {language === 'tr' ? 'QA Shop Backlog' : 'QA Shop Backlog'}</Link>
+                                <Link to="/qa-shop-setup" data-testid="nav-qa-shop-setup-card" className={nb('indigo')}>🛠️ {language === 'tr' ? 'QA Shop Kurulum' : 'QA Shop Setup'}</Link>
+                                <Link to="/jenkins" data-testid="nav-jenkins" className={nb('blue')}>🔧 Jenkins</Link>
+                                <Link to="/kubernetes" data-testid="nav-kubernetes" className={nb('violet')}>☸️ K8s</Link>
+                                <Link to="/kafka" data-testid="nav-kafka" className={nb('orange')}>🟠 Kafka</Link>
+                                <Link to="/aws" data-testid="nav-aws" className={nb('orange')}>☁️ AWS</Link>
+                                <Link to="/azure" data-testid="nav-azure" className={nb('blue')}>🔷 Azure</Link>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </nav>
+
             {/* ── QA Shop test altyapısı afişi ──────────────────────────────
                 Siteye gelen kişi test altyapısını ARAMADAN görmeli. Daha önce
                 yalnızca kategori kartlarındaki küçük linklerden ulaşılıyordu;
@@ -1130,149 +1292,14 @@ function HomePage() {
                 </div>
             </div>
 
-            {/* Navigation — Category Cards Grid */}
-            <nav
+            {/* Practice Area — hemen playground (<main>) üstünde */}
+            <section
                 ref={practiceSectionRef}
                 className={`transition-colors duration-300 border-b ${darkMode ? 'bg-gray-900 border-gray-700' : 'bg-gray-50 border-gray-200'}`}
-                data-testid="main-navigation"
+                aria-label={t('home.category.practice')}
             >
                 <div className="container mx-auto px-3 md:px-6 py-4 md:py-5">
-
-                    {/* Category grid — 2 cols on sm, 3 on md, 4 on lg */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
-
-                        {/* 1. Programlama Dilleri */}
-                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-indigo-100 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-indigo-900/40 border-gray-700' : 'bg-indigo-50 border-indigo-100'}`}>
-                                <span className="text-sm">🐍</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-indigo-300' : 'text-indigo-700'}`}>{t('home.category.languages')}</span>
-                            </div>
-                            <div className="p-2 flex flex-wrap gap-1">
-                                <span className="relative inline-block">
-                                    <Link to="/java" data-testid="nav-java" className={nb('orange')}>☕ Java</Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">③</span>
-                                </span>
-                                <Link to="/python" data-testid="nav-python" className={nb('yellow')}>🐍 Python</Link>
-                                <Link to="/typescript" data-testid="nav-typescript" className={nb('indigo')}>💻 TS</Link>
-                                <Link to="/javascript" data-testid="nav-javascript" className={nb('yellow')}>🟨 JS</Link>
-                                <Link to="/sql" data-testid="nav-sql" className={nb('blue')}>🗄️ SQL</Link>
-                                <span className="relative inline-block">
-                                    <Link
-                                        to="/algorithms"
-                                        data-testid="nav-algorithms"
-                                        className={`${nb('violet')} hover:scale-125 hover:backdrop-blur-xl hover:bg-white/20 hover:border-white/40 hover:shadow-[0_12px_32px_rgba(34,211,238,0.35)]`}
-                                        style={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
-                                    >
-                                        {t('home.learnAlgorithms')}
-                                    </Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">①</span>
-                                </span>
-                                <a href="https://hasankocaman.github.io/boltJSTScompare/" className={nb('blue')}>JS↔TS</a>
-                                <button onClick={() => { setActiveSection('lang-compare'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>🔀 {language === 'tr' ? '3 Dil' : '3 Languages'}</button>
-                            </div>
-                        </div>
-
-                        {/* 2. Test Otomasyon */}
-                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-emerald-100 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-emerald-900/30 border-gray-700' : 'bg-emerald-50 border-emerald-100'}`}>
-                                <span className="text-sm">🧪</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-emerald-300' : 'text-emerald-700'}`}>{t('home.category.testTools')}</span>
-                            </div>
-                            <div className="p-2 flex flex-wrap gap-1">
-                                <span className="relative inline-block">
-                                    <Link to="/what-is-testing" className={nb('violet')}>{t('home.learnTesting')}</Link>
-                                    <span aria-hidden="true" className="absolute -top-2.5 -left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
-                                        {language === 'tr' ? '🚀 Buradan başla' : '🚀 Start here'}
-                                    </span>
-                                </span>
-                                <span className="relative inline-block">
-                                    <Link to="/manual-testing" data-testid="nav-manual-testing" className={nb('blue')}>{t('home.learnManualTesting')}</Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">②</span>
-                                </span>
-                                <Link to="/selenium" data-testid="nav-selenium" className={nb('emerald')}>🟢 Selenium</Link>
-                                <Link to="/playwright" className={nb('purple')}>🎭 Playwright</Link>
-                                <Link to="/cypress" data-testid="nav-cypress" className={nb('purple')}>🌲 Cypress</Link>
-                                <Link to="/qa-frontend" data-testid="nav-qa-frontend" className={nb('purple')}>🖥️ {language === 'tr' ? 'QA için Frontend' : 'Frontend for QA'}</Link>
-                                <Link to="/rest-assured" data-testid="nav-rest-assured" className={nb('emerald')}>🧪 REST Assured</Link>
-                                <Link to="/gauge" data-testid="nav-gauge" className={nb('orange')}>📏 Gauge</Link>
-                                <Link to="/jira" data-testid="nav-jira" className={nb('blue')}>📋 Jira</Link>
-                                <Link to="/appium" data-testid="nav-appium" className={nb('green')}>📱 Appium</Link>
-                                <Link to="/browserstack" data-testid="nav-browserstack" className={nb('orange')}>☁️ BrowserStack</Link>
-                                <span className="relative inline-block">
-                                    <Link to="/claude-ai" data-testid="nav-claude-ai" className={`inline-flex items-center gap-1.5 ${nb('orange')}`}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" className="flex-shrink-0" aria-hidden="true">
-                                            <g>
-                                                <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" />
-                                                <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" />
-                                                <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" />
-                                                <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" />
-                                                <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
-                                            </g>
-                                        </svg>
-                                        Claude AI
-                                    </Link>
-                                    <span aria-hidden="true" className="absolute -top-2.5 -right-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
-                                        {language === 'tr' ? 'YENİ' : 'NEW'}
-                                    </span>
-                                </span>
-                                <Link to="/llm-agents" data-testid="nav-llm-agents" className={nb('violet')}>🧠 LLM & Agents</Link>
-                                <Link to="/security" data-testid="nav-security" className={nb('red')}>🔒 {language === 'tr' ? 'Siber Güvenlik' : 'Cyber Security'}</Link>
-                                <button onClick={() => { setActiveSection('comparison'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>⚖️ {language === 'tr' ? 'Karşılaştır' : 'Compare Tools'}</button>
-                            </div>
-                        </div>
-
-                        {/* 3. API & Performans */}
-                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-orange-100 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-orange-900/30 border-gray-700' : 'bg-orange-50 border-orange-100'}`}>
-                                <span className="text-sm">⚡</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-orange-300' : 'text-orange-700'}`}>{t('home.category.performanceApi')}</span>
-                            </div>
-                            <div className="p-2 flex flex-wrap gap-1">
-                                <Link to="/jmeter" data-testid="nav-jmeter" className={nb('orange')}>📊 JMeter</Link>
-                                <Link to="/postman" data-testid="nav-postman" className={nb('orange')}>📮 Postman</Link>
-                                <Link to="/api-testing" data-testid="nav-api-testing" className={nb('indigo')}>🔌 API Testing</Link>
-                                <Link to="/bruno" data-testid="nav-bruno" className={nb('blue')}>📦 Bruno</Link>
-                            </div>
-                        </div>
-
-                        {/* 4. DevOps & Cloud */}
-                        <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-cyan-100 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-cyan-900/30 border-gray-700' : 'bg-cyan-50 border-cyan-100'}`}>
-                                <span className="text-sm">🛠️</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-cyan-300' : 'text-cyan-700'}`}>{t('home.category.devOps')}</span>
-                            </div>
-                            <div className="p-2 flex flex-wrap gap-1">
-                                <Link to="/docker" data-testid="nav-docker" className={nb('cyan')}>🐳 Docker</Link>
-                                <Link to="/git-github" data-testid="nav-git-github" className={nb('emerald')}>🔀 Git/GitHub</Link>
-                                <Link to="/linux" data-testid="nav-linux" className={nb('orange')}>🐧 Linux</Link>
-                                {isAdmin && <Link to="/backend" data-testid="nav-backend" className={nb('cyan')}>🧩 {language === 'tr' ? 'Basit Backend' : 'Simple Backend'}</Link>}
-                                {/* QA Shop pratik ortamının üç sayfası. Sıra
-                                    DÜKKÂNLA BAŞLAR: çalışan sistemi kurcalamak
-                                    ilk adımdır, okumak değil. Şartname ve
-                                    kurulum arkasından gelir — biri "neyi
-                                    bekliyordum" sorusunun, öbürü "kendi
-                                    veritabanıma nasıl bakarım" sorusunun
-                                    cevabı ve ikisi de ancak kurcalayan biri
-                                    için anlamlı. */}
-                                <Link to="/qa-shop" data-testid="nav-qa-shop-card" className={nb('violet')}>🛒 {language === 'tr' ? 'QA Shop Dükkân' : 'QA Shop Store'}</Link>
-                                <Link to="/qa-shop-spec" data-testid="nav-qa-shop-spec-card" className={nb('indigo')}>📋 {language === 'tr' ? 'QA Shop Şartname' : 'QA Shop Spec'}</Link>
-                                <Link to="/qa-shop-backlog" data-testid="nav-qa-shop-backlog-card" className={nb('violet')}>🗂️ {language === 'tr' ? 'QA Shop Backlog' : 'QA Shop Backlog'}</Link>
-                                <Link to="/qa-shop-setup" data-testid="nav-qa-shop-setup-card" className={nb('indigo')}>🛠️ {language === 'tr' ? 'QA Shop Kurulum' : 'QA Shop Setup'}</Link>
-                                <Link to="/jenkins" data-testid="nav-jenkins" className={nb('blue')}>🔧 Jenkins</Link>
-                                <Link to="/kubernetes" data-testid="nav-kubernetes" className={nb('violet')}>☸️ K8s</Link>
-                                <Link to="/kafka" data-testid="nav-kafka" className={nb('orange')}>🟠 Kafka</Link>
-                                <Link to="/aws" data-testid="nav-aws" className={nb('orange')}>☁️ AWS</Link>
-                                <Link to="/azure" data-testid="nav-azure" className={nb('blue')}>🔷 Azure</Link>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {/* Practice Area — full width below */}
-                    <div className={`mt-3 rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-purple-100 shadow-sm'}`}>
+                    <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-purple-100 shadow-sm'}`}>
                         {/* flex-wrap ZORUNLU: dış kapsayıcı `overflow-hidden` taşıyor,
                             sarma olmadan sağdaki admin butonu dar ekranda sessizce
                             kırpılır — görünmeyen ama DOM'da var olan bir link olur. */}
@@ -1317,7 +1344,7 @@ function HomePage() {
                     </div>
 
                 </div>
-            </nav>
+            </section>
 
             {/* Main Content */}
             <main ref={contentSectionRef} className="container mx-auto px-3 py-4 md:px-6 md:py-8">
