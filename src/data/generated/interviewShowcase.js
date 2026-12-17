@@ -15,7 +15,7 @@ export const INTERVIEW_SHOWCASE = [
       "en": "Your web form test sometimes throws NoSuchElementException but the page looks fine manually. What could be the cause?"
     },
     "a": {
-      "tr": "Bu hatanın en yaygın sebebi timing (zamanlama) sorunudur. Sayfa görsel olarak hazır görünse bile DOM elementleri JavaScript tarafından sonradan ekleniyor olabilir. Çözüm: Thread.sleep() yerine WebDriverWait + ExpectedConditions.visibilityOfElementLocated() veya elementToBeClickable() kullanın. Java'da FluentWait ile polling interval da belirleyebilirsiniz. Ikinci olası sebep iframe: element bir iframe içindeyse önce driver.switchTo().frame() yapılmalıdır. Üçüncü sebep: farklı ağ hızları — CI/CD ortamında lokal makineden daha yavaş olabilir, timeout süresini artırın.",
+      "tr": "Bu hatanın en yaygın sebebi timing (zamanlama) sorunudur. Sayfa görsel olarak hazır görünse bile DOM elementleri JavaScript tarafından sonradan ekleniyor olabilir. Çözüm: Thread.sleep() yerine WebDriverWait + ExpectedConditions.visibilityOfElementLocated() veya elementToBeClickable() kullanın. Java'da FluentWait ile polling interval da belirleyebilirsiniz. İkinci olası sebep iframe: element bir iframe içindeyse önce driver.switchTo().frame() yapılmalıdır. Üçüncü sebep: farklı ağ hızları — CI/CD ortamında lokal makineden daha yavaş olabilir, timeout süresini artırın.",
       "en": "The most common cause is a timing issue. Even if the page appears ready, DOM elements may be added later by JavaScript. Solution: use WebDriverWait + ExpectedConditions instead of Thread.sleep(). Also check for iframes — call switchTo().frame() first. Another cause: CI/CD runs slower than local, increase the timeout."
     }
   },
@@ -71,8 +71,8 @@ export const INTERVIEW_SHOWCASE = [
     "route": "/sql",
     "level": "advanced",
     "q": {
-      "tr": "Soru 36: COALESCE ve NULLIF fonksiyonları arasındaki fark nedir?",
-      "en": "Q36: What is the difference between COALESCE and NULLIF?"
+      "tr": "COALESCE ve NULLIF fonksiyonları arasındaki fark nedir?",
+      "en": "What is the difference between COALESCE and NULLIF?"
     },
     "a": {
       "tr": "`COALESCE(val1, val2, ...)` verilen parametreler arasından NULL olmayan ilk değeri döndürür (varsayılan değer sağlamak için kullanılır). `NULLIF(val1, val2)` ise iki değer birbirine eşitse NULL, eşit değilse ilk değeri döndürür (bölme işlemlerinde sıfıra bölme hatasını önlemek için kullanılır).",
