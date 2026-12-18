@@ -128,8 +128,8 @@ test.describe('Kariyer Haritası v2 — sihirbaz, kalıcılık, ana sayfa kutusu
 
         const banner = page.getByTestId('qa-mentor-banner');
         await expect(banner).toBeVisible();
-        await expect(banner).toContainText('Kişisel QA Kariyer Haritanı Oluştur');
-        await expect(banner).toContainText('Başla');
+        await expect(banner).toContainText('kişisel QA yol haritanı çıkar');
+        await expect(banner).toContainText('Yol Haritamı Çıkar');
 
         await context.close();
     });
