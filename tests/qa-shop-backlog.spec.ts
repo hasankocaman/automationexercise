@@ -218,6 +218,7 @@ test('/qa-shop-backlog — ana sayfadan ve QA Shop şeridinden ulaşılabiliyor'
 
     await page.goto('/');
     await waitForAppReady(page, { timeout: 60_000 });
+    await page.locator('[data-testid="expand-devOps"]').click();
     await expect(page.locator('[data-testid="nav-qa-shop-backlog-card"]'))
         .toHaveAttribute('href', /qa-shop-backlog/);
 

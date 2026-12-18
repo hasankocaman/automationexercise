@@ -125,8 +125,8 @@
   overflow: hidden;
   font-weight: 800 !important;
   border-width: 2px !important;
-  border-color: rgba(var(--hl-rgb, 168, 85, 247), 0.95) !important;
-  animation: home-featured-blink 1.5s ease-in-out infinite;
+  border-color: rgba(var(--hl-rgb, 168, 85, 247), 0.9) !important;
+  animation: home-featured-blink 2.4s ease-in-out infinite;
   will-change: box-shadow, filter, border-color;
 }
 

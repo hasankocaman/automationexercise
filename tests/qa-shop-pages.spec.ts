@@ -1043,6 +1043,11 @@ test('ana sayfa — üç QA Shop linki de anonim kullanıcıya görünüyor', as
     await page.goto('/');
     await page.waitForSelector('[data-testid="main-title"]', { timeout: 60_000 });
 
+    // Dükkân linki varsayılan özet görünümde her zaman görünür; şartname ve
+    // kurulum linkleri DevOps sütunundaki "Tümünü gör" ile açılır.
+    await expect(page.locator('[data-testid="nav-qa-shop-card"]'), 'nav-qa-shop-card görünmüyor').toBeVisible();
+    await page.locator('[data-testid="expand-devOps"]').click();
+
     for (const id of ['nav-qa-shop-spec-card', 'nav-qa-shop-setup-card', 'nav-qa-shop-card']) {
         const link = page.locator(`[data-testid="${id}"]`);
         await expect(link, `${id} görünmüyor`).toBeVisible();
