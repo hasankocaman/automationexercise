@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Bookmark, Award, MessageCircle, MessageSquare, ExternalLink } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 
-const SLACK_INVITE_URL = 'https://join.slack.com/t/turkiyetester/shared_invite/zt-41mixupcm-kTkgWHb6~KRUNfstml3fiA'
+const SLACK_INVITE_URL = 'https://app.slack.com/t/turkiyetester/join/kMbpDZxCLHm'
 
 const BENEFITS = [
     {

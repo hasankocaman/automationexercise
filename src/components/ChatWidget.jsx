@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { isSupabaseConfigured } from '../lib/supabaseClient'
 import { loadRecentMessages, sendChatMessage, subscribeToChat } from '../lib/chatApi'
 
-const SLACK_INVITE_URL = 'https://join.slack.com/t/turkiyetester/shared_invite/zt-41mixupcm-kTkgWHb6~KRUNfstml3fiA'
+const SLACK_INVITE_URL = 'https://app.slack.com/t/turkiyetester/join/kMbpDZxCLHm'
 
 export default function ChatWidget() {
     const { language } = useLanguage()
