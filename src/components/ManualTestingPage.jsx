@@ -1251,13 +1251,6 @@ function ManualTestingPage() {
                 </div>
             </main>
 
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title={language === 'tr' ? 'Sayfanin basina don' : 'Back to top'}
-                className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-sky-600 text-xl text-white shadow-lg shadow-sky-600/30 transition hover:scale-110 hover:bg-sky-500"
-            >
-                🏠
-            </button>
             <TooltipGuideMascot />
         </div>
     )

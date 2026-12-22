@@ -1523,13 +1523,6 @@ function AlgorithmsPage() {
                 </div>
             </main>
 
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title={language === 'tr' ? 'Sayfanın başına dön' : 'Back to top'}
-                className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-xl text-white shadow-lg shadow-emerald-600/30 transition hover:scale-110 hover:bg-emerald-500"
-            >
-                🏠
-            </button>
             <TooltipGuideMascot />
         </div>
     )

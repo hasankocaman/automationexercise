@@ -115,14 +115,17 @@ export default function QaShopHizliGecis({ aktif, isTr, darkMode }) {
                 </ul>
             </nav>
 
-            {/* ── Başa dön: sağ alt, köşedeki CommentsWidget'ın ALTINDA ── */}
+            {/* ── Başa dön: sağ alt yığının ÜSTÜ (bottom-36) — sitenin 🏠 düğmesiyle
+                AYNI yuva. Ana sayfa yeniden tasarımında sohbet düğmesi sağ alta
+                (bottom-4 right-4, z-999) taşındı ve eski yer (bottom-3) onun
+                altında kalıp tıklanamaz oldu; ölçüldü, 2026-12-22. ── */}
             <button
                 type="button"
                 data-testid="basa-don"
                 onClick={basaDon}
                 aria-label={isTr ? 'Sayfanın başına dön' : 'Back to top of page'}
                 title={isTr ? 'Sayfanın başına dön' : 'Back to top of page'}
-                className={`fixed bottom-3 right-4 z-[60] h-11 w-11 rounded-full text-lg text-white shadow-lg transition ${IKON} ${
+                className={`fixed bottom-36 right-4 z-[60] h-11 w-11 rounded-full text-lg text-white shadow-lg transition ${IKON} ${
                     darkMode ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-indigo-600 hover:bg-indigo-500'}`}
             >
                 <span aria-hidden="true">⬆</span>

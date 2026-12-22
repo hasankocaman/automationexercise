@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import TopicIcon from './TopicIcon'
 
 // LLM'in ürettiği serbest metin skill isimleri route'larla otomatik eşlenmez —
 // sadece burada listelenen skill'ler tıklanabilir olur, diğerleri düz etiket kalır.
@@ -21,7 +22,7 @@ const SKILL_ROUTE_MAP = {
     'Postman': '/postman',
     'Bruno': '/bruno',
     'REST Assured': '/rest-assured',
-    'API Testing': '/postman',
+    'API Testing': '/api-testing',
     'Docker': '/docker',
     'Jenkins': '/jenkins',
     'Kubernetes': '/kubernetes',
@@ -69,7 +70,12 @@ function TrendingSkillPill({ skillName, darkMode }) {
     } ${route ? 'hover:scale-105 hover:shadow-md hover:border-rose-400 cursor-pointer' : ''}`
 
     if (route) {
-        return <Link to={route} className={classes}>{skillName}</Link>
+        return (
+            <Link to={route} className={`!inline-flex !flex-row items-center gap-1.5 ${classes}`}>
+                <TopicIcon route={route} className="w-3.5 h-3.5" />
+                <span>{skillName}</span>
+            </Link>
+        )
     }
     return <span className={classes}>{skillName}</span>
 }

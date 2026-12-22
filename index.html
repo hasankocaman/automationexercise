@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <!-- Theme bootstrap: apply dark/light class BEFORE any CSS is computed to prevent FOCT -->
     <script>
-      (function(){try{var s=localStorage.getItem('darkMode');var d=s!==null?JSON.parse(s):true;if(d){document.documentElement.classList.add('dark-mode');document.documentElement.classList.remove('light-mode-forced');}else{document.documentElement.classList.add('light-mode-forced');document.documentElement.classList.remove('dark-mode');}}catch(e){}})();
+      (function(){try{if(localStorage.getItem('lqa_light_default_v2')){localStorage.removeItem('lqa_light_default_v2');localStorage.removeItem('darkMode');}var s=localStorage.getItem('darkMode');var d=s!==null?JSON.parse(s):true;if(d){document.documentElement.classList.add('dark-mode');document.documentElement.classList.remove('light-mode-forced');}else{document.documentElement.classList.add('light-mode-forced');document.documentElement.classList.remove('dark-mode');}}catch(e){}})();
     </script>
     <meta name="google" content="notranslate" />
     <!-- Google Search Console — "URL öneki" mülkü (https://learnqa.dev/) sahiplik

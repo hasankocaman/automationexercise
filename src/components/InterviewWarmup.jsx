@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { interviewWarmupData as ui } from '../data/interviewWarmupData'
 import { INTERVIEW_SHOWCASE } from '../data/generated/interviewShowcase'
+import TopicIcon from './TopicIcon'
 
 const tx = (val, isTr) => {
     if (val == null) return ''
@@ -41,8 +42,9 @@ function QuestionCard({ item, index, isTr, darkMode }) {
             className={`rounded-xl border p-3 ${darkMode ? 'border-gray-700 bg-gray-800/70' : 'border-gray-200 bg-white'}`}
         >
             <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${darkMode ? 'bg-indigo-500/20 text-indigo-300' : 'bg-indigo-100 text-indigo-700'}`}>
-                    {label}
+                <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${darkMode ? 'bg-indigo-500/20 text-indigo-300' : 'bg-indigo-100 text-indigo-700'}`}>
+                    <TopicIcon route={item.route} className="w-3 h-3" />
+                    <span>{label}</span>
                 </span>
                 <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${levelStyle}`}>
                     {tx(ui.levelLabels[item.level], isTr)}

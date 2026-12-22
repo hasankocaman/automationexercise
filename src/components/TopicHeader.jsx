@@ -2,6 +2,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import ZoomControls from './ZoomControls'
 import AccountMenu from './AccountMenu'
+import TopicRoadmapBar from './TopicRoadmapBar'
+import useMediaQuery from '../hooks/useMediaQuery'
 import { readMentorProfile, getLocalCompletedRoutes } from '../utils/careerMapProfile'
 
 // Kariyer Haritası Faz 2 (career-map-feature-plan.md §4.4c, S3.2): "dersten
@@ -30,13 +32,19 @@ function useMapBreadcrumb() {
     return { total, done, position, allDone: done >= total }
 }
 
-function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundToggle, showQaMentorLink }) {
+function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundToggle, showQaMentorLink, lessonProgress }) {
     const { language, t, toggleLanguage } = useLanguage()
     const navigate = useNavigate()
     const breadcrumb = useMapBreadcrumb()
+    // Yol haritası şeridi masaüstünde sabit başlığın içinde durur (her an
+    // görünür). Mobilde başlığın DIŞINA alınır: sabit başlığa bir satır daha
+    // eklemek dar ekranda okuma alanını yiyordu; orada sayfayla birlikte kayar.
+    const isMobile = useMediaQuery('(max-width: 767px)')
+    const roadmapBar = <TopicRoadmapBar darkMode={darkMode} focusMode={focusMode} lessonProgress={lessonProgress} />
 
     return (
-        <header className={`shadow-2xl transition-colors duration-300 sticky top-0 z-50 ${darkMode ? 'bg-gray-800' : 'bg-gradient-to-r from-indigo-600 to-purple-600'}`}>
+        <>
+        <header className={`border-b transition-colors duration-200 sticky top-0 z-50 ${darkMode ? 'bg-slate-950 border-slate-800' : 'bg-[#0B1F4D] border-[#0B1F4D]'}`}>
             <div className="container mx-auto px-3 py-2.5 md:px-6 md:py-4">
                 <div className="flex justify-between items-center gap-2">
                     <div className="flex flex-col items-start gap-1.5 flex-shrink-0">
@@ -83,13 +91,13 @@ function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundTogg
                         <div className="flex bg-white rounded-lg overflow-hidden" data-testid="language-toggle">
                             <button
                                 onClick={() => language === 'tr' && toggleLanguage()}
-                                className={`px-2 md:px-4 py-1 md:py-2 text-xs md:text-sm font-semibold transition-all duration-300 ${language === 'en' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
+                                className={`px-2 md:px-4 py-1 md:py-2 text-xs md:text-sm font-semibold transition-all duration-300 ${language === 'en' ? 'bg-[#2563EB] text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
                             >
                                 ENG
                             </button>
                             <button
                                 onClick={() => language === 'en' && toggleLanguage()}
-                                className={`px-2 md:px-4 py-1 md:py-2 text-xs md:text-sm font-semibold transition-all duration-300 ${language === 'tr' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
+                                className={`px-2 md:px-4 py-1 md:py-2 text-xs md:text-sm font-semibold transition-all duration-300 ${language === 'tr' ? 'bg-[#2563EB] text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
                             >
                                 TR
                             </button>
@@ -125,7 +133,10 @@ function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundTogg
                     </div>
                 </div>
             </div>
+            {!isMobile && roadmapBar}
         </header>
+        {isMobile && roadmapBar}
+        </>
     )
 }
 

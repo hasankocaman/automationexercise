@@ -416,11 +416,13 @@ Dalga değerleri:
 - **Sahne etiketleri küçüktür.** Kadraj, kenardaki etiket kırpılmasın diye
   sahneyi çerçevenin içine payla oturtur; bunun bedeli etiketlerin 1080 px
   genişlikte ~26 px basılmasıdır. Klibin anlatımını `beat` taşır, etiket değil.
-- **`jmeter-csv-scope-film` klip yapılmadan önce gözden geçirilmeli.** Kancası
-  güçlü ("500 kullanıcı, tek satır") ama ikinci sahnenin anlatımı CSV Data Set
-  Config'in gerçek davranışıyla örtüşmüyor: `Sharing mode` varsayılanı zaten
-  `All threads`tir ve o kipte her thread SIRADAKİ satırı alır. Film düzeltilene
-  kadar klip adayı değildir.
+- **`jmeter-csv-scope-film` yeniden yazıldı ve artık klip adayı olabilir.**
+  Eski kurgu yanlıştı ("varsayılan ayar herkese aynı satırı okutur"); oysa
+  `Sharing mode` varsayılanı `All threads`tir ve o kipte her thread SIRADAKİ
+  satırı alır. Yeni kurgu iki soruyu ayırır: konum değişkeni KİMİN göreceğini,
+  `Sharing mode` satırı KİMİN alacağını belirler; "500 kullanıcı, tek satır"
+  yalnızca `Current thread` kipinde olur. Kanca aynen duruyor. Aktör etiketleri
+  kısadır (dar ekranda üst üste binmesin diye), ayrıntıyı altyazı taşır.
 - **Sekme adresleri hub'ın görselini kullanır** (`/sql/sql-joins` →
   `/og/sql-tr.png`). Sekme başına ayrı görsel yüzlerce dosya demektir ve şu an
   karşılığı yok.

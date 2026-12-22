@@ -275,6 +275,14 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
 - Yeni teknoloji route'u eklenirse: ayrı component, ayrı route, ayrı data dosyası ve SEO metadata birlikte eklenir (Bölüm 2).
 - Sekmeli sayfalarda yatay tab bar değil, **sol dikey sidebar** kullan (`TopicPage` referans).
 - Her sayfada zorunlu: dil toggle (sağ üst), scroll progress bar, fixed home butonu (sağ alt, 🏠).
+  🏠 **bulunduğu sayfanın başına kaydırır, sayfadan çıkmaz** (kullanıcı kararı,
+  2026-12-22) ve `App.jsx`'te TEK YERDE render edilir (`HomeButton.jsx`).
+  Sayfaya ayrı kopya YAZILMAZ — önceden 12 kopya 7 renge, 3 konuma ayrışmış ve
+  biri sohbet düğmesini örtüyordu. Yalnız `/qa-shop*` hariçtir (kendi ⬆ düğmesi var).
+- Öğrenme yolu (adım sayısı, sıra, "sıradaki ders") yalnızca
+  `src/utils/guidedLearningPath.js`'te tanımlanır; ana sayfa, ders üstü şerit ve
+  ders sonu kartı oradan türetir. Yeni bir ders route'u bir adıma bağlanmazsa
+  `scripts/check-learning-path.mjs` build'i kırar.
 - Kod blokları Prism highlight + copy button ile gösterilir, satır yorumları zorunlu.
 - Dışa bağımlı görsel dosyası ekleme; diyagram gerekiyorsa inline SVG veya CSS kullan.
 - `simple-box` block formatında `title` field kullanma; sadece `emoji` + bilingual `content`.
@@ -578,6 +586,10 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   dönen HTTP hatası "bağlantı koptu" sanılıp çalışan sistem bozuk gösterilir
   (Bölüm 23.29). Ağın kopması (`!res`) ile sunucunun "hayır" demesi (`!res.ok`)
   asla aynı sayılmaz.
+- ❌ Bir bloğa, bileşenin OKUMADIĞI bir alan adıyla metin yazmak (`hints` yerine
+  `hint`, `label` yerine `title`) — bileşen bilmediği alanı sessizce yok sayar,
+  metin veride durur ama ekrana hiç çıkmaz ve hiçbir kapı bunu söylemez
+  (Bölüm 23.31). Alan adını bileşende doğrula, bloğu tarayıcıda aç.
 
 ---
 
@@ -1753,3 +1765,34 @@ diskinde olması gereken bir akış varsa indirme bağlantısı zorunludur.
   script'lerde ters eğik çizgi YARIYA iner (`\\n` gerçek satır sonu, `\/`
   düz `/` olur) ve hedef dosyayı sessizce bozar; ters eğik çizgi içeren
   düzenlemeyi `Edit` ile yap.
+
+### 23.31. Veride YAZILI alan, ekranda GÖRÜNEN alan demek değildir
+
+- **Belirti:** Bir alıştırma ekrana başlıksız ve ipucusuz çıkıyor, üstünde boş
+  bir kod kutusu duruyor, çözülünce genel bir "Test geçti" diyor. Veri
+  dosyasında ise başlık, ipucu ve başarı mesajı özenle yazılmış.
+- **Kök Neden (ölçüldü, 2026-10-11):** `code-playground` bloğu iki ayrı
+  şemayla yazılmıştı. Bileşen `label` / `task` / `hints[]` / `expected`
+  okuyordu; 15 sayfadaki **140 blok** ise `title` / tekil `hint` /
+  `successMessage` kullanıyordu. Bileşen bilmediği alanı sessizce yok sayar:
+  veri geçerlidir, sayfa açılır, içerik bütünlüğü ve i18n kapıları o metni
+  TARAR (yani "var" sayar) ama hiçbir kapı onun basılıp basılmadığına bakmaz.
+  Bulunmasının tek sebebi, düzeltilen bir alıştırmanın tarayıcıda açılıp
+  ekran görüntüsüne BAKILMASIYDI.
+- **Çözüm:** `CodePlaygroundBlock` artık üç alanı da geri düşüş olarak okur
+  (asıl alanlar doluysa onlar önceliklidir) ve gösterilecek kod yokken boş
+  kutu basmaz. Tek yerden düzeltme 140 bloğu birden görünür kıldı.
+- **Önleme:** Bir blok tipine veri yazmadan önce, kullanacağın ALAN ADININ
+  bileşende okunduğunu doğrula (`grep "block\.<alan>" src/components/`) —
+  komşu bir veri sabitini taklit etmek yetmez, o da aynı hatayı taşıyor
+  olabilir. Yeni bir blok ekledikten sonra onu tarayıcıda aç ve yazdığın HER
+  metnin ekranda olduğunu gör. Koruyan test:
+  `tests/code-playground-completion.spec.ts` → "/jmeter — egzersizin başlığı,
+  ipucu ve başarı mesajı ekranda görünür".
+- **Yan ders — içerik doğruluğu kapıların dışındadır:** aynı turda bir film,
+  bir animasyon adımı, bir alıştırma ve bir mülakat cevabı JMeter'ın
+  `Sharing mode` davranışını YANLIŞ anlatıyordu ve dördü de bütün kapılardan
+  geçiyordu. Bir aracın davranışı hakkında yazılan iddia, o aracın
+  dokümantasyonuyla karşılaştırılmadan doğru sayılmaz; bir yerde yanlış
+  bulunursa aynı sayfada aynı iddia ARANIR (`grep`), çünkü genellikle tek
+  değildir.

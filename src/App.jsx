@@ -7,6 +7,7 @@ import AuthCallback from './components/AuthCallback'
 import LoginPage from './components/LoginPage'
 import ChatWidget from './components/ChatWidget'
 import CommentsWidget from './components/CommentsWidget'
+import HomeButton from './components/HomeButton'
 import MentorNudge from './components/MentorNudge'
 import { recordSnapshot } from './lib/mentorSnapshots'
 import { SECTION_ROUTE_PATHS } from './utils/sectionRoutes'
@@ -123,19 +124,21 @@ function App() {
     useEffect(() => { try { recordSnapshot() } catch { /* localStorage kapalı olabilir */ } }, [])
 
     // basename (/en) router tarafından zaten soyulur; burada çıplak yol görünür.
-    const otomasyonHedefi = useLocation().pathname.replace(/\/+$/, '') === '/qa-shop'
+    const normalizedPath = useLocation().pathname.replace(/\/+$/, '') || '/'
+    const otomasyonHedefi = normalizedPath === '/qa-shop'
+    const isHomePage = normalizedPath === '/'
 
     return (
         <>
             <SeoMeta />
-            {/* /qa-shop bir OTOMASYON HEDEFİDİR. Site geneli sohbet ve yorum
-                baloncukları orada üç ayrı zarar veriyordu: (1) locator kirliliği
-                — dükkânın kendi düğmeleriyle karışan iki fazladan yüzen kontrol,
-                (2) z-[999] ile dükkânın kendi katmanlarının ÜSTÜNE binip dar
-                ekranda metni kapatmaları, (3) "hangisi uygulamaya ait?" sorusu.
-                Sitenin geri kalanında aynen dururlar. */}
+            {/* /qa-shop bir OTOMASYON HEDEFİDİR — yüzen widget'lar orada gizlenir.
+                Ana sayfada (/) CommentsSection zaten sayfa içinde yer aldığından
+                yüzen CommentsWidget gereksizdir; sadece tek bir sade Topluluk
+                Sohbeti butonu kalır. */}
             {!otomasyonHedefi && <ChatWidget />}
-            {!otomasyonHedefi && <CommentsWidget />}
+            {!otomasyonHedefi && !isHomePage && <CommentsWidget />}
+            {/* 🏠 her sayfada tek kaynaktan: bulunduğu sayfanın başına kaydırır */}
+            <HomeButton />
             <MentorNudge />
             <Suspense fallback={<RouteFallback />}>
                 <Routes>

@@ -157,6 +157,8 @@
   :root.focus-mode .home-particle { animation: none; opacity: 0; }
   :root.focus-mode .homepage-page .min-h-screen:not(.dark-mode) { animation: none !important; }
   :root.focus-mode .homepage-page .min-h-screen:not(.dark-mode)::before { animation: none !important; display: none !important; }
+  :root.focus-mode .home-featured-lesson-btn { animation: none !important; filter: none !important; box-shadow: 0 0 0 2px rgba(var(--hl-rgb, 168, 85, 247), 0.5); }
+  :root.focus-mode .home-featured-lesson-btn::after { animation: none !important; display: none !important; }
 
 /* ── java-effects.css ────────────────────────────────────────────── */
   :root.focus-mode .java-page::before { animation: none; opacity: 0.7; transform: none !important; }

@@ -7,6 +7,7 @@ import VideoSceneBlock from './VideoSceneBlock'
 import StepAnimationBlock from './StepAnimationBlock'
 import CodePlaygroundBlock from './CodePlaygroundBlock'
 import { useLanguage } from '../context/LanguageContext'
+import TopicRoadmapBar from './TopicRoadmapBar'
 import {
     frameworkComparisonFilm, frameworkComparisonStep, frameworkComparisonPractice,
     playwrightLangCompareFilm, playwrightLangCompareStep, playwrightLangComparePractice,
@@ -130,6 +131,9 @@ function TestFrameworksPage() {
                     </div>
                 </div>
             </header>
+            {/* Öğrenme yolundaki yer. Başlığın İÇİNE değil altına konur: bu sayfanın
+                yapışkan yan menüsü başlık yüksekliğine göre konumlanmış (top-…). */}
+            <TopicRoadmapBar darkMode={darkMode} focusMode={false} />
 
             {/* Hero */}
             <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-7xl">
@@ -237,23 +241,6 @@ function TestFrameworksPage() {
             </div>
 
             {/* Home button */}
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title="Başa dön / Back to top"
-                style={{
-                    position: 'fixed', bottom: '16px', right: '16px',
-                    width: '44px', height: '44px', borderRadius: '50%',
-                    background: '#7c3aed', color: '#fff', border: 'none',
-                    cursor: 'pointer', fontSize: '22px', zIndex: 999,
-                    boxShadow: '0 4px 16px rgba(124,58,237,0.5)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(124,58,237,0.7)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(124,58,237,0.5)' }}
-            >
-                🏠
-            </button>
         </div>
     )
 }

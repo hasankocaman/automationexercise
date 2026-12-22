@@ -308,7 +308,7 @@ function FixThePanel({ buggyCode, fixedCode, isTr, darkMode, onPass, task }) {
     )
 }
 
-function PracticePanel({ starterCode, solutionCode, expected, isTr, darkMode, onPass, language, task }) {
+function PracticePanel({ starterCode, solutionCode, expected, isTr, darkMode, onPass, language, task, successText }) {
     const [draft, setDraft] = useState(starterCode)
     const [attempts, setAttempts] = useState(0)
     const [result, setResult] = useState(null) // null | 'pass' | 'fail'
@@ -372,7 +372,7 @@ function PracticePanel({ starterCode, solutionCode, expected, isTr, darkMode, on
             {result === 'pass' && (
                 <>
                     <div className={`mt-2 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-black ${darkMode ? 'bg-emerald-500/10 text-emerald-300' : 'bg-emerald-50 text-emerald-700'}`}>
-                        {isTr ? 'Doğru! Kod beklenen çözümle eşleşti.' : 'Correct! Your code matches the expected solution.'}
+                        {successText || (isTr ? 'Doğru! Kod beklenen çözümle eşleşti.' : 'Correct! Your code matches the expected solution.')}
                     </div>
                     <TerminalRun text={expected || (isTr ? 'Test geçti.' : 'Test passed.')} isTr={isTr} runId={runId} />
                 </>
@@ -406,7 +406,14 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
 
     const codeText = pick(block.code, isTr)
     const expectedText = pick(block.expected, isTr)
-    const taskText = pick(block.task, isTr) || pick(block.explanation, isTr) || pick(block.label, isTr) || ''
+    // Bazı sayfalar bu bloğu `title` / tekil `hint` / `successMessage` alanlarıyla yazar
+    // (`label` / `hints` / `expected` yerine). Bu alanlar okunmazsa alıştırma ekrana
+    // görevsiz, ipucusuz ve genel bir "Test geçti" ile çıkar — aşağıdaki geri düşüşler
+    // yazılmış metni görünür kılar; asıl alanlar doluysa onlar önceliklidir.
+    const titleText = block.label ? '' : pick(block.title, isTr)
+    const hints = Array.isArray(block.hints) && block.hints.length > 0 ? block.hints : (block.hint ? [block.hint] : [])
+    const successText = pick(block.successMessage, isTr)
+    const taskText = pick(block.task, isTr) || pick(block.explanation, isTr) || pick(block.label, isTr) || titleText || ''
     const buggyCode = pick(block.buggyCode, isTr)
     const fixedCode = pick(block.fixedCode, isTr)
     const starterCode = pick(block.starterCode, isTr) || buggyCode || codeText
@@ -420,7 +427,7 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
     const hasExpected = Boolean(expectedText)
     const hasFix = Boolean(buggyCode && fixedCode)
     const hasPractice = hasExplicitPractice && Boolean(starterCode && solutionCode)
-    const hasHints = Array.isArray(block.hints) && block.hints.length > 0
+    const hasHints = hints.length > 0
 
     // Auto-open the write panel for pure practice blocks (no fix-the-bug mode).
     // This way users see the editor immediately instead of having to click a button.
@@ -472,12 +479,17 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
         : ''
 
     return (
-        <div>
+        <div data-testid="code-playground-block">
             <XpSummaryBar xp={xp} completedCount={completed.length} pop={xpPop} isTr={isTr} panelClassName={panelCls(darkMode)} />
 
             {block.label && (
                 <div className={`mt-4 mb-1 text-xs font-semibold uppercase tracking-wide ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                     {pick(block.label, isTr)}
+                </div>
+            )}
+            {titleText && (
+                <div className={`mt-4 mb-2 text-sm font-bold ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>
+                    {titleText}
                 </div>
             )}
             {block.task && (
@@ -492,7 +504,7 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
                 </div>
             )}
 
-            <CodeBlock code={codeText} language={block.language} darkMode={darkMode} />
+            {codeText && <CodeBlock code={codeText} language={block.language} darkMode={darkMode} />}
 
             {guideText && (
                 <div className={`mt-2 text-xs font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -538,6 +550,7 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
                     onPass={awardXpOnce}
                     language={block.language}
                     task={taskText}
+                    successText={successText}
                 />
             )}
 
@@ -561,7 +574,7 @@ export default function CodePlaygroundBlock({ block, darkMode, language, onFirst
                 <FixThePanel buggyCode={buggyCode} fixedCode={fixedCode} isTr={isTr} darkMode={darkMode} onPass={awardXpOnce} task={taskText} />
             )}
 
-            {activePanel === 'hint' && <HintPanel hints={block.hints} isTr={isTr} darkMode={darkMode} onReveal={setHintsUsed} />}
+            {activePanel === 'hint' && <HintPanel hints={hints} isTr={isTr} darkMode={darkMode} onReveal={setHintsUsed} />}
         </div>
     )
 }

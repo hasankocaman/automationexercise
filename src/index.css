@@ -10,56 +10,58 @@
 
 /* ── 1. GOOGLE FONTS — index.html <link> üzerinden yükleniyor ──── */
 
-/* ── 2. LIGHT MODE TOKENS (Default) ────────────────────────────── */
+/* ── 2. LIGHT MODE TOKENS (Default — LearnQA Hybrid Design System) ── */
 :root {
-  /* — Arka Planlar (kağıt hissi veren ılık kırık beyazlar) — */
-  --bg-base:        #F8F5EE;   /* Ana zemin — pişmemiş kağıt */
-  --bg-surface:     #FDFBF6;   /* Kart, panel, yükseltilmiş yüzey */
-  --bg-subtle:      #EDEAE0;   /* Sidebar, kod bloğu zemini */
-  --bg-overlay:     #F5F2EB;   /* Modal, dropdown */
-  --bg-inset:       #E4E1D7;   /* Input alanları, basılı durum */
+  /* — Arka Planlar — */
+  --bg-base:        #FFFFFF;   /* Main background */
+  --bg-surface:     #F8FAFC;   /* Secondary background / cards */
+  --bg-subtle:      #EFF6FF;   /* Soft section background */
+  --bg-overlay:     #F8FAFC;   /* Modal, dropdown */
+  --bg-inset:       #F1F5F9;   /* Input alanları, basılı durum */
 
   /* — Kenarlıklar — */
-  --border-subtle:  #E2DFD3;   /* Hafif ayraç */
-  --border-default: #CCCABD;   /* Standart kenarlık */
-  --border-strong:  #B8B5A8;   /* Odak halkası, belirgin */
+  --border-subtle:  #E2E8F0;   /* Hafif ayraç */
+  --border-default: #CBD5E1;   /* Standart kenarlık */
+  --border-strong:  #94A3B8;   /* Odak halkası, belirgin */
 
-  /* — Metinler (bg-base üstü kontrast oranları) — */
-  --text-primary:   #1C1917;   /* 15.8:1 — WCAG AAA ✅ */
-  --text-secondary: #524E49;   /*  7.4:1 — WCAG AAA ✅ */
-  --text-muted:     #857E77;   /*  4.5:1 — WCAG AA  (hint/placeholder) */
-  --text-link:      #3B2FC6;   /*  8.1:1 — WCAG AAA ✅ */
-  --text-inverted:  #F8F5EE;   /* Koyu zemin üstünde */
-  --text-on-accent: #FDFBF6;   /* Renkli buton üstünde */
+  /* — Metinler — */
+  --text-primary:   #0F172A;   /* Primary text */
+  --text-secondary: #475569;   /* Secondary text */
+  --text-muted:     #64748B;   /* Muted text */
+  --text-link:      #2563EB;   /* Primary blue */
+  --text-inverted:  #FFFFFF;   /* Koyu zemin üstünde */
+  --text-on-accent: #FFFFFF;   /* Renkli buton üstünde */
+  --text-navy:      #0B1F4D;   /* Dark navy headings */
 
-  /* — Accent: Indigo (Ana vurgu) — */
-  --accent-primary:        #3B2FC6;  /* 8.1:1 ✅ */
-  --accent-primary-hover:  #3026A8;
-  --accent-primary-active: #2A1E96;
-  --accent-primary-subtle: #ECEAFC;
-  --accent-primary-ring:   #A5AEFB;  /* Odak halkası */
+  /* — Accent: Primary Blue & Secondary Teal — */
+  --accent-primary:        #2563EB;
+  --accent-primary-hover:  #1D4ED8;
+  --accent-primary-active: #1E40AF;
+  --accent-primary-subtle: #EFF6FF;
+  --accent-primary-ring:   #93C5FD;
+  --accent-navy:           #0B1F4D;
+  --accent-teal:           #0F766E;
+  --accent-teal-subtle:    #CCFBF1;
 
-  /* — Accent: Emerald (Başarı) — */
-  --accent-success:        #0C6245;  /* 8.6:1 ✅ */
-  --accent-success-hover:  #0A5038;
-  --accent-success-subtle: #E8F8F2;
-  --accent-success-text:   #064C37;
+  /* — Accent: Semantic — */
+  --accent-success:        #16A34A;
+  --accent-success-hover:  #15803D;
+  --accent-success-subtle: #DCFCE7;
+  --accent-success-text:   #15803D;
 
-  /* — Accent: Amber (Uyarı) — */
-  --accent-warn:           #9B5806;  /* 7.8:1 ✅ */
-  --accent-warn-hover:     #854B04;
-  --accent-warn-subtle:    #FEF8E7;
-  --accent-warn-text:      #7C4604;
+  --accent-warn:           #F59E0B;
+  --accent-warn-hover:     #D97706;
+  --accent-warn-subtle:    #FEF3C7;
+  --accent-warn-text:      #B45309;
 
-  /* — Accent: Rose (Hata/Tehlike) — */
-  --accent-danger:         #AE1C1C;  /* 8.4:1 ✅ */
-  --accent-danger-hover:   #941616;
-  --accent-danger-subtle:  #FEF0F0;
-  --accent-danger-text:    #8F1414;
+  --accent-danger:         #DC2626;
+  --accent-danger-hover:   #B91C1C;
+  --accent-danger-subtle:  #FEE2E2;
+  --accent-danger-text:    #B91C1C;
 
   /* — Kod rengi — */
-  --accent-code:           #BE1A6A;  /* 7.2:1 ✅ — inline `code` */
-  --accent-code-bg:        #FCF0F6;
+  --accent-code:           #0F766E;
+  --accent-code-bg:        #F1F5F9;
 
   /* — Gölgeler — */
   --shadow-sm:  0 1px 3px rgba(28, 25, 23, 0.08), 0 1px 2px rgba(28, 25, 23, 0.06);
@@ -92,98 +94,104 @@
 */
 .dark-mode,
 [data-theme="dark"] {
-  /* — Arka Planlar (Zengin Midnight Slate & Koyu Gece Mavisi) — */
-  --bg-base:        #080c16;   /* Ana zemin — Derin Gece Mavisi / Siyah */
-  --bg-surface:     #0f172a;   /* Kart, panel — Slate-900 */
-  --bg-subtle:      #1e293b;   /* Sidebar, kod bloğu — Slate-800 */
+  /* — Arka Planlar (Yumuşak Midnight Slate — göz yormayan derin lacivert) — */
+  --bg-base:        #0B1120;   /* Ana zemin */
+  --bg-surface:     #111827;   /* Kart, panel */
+  --bg-subtle:      #1E293B;   /* Sidebar, iç kutu */
   --bg-overlay:     #030712;   /* Modal karartma */
-  --bg-inset:       #1e293b;   /* Input, basılı */
+  --bg-inset:       #1E293B;   /* Input, basılı */
 
   /* — Kenarlıklar — */
-  --border-subtle:  #1e293b;
+  --border-subtle:  #1E293B;
   --border-default: #334155;
-  --border-strong:  #0d9488;   /* Teal vurgulu belirgin kenarlık */
+  --border-strong:  #2DD4BF;
 
-  /* — Metinler (Zengin Kontrastlı Font Renkleri) — */
-  --text-primary:   #F8FAFC;   /* 16.5:1 — Kristal Beyaz */
-  --text-secondary: #CBD5E1;   /* 10.2:1 — Açık Gümüş Slate */
-  --text-muted:     #94A3B8;   /*  6.5:1 — Yardımcı Metin */
-  --text-link:      #38BDF8;   /*  9.2:1 — Elektrik Mavisi */
-  --text-inverted:  #080c16;
-  --text-on-accent: #080c16;
+  /* — Metinler (Okuma Odaklı Katmanlı Koyu Mod Tipografisi) — */
+  --text-heading:    #F1F5F9;  /* Ana başlıklar — Yumuşak Buz Beyazı (parlama yapmaz) */
+  --text-subheading: #BAE6FD;  /* Alt başlıklar — Ferah Gökyüzü Tonu */
+  --text-strong:     #F8FAFC;  /* Paragraf içi kalın (strong/b) vurgular */
+  --text-primary:    #CBD5E1;  /* Uzun okuma metni — Yumuşak Gümüş-Arduvaz (~11:1 kontrast) */
+  --text-secondary:  #94A3B8;  /* Yardımcı açıklamalar */
+  --text-muted:      #7E91A8;  /* Etiket / meta metin */
+  --text-link:       #60A5FA;  /* Tıklanabilir linkler — Aydınlık Gökyüzü Mavisi (8.6:1) */
+  --text-inverted:   #0B1120;
+  --text-on-accent:  #0B1120;
 
-  /* — Accent: Cyan / Teal (Yapı Mühendisi Vurgusu) — */
-  --accent-primary:        #14B8A6;
-  --accent-primary-hover:  #0D9488;
-  --accent-primary-active: #0f766e;
-  --accent-primary-subtle: #134e4a;
-  --accent-primary-ring:   #2dd4bf;
-  --accent-primary-text:   #2dd4bf;
+  /* — Accent: Mint / Teal — */
+  --accent-primary:        #2DD4BF;
+  --accent-primary-hover:  #5EEAD4;
+  --accent-primary-active: #14B8A6;
+  --accent-primary-subtle: #134E4A;
+  --accent-primary-ring:   #2DD4BF;
+  --accent-primary-text:   #5EEAD4;
 
   /* — Accent: Emerald (Başarı) — */
   --accent-success:        #34D399;
-  --accent-success-hover:  #10B981;
-  --accent-success-subtle: #064e3b;
-  --accent-success-text:   #34D399;
+  --accent-success-hover:  #6EE7B7;
+  --accent-success-subtle: #064E3B;
+  --accent-success-text:   #6EE7B7;
 
-  /* — Accent: Amber (Uyarı / Şantiye Lambası) — */
+  /* — Accent: Amber (Kategori / Teknik Vurgu) — */
   --accent-warn:           #FBBF24;
-  --accent-warn-hover:     #F59E0B;
-  --accent-warn-subtle:    #78350f;
-  --accent-warn-text:      #FBBF24;
+  --accent-warn-hover:     #FCD34D;
+  --accent-warn-subtle:    #78350F;
+  --accent-warn-text:      #FCD34D;
 
   /* — Accent: Rose (Hata) — */
-  --accent-danger:         #FCA5A5;
+  --accent-danger:         #FDA4AF;
   --accent-danger-hover:   #F87171;
-  --accent-danger-subtle:  #7f1d1d;
-  --accent-danger-text:    #FCA5A5;
+  --accent-danger-subtle:  #7F1D1D;
+  --accent-danger-text:    #FDA4AF;
 
-  /* — Kod — */
-  --accent-code:           #38BDF8;
-  --accent-code-bg:        #0f172a;
+  /* — Satır İçi Teknik Kod (Düz metinden ve mavi linklerden net ayrışan sıcak kehribar) — */
+  --accent-code:           #FDE68A;
+  --accent-code-bg:        #1E293B;
 
   /* — Gölgeler — */
-  --shadow-sm:  0 2px 8px rgba(0, 0, 0, 0.50);
-  --shadow-md:  0 8px 24px rgba(0, 0, 0, 0.60), 0 0 15px rgba(20, 184, 166, 0.10);
-  --shadow-lg:  0 16px 40px rgba(0, 0, 0, 0.75), 0 0 30px rgba(20, 184, 166, 0.15);
+  --shadow-sm:  0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md:  0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-lg:  0 16px 40px rgba(0, 0, 0, 0.70);
 }
 
-/* OS tercihini de destekle (kullanıcı el ile toggle etmediyse) */
+/* OS tercihini de aynı paletle hizala (kullanıcı light-mode-forced seçmediyse) */
 @media (prefers-color-scheme: dark) {
   :root:not(.light-mode-forced) {
-    --bg-base:        #1A1816;
-    --bg-surface:     #242220;
-    --bg-subtle:      #2D2B28;
-    --bg-overlay:     #161412;
-    --bg-inset:       #38352F;
-    --border-subtle:  #363330;
-    --border-default: #4C4945;
-    --border-strong:  #625E59;
-    --text-primary:   #F0EDE4;
-    --text-secondary: #B5B0A7;
-    --text-muted:     #88837B;
-    --text-link:      #A5B4FC;
-    --text-inverted:  #1A1816;
-    --text-on-accent: #1A1816;
-    --accent-primary:        #818CF8;
-    --accent-primary-hover:  #6366F1;
-    --accent-primary-subtle: #1E1B4B;
-    --accent-primary-ring:   #818CF8;
-    --accent-primary-text:   #A5B4FC;
+    --bg-base:        #0B1120;
+    --bg-surface:     #111827;
+    --bg-subtle:      #1E293B;
+    --bg-overlay:     #030712;
+    --bg-inset:       #1E293B;
+    --border-subtle:  #1E293B;
+    --border-default: #334155;
+    --border-strong:  #2DD4BF;
+    --text-heading:    #F1F5F9;
+    --text-subheading: #BAE6FD;
+    --text-strong:     #F8FAFC;
+    --text-primary:    #CBD5E1;
+    --text-secondary:  #94A3B8;
+    --text-muted:      #7E91A8;
+    --text-link:       #60A5FA;
+    --text-inverted:   #0B1120;
+    --text-on-accent:  #0B1120;
+    --accent-primary:        #2DD4BF;
+    --accent-primary-hover:  #5EEAD4;
+    --accent-primary-subtle: #134E4A;
+    --accent-primary-ring:   #2DD4BF;
+    --accent-primary-text:   #5EEAD4;
     --accent-success:        #34D399;
-    --accent-success-subtle: #022C22;
-    --accent-success-text:   #34D399;
-    --accent-warn:           #FCD34D;
-    --accent-warn-subtle:    #2D1A00;
+    --accent-success-subtle: #064E3B;
+    --accent-success-text:   #6EE7B7;
+    --accent-warn:           #FBBF24;
+    --accent-warn-subtle:    #78350F;
     --accent-warn-text:      #FCD34D;
-    --accent-danger:         #FCA5A5;
-    --accent-danger-subtle:  #450A0A;
-    --accent-danger-text:    #FCA5A5;
-    --accent-code:           #F9A8D4;
-    --accent-code-bg:        #2D1830;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.30), 0 1px 2px rgba(0,0,0,.20);
-    --shadow-md: 0 4px 12px rgba(0,0,0,.40), 0 2px 6px rgba(0,0,0,.25);
-    --shadow-lg: 0 12px 32px rgba(0,0,0,.50), 0 4px 12px rgba(0,0,0,.30);
+    --accent-danger:         #FDA4AF;
+    --accent-danger-subtle:  #7F1D1D;
+    --accent-danger-text:    #FDA4AF;
+    --accent-code:           #FDE68A;
+    --accent-code-bg:        #1E293B;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.70);
   }
 }
 
@@ -216,7 +224,7 @@ body {
 
 /* ── 5. TİPOGRAFİ HIYERARŞISI ───────────────────────────────────── */
 h1, h2, h3, h4, h5, h6 {
-  color: var(--text-primary);
+  color: var(--text-heading, var(--text-primary));
   line-height: var(--line-height-heading);
   font-weight: 600;
   letter-spacing: var(--letter-spacing-tight);
@@ -230,6 +238,14 @@ h4 { font-size: 1.0625rem; }
 p, li, td {
   color: var(--text-primary);
   line-height: var(--line-height-base);
+}
+
+.dark-mode p strong,
+.dark-mode li strong,
+.dark-mode td strong,
+.dark-mode p b,
+.dark-mode li b {
+  color: var(--text-strong, #F8FAFC);
 }
 
 /* Yardımcı metin sınıfları */

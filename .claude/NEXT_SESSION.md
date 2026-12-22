@@ -10,6 +10,59 @@
 
 ---
 
+## 🧭 2026-12-22 · Opus — Öğrenme yolu tek kaynağa bağlandı (commit'lenmedi)
+
+Kullanıcı değerlendirme istedi; en büyük bulgu: aynı yol beş yerde beş farklı
+sayıyla anlatılıyordu (hero 4, menü 01-06, ana sayfa "6 Aşamalı", ders şeridi 9,
+ders sonu kartı "10. Adım") ve Jira'nın yeri iki yerde farklıydı.
+
+| Ne | Dosya |
+|---|---|
+| TEK KAYNAK: 10 adım, 4 bölüm, ders kataloğu, "sıradaki" hesabı | `src/utils/guidedLearningPath.js` |
+| Build kapısı: yayındaki her ders tam bir adıma bağlı, numaralar ardışık, bölümler adımları bir kez kapsıyor | `scripts/check-learning-path.mjs` (build zincirinde) |
+| Ders üstü şerit: ders içi ilerleme (7/25), sequence kısmi ilerleme (1/4), doğru "bitti" kuralı, "Sıradaki" bağlantısı, mobilde sabit başlığın dışında | `TopicRoadmapBar.jsx`, `TopicHeader.jsx`, `hooks/useMediaQuery.js` |
+| Kendi başlığı olan 3 sayfaya şerit (önceden yoktu) | `TestFrameworksPage`, `JavaDocPage`, `GitDocPage` |
+| Ders sonu kartı: adım içi sıra + adımın isteğe bağlı dersleri | `NextStepBridge.jsx` |
+| Ana sayfa hero / menü / harita kaynaktan türetiliyor; "Öğrenmeye Başla" → "1. Adımla Başla" (/what-is-testing); "Kodlama & Git" düğmesi metniyle uyumlu ("2. Adımdan Devam Et") | `HomePage.jsx` |
+| E2E | `tests/learning-path.spec.ts` |
+
+Doğrulama: `npm run build` yeşil; `learning-path.spec.ts` 12/12. Komşu paketlerde
+5 test KIRMIZI ama hepsi bu işten ÖNCEKİ commit'lenmemiş ana sayfa yeniden
+tasarımından (düzenleme öncesi yedekle karşılaştırıldı): `career-map.spec` 5a/5b
+("Haritan seni bekliyor" metni kalktı), `homepage-recommended-badges` (2 test,
+"Buradan başla" rozeti kalktı), `other-pages-ui` "/ nav linkleri" (`main-navigation`
+artık varsayılan kapalı katalog). Push'tan önce ya test ya ürün kararı gerekir.
+Ayrıca `mobile-smoke` 8 test yerelde WebKit kurulu olmadığı için açılamadı (ortam).
+
+**Ek (aynı gün):** 5 eski test yeni ana sayfa tasarımına göre güncellendi
+(`career-map` 5a/5b → `continue-banner`; `homepage-recommended-badges` →
+"1. Adımla Başla" + numaralı adım kartları; `other-pages-ui` → katalog önce
+açılıyor). 🏠 tek bileşene alındı (`HomeButton.jsx`, App.jsx'te global, sayfanın
+başına kaydırır, `bottom-36` — sohbet/yorum düğmelerinin üstü); 12 sayfa içi
+kopya silindi. Test: `tests/home-button.spec.ts`.
+
+**Ek 2 (aynı gün):**
+- Başlangıç bandı ana sayfanın EN ÜSTÜNDE; hero'daki ikinci "1. Adımla Başla"
+  kaldırıldı (sayfada tek kopya, testli).
+- Üye ilerlemesi: kayıt kodu (`AuthContext`, `progressStore`,
+  `careerMapProfile`) hiç değişmedi. Ana sayfa yeni tasarımı üyeye yayındaki
+  sürümün gösterdiği iki şeyi kaybetmişti — haritadaki sıradaki dersin ADI ve
+  kaydedilen SEKMEYE dönüş (`openTab`). İkisi `continue-banner` içinde geri
+  geldi (`continue-map-row`, `resume-link`); "haritayı bitirdin" durumu da.
+  Testler: `career-map` 5c/5d/5e (5e ziyaretin kayıtları değiştirmediğini de
+  doğrular).
+- Varsayılan tema KOYU: commit'lenmemiş ana sayfa tasarımı herkesin kaydını bir
+  kerelik "açık"a çeviren `lqa_light_default_v2` geçişi eklemişti (hiç
+  yayınlanmadı). Kaldırıldı; `index.html` ilk boya betiği o işareti taşıyan
+  tarayıcıda kaydı silip varsayılana döndürür. `theme-and-accessibility`
+  testi bunu zaten bekliyordu.
+
+Bilinçli bırakılan: renk/vurgu rolü sadeleştirmesi (mavi=eylem, teal=kişisel,
+yeşil=bitti) yapılmadı; kişisel harita breadcrumb'ı (`map-breadcrumb`) testli
+olduğu için yerinde.
+
+---
+
 ## 🚩 OTURUM DEVİR NOTU (2026-10-11 · Opus) — BURADAN BAŞLA
 
 > Çelişki olursa BU bölüm günceldir.
@@ -93,16 +146,58 @@ seçerken 15 adayı okuyup hatalı olanı eledi. O betik scratch'ti; incelemede
 üretece kalıcı olarak taşındı: `npm run og:images -- --explain --only=<sayfa>`
 satır kırılımını, başlık boyutunu ve adres çipine kalan payı yazdırır.
 
+### 🔁 Devam turu (2026-10-11 · Opus · ikinci tur) — iki açık film + bir sürpriz
+
+Açık kalan iki film düzeltildi. Doğrularken ikisinden de büyük bir kusur çıktı.
+
+**1. JMeter `Sharing mode` yanlışı tek filmde değildi — DÖRT yerdeydi.**
+Aynı sayfada aynı iddia arandı (`grep`) ve hepsi düzeltildi (`jmeterData.js`):
+
+| Yer | Eski iddia | Şimdi |
+|---|---|---|
+| `jmeter-csv-scope-film` | "varsayılan ayar herkese aynı satırı okutur; kök konum bunu çözer" | Konum = değişkeni KİM görür · `Sharing mode` = satırı KİM alır · tek satır yalnızca `Current thread` kipinde. 6 sahne, id aynı |
+| `jmeterCsvDataSetStep` 3. adım | "aksi halde herkes aynı satırı okur" | `All threads` varsayılan; sorun `Current thread` seçilince |
+| `jmeterCsvConfigPractice` | çözüm yorumu "köke konur, böylece sıradaki satırı alır" | Başlangıç `Current thread`, çözüm `All threads`; görev `task` alanında |
+| Mülakat (intermediate, iki ağaçta) | "`All threads` yüksek eşzamanlılıkta çakışan satır verir, `Current thread group` kullan" — **yanlış**, okuyucu senkronizedir | Gerçek iki sebep: `Recycle on EOF` ile dosyanın başa sarması (thread × iterasyon > satır) ve distributed testte her engine'in kendi kopyasını okuması |
+
+**2. Jenkins filmi sekmedeki kodla çelişiyordu.** Sekmenin Jenkinsfile'ında tek
+`agent any` var, child stage'lerin agent'ı yok — o kodla iki AYRI executor
+ayrılmaz. Film altyazısı ve `Parallel Stage Kaynak Akışı` animasyonunun 3.
+adımı koşullu hâle getirildi: kendi `agent` bloğu olan branch ayrı executor
+alır; olmayanlar üstteki agent'ı ve workspace'i paylaşır (rapor dosyaları
+çakışabilir). Klip metni zaten koşulluydu; klip yalnızca sahneyi kadrajladığı
+için YENİDEN KAYIT GEREKMEDİ (`--snap` ile bakıldı).
+
+**3. Sürpriz — 140 alıştırma ekrana yarım çıkıyordu.** Düzeltilen JMeter
+alıştırması tarayıcıda açılınca görüldü: başlık yok, ipucu yok, üstte boş kod
+kutusu, çözülünce genel "Test geçti". Ölçüldü: 1170 `code-playground` bloğunun
+**140'ı (15 sayfa)** `title` / tekil `hint` / `successMessage` ile yazılmış,
+bileşen ise `label` / `hints[]` / `expected` okuyordu. En çok etkilenen:
+`apiTestingData` 57, `jiraData` 16, `qaFrontendData` 15.
+`CodePlaygroundBlock.jsx` üç alanı geri düşüş olarak okuyor, boş kod kutusunu
+basmıyor ve köküne `data-testid="code-playground-block"` aldı. Ders CLAUDE.md
+§23.31'e yazıldı.
+
+- Yeni test: `tests/code-playground-completion.spec.ts` → "/jmeter — egzersizin
+  başlığı, ipucu ve başarı mesajı ekranda görünür". **Mutasyon sınandı:** ipucu
+  ve başarı mesajı geri düşüşü kapatıldı → kırmızı, geri alındı.
+- Aynı dosyadaki `/what-is-testing` testi genel "eşleşti" cümlesi yerine artık
+  o egzersizin kendi başarı mesajını bekliyor (davranış bilerek değişti).
+- Filmler masaüstü + 375 px'te karelendi. 375 px'te üç aktör aynı hizadayken
+  etiketler üst üste biniyordu; etiketler kısaltıldı, aktörler farklı
+  yüksekliklere alındı.
+
+**Bu turda bilerek DOKUNULMAYAN, görülmüş şeyler:**
+- Bu 140 bloğun çoğunda başlangıç kodundaki yorumlar ASCII Türkçe
+  (`// Dogru metodu sec`) ve düz dize olduğu için EN modda da Türkçe görünür.
+  Otomatik kapı bunu göremez (Türkçeye özgü karakter yok). İki mevcut test bu
+  dizelere bağlı. Ayrı iş.
+- Bileşen aynı anda TEK panel gösterir: ipucu açılınca yazma paneli kapanır ve
+  yazılan taslak kaybolur. Kullanıcı ipucuna bakıp geri dönünce baştan başlar.
+  Tasarım kararı gerektirir, değiştirilmedi.
+
 ### ⚠️ Açık kalanlar
 
-- **`jmeter-csv-scope-film`** hâlâ yanlış: ikinci sahnesi CSV Data Set
-  Config'in gerçek davranışıyla örtüşmüyor (`Sharing mode` varsayılanı zaten
-  `All threads`tir ve o kipte her thread sıradaki satırı alır; "herkes aynı
-  satırı okur" durumu `Current thread` kipinde olur). Kurgu yeniden
-  yazılmalı. Klip adayı DEĞİL.
-- **`jenkins-parallel-stages-film`** aktör etiketleri koşulsuz "Executor 1 /
-  Executor 2" diyor; `parallel` dalları aynı agent'ta tek executor üstünde de
-  koşabilir. Film altyazısı koşullu hâle getirilmeli.
 - **Postman TR içeriği `request` ve "istek"i karışık kullanıyor** (96'ya 159;
   `response` 151, "yanıt" 68, "cevap" 12). Kullanıcı kuralı `request`. Toplu
   dönüşüm riskli (CLAUDE.md §23.3) — ayrı bir iş.
