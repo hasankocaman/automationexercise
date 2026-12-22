@@ -31,6 +31,11 @@ test('/ — ana sayfa navigasyon linkleri görünür', async ({ page }) => {
     await page.waitForSelector('[data-testid="main-title"]', { timeout: 60_000 });
     await assertNoCrash(page, '/');
 
+    // Tam konu kataloğu yeniden tasarımda varsayılan KAPALI; "tüm konular"
+    // düğmesiyle açılır. Kapalıyken katalog DOM'da yoktur.
+    await expect(page.locator('[data-testid="main-navigation"]')).toHaveCount(0);
+    await page.getByTestId('toggle-all-lessons').click();
+
     const navLinks = page.locator('[data-testid="main-navigation"] a');
     const linkCount = await navLinks.count();
     expect(linkCount, '/: nav linki bulunamadı').toBeGreaterThan(0);

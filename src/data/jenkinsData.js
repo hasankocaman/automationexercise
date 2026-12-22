@@ -623,7 +623,7 @@ Total duration is roughly the duration of the slowest branch.`,
     steps: [
       { id: 1, icon: '📥', label: { tr: 'Parent stage başlar', en: 'Parent stage starts' }, detail: { tr: 'Cross Browser Tests gibi üst stage, parallel branch\'lerini başlatmaya hazırlanır.', en: 'A parent stage such as Cross Browser Tests prepares to start parallel branches.' } },
       { id: 2, icon: '🍴', label: { tr: 'Branch ayrılır', en: 'Branches split' }, detail: { tr: 'Chrome, Firefox, Safari gibi child stage\'ler aynı anda planlanır.', en: 'Child stages such as Chrome, Firefox, Safari are scheduled at the same time.' } },
-      { id: 3, icon: '🖥️', label: { tr: 'Executor gerekir', en: 'Executors needed' }, detail: { tr: 'Her paralel branch bir executor/agent kapasitesi ister; kapasite yoksa kuyruk oluşur.', en: 'Each parallel branch needs executor/agent capacity; without capacity, it queues.' } },
+      { id: 3, icon: '🖥️', label: { tr: 'Executor gerekir', en: 'Executors needed' }, detail: { tr: 'Kendi `agent` bloğunu tanımlayan her paralel branch ayrı bir executor ister; boş executor yoksa o branch kuyrukta bekler. `agent` tanımlamayan branch\'ler üstteki agent\'ı ve workspace\'i paylaşır.', en: 'Every parallel branch that declares its own `agent` needs a separate executor; with none free, that branch waits in the queue. Branches without an `agent` share the parent agent and its workspace.' } },
       { id: 4, icon: '🧪', label: { tr: 'Testler koşar', en: 'Tests run' }, detail: { tr: 'Branch\'ler bağımsız koşar, bu yüzden biri fail olsa bile raporları ayrı yakalamak gerekir.', en: 'Branches run independently, so reports should be captured separately even if one fails.' } },
       { id: 5, icon: '🧾', label: { tr: 'Sonuç birleşir', en: 'Results merge' }, detail: { tr: 'Jenkins parent stage sonucunu branch sonuçlarından üretir; herhangi biri fail ise parent fail olur.', en: 'Jenkins computes the parent result from branch results; if any branch fails, the parent fails.' } },
     ],
@@ -1562,8 +1562,12 @@ const jenkinsParallelStagesFilm = {
     },
     {
       caption: {
-        tr: 'Adım 2 — Jenkins Chrome branch\'ine Executor 1\'i, Firefox branch\'ine Executor 2\'yi ayırır: iki farklı executor, iki farklı browser testi.',
-        en: 'Step 2 — Jenkins allocates Executor 1 to the Chrome branch and Executor 2 to the Firefox branch: two different executors, two different browser tests.',
+        tr: 'Adım 2 — her child stage kendi `agent` bloğunu tanımlarsa Jenkins Chrome branch\'ine Executor 1\'i, Firefox branch\'ine Executor 2\'yi ayırır. Tepedeki tek `agent any` ile bırakırsan iki branch AYNI agent\'ta ve aynı workspace\'te eşzamanlı koşar: süre yine kısalır, ama rapor dosyaları birbirinin üstüne yazabilir.',
+        en: 'Step 2 — when each child stage declares its own `agent`, Jenkins allocates Executor 1 to the Chrome branch and Executor 2 to the Firefox branch. Leave only the top-level `agent any` and both branches run concurrently on the SAME agent and workspace: still faster, but their report files can overwrite each other.',
+      },
+      code: {
+        tr: `stage('UI Tests - Chrome') {\n    agent { label 'linux' }   // bu branch'e ayrı executor\n    steps { ... }\n}`,
+        en: `stage('UI Tests - Chrome') {\n    agent { label 'linux' }   // a separate executor for this branch\n    steps { ... }\n}`,
       },
       positions: {
         chrome: { x: 30, y: 32, opacity: 0.6, scale: 0.9 },

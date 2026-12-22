@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Save, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, Menu, X, ArrowRight, BookOpen, FlaskConical, HelpCircle, CheckCircle2, Compass, Code2, Check } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
 import { search as searchContent } from '../utils/searchIndex'
 import { readMentorProfile, getLocalCompletedRoutes } from '../utils/careerMapProfile'
-import ZoomControls from './ZoomControls'
 import InterviewWarmup from './InterviewWarmup'
 import AccountMenu from './AccountMenu'
 import BasicElements from './BasicElements'
@@ -18,84 +17,111 @@ import LocatorGuide from './LocatorGuide'
 import Practice from './Practice'
 import PlaywrightLangCompare from './PlaywrightLangCompare'
 import NeuroLocateLab from './NeuroLocateLab'
-import MembershipPromo from './MembershipPromo'
 import TrendingSkillsWidget from './TrendingSkillsWidget'
 import CommentsSection from './CommentsSection'
-import ReviewQueuePanel from './ReviewQueuePanel'
-import ActivityHeatmap from './ActivityHeatmap'
-import LearningAnalytics from './LearningAnalytics'
-import MentorPanel from './MentorPanel'
-import OnboardingTour from './OnboardingTour'
-import { hasSeenOnboarding, markOnboardingSeen } from '../lib/onboarding'
-import { getQueueStats, REVIEW_QUEUE_SESSION_SIZE } from '../lib/reviewQueue'
-import { getDailyGoalProgress, getStreak, subscribeToActivityChanges, checkStreakStatus } from '../lib/activityLog'
-import { readLastPosition, getWeakCompletedTopics } from '../lib/progressStore'
-import { trackMapEvent } from '../utils/mapEvents'
-import { getAudioContext, createRainLoop, fadeGain, stopRainLoop, playThunder } from '../lib/ambientSound'
+import TopicIcon from './TopicIcon'
+import {
+    GUIDED_PHASES,
+    TOTAL_STAGES,
+    stagesOfPhase,
+    phaseRange,
+    stageProgress,
+    lessonTitle,
+} from '../utils/guidedLearningPath'
+import { readLastPosition } from '../lib/progressStore'
 import '../homepage-effects.css'
-import '../night-sky-effects.css'
 
-const SOUND_PREF_KEY = 'ambientSoundEnabled'
-const THUNDER_INTERVAL_MS = 10000 // home-lightning-flash CSS animasyonuyla aynı 10s döngü
+// Öğrenme yolunun adımları ve bölümleri utils/guidedLearningPath.js'ten gelir —
+// burada yol tanımı TUTULMAZ (ders üstü şerit ve ders sonu kartı aynı kaynağı okur).
 
-// Resume banner'da rota yerine okunabilir ders adı göstermek için (lessonSlug
-// sayfa başlığından türetildiği için düzensiz olabilir, routePath sabit kalır).
-const RESUME_LESSON_NAMES = {
-    '/selenium': { tr: 'Selenium', en: 'Selenium' },
-    '/playwright': { tr: 'Playwright', en: 'Playwright' },
-    '/cypress': { tr: 'Cypress', en: 'Cypress' },
-    '/python': { tr: 'Python', en: 'Python' },
-    '/typescript': { tr: 'TypeScript', en: 'TypeScript' },
-    '/javascript': { tr: 'JavaScript', en: 'JavaScript' },
-    '/sql': { tr: 'SQL', en: 'SQL' },
-    '/java': { tr: 'Java', en: 'Java' },
-    '/jmeter': { tr: 'JMeter', en: 'JMeter' },
-    '/postman': { tr: 'Postman', en: 'Postman' },
-    '/api-testing': { tr: 'API Testing', en: 'API Testing' },
-    '/qa-frontend': { tr: 'QA için Frontend', en: 'Frontend for QA' },
-    '/bruno': { tr: 'Bruno', en: 'Bruno' },
-    '/rest-assured': { tr: 'REST Assured', en: 'REST Assured' },
-    '/gauge': { tr: 'Gauge', en: 'Gauge' },
-    '/jira': { tr: 'Jira', en: 'Jira' },
-    '/docker': { tr: 'Docker', en: 'Docker' },
-    '/jenkins': { tr: 'Jenkins', en: 'Jenkins' },
-    '/kubernetes': { tr: 'Kubernetes', en: 'Kubernetes' },
-    '/kafka': { tr: 'Kafka', en: 'Kafka' },
-    '/appium': { tr: 'Appium', en: 'Appium' },
-    '/browserstack': { tr: 'BrowserStack', en: 'BrowserStack' },
-    '/aws': { tr: 'AWS', en: 'AWS' },
-    '/azure': { tr: 'Azure', en: 'Azure' },
-    '/test-frameworks': { tr: 'Framework Karşılaştırma', en: 'Test Frameworks' },
-    '/git-github': { tr: 'Git & GitHub', en: 'Git & GitHub' },
-    '/linux': { tr: 'Linux', en: 'Linux' },
-    '/algorithms': { tr: 'Algoritmalar', en: 'Algorithms' },
-    '/advanced-algorithms': { tr: 'İleri Seviye Algoritmalar', en: 'Advanced Algorithms' },
-    '/manual-testing': { tr: 'Manuel Test', en: 'Manual Testing' },
-    '/what-is-testing': { tr: 'Yazılım Testi & QA Temelleri', en: 'Software Testing & QA Basics' },
-    '/security': { tr: 'Siber Güvenlik', en: 'Cyber Security' },
-}
+const POPULAR_TOPICS = [
+    { to: '/java', name: 'Java', tag: { tr: 'Programlama', en: 'Language' }, desc: { tr: 'OOP, Collections ve test otomasyonu için Java temelleri.', en: 'OOP, Collections, and Java fundamentals for test automation.' } },
+    { to: '/selenium', name: 'Selenium', tag: { tr: 'UI Otomasyon', en: 'UI Automation' }, desc: { tr: 'WebDriver, wait stratejileri ve Page Object Model.', en: 'WebDriver, wait strategies, and Page Object Model.' } },
+    { to: '/playwright', name: 'Playwright', tag: { tr: 'Modern E2E', en: 'Modern E2E' }, desc: { tr: 'Auto-wait, trace viewer ve paralel tarayıcı testleri.', en: 'Auto-wait, trace viewer, and parallel browser tests.' } },
+    { to: '/cypress', name: 'Cypress', tag: { tr: 'Frontend E2E', en: 'Frontend E2E' }, desc: { tr: 'Komut zinciri, network stubbing ve hızlı E2E akışları.', en: 'Command chaining, network stubbing, and fast E2E flows.' } },
+    { to: '/api-testing', name: 'API Testing', tag: { tr: 'Backend & API', en: 'Backend & API' }, desc: { tr: 'REST sözleşmeleri, auth akışları ve negatif senaryolar.', en: 'REST contracts, auth flows, and negative test cases.' } },
+    { to: '/sql', name: 'SQL', tag: { tr: 'Veritabanı', en: 'Database' }, desc: { tr: 'JOIN, gruplama ve gerçek tarayıcı içi SQL sorgu pratiği.', en: 'JOINs, aggregations, and live in-browser SQL practice.' } },
+    { to: '/python', name: 'Python', tag: { tr: 'Programlama', en: 'Language' }, desc: { tr: 'Java analojileriyle pytest ve test otomasyonuna geçiş.', en: 'Transition to pytest and automation with Java analogies.' } },
+    { to: '/manual-testing', name: { tr: 'Test Tasarım Teknikleri', en: 'Test Design Techniques' }, tag: { tr: 'Temel QA', en: 'Core QA' }, desc: { tr: 'Denklik bölümleme, sınır değer ve karar tablosu teknikleri.', en: 'Equivalence partitioning, boundary value, and decision tables.' } },
+]
+
+const ALL_TOPIC_CATEGORIES = [
+    {
+        key: 'languages',
+        title: { tr: 'Programlama Dilleri & Temeller', en: 'Languages & Foundations' },
+        items: [
+            { to: '/algorithms', tr: 'Algoritma Temeli', en: 'Algorithms', testId: 'nav-algorithms' },
+            { to: '/advanced-algorithms', tr: 'İleri Algoritmalar', en: 'Advanced Algorithms' },
+            { to: '/java', tr: 'Java', en: 'Java', testId: 'nav-java' },
+            { to: '/python', tr: 'Python', en: 'Python', testId: 'nav-python' },
+            { to: '/typescript', tr: 'TypeScript', en: 'TypeScript', testId: 'nav-typescript' },
+            { to: '/javascript', tr: 'JavaScript', en: 'JavaScript', testId: 'nav-javascript' },
+            { to: '/sql', tr: 'SQL', en: 'SQL', testId: 'nav-sql' },
+        ],
+    },
+    {
+        key: 'testTools',
+        title: { tr: 'Test Araçları & Otomasyon', en: 'Testing & Automation' },
+        items: [
+            { to: '/what-is-testing', tr: 'Test Nedir?', en: 'What is Testing?', testId: 'nav-what-is-testing' },
+            { to: '/manual-testing', tr: 'Manuel Test', en: 'Manual Testing', testId: 'nav-manual-testing' },
+            { to: '/test-automation', tr: 'Otomasyona Giriş', en: 'Test Automation Intro', testId: 'nav-test-automation' },
+            { to: '/selenium', tr: 'Selenium', en: 'Selenium', testId: 'nav-selenium' },
+            { to: '/playwright', tr: 'Playwright', en: 'Playwright', testId: 'nav-playwright' },
+            { to: '/cypress', tr: 'Cypress', en: 'Cypress', testId: 'nav-cypress' },
+            { to: '/qa-frontend', tr: 'QA için Frontend', en: 'Frontend for QA', testId: 'nav-qa-frontend' },
+            { to: '/rest-assured', tr: 'REST Assured', en: 'REST Assured', testId: 'nav-rest-assured' },
+            { to: '/gauge', tr: 'Gauge', en: 'Gauge', testId: 'nav-gauge' },
+            { to: '/appium', tr: 'Appium', en: 'Appium', testId: 'nav-appium' },
+            { to: '/browserstack', tr: 'BrowserStack', en: 'BrowserStack', testId: 'nav-browserstack' },
+            { to: '/jira', tr: 'Jira', en: 'Jira', testId: 'nav-jira' },
+            { to: '/claude-ai', tr: 'Claude AI', en: 'Claude AI', testId: 'nav-claude-ai' },
+            { to: '/llm-agents', tr: 'LLM & Agents', en: 'LLM & Agents', testId: 'nav-llm-agents' },
+            { to: '/security', tr: 'Siber Güvenlik', en: 'Cyber Security', testId: 'nav-security' },
+        ],
+    },
+    {
+        key: 'apiPerf',
+        title: { tr: 'API & Performans', en: 'API & Performance' },
+        items: [
+            { to: '/api-testing', tr: 'API Testing', en: 'API Testing', testId: 'nav-api-testing' },
+            { to: '/postman', tr: 'Postman', en: 'Postman', testId: 'nav-postman' },
+            { to: '/bruno', tr: 'Bruno', en: 'Bruno', testId: 'nav-bruno' },
+            { to: '/jmeter', tr: 'JMeter', en: 'JMeter', testId: 'nav-jmeter' },
+        ],
+    },
+    {
+        key: 'devOps',
+        title: { tr: 'DevOps, Cloud & QA Shop', en: 'DevOps, Cloud & QA Shop' },
+        items: [
+            { to: '/git-github', tr: 'Git & GitHub', en: 'Git & GitHub', testId: 'nav-git-github' },
+            { to: '/linux', tr: 'Linux', en: 'Linux', testId: 'nav-linux' },
+            { to: '/docker', tr: 'Docker', en: 'Docker', testId: 'nav-docker' },
+            { to: '/jenkins', tr: 'Jenkins', en: 'Jenkins', testId: 'nav-jenkins' },
+            { to: '/kubernetes', tr: 'Kubernetes', en: 'Kubernetes', testId: 'nav-kubernetes' },
+            { to: '/kafka', tr: 'Kafka', en: 'Kafka', testId: 'nav-kafka' },
+            { to: '/aws', tr: 'AWS', en: 'AWS', testId: 'nav-aws' },
+            { to: '/azure', tr: 'Azure', en: 'Azure', testId: 'nav-azure' },
+            { to: '/qa-shop', tr: 'QA Shop Dükkân', en: 'QA Shop Store', testId: 'nav-qa-shop-card' },
+            { to: '/qa-shop-spec', tr: 'QA Shop Şartname', en: 'QA Shop Spec', testId: 'nav-qa-shop-spec-card' },
+            { to: '/qa-shop-backlog', tr: 'QA Shop Backlog', en: 'QA Shop Backlog', testId: 'nav-qa-shop-backlog-card' },
+            { to: '/qa-shop-setup', tr: 'QA Shop Kurulum', en: 'QA Shop Setup', testId: 'nav-qa-shop-setup-card' },
+        ],
+    },
+]
+
+const TOTAL_TOPICS_COUNT = ALL_TOPIC_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0)
 
 function HomePage() {
     const { language, t, toggleLanguage } = useLanguage()
-    const { session, isAdmin, displayName, getResumePoint } = useAuth()
+    const { session, displayName, getResumePoint } = useAuth()
     const navigate = useNavigate()
-    const [activeSection, setActiveSection] = useState('basic')
-    const [resumePoint, setResumePoint] = useState(null)
-    const [rulesOpen, setRulesOpen] = useState(false)
-    // İlk ekrandaki görsel yoğunluğu azaltmak için her sütunda varsayılan
-    // olarak en popüler 4-5 ders gösterilir; kalanı "Tümünü gör" ile açılır.
-    const [expandedCats, setExpandedCats] = useState({
-        languages: false,
-        testTools: false,
-        devOps: false,
-    })
-    const allCatsExpanded = expandedCats.languages && expandedCats.testTools && expandedCats.devOps
-    const toggleCategory = (cat) => setExpandedCats((prev) => ({ ...prev, [cat]: !prev[cat] }))
-    const toggleAllCategories = () => {
-        const next = !allCatsExpanded
-        setExpandedCats({ languages: next, testTools: next, devOps: next })
-    }
+
     const [darkMode, setDarkMode] = useState(() => {
+        // Site varsayılan olarak KOYU açılır (kullanıcı kararı, 2026-12-22) —
+        // diğer bütün sayfalar ve index.html'deki ilk boya betiği de böyle.
+        // Hiç yayınlanmayan bir deneme sürümünün bıraktığı zorla-"açık" kaydını
+        // o ilk boya betiği temizler (her sayfada, React'ten önce).
         const saved = localStorage.getItem('darkMode')
         const isDark = saved !== null ? JSON.parse(saved) : true
         if (isDark) {
@@ -107,86 +133,24 @@ function HomePage() {
         }
         return isDark
     })
-    // Odak Modu — dekoratif efektleri (parçacık, gece gökyüzü, glitch, 3D tilt, ambiyans sesi)
-    // sadece CSS ile kapatır (bkz. src/focus-mode.css). darkMode ile birebir aynı kalıp.
-    const [focusMode, setFocusMode] = useState(() => {
-        const saved = localStorage.getItem('focusMode')
-        const isFocus = saved !== null ? JSON.parse(saved) : false
-        if (isFocus) {
-            document.documentElement.classList.add('focus-mode')
-        } else {
-            document.documentElement.classList.remove('focus-mode')
-        }
-        return isFocus
-    })
-    // WP4 "Bugünkü Tekrar": daha önce yanlış cevaplanmış, tekrar zamanı gelmiş
-    // quiz sorusu sayısı — 0 ise kart hiç gösterilmez.
-    const [dueReviewCount, setDueReviewCount] = useState(0)
-    const [reviewPanelOpen, setReviewPanelOpen] = useState(false)
+
+    const [openDropdown, setOpenDropdown] = useState(null)
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [allTopicsOpen, setAllTopicsOpen] = useState(false)
+    const [playgroundOpen, setPlaygroundOpen] = useState(false)
+    const [activeSection, setActiveSection] = useState('basic')
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
     const [searchResults, setSearchResults] = useState([])
+    const [resumePoint, setResumePoint] = useState(null)
+
     const searchInputRef = useRef(null)
-    const practiceSectionRef = useRef(null)
-    const contentSectionRef = useRef(null)
-    const [soundOn, setSoundOn] = useState(() => {
-        try { return localStorage.getItem(SOUND_PREF_KEY) === 'true' } catch { return false }
-    })
-    const audioNodesRef = useRef(null) // { ctx, rain: {source, gain} }
-    const thunderTimerRef = useRef(null)
-    // İlk ziyaretçi hoş geldin turu (retention-and-motivation-plan.md §6.4
-    // Aşama E.3) — localStorage bayrağı `false` dönene kadar (SSR/ilk render
-    // güvenliği için) gösterilmez, mount sonrası bir kez kontrol edilir.
-    const [showOnboarding, setShowOnboarding] = useState(false)
-    useEffect(() => {
-        if (!hasSeenOnboarding()) setShowOnboarding(true)
-    }, [])
-    function dismissOnboarding() {
-        markOnboardingSeen()
-        setShowOnboarding(false)
-    }
+    const navRef = useRef(null)
+    const topicsRef = useRef(null)
+    const playgroundRef = useRef(null)
 
-    useEffect(() => {
-        setDueReviewCount(getQueueStats(Date.now()).dueCount)
-    }, [])
+    const [homeCompleted] = useState(() => getLocalCompletedRoutes())
 
-    // "Bugün" şeridi (Learning OS Faz 1, plan §5-F3) — activityLog'dan senkron
-    // okunur (mentorMapState kalıbı); aynı sekmede quiz/egzersiz tamamlanırsa
-    // subscribeToActivityChanges ile canlı güncellenir.
-    const readDailyLoop = () => ({
-        goal: getDailyGoalProgress(Date.now()),
-        streak: getStreak(Date.now()),
-        lastPos: readLastPosition(),
-        weakTopics: getWeakCompletedTopics(2),
-    })
-    const [dailyLoop, setDailyLoop] = useState(readDailyLoop)
-    useEffect(() => subscribeToActivityChanges(() => setDailyLoop(readDailyLoop())), [])
-
-    // Plan §8.2-S5 — event ölçümü (fire-and-forget, mapEvents.js kalıbı):
-    // dashboard_viewed yalnızca "Bugün" şeridi AKTİF durumdayken (davet
-    // modunda DEĞİLKEN), oturum başına 1 kez tetiklenir — ilk mount'taki
-    // dailyLoop değeri kullanılır, sonraki state güncellemeleri tekrar
-    // TETİKLEMEZ. checkStreakStatus zaman geçmesiyle sessizce kırılan
-    // streak'leri (kullanıcı hiç dönmeden) mount başına yakalar.
-    // dailyLoopEventsFiredRef: React.StrictMode dev modda mount→cleanup→
-    // mount döngüsü yaptığından (bkz. JenkinsSandboxBlock.jsx mountedRef
-    // kalıbı) ref olmadan bu blok geliştirme ortamında 2 kez çalışıp
-    // streak_broken'ı yanlışlıkla iki kez atardı — üretimde StrictMode
-    // devre dışı olsa da ref korumasız bırakmak riskli.
-    const dailyLoopEventsFiredRef = useRef(false)
-    useEffect(() => {
-        if (dailyLoopEventsFiredRef.current) return
-        dailyLoopEventsFiredRef.current = true
-        const isInviteAtMount = dailyLoop.goal.units === 0 && dailyLoop.streak.streak === 0
-        if (!isInviteAtMount) trackMapEvent('dashboard_viewed')
-        checkStreakStatus(Date.now())
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    // Kariyer Haritası kutusunun 3 durumu (plan §6.1): harita yok (davet) /
-    // ilerleme var (kişisel pano girişi) / ana yol bitti (uzmanlık dalları).
-    // Local-first: profil ve tamamlanan route'lar localStorage'dan senkron okunur;
-    // profil sihirbaz tamamlandığında düğüm görüntü kopyasıyla birlikte yazılır.
     const [mentorMapState] = useState(() => {
         const mentorProfile = readMentorProfile()
         if (!mentorProfile || !Array.isArray(mentorProfile.nodes) || mentorProfile.nodes.length === 0) {
@@ -202,8 +166,6 @@ function HomePage() {
 
     useEffect(() => {
         getResumePoint().then(setResumePoint).catch(() => setResumePoint(null))
-        // session değiştiğinde (giriş/çıkış) de yeniden okunur — yoksa çıkış yapan
-        // kullanıcının resume banner'ı bir önceki oturumdan kalan state'le görünmeye devam eder.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [session])
 
@@ -219,104 +181,39 @@ function HomePage() {
     }, [darkMode])
 
     useEffect(() => {
-        localStorage.setItem('focusMode', JSON.stringify(focusMode))
-        if (focusMode) {
-            document.documentElement.classList.add('focus-mode')
-        } else {
-            document.documentElement.classList.remove('focus-mode')
-        }
-    }, [focusMode])
-
-    // Debounced search
-    useEffect(() => {
         if (searchQuery.trim().length < 2) { setSearchResults([]); return }
-        const timer = setTimeout(() => {
-            setSearchResults(searchContent(searchQuery, language))
-        }, 250)
+        const timer = setTimeout(() => setSearchResults(searchContent(searchQuery, language)), 200)
         return () => clearTimeout(timer)
     }, [searchQuery, language])
 
-    // ESC closes modal
     useEffect(() => {
-        const handler = (e) => { if (e.key === 'Escape') setSearchOpen(false) }
-        window.addEventListener('keydown', handler)
-        return () => window.removeEventListener('keydown', handler)
-    }, [])
-
-    // Yüzen parçacıklar (indigo/mor/pembe — homepage-effects.css §Ambient)
-    useEffect(() => {
-        const wrapper = document.querySelector('.homepage-page')
-        if (!wrapper) return
-        const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (noMotion) return
-
-        const particles = []
-        const pColors = ['#818cf8', '#c084fc', '#f472b6']
-        for (let i = 0; i < 20; i++) {
-            const p = document.createElement('div')
-            p.className = 'home-particle'
-            const size = 2 + Math.random() * 3.5
-            p.style.left = `${Math.random() * 100}%`
-            p.style.width = p.style.height = `${size}px`
-            p.style.setProperty('--dur',   `${10 + Math.random() * 10}s`)
-            p.style.setProperty('--delay', `${Math.random() * 13}s`)
-            p.style.background = pColors[Math.floor(Math.random() * pColors.length)]
-            wrapper.appendChild(p)
-            particles.push(p)
-        }
-
-        return () => particles.forEach(p => p.remove())
-    }, [])
-
-    // Yağmur/Gökgürültüsü Ambiyansı (yalnızca soundOn && light mode) — ses
-    // dosyası kullanılmaz, Web Audio API ile sentezlenir (bkz. lib/ambientSound.js).
-    useEffect(() => {
-        if (!soundOn || darkMode) {
-            if (audioNodesRef.current) {
-                stopRainLoop(audioNodesRef.current.rain, audioNodesRef.current.ctx)
-                audioNodesRef.current = null
+        const onKey = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault()
+                setSearchOpen(true)
             }
-            if (thunderTimerRef.current) {
-                clearInterval(thunderTimerRef.current)
-                thunderTimerRef.current = null
+            if (e.key === 'Escape') {
+                setSearchOpen(false)
+                setOpenDropdown(null)
+                setMobileMenuOpen(false)
             }
-            return
         }
-
-        const ctx = getAudioContext()
-        const rain = createRainLoop(ctx)
-        fadeGain(ctx, rain.gain, 0.06, 1.2)
-        audioNodesRef.current = { ctx, rain }
-
-        thunderTimerRef.current = setInterval(() => {
-            playThunder(ctx, 0.35)
-        }, THUNDER_INTERVAL_MS)
-
+        const onClickOutside = (e) => {
+            if (navRef.current && !navRef.current.contains(e.target)) {
+                setOpenDropdown(null)
+            }
+        }
+        window.addEventListener('keydown', onKey)
+        document.addEventListener('mousedown', onClickOutside)
         return () => {
-            if (audioNodesRef.current) {
-                stopRainLoop(audioNodesRef.current.rain, audioNodesRef.current.ctx)
-                audioNodesRef.current = null
-            }
-            if (thunderTimerRef.current) {
-                clearInterval(thunderTimerRef.current)
-                thunderTimerRef.current = null
-            }
+            window.removeEventListener('keydown', onKey)
+            document.removeEventListener('mousedown', onClickOutside)
         }
-    }, [soundOn, darkMode])
+    }, [])
 
-    function handleToggleSound() {
-        getAudioContext()
-        setSoundOn(prev => {
-            const next = !prev
-            try { localStorage.setItem(SOUND_PREF_KEY, String(next)) } catch { /* localStorage kapalı olabilir */ }
-            return next
-        })
-    }
-
-    // Auto-focus input when modal opens
     useEffect(() => {
         if (searchOpen && searchInputRef.current) {
-            setTimeout(() => searchInputRef.current?.focus(), 50)
+            setTimeout(() => searchInputRef.current?.focus(), 40)
         } else if (!searchOpen) {
             setSearchQuery('')
             setSearchResults([])
@@ -328,1288 +225,1154 @@ function HomePage() {
         navigate(route, { state: { openTab: tabIndex } })
     }
 
-    const sections = [
-        { id: 'basic', name: t('nav.basic'), shortName: t('home.section.basicShort') },
-        { id: 'locator-guide', name: t('nav.locatorGuide'), shortName: t('home.section.locatorShort') },
-        { id: 'complex', name: t('nav.complex'), shortName: t('home.section.complexShort') },
-        { id: 'advanced', name: t('nav.advanced'), shortName: t('home.section.advancedShort') },
-        { id: 'table', name: t('nav.table'), shortName: t('home.section.tableShort') },
-        { id: 'api', name: t('nav.api'), shortName: t('home.section.apiShort') },
-        { id: 'practice', name: t('nav.practice') || '🛠️ Practice Playground', shortName: t('home.section.practiceShort') },
-        { id: 'neuro-locate', name: t('nav.neuroLocate') || '🧠 Neuro-Locate Lab', shortName: t('home.section.neuroLocateShort') || '🧠 Neuro-Locate' },
+    const scrollToEl = (id) => {
+        setOpenDropdown(null)
+        setMobileMenuOpen(false)
+        const el = document.getElementById(id)
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    const openInlinePlayground = (sectionId = 'basic') => {
+        setActiveSection(sectionId)
+        setPlaygroundOpen(true)
+        setTimeout(() => {
+            playgroundRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }, 60)
+    }
+
+    const playgroundSections = [
+        { id: 'basic', name: t('nav.basic') },
+        { id: 'locator-guide', name: t('nav.locatorGuide') },
+        { id: 'complex', name: t('nav.complex') },
+        { id: 'advanced', name: t('nav.advanced') },
+        { id: 'table', name: t('nav.table') },
+        { id: 'api', name: t('nav.api') },
+        { id: 'practice', name: t('nav.practice') || 'Practice Playground' },
+        { id: 'neuro-locate', name: t('nav.neuroLocate') || 'Neuro-Locate Lab' },
+        { id: 'comparison', name: language === 'tr' ? 'Araç Karşılaştırma' : 'Compare Tools' },
     ]
-
-
 
     const renderSection = () => {
         switch (activeSection) {
-            case 'basic': return <BasicElements darkMode={darkMode} />
-            case 'locator-guide': return <LocatorGuide darkMode={darkMode} />
-            case 'complex': return <ComplexInteractions darkMode={darkMode} />
-            case 'advanced': return <AdvancedScenarios darkMode={darkMode} />
-            case 'table': return <DataTable darkMode={darkMode} />
-            case 'api': return <APISimulation darkMode={darkMode} />
-            case 'comparison': return <FrameworkComparison darkMode={darkMode} />
-            case 'lang-compare': return <PlaywrightLangCompare darkMode={darkMode} />
-            case 'practice': return <Practice darkMode={darkMode} onHomeClick={() => setActiveSection('basic')} />
-            case 'neuro-locate': return <NeuroLocateLab darkMode={darkMode} />
-            default: return <BasicElements darkMode={darkMode} />
+            case 'basic': return <BasicElements darkMode={true} />
+            case 'locator-guide': return <LocatorGuide darkMode={true} />
+            case 'complex': return <ComplexInteractions darkMode={true} />
+            case 'advanced': return <AdvancedScenarios darkMode={true} />
+            case 'table': return <DataTable darkMode={true} />
+            case 'api': return <APISimulation darkMode={true} />
+            case 'comparison': return <FrameworkComparison darkMode={true} />
+            case 'lang-compare': return <PlaywrightLangCompare darkMode={true} />
+            case 'practice': return <Practice darkMode={true} onHomeClick={() => setActiveSection('basic')} />
+            case 'neuro-locate': return <NeuroLocateLab darkMode={true} />
+            default: return <BasicElements darkMode={true} />
         }
     }
 
-    // Category label badge
-    const CatLabel = ({ emoji, text }) => (
-        <span className={`inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap select-none px-2 py-1 rounded-md mr-0.5 ${darkMode ? 'text-gray-400 bg-gray-700/50' : 'text-gray-500 bg-gray-100'
-            }`}>
-            {emoji} {text}
-        </span>
-    )
+    const navDropdowns = [
+        {
+            id: 'path',
+            label: language === 'tr' ? 'Öğrenme Yolu' : 'Learning Path',
+            links: [
+                { type: 'scroll', target: 'learning-roadmap', tr: `${TOTAL_STAGES} Adımlık QA Yol Haritası`, en: `${TOTAL_STAGES}-Step QA Roadmap` },
+                { to: '/qa-mentor', tr: 'Kişisel QA Mentor Sihirbazı', en: 'Personal QA Mentor Wizard' },
+                ...GUIDED_PHASES.map((phase) => ({
+                    type: 'scroll',
+                    target: `phase-${phase.id}`,
+                    tr: `Adım ${phaseRange(phase)} · ${phase.label.tr}`,
+                    en: `Steps ${phaseRange(phase)} · ${phase.label.en}`,
+                })),
+            ],
+        },
+        {
+            id: 'topics',
+            label: language === 'tr' ? 'Konular' : 'Topics',
+            links: [
+                { to: '/java', tr: 'Java', en: 'Java' },
+                { to: '/python', tr: 'Python', en: 'Python' },
+                { to: '/typescript', tr: 'TypeScript', en: 'TypeScript' },
+                { to: '/selenium', tr: 'Selenium', en: 'Selenium' },
+                { to: '/playwright', tr: 'Playwright', en: 'Playwright' },
+                { to: '/cypress', tr: 'Cypress', en: 'Cypress' },
+                { to: '/api-testing', tr: 'API Testing', en: 'API Testing' },
+                { to: '/sql', tr: 'SQL', en: 'SQL' },
+                {
+                    type: 'action',
+                    fn: () => { setAllTopicsOpen(true); scrollToEl('popular-topics') },
+                    tr: `Tüm Konuları Gör (${TOTAL_TOPICS_COUNT}) →`,
+                    en: `Explore All Topics (${TOTAL_TOPICS_COUNT}) →`,
+                },
+            ],
+        },
+        {
+            id: 'practice',
+            label: language === 'tr' ? 'Pratik' : 'Practice',
+            links: [
+                { to: '/qa-shop', tr: 'QA Shop (Gerçek API & DB)', en: 'QA Shop (Real API & DB)' },
+                { to: '/qa-shop-spec', tr: 'QA Shop Şartname', en: 'QA Shop Specification' },
+                { to: '/qa-shop-backlog', tr: 'QA Shop Backlog', en: 'QA Shop Backlog' },
+                { to: '/sprint', tr: 'QA Sprint Simülatörü', en: 'QA Sprint Simulator' },
+                { type: 'action', fn: () => { setOpenDropdown(null); openInlinePlayground('basic') }, tr: 'UI Element Oyun Alanı', en: 'UI Element Playground' },
+            ],
+        },
+        {
+            id: 'interview',
+            label: language === 'tr' ? 'Mülakat Hazırlığı' : 'Interview Preparation',
+            links: [
+                { type: 'scroll', target: 'interview-warmup', tr: 'Açık Mülakat Isınma Soruları', en: 'Open Interview Warm-Up Q&A' },
+                { to: '/java/java-qa-interview-questions-50-questions', tr: 'Java Mülakat Soruları (50)', en: 'Java Interview Q&A (50)' },
+                { to: '/selenium/interview-questions', tr: 'Selenium Mülakat Soruları (50)', en: 'Selenium Interview Q&A (50)' },
+                { to: '/playwright/50-interview-questions', tr: 'Playwright Mülakat Soruları (50)', en: 'Playwright Interview Q&A (50)' },
+                { to: '/sql/interview-q', tr: 'SQL Mülakat Soruları', en: 'SQL Interview Q&A' },
+                { to: '/portfolio', tr: 'Kişisel QA Portfolyo Özeti', en: 'Personal QA Portfolio Summary' },
+            ],
+        },
+    ]
 
-    // Colored nav button class generator
-    const nb = (color) => {
-        const palettes = {
-            yellow: darkMode ? 'text-yellow-300 hover:bg-yellow-900/70 hover:text-yellow-100 hover:border-yellow-700' : 'text-yellow-700 hover:bg-yellow-100 hover:border-yellow-300',
-            indigo: darkMode ? 'text-indigo-300 hover:bg-indigo-900/70 hover:text-indigo-100 hover:border-indigo-700' : 'text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300',
-            blue: darkMode ? 'text-blue-300 hover:bg-blue-900/70 hover:text-blue-100 hover:border-blue-700' : 'text-blue-700 hover:bg-blue-100 hover:border-blue-300',
-            purple: darkMode ? 'text-purple-300 hover:bg-purple-900/70 hover:text-purple-100 hover:border-purple-700' : 'text-purple-700 hover:bg-purple-100 hover:border-purple-300',
-            emerald: darkMode ? 'text-emerald-300 hover:bg-emerald-900/70 hover:text-emerald-100 hover:border-emerald-700' : 'text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300',
-            green: darkMode ? 'text-green-300 hover:bg-green-900/70 hover:text-green-100 hover:border-green-700' : 'text-green-700 hover:bg-green-100 hover:border-green-300',
-            orange: darkMode ? 'text-orange-300 hover:bg-orange-900/70 hover:text-orange-100 hover:border-orange-700' : 'text-orange-700 hover:bg-orange-100 hover:border-orange-300',
-            cyan: darkMode ? 'text-cyan-300 hover:bg-cyan-900/70 hover:text-cyan-100 hover:border-cyan-700' : 'text-cyan-700 hover:bg-cyan-100 hover:border-cyan-300',
-            violet: darkMode ? 'text-violet-300 hover:bg-violet-900/70 hover:text-violet-100 hover:border-violet-700' : 'text-violet-700 hover:bg-violet-100 hover:border-violet-300',
+    // "Kaldığın yer": önce üyenin SUNUCUDA kayıtlı noktası (📍 Kaldığın yeri kaydet),
+    // yoksa tarayıcının son konumu. İkisi de sekme numarası taşır; bağlantı o
+    // sekmeyi açar — yayındaki eski kart da böyle yapıyordu, üye kaydettiği
+    // sekmeye dönebilmeli. Tamamlanmış ders "kaldığın yer" sayılmaz.
+    const lastPos = readLastPosition()
+    const resumeTarget = (() => {
+        const done = getLocalCompletedRoutes()
+        if (resumePoint?.routePath && !done.has(resumePoint.routePath)) {
+            const tab = Number(resumePoint.topicSlug)
+            return {
+                route: resumePoint.routePath,
+                tab: Number.isFinite(tab) ? tab : 0,
+                tabLabel: (resumePoint.topicLabel || '').replace(/^[^\p{L}\p{N}]+/u, '').trim(),
+            }
         }
-        return `px-2 py-1.5 md:px-4 md:py-2 rounded-lg font-semibold text-xs md:text-sm whitespace-nowrap
-            transition-all duration-200 hover:scale-105 hover:shadow-md border
-            ${darkMode ? 'bg-gray-700 border-gray-600' : 'bg-white border-gray-200'}
-            ${palettes[color] || ''}`
-    }
+        if (lastPos && !done.has(lastPos.route)) return { route: lastPos.route, tab: lastPos.tabIndex || 0, tabLabel: '' }
+        return null
+    })()
+    const continueRoute = resumeTarget?.route || null
 
-
+    const shellBg = darkMode ? 'bg-[#0B1120] text-[#CBD5E1]' : 'bg-white text-[#0F172A]'
+    const surfaceBg = darkMode ? 'bg-[#111827] border-slate-800' : 'bg-[#F8FAFC] border-slate-200'
+    const cardBg = darkMode ? 'bg-[#111827] border-slate-800' : 'bg-white border-slate-200'
+    const headingColor = darkMode ? 'text-[#F1F5F9]' : 'text-[#0B1F4D]'
+    const cardTitleColor = darkMode ? 'text-[#E2E8F0]' : 'text-[#0B1F4D]'
+    const secondaryText = darkMode ? 'text-[#CBD5E1]' : 'text-[#475569]'
+    const mutedText = darkMode ? 'text-[#94A3B8]' : 'text-[#64748B]'
+    const tagAccent = darkMode ? 'text-[#FCD34D]' : 'text-[#64748B]'
+    const primaryLink = darkMode ? 'text-[#60A5FA] hover:text-[#93C5FD]' : 'text-[#2563EB] hover:text-[#1D4ED8]'
+    const tealLink = darkMode ? 'text-[#2DD4BF] hover:text-[#5EEAD4]' : 'text-[#0F766E] hover:text-[#0D9488]'
+    const footerLinkHover = darkMode ? 'hover:text-[#60A5FA]' : 'hover:text-[#2563EB]'
 
     return (
-        <div className="homepage-page">
-        <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'dark-mode bg-gray-900' : 'bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50'}`}>
+        <div className={`homepage-page min-h-screen transition-colors duration-200 ${shellBg}`}>
 
-            {showOnboarding && (
-                <OnboardingTour darkMode={darkMode} language={language} onDone={dismissOnboarding} />
-            )}
+            {/* ── SECTION 1: Clean Responsive Navigation Bar ── */}
+            <header
+                ref={navRef}
+                className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors ${
+                    darkMode ? 'bg-[#0B1120]/90 border-slate-800' : 'bg-white/95 border-slate-200'
+                }`}
+            >
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    {/* Logo */}
+                    <Link
+                        to="/"
+                        data-testid="main-title"
+                        className="!inline-flex !flex-row items-center gap-2.5 flex-shrink-0 lqa-focus-ring rounded-lg whitespace-nowrap"
+                    >
+                        <span className="w-8 h-8 rounded-lg bg-[#2563EB] text-white font-black text-sm flex items-center justify-center shadow-sm">
+                            LQ
+                        </span>
+                        <span className={`font-extrabold text-base sm:text-lg tracking-tight ${headingColor}`}>
+                            LearnQA.dev
+                        </span>
+                    </Link>
 
-            {/* Header */}
-            <header className={`shadow-2xl transition-colors duration-300 sticky top-0 z-50 ${darkMode ? 'bg-gray-800' : 'bg-gradient-to-r from-indigo-600 to-purple-600'}`}>
-                <div className="container mx-auto px-3 py-2 md:px-6 md:py-4">
-                    <div className="flex justify-between items-center gap-2 flex-wrap">
-                        <div className="flex-1 text-center min-w-0 overflow-hidden">
-                            <h1 className="text-base sm:text-xl md:text-3xl font-bold leading-tight text-white truncate" data-testid="main-title">
-                                {t('header.title')}
-                            </h1>
-                            <p className={`text-xs hidden sm:block mt-0.5 ${darkMode ? 'text-gray-300' : 'text-indigo-100'}`}>
-                                {t('header.subtitle')}
-                            </p>
+                    {/* Desktop Dropdown Navigation */}
+                    <nav className="hidden lg:flex items-center gap-1" aria-label={language === 'tr' ? 'Ana menü' : 'Main menu'}>
+                        {navDropdowns.map((menu) => {
+                            const isOpen = openDropdown === menu.id
+                            return (
+                                <div key={menu.id} className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenDropdown(isOpen ? null : menu.id)}
+                                        aria-expanded={isOpen}
+                                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors lqa-focus-ring ${
+                                            isOpen
+                                                ? (darkMode ? 'bg-slate-800 text-[#93C5FD]' : 'bg-[#EFF6FF] text-[#2563EB]')
+                                                : `${secondaryText} ${darkMode ? 'hover:text-[#60A5FA] hover:bg-slate-800/70' : 'hover:text-[#2563EB] hover:bg-slate-50'}`
+                                        }`}
+                                    >
+                                        <span>{menu.label}</span>
+                                        <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+                                    {isOpen && (
+                                        <div className={`absolute left-0 mt-1.5 w-64 rounded-xl border shadow-lg py-1.5 z-50 ${cardBg}`}>
+                                            {menu.links.map((item, idx) => (
+                                                item.to ? (
+                                                    <Link
+                                                        key={idx}
+                                                        to={item.to}
+                                                        onClick={() => setOpenDropdown(null)}
+                                                        className={`!flex !flex-row items-center gap-2.5 px-4 py-2 text-sm font-medium transition-colors ${
+                                                            darkMode ? 'text-slate-200 hover:bg-slate-800' : 'text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+                                                        }`}
+                                                    >
+                                                        <TopicIcon route={item.to} className="w-4 h-4" />
+                                                        <span>{language === 'tr' ? item.tr : item.en}</span>
+                                                    </Link>
+                                                ) : (
+                                                    <button
+                                                        key={idx}
+                                                        type="button"
+                                                        onClick={() => item.target ? scrollToEl(item.target) : item.fn()}
+                                                        className={`w-full text-left px-4 py-2 text-sm font-medium transition-colors ${
+                                                            darkMode ? 'text-slate-200 hover:bg-slate-800' : 'text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+                                                        }`}
+                                                    >
+                                                        {language === 'tr' ? item.tr : item.en}
+                                                    </button>
+                                                )
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </nav>
+
+                    {/* Right Controls: Search, TR/EN, Theme, Login/Profile, Mobile Toggle */}
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setSearchOpen(true)}
+                            aria-label={t('search.tooltip')}
+                            title={t('search.tooltip')}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors lqa-focus-ring ${
+                                darkMode ? 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600' : 'border-slate-200 bg-[#F8FAFC] text-[#475569] hover:border-slate-300'
+                            }`}
+                        >
+                            <span>🔍</span>
+                            <span className="hidden sm:inline">{t('buttons.search')}</span>
+                        </button>
+
+                        <div
+                            className={`inline-flex rounded-lg border overflow-hidden ${darkMode ? 'border-slate-700' : 'border-slate-200'}`}
+                            data-testid="language-toggle"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => language === 'tr' && toggleLanguage()}
+                                className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                                    language === 'en'
+                                        ? 'bg-[#2563EB] text-white'
+                                        : (darkMode ? 'bg-slate-900 text-slate-300 hover:bg-slate-800' : 'bg-white text-[#475569] hover:bg-slate-50')
+                                }`}
+                            >
+                                EN
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => language === 'en' && toggleLanguage()}
+                                className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                                    language === 'tr'
+                                        ? 'bg-[#2563EB] text-white'
+                                        : (darkMode ? 'bg-slate-900 text-slate-300 hover:bg-slate-800' : 'bg-white text-[#475569] hover:bg-slate-50')
+                                }`}
+                            >
+                                TR
+                            </button>
                         </div>
-                        <div className="flex gap-1 md:gap-1.5 flex-shrink-0 items-center flex-wrap justify-end">
-                            {/* Site Map button */}
-                            <button
-                                onClick={() => navigate('/what-is-testing', { state: { openTab: 5 } })}
-                                title={t('header.siteMap')}
-                                className={`px-2 py-1 md:py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1 border border-transparent transition-all duration-300 ease-out hover:scale-110 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/10 hover:backdrop-blur-md hover:shadow-[0_8px_24px_rgba(168,85,247,0.35)] ${darkMode ? 'bg-gray-700 text-gray-200' : 'bg-white/20 text-white'}`}
-                            >
-                                🗺️ <span className="hidden lg:inline">{t('header.siteMap')}</span>
-                            </button>
-                            {/* Search button */}
-                            <button
-                                onClick={() => setSearchOpen(true)}
-                                title={t('search.tooltip')}
-                                className={`px-2 py-1 md:py-1.5 rounded-lg font-semibold text-xs transition-all duration-300 flex items-center gap-1 ${darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-white/20 text-white hover:bg-white/30'}`}
-                            >
-                                🔍 <span className="hidden lg:inline">{t('buttons.search')}</span>
-                            </button>
-                            <div className="flex bg-white rounded-lg overflow-hidden" data-testid="language-toggle">
-                                <button
-                                    onClick={() => language === 'tr' && toggleLanguage()}
-                                    className={`px-2 md:px-3 py-1 md:py-1.5 text-xs font-semibold transition-all duration-300 ${language === 'en' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
-                                >
-                                    ENG
-                                </button>
-                                <button
-                                    onClick={() => language === 'en' && toggleLanguage()}
-                                    className={`px-2 md:px-3 py-1 md:py-1.5 text-xs font-semibold transition-all duration-300 ${language === 'tr' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800 hover:bg-gray-100'}`}
-                                >
-                                    TR
-                                </button>
-                            </div>
-                            <ZoomControls darkMode={darkMode} />
-                            <AccountMenu darkMode={darkMode} />
-                            <button
-                                onClick={() => setDarkMode(!darkMode)}
-                                data-testid="dark-mode-toggle"
-                                className={`px-2 md:px-3 py-1 md:py-1.5 rounded-lg font-semibold text-xs transition-all duration-300 ${darkMode ? 'bg-yellow-400 text-gray-900 hover:bg-yellow-300' : 'bg-gray-800 text-white hover:bg-gray-700'}`}
-                            >
-                                {darkMode ? '☀️' : '🌙'}
-                                <span className="hidden md:inline ml-1">{darkMode ? t('buttons.lightMode') : t('buttons.darkMode')}</span>
-                            </button>
-                            <button
-                                onClick={() => setFocusMode(!focusMode)}
-                                data-testid="focus-mode-toggle"
-                                aria-label={language === 'tr' ? 'Odak modu — dekoratif efektleri kapat' : 'Focus mode — turn off decorative effects'}
-                                title={language === 'tr' ? 'Odak modu — dekoratif efektleri kapat' : 'Focus mode — turn off decorative effects'}
-                                className={`min-w-[36px] min-h-[36px] px-2 md:px-3 py-1 md:py-1.5 rounded-lg font-semibold text-xs transition-all duration-300 ${focusMode
-                                    ? 'bg-emerald-500 text-white hover:bg-emerald-400 ring-2 ring-emerald-300'
-                                    : darkMode
-                                        ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
-                                        : 'bg-white/20 text-white hover:bg-white/30 border border-white/30'
-                                    }`}
-                            >
-                                🎯
-                            </button>
-                            {!darkMode && (
-                                <button
-                                    type="button"
-                                    onClick={handleToggleSound}
-                                    className={`px-2 md:px-3 py-1 md:py-1.5 rounded-lg font-semibold text-xs transition-all duration-300 bg-white/20 text-white hover:bg-white/30${soundOn ? ' ring-2 ring-pink-300' : ''}`}
-                                    title={
-                                        language === 'tr'
-                                            ? (soundOn ? 'Yağmur sesini kapat' : 'Yağmur sesini aç')
-                                            : (soundOn ? 'Mute rain sound' : 'Unmute rain sound')
-                                    }
-                                    data-testid="homepage-sound-toggle"
-                                >
-                                    {soundOn ? '🔊' : '🔇'}
-                                </button>
-                            )}
-                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setDarkMode(!darkMode)}
+                            data-testid="dark-mode-toggle"
+                            aria-label={darkMode ? t('buttons.lightMode') : t('buttons.darkMode')}
+                            title={darkMode ? t('buttons.lightMode') : t('buttons.darkMode')}
+                            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors lqa-focus-ring ${
+                                darkMode ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-[#475569] hover:bg-slate-50'
+                            }`}
+                        >
+                            {darkMode ? '☀️' : '🌙'}
+                        </button>
+
+                        <AccountMenu darkMode={darkMode} />
+
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            aria-label={language === 'tr' ? 'Menüyü aç' : 'Toggle menu'}
+                            className={`lg:hidden p-2 rounded-lg border ${darkMode ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-[#0F172A]'}`}
+                        >
+                            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                        </button>
                     </div>
                 </div>
+
+                {/* Mobile Navigation Drawer */}
+                {mobileMenuOpen && (
+                    <div className={`lg:hidden border-t px-4 py-4 space-y-4 ${darkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'}`}>
+                        {navDropdowns.map((menu) => (
+                            <div key={menu.id} className="space-y-1.5">
+                                <div className={`text-xs font-bold uppercase tracking-wider ${mutedText}`}>{menu.label}</div>
+                                <div className="grid grid-cols-1 gap-1">
+                                    {menu.links.map((item, idx) => (
+                                        item.to ? (
+                                            <Link
+                                                key={idx}
+                                                to={item.to}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className={`!flex !flex-row items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${darkMode ? 'text-slate-200 hover:bg-slate-900' : 'text-[#0F172A] hover:bg-[#EFF6FF]'}`}
+                                            >
+                                                <TopicIcon route={item.to} className="w-4 h-4" />
+                                                <span>{language === 'tr' ? item.tr : item.en}</span>
+                                            </Link>
+                                        ) : (
+                                            <button
+                                                key={idx}
+                                                type="button"
+                                                onClick={() => { setMobileMenuOpen(false); item.target ? scrollToEl(item.target) : item.fn() }}
+                                                className={`text-left px-3 py-2 rounded-lg text-sm font-medium ${darkMode ? 'text-slate-200 hover:bg-slate-900' : 'text-[#0F172A] hover:bg-[#EFF6FF]'}`}
+                                            >
+                                                {language === 'tr' ? item.tr : item.en}
+                                            </button>
+                                        )
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </header>
 
             {/* Search Modal */}
             {searchOpen && (
                 <div
-                    className="fixed inset-0 z-[200] flex items-start justify-center pt-20 px-4"
-                    style={{ background: 'rgba(0,0,0,0.75)' }}
+                    className="fixed inset-0 z-[200] flex items-start justify-center pt-20 px-4 bg-slate-900/60 backdrop-blur-sm"
                     onClick={(e) => { if (e.target === e.currentTarget) setSearchOpen(false) }}
                 >
-                    <div className={`w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
-                        {/* Search input */}
-                        <div className={`flex items-center gap-3 p-4 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                            <span className="text-xl flex-shrink-0">🔍</span>
+                    <div className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden ${cardBg}`}>
+                        <div className={`flex items-center gap-3 p-4 border-b ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                            <span className="text-lg">🔍</span>
                             <input
                                 ref={searchInputRef}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={t('search.placeholder')}
-                                className={`flex-1 outline-none text-sm md:text-base bg-transparent ${darkMode ? 'text-white placeholder-gray-500' : 'text-gray-800 placeholder-gray-400'}`}
-                                style={{ fontSize: '16px' }}
+                                className={`flex-1 outline-none text-sm md:text-base bg-transparent ${darkMode ? 'text-white placeholder-slate-500' : 'text-[#0F172A] placeholder-slate-400'}`}
                             />
                             <button
+                                type="button"
                                 onClick={() => setSearchOpen(false)}
-                                className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm transition-colors ${darkMode ? 'text-gray-400 hover:bg-gray-700 hover:text-white' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'}`}
-                            >✕</button>
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${mutedText} hover:bg-slate-100 dark:hover:bg-slate-800`}
+                            >
+                                ✕
+                            </button>
                         </div>
-
-                        {/* Results */}
                         {searchResults.length > 0 && (
-                            <div className="max-h-96 overflow-y-auto">
+                            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                                 {searchResults.map((r, i) => (
                                     <button
                                         key={i}
+                                        type="button"
                                         onClick={() => handleSearchNavigate(r.route, r.tabIndex)}
-                                        className={`w-full text-left px-4 py-3 border-b transition-colors ${darkMode ? 'border-gray-700 hover:bg-gray-700' : 'border-gray-100 hover:bg-indigo-50'}`}
+                                        className={`w-full text-left px-4 py-3 transition-colors ${darkMode ? 'hover:bg-slate-800' : 'hover:bg-[#EFF6FF]'}`}
                                     >
                                         <div className="flex items-center gap-2 mb-0.5">
-                                            <span className={`font-bold text-xs md:text-sm ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>{r.pageName}</span>
-                                            <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>›</span>
-                                            <span className={`text-xs truncate ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>{r.tabName}</span>
+                                            <TopicIcon route={r.route} className="w-4 h-4" />
+                                            <span className={`font-semibold text-sm ${primaryLink}`}>{r.pageName}</span>
+                                            <span className={mutedText}>›</span>
+                                            <span className={`text-xs truncate ${secondaryText}`}>{r.tabName}</span>
                                         </div>
-                                        <p className={`text-xs line-clamp-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>{r.snippet}</p>
+                                        <p className={`text-xs line-clamp-2 ${mutedText}`}>{r.snippet}</p>
                                     </button>
                                 ))}
                             </div>
                         )}
-
-                        {/* No results */}
                         {searchQuery.trim().length >= 2 && searchResults.length === 0 && (
-                            <div className={`p-8 text-center text-sm ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                                {t('search.noResults')}
-                            </div>
+                            <div className={`p-8 text-center text-sm ${mutedText}`}>{t('search.noResults')}</div>
                         )}
-
-                        {/* Hint when empty */}
                         {searchQuery.trim().length < 2 && (
-                            <div className={`p-4 text-xs ${darkMode ? 'text-gray-600' : 'text-gray-400'}`}>
-                                {t('search.hint')}
-                            </div>
+                            <div className={`p-4 text-xs ${mutedText}`}>{t('search.hint')}</div>
                         )}
                     </div>
                 </div>
             )}
 
-            {/* ── QA Mentor AI Banner — Yeni misin? Buradan Başla ──
-                retention-and-motivation-plan.md §6.4 Aşama E: bu banner önceden
-                TrendingSkillsWidget/MembershipPromo'nun ALTINDA render ediliyordu
-                — yeni bir ziyaretçi "bu site ne işe yarar"dan önce trend
-                widget'ını ve üyelik promosunu görüyordu. Component YENİDEN
-                YAZILMADI, sadece render sırası yukarı taşındı; learning-os-
-                redesign-plan.md §3.2'deki "büyük yeni hero bloğu yazma, mevcut
-                yüzeyleri aynı dille yeniden düzenle" kararıyla uyumlu. ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <Link
-                    to="/qa-mentor"
-                    data-testid="qa-mentor-banner"
-                    className={`group flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl overflow-hidden relative ${
-                        darkMode
-                            ? 'border-purple-700/60 bg-gradient-to-r from-purple-900/50 via-indigo-900/40 to-fuchsia-900/40 hover:border-purple-500/80 hover:shadow-purple-900/40'
-                            : 'border-indigo-300 bg-gradient-to-r from-indigo-50 via-purple-50 to-fuchsia-50 hover:border-indigo-400 hover:shadow-indigo-200/60'
-                    }`}
-                >
-                    {/* Animated background sweep */}
-                    <span className="pointer-events-none absolute -left-20 top-0 h-full w-16 rotate-12 bg-white/20 blur-xl transition-transform duration-700 group-hover:translate-x-[800%]" />
-
-                    {/* Icon */}
-                    <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg transition-transform duration-200 group-hover:scale-110 ${
-                        darkMode ? 'bg-purple-700/60' : 'bg-indigo-600'
-                    }`}>
-                        <span className="text-2xl md:text-3xl">🧠</span>
-                    </div>
-
-                    {/* Text — 3 durumlu içerik (plan §6.1) */}
-                    <div className="min-w-0 flex-1">
-                        {mentorMapState.state === 'progress' ? (
-                            <>
-                                <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-black ${
-                                        darkMode ? 'bg-indigo-800/60 text-indigo-300' : 'bg-indigo-100 text-indigo-700'
-                                    }`}>
-                                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
-                                        {language === 'tr' ? 'HARİTAN' : 'YOUR MAP'}
-                                    </span>
-                                    <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                        {language === 'tr'
-                                            ? `🗺️ Haritan seni bekliyor — Kaldığın yer: ${mentorMapState.nextNode.emoji || ''} ${mentorMapState.nextNode.title?.tr || ''}`
-                                            : `🗺️ Your map is waiting — You're at: ${mentorMapState.nextNode.emoji || ''} ${mentorMapState.nextNode.title?.en || ''}`}
-                                    </h2>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <div className={`h-1.5 flex-1 max-w-[180px] rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-indigo-100'}`}>
-                                        <div
-                                            className="h-full rounded-full"
-                                            style={{ width: `${mentorMapState.percent}%`, background: 'linear-gradient(90deg, #6366f1, #a855f7)' }}
-                                        />
+            {/* ── EN ÜST: yeni gelen kullanıcı başlangıç bandını, ilerlemesi olan
+                kullanıcı "kaldığın yerden devam" şeridini görür. Ana sayfaya ilk
+                gelen kişinin ilk tıklayacağı yer burasıdır. ── */}
+            {(mentorMapState.state !== 'none' || continueRoute) ? (
+                    <section data-testid="continue-banner" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+                        <div className={`rounded-xl border divide-y ${darkMode ? 'divide-slate-800' : 'divide-slate-200'} ${surfaceBg}`}>
+                            {/* Kişisel harita satırı — üyenin haritası ve ilerlemesi
+                                tarayıcıdaki kayıttan okunur (giriş yapınca sunucudan
+                                eşitlenir); bu satır yalnızca OKUR, hiçbir şey yazmaz. */}
+                            {mentorMapState.state === 'progress' && (() => {
+                                const n = mentorMapState.nextNode
+                                const sameAsResume = resumeTarget?.route === n.route
+                                return (
+                                    <div data-testid="continue-map-row" className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                        <div className="min-w-0 flex-1 space-y-1.5">
+                                            <p className={`text-sm ${secondaryText}`}>
+                                                <Compass className="inline w-4 h-4 mr-1.5 -mt-0.5 text-[#0F766E]" />
+                                                {language === 'tr'
+                                                    ? <>{displayName ? `${displayName}, ` : ''}kişisel haritanda sıradaki ders: <strong className={cardTitleColor}>{n.emoji || ''} {n.title?.tr || lessonTitle(n.route, true)}</strong></>
+                                                    : <>Next on your personal roadmap: <strong className={cardTitleColor}>{n.emoji || ''} {n.title?.en || lessonTitle(n.route, false)}</strong></>}
+                                            </p>
+                                            <div className="flex items-center gap-2">
+                                                <div className={`h-1.5 flex-1 max-w-[200px] rounded-full overflow-hidden ${darkMode ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                                                    <div className="h-full rounded-full bg-[#0F766E]" style={{ width: `${mentorMapState.percent}%` }} />
+                                                </div>
+                                                <span className={`text-xs font-semibold ${secondaryText}`}>
+                                                    {language === 'tr'
+                                                        ? `${mentorMapState.done}/${mentorMapState.total} adım · %${mentorMapState.percent}`
+                                                        : `${mentorMapState.done}/${mentorMapState.total} steps · ${mentorMapState.percent}%`}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <Link
+                                            to={n.route}
+                                            state={sameAsResume ? { openTab: resumeTarget.tab } : undefined}
+                                            className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
+                                        >
+                                            <span>{language === 'tr' ? 'Devam Et' : 'Continue Learning'}</span>
+                                            <ArrowRight className="w-4 h-4" />
+                                        </Link>
                                     </div>
-                                    <p className={`text-xs font-bold ${darkMode ? 'text-purple-200/80' : 'text-indigo-700'}`}>
+                                )
+                            })()}
+                            {mentorMapState.state === 'done' && (
+                                <div data-testid="continue-map-row" className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                    <p className={`text-sm ${secondaryText}`}>
                                         {language === 'tr'
-                                            ? `${mentorMapState.done}/${mentorMapState.total} adım · %${mentorMapState.percent}`
-                                            : `${mentorMapState.done}/${mentorMapState.total} steps · ${mentorMapState.percent}%`}
+                                            ? '🏆 Haritandaki ana yolu bitirdin! Ekstra derslerle uzmanlaşabilirsin.'
+                                            : '🏆 You finished your map\'s main path! Specialize with extra lessons.'}
                                     </p>
+                                    <Link to="/qa-mentor" className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}>
+                                        <span>{language === 'tr' ? 'Haritana Git' : 'View Your Map'}</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </Link>
                                 </div>
-                            </>
-                        ) : mentorMapState.state === 'done' ? (
-                            <>
-                                <h2 className={`text-sm md:text-base font-black mb-0.5 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                    {language === 'tr' ? '🏆 Haritandaki ana yolu bitirdin!' : '🏆 You finished your map\'s main path!'}
-                                </h2>
-                                <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-purple-200/80' : 'text-indigo-700'}`}>
-                                    {language === 'tr'
-                                        ? 'Ekstra dallarla uzmanlaş: Appium, JMeter, BrowserStack… ✨'
-                                        : 'Specialize with extra branches: Appium, JMeter, BrowserStack… ✨'}
-                                </p>
-                            </>
-                        ) : (
-                            <>
-                                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wide ${
-                                        darkMode ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-500/30' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                    }`}>
-                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                        {language === 'tr' ? 'ÜCRETSİZ · KAYIT GEREKMEZ' : 'FREE · NO SIGNUP REQUIRED'}
+                            )}
+                            {/* Kaldığın yer satırı — haritadaki sıradaki dersle aynıysa
+                                yukarıdaki "Devam Et" zaten o sekmeyi açar, tekrar gösterilmez. */}
+                            {resumeTarget && !(mentorMapState.state === 'progress' && resumeTarget.route === mentorMapState.nextNode.route) && (
+                                <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                    <p className={`text-sm ${secondaryText}`}>
+                                        <span aria-hidden="true" className="mr-1.5">📍</span>
+                                        {language === 'tr'
+                                            ? <>En son <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, true)}</strong> dersinde{resumeTarget.tabLabel ? ` “${resumeTarget.tabLabel}” sekmesinde` : ''} kalmıştın.</>
+                                            : <>You last left off in <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, false)}</strong>{resumeTarget.tabLabel ? ` at “${resumeTarget.tabLabel}”` : ''}.</>}
+                                    </p>
+                                    <Link
+                                        to={resumeTarget.route}
+                                        state={{ openTab: resumeTarget.tab }}
+                                        data-testid="resume-link"
+                                        className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
+                                    >
+                                        <span>{language === 'tr' ? 'Kaldığın Yere Dön' : 'Resume'}</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+            ) : (
+                <section data-testid="start-band" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+                    <div className={`rounded-2xl border p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${
+                        darkMode ? 'bg-slate-900 border-slate-800' : 'bg-[#0B1F4D] border-[#0B1F4D] text-white'
+                    }`}>
+                        <div className="space-y-2 max-w-2xl">
+                            <h2 className="text-2xl font-bold tracking-tight text-white">
+                                {language === 'tr'
+                                    ? 'QA öğrenme yolculuğun burada başlıyor.'
+                                    : 'Your QA learning journey starts here.'}
+                            </h2>
+                            <p className="text-sm sm:text-base text-slate-300">
+                                {language === 'tr'
+                                    ? 'Bugün öğrenmeye başla ve her gün bir adım ilerle.'
+                                    : 'Start learning today and improve one step at a time.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+                            <Link
+                                to="/qa-mentor"
+                                data-testid="start-band-roadmap"
+                                className="!inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
+                            >
+                                <span>{language === 'tr' ? 'Kişisel Yol Haritanı Oluştur' : 'Build Your Personal Roadmap'}</span>
+                                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                            </Link>
+                            <Link
+                                to="/what-is-testing"
+                                data-testid="start-band-step1"
+                                className="!inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-600 text-white hover:bg-white/10 font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
+                            >
+                                <span>{language === 'tr' ? '1. Adımla Başla' : 'Start with Step 1'}</span>
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {/* ── SECTION 2: Hero ── */}
+            <section className={`border-b ${darkMode ? 'bg-[#0B1120] border-slate-800' : 'bg-[#EFF6FF] border-[#E2E8F0]'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    {/* Left Copy */}
+                    <div className="lg:col-span-6 space-y-5">
+                        <p className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-[#5EEAD4]' : 'text-[#0F766E]'}`}>
+                            {language === 'tr' ? 'Ücretsiz · Kayıt Gerektirmez' : 'Free · No Signup Required'}
+                        </p>
+
+                        <h1 className={`text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15] ${headingColor}`}>
+                            {language === 'tr'
+                                ? 'Yazılım Testini Adım Adım Öğren.'
+                                : 'Learn Software Testing, Step by Step.'}
+                        </h1>
+
+                        <p className={`text-base sm:text-lg leading-relaxed max-w-xl ${secondaryText}`}>
+                            {language === 'tr'
+                                ? 'Temellerden test otomasyonuna kadar, kendi hızında öğren ve öğrendiklerini gerçek örneklerle uygula.'
+                                : 'From testing fundamentals to test automation, learn at your own pace and practice with real-world examples.'}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                            {/* "1. Adımla Başla" burada YOK: yeni gelen kullanıcı onu
+                                hemen üstteki başlangıç bandında görüyor; ikinci kopya
+                                aynı işi yapan iki düğme demekti. */}
+                            <button
+                                type="button"
+                                onClick={() => { setAllTopicsOpen(true); scrollToEl('popular-topics') }}
+                                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl border font-semibold text-sm sm:text-base transition-colors whitespace-nowrap lqa-focus-ring ${
+                                    darkMode
+                                        ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                                        : 'border-[#E2E8F0] bg-white text-[#0B1F4D] hover:bg-[#F8FAFC]'
+                                }`}
+                            >
+                                {language === 'tr' ? 'Konuları Keşfet' : 'Explore Topics'}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Right Connected Learning Journey (Horizontal on desktop, Vertical on mobile) */}
+                    <div className="lg:col-span-6">
+                        <div className={`rounded-2xl border p-6 sm:p-7 shadow-sm ${darkMode ? 'bg-[#111827] border-slate-800' : 'bg-white border-[#E2E8F0]'}`}>
+                            <div className="flex items-center justify-between mb-6">
+                                <span className={`text-xs font-bold uppercase tracking-wider ${tagAccent}`}>
+                                    {language === 'tr' ? `${TOTAL_STAGES} Adımlık Öğrenme Yolu` : `${TOTAL_STAGES}-Step Learning Path`}
+                                </span>
+                                <span className={`text-xs font-semibold ${darkMode ? 'text-[#5EEAD4]' : 'text-[#0F766E]'}`}>
+                                    {language === 'tr' ? 'Bölüme tıkla →' : 'Click a phase →'}
+                                </span>
+                            </div>
+
+                            <div className="relative">
+                                {/* Masaüstü yatay bağlantı çizgisi */}
+                                <div
+                                    aria-hidden="true"
+                                    className={`hidden md:block absolute top-5 left-[12.5%] right-[12.5%] h-0.5 ${darkMode ? 'bg-slate-700' : 'bg-[#CBD5E1]'}`}
+                                />
+                                {/* Mobil dikey bağlantı çizgisi */}
+                                <div
+                                    aria-hidden="true"
+                                    className={`md:hidden absolute top-5 bottom-5 left-5 w-0.5 ${darkMode ? 'bg-slate-700' : 'bg-[#CBD5E1]'}`}
+                                />
+
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-5 md:gap-3 relative">
+                                    {GUIDED_PHASES.map((phase, idx) => {
+                                        const isFirst = idx === 0
+                                        const isLast = idx === GUIDED_PHASES.length - 1
+                                        const steps = stagesOfPhase(phase)
+                                        return (
+                                            <button
+                                                key={phase.id}
+                                                type="button"
+                                                data-testid={`hero-phase-${phase.id}`}
+                                                onClick={() => scrollToEl(`phase-${phase.id}`)}
+                                                className="group flex flex-row md:flex-col items-center md:justify-start text-left md:text-center gap-3.5 md:gap-2.5 lqa-focus-ring rounded-xl"
+                                            >
+                                                <span
+                                                    className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 border-2 tabular-nums transition-transform group-hover:scale-105 ${
+                                                        isFirst
+                                                            ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                                                            : isLast
+                                                                ? 'bg-[#0F766E] border-[#0F766E] text-white'
+                                                                : (darkMode
+                                                                    ? 'bg-slate-900 border-blue-500 text-blue-300'
+                                                                    : 'bg-white border-[#2563EB] text-[#2563EB]')
+                                                    }`}
+                                                >
+                                                    {phaseRange(phase)}
+                                                </span>
+                                                <span className="min-w-0">
+                                                    <span className={`block text-sm font-bold leading-snug transition-colors ${cardTitleColor} ${darkMode ? 'group-hover:text-[#93C5FD]' : 'group-hover:text-[#2563EB]'}`}>
+                                                        {language === 'tr' ? phase.label.tr : phase.label.en}
+                                                    </span>
+                                                    <span className={`block mt-0.5 text-xs leading-snug ${secondaryText}`}>
+                                                        {steps.map((st) => (language === 'tr' ? st.label.tr : st.label.en)).join(' · ')}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ── SECTION 3: Choose Your Learning Path ── */}
+            <section id="choose-path" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+                <div className="mb-7">
+                    <h2 className={`text-2xl font-bold tracking-tight ${headingColor}`}>
+                        {language === 'tr' ? 'Öğrenme Yolunu Seç' : 'Choose Your Learning Path'}
+                    </h2>
+                    <p className={`mt-1.5 text-sm sm:text-base ${secondaryText}`}>
+                        {language === 'tr'
+                            ? 'Seviyene göre bir başlangıç noktası seç veya istediğin konuya doğrudan geç.'
+                            : 'Pick a starting point that fits your experience, or jump straight into any topic.'}
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Card 1: New to Software Testing */}
+                    <div className={`rounded-2xl border p-7 flex flex-col justify-between gap-6 ${darkMode ? 'bg-[#111827] border-slate-800' : 'bg-white border-[#E2E8F0] shadow-sm'}`}>
+                        <div className="space-y-3">
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${darkMode ? 'bg-blue-950 text-[#93C5FD]' : 'bg-[#EFF6FF] text-[#2563EB]'}`}>
+                                <BookOpen className="w-5 h-5" />
+                            </div>
+                            <h3 className={`text-xl font-bold ${cardTitleColor}`}>
+                                {language === 'tr' ? 'Yazılım Testine Yeniyim' : "I'm New to Software Testing"}
+                            </h3>
+                            <p className={`text-sm sm:text-base leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? 'Yazılım veya test geçmişin yoksa buradan başla: önce test mantığını ve manuel testi öğren, ardından adım adım kodlama ve otomasyona geç.'
+                                    : 'No coding or QA background needed: build your testing mindset and manual testing skills first, then progress step by step into coding and automation.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 pt-2">
+                            <Link
+                                to="/what-is-testing"
+                                className="!inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                            >
+                                <span>{language === 'tr' ? 'Temellerden Başla' : 'Start from Zero'}</span>
+                                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                            </Link>
+                            <Link
+                                to="/qa-mentor"
+                                data-testid="qa-mentor-banner"
+                                className={`text-sm font-semibold hover:underline whitespace-nowrap ${primaryLink}`}
+                            >
+                                {language === 'tr' ? '1 Dk Kişisel Harita Oluştur' : 'Build 1-Min Personal Roadmap'}
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* Card 2: Know the Basics */}
+                    <div className={`rounded-2xl border p-7 flex flex-col justify-between gap-6 ${darkMode ? 'bg-[#111827] border-slate-800' : 'bg-white border-[#E2E8F0] shadow-sm'}`}>
+                        <div className="space-y-3">
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${darkMode ? 'bg-teal-950 text-[#5EEAD4]' : 'bg-[#CCFBF1] text-[#0F766E]'}`}>
+                                <Code2 className="w-5 h-5" />
+                            </div>
+                            <h3 className={`text-xl font-bold ${cardTitleColor}`}>
+                                {language === 'tr' ? 'Temelleri Biliyorum' : 'I Know the Basics'}
+                            </h3>
+                            <p className={`text-sm sm:text-base leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? 'Manuel test biliyorsan 2. adımdan (Algoritma) devam et. Kod yazabiliyorsan doğrudan 6. adıma (UI otomasyon) ya da 8. adıma (API & SQL) geç.'
+                                    : 'Know manual testing? Continue from step 2 (Algorithms). Already code? Jump straight to step 6 (UI automation) or step 8 (API & SQL).'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+                            <Link
+                                to="/algorithms"
+                                className="!inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                            >
+                                <span>{language === 'tr' ? '2. Adımdan Devam Et' : 'Continue from Step 2'}</span>
+                                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                            </Link>
+                            <Link
+                                to="/test-automation"
+                                className={`!inline-flex !flex-row items-center gap-1.5 text-sm font-semibold hover:underline whitespace-nowrap ${tealLink}`}
+                            >
+                                <TopicIcon route="/test-automation" className="w-4 h-4" />
+                                <span>{language === 'tr' ? '6. UI Otomasyon' : '6. UI Automation'}</span>
+                            </Link>
+                            <Link
+                                to="/api-testing"
+                                className={`!inline-flex !flex-row items-center gap-1.5 text-sm font-semibold hover:underline whitespace-nowrap ${tealLink}`}
+                            >
+                                <TopicIcon route="/api-testing" className="w-4 h-4" />
+                                <span>{language === 'tr' ? '8. API Testi' : '8. API Testing'}</span>
+                            </Link>
+                            <Link
+                                to="/sql"
+                                className={`!inline-flex !flex-row items-center gap-1.5 text-sm font-semibold hover:underline whitespace-nowrap ${tealLink}`}
+                            >
+                                <TopicIcon route="/sql" className="w-4 h-4" />
+                                <span>SQL</span>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ── SECTION 4: Öğrenme yol haritası — adımlar utils/guidedLearningPath.js'ten ── */}
+            <section id="learning-roadmap" data-testid="home-roadmap" className={`border-y ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-[#F8FAFC] border-[#E2E8F0]'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+                    <div className="mb-8">
+                        <h2 className={`text-2xl font-bold tracking-tight ${headingColor}`}>
+                            {language === 'tr' ? `${TOTAL_STAGES} Adımlık Öğrenme Yol Haritası` : `${TOTAL_STAGES}-Step Learning Roadmap`}
+                        </h2>
+                        <p className={`mt-1.5 text-sm sm:text-base ${secondaryText}`}>
+                            {language === 'tr'
+                                ? 'Her dersin üstündeki şeritte aynı adımları görürsün; dersi bitirince sıradaki adım önerilir.'
+                                : 'Every lesson shows the same steps in the bar at the top, and suggests the next step when you finish.'}
+                        </p>
+                    </div>
+
+                    <div className="space-y-10">
+                        {GUIDED_PHASES.map((phase) => (
+                            <div key={phase.id} id={`phase-${phase.id}`} className="scroll-mt-6">
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                                    <h3 className={`text-sm font-bold uppercase tracking-wider ${headingColor}`}>
+                                        {language === 'tr' ? phase.label.tr : phase.label.en}
+                                    </h3>
+                                    <span className={`text-xs font-semibold ${mutedText}`}>
+                                        {language === 'tr' ? `Adım ${phaseRange(phase)}` : `Steps ${phaseRange(phase)}`}
                                     </span>
                                 </div>
-                                <h2 className={`text-sm md:text-lg font-black leading-snug ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                    {language === 'tr'
-                                        ? 'Nereden başlayacağını bilmiyor musun? 1 dakikada kişisel QA yol haritanı çıkar'
-                                        : 'Not sure where to start? Build your personal QA roadmap in 1 minute'}
-                                </h2>
-                                <p className={`mt-0.5 text-xs md:text-sm leading-relaxed ${darkMode ? 'text-purple-200/85' : 'text-indigo-700'}`}>
-                                    {language === 'tr'
-                                        ? '4 kısa soruyla seviyene uygun ücretsiz öğrenme planı hazır — giriş yapmadan hemen başlayabilirsin.'
-                                        : '4 quick questions for a free learning path tailored to your level — start right away without signing in.'}
-                                </p>
-                            </>
-                        )}
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    {stagesOfPhase(phase).map((stage) => {
+                                        const prog = stageProgress(stage, homeCompleted)
+                                        const extra = [...(stage.intro || []), ...(stage.related || [])]
+                                        const typeHint = stage.type === 'choice'
+                                            ? (language === 'tr' ? 'Birini seç' : 'Pick one')
+                                            : stage.type === 'sequence'
+                                                ? (language === 'tr' ? `Sırayla · ${prog.count}/${prog.total}` : `In order · ${prog.count}/${prog.total}`)
+                                                : null
+                                        return (
+                                            <div
+                                                key={stage.id}
+                                                data-testid={`home-stage-${stage.num}`}
+                                                className={`h-full rounded-2xl border p-6 flex flex-col justify-between gap-5 transition-all ${
+                                                    darkMode
+                                                        ? 'bg-[#111827] border-slate-800 hover:border-[#60A5FA]/60'
+                                                        : 'bg-white border-[#E2E8F0] hover:border-[#2563EB] hover:shadow-sm'
+                                                }`}
+                                            >
+                                                <div className="space-y-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <span
+                                                            className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 text-white ${prog.done ? 'bg-emerald-600' : 'bg-[#2563EB]'}`}
+                                                            aria-label={prog.done ? (language === 'tr' ? `${stage.num}. adım tamamlandı` : `Step ${stage.num} completed`) : undefined}
+                                                        >
+                                                            {prog.done ? <Check className="w-4 h-4" /> : stage.num}
+                                                        </span>
+                                                        <h4 className={`font-bold text-base leading-snug ${cardTitleColor}`}>
+                                                            {language === 'tr' ? stage.label.tr : stage.label.en}
+                                                        </h4>
+                                                        {typeHint && (
+                                                            <span className={`ml-auto text-[11px] font-semibold whitespace-nowrap px-2 py-0.5 rounded-md ${darkMode ? 'bg-slate-800 text-slate-300' : 'bg-[#F1F5F9] text-[#475569]'}`}>
+                                                                {typeHint}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className={`text-sm leading-relaxed ${secondaryText}`}>
+                                                        {language === 'tr' ? stage.summary.tr : stage.summary.en}
+                                                    </p>
+                                                </div>
+                                                <div className={`pt-3 border-t space-y-2 ${darkMode ? 'border-slate-800' : 'border-[#E2E8F0]'}`}>
+                                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                                        {stage.lessons.map((route, idx) => (
+                                                            <span key={route} className="inline-flex items-center gap-3">
+                                                                <Link
+                                                                    to={route}
+                                                                    className={`!inline-flex !flex-row items-center gap-1.5 text-xs font-semibold hover:underline whitespace-nowrap ${primaryLink}`}
+                                                                >
+                                                                    {homeCompleted.has(route)
+                                                                        ? <Check className="w-4 h-4 text-emerald-600" />
+                                                                        : <TopicIcon route={route} className="w-4 h-4" />}
+                                                                    <span>{lessonTitle(route, language === 'tr')}</span>
+                                                                </Link>
+                                                                {idx < stage.lessons.length - 1 && (
+                                                                    <span className={mutedText} aria-hidden="true">{stage.type === 'sequence' ? '→' : '·'}</span>
+                                                                )}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                    {extra.length > 0 && (
+                                                        <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] ${mutedText}`}>
+                                                            <span className="font-semibold">{language === 'tr' ? 'İlgili:' : 'Related:'}</span>
+                                                            {extra.map((route) => (
+                                                                <Link key={route} to={route} className="hover:underline">
+                                                                    {lessonTitle(route, language === 'tr')}
+                                                                </Link>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── SECTION 5: Learn by Practicing ── */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-12">
+                <div className="mb-7">
+                    <h2 className={`text-2xl font-bold tracking-tight ${headingColor}`}>
+                        {language === 'tr' ? 'Pratik Yaparak Öğren' : 'Learn by Practicing'}
+                    </h2>
+                    <p className={`mt-1 text-sm sm:text-base ${secondaryText}`}>
+                        {language === 'tr'
+                            ? 'Sadece okumak yerine gerçek arayüzler, API uçları ve mülakat senaryolarıyla çalış.'
+                            : 'Move beyond reading with real UIs, live APIs, and structured interview practice.'}
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {/* Interactive Lessons */}
+                    <div className={`rounded-2xl border p-6 flex flex-col justify-between gap-4 ${cardBg}`}>
+                        <div className="space-y-2.5">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${darkMode ? 'bg-blue-950 text-[#93C5FD]' : 'bg-[#EFF6FF] text-[#2563EB]'}`}>
+                                <BookOpen className="w-5 h-5" />
+                            </div>
+                            <h3 className={`text-lg font-bold ${cardTitleColor}`}>
+                                {language === 'tr' ? 'Etkileşimli Dersler' : 'Interactive Lessons'}
+                            </h3>
+                            <p className={`text-sm leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? 'Adım adım anlatımlar, Java analojileri ve tarayıcı içi kod editörleri.'
+                                    : 'Step-by-step explanations, Java analogies, and in-browser code playgrounds.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button
+                                type="button"
+                                onClick={() => { setAllTopicsOpen(true); scrollToEl('popular-topics') }}
+                                className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline w-fit ${primaryLink}`}
+                            >
+                                <span>{language === 'tr' ? 'Tüm Dersleri İncele' : 'Browse All Lessons'}</span>
+                                <ArrowRight className="w-4 h-4" />
+                            </button>
+                            <Link
+                                to="/java"
+                                className={`!inline-flex !flex-row items-center gap-1.5 text-sm font-semibold hover:underline whitespace-nowrap ${tealLink}`}
+                            >
+                                <TopicIcon route="/java" className="w-4 h-4" />
+                                <span>{language === 'tr' ? 'Örnek: Java Dersi' : 'Sample: Java'}</span>
+                            </Link>
+                        </div>
                     </div>
 
-                    {/* CTA arrow */}
-                    <div className={`flex-shrink-0 flex items-center gap-1 rounded-xl px-3.5 py-2.5 text-xs md:text-sm font-bold text-white shadow-lg transition-all duration-200 group-hover:scale-105 group-hover:gap-2 whitespace-nowrap ${
-                        darkMode ? 'bg-purple-600 hover:bg-purple-500' : 'bg-indigo-600 hover:bg-indigo-700'
-                    }`}
-                        style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
-                    >
-                        {mentorMapState.state === 'progress'
-                            ? (language === 'tr' ? 'Devam et' : 'Continue')
-                            : mentorMapState.state === 'done'
-                                ? (language === 'tr' ? 'Haritana git' : 'View map')
-                                : (language === 'tr' ? 'Yol Haritamı Çıkar' : 'Build My Roadmap')}
-                        <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+                    {/* Practical Testing Labs */}
+                    <div className={`rounded-2xl border p-6 flex flex-col justify-between gap-4 ${cardBg}`}>
+                        <div className="space-y-2.5">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${darkMode ? 'bg-teal-950 text-[#5EEAD4]' : 'bg-[#CCFBF1] text-[#0F766E]'}`}>
+                                <FlaskConical className="w-5 h-5" />
+                            </div>
+                            <h3 className={`text-lg font-bold ${cardTitleColor}`}>
+                                {language === 'tr' ? 'Gerçek Test Laboratuvarları' : 'Practical Testing Labs'}
+                            </h3>
+                            <p className={`text-sm leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? '18 tablolu, 46 endpoint’li QA Shop ortamı, Sprint Simülatörü ve canlı UI locator oyun alanı.'
+                                    : 'QA Shop with 18 tables & 46 endpoints, Sprint Simulator, and live UI locator playground.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-x-4 gap-y-2">
+                            <Link
+                                to="/qa-shop"
+                                data-testid="qa-shop-banner"
+                                className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${tealLink}`}
+                            >
+                                <span>{language === 'tr' ? 'QA Shop’a Git' : 'Open QA Shop'}</span>
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
+                            <Link
+                                to="/sprint"
+                                data-testid="sprint-simulator-banner"
+                                className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
+                            >
+                                <span>{language === 'tr' ? 'Sprint Simülatörü' : 'Sprint Simulator'}</span>
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => openInlinePlayground('basic')}
+                                className={`inline-flex items-center gap-1 text-sm font-semibold hover:underline ${primaryLink}`}
+                            >
+                                <span>{language === 'tr' ? 'UI Oyun Alanı' : 'UI Playground'}</span>
+                            </button>
+                        </div>
                     </div>
-                </Link>
-            </div>
 
-            {/* ── Dersler / Category Cards Grid — QA Mentor Banner'ının hemen altında ── */}
-            <nav
-                className="container mx-auto px-3 pt-4 md:px-6 md:pt-5"
-                data-testid="main-navigation"
-                aria-label={language === 'tr' ? 'Ders kategorileri' : 'Lesson categories'}
-            >
-                <div className="home-lessons-showcase p-3 md:p-4 transition-colors duration-300">
-                    {/* Sade bölüm başlığı + Tüm dersleri aç/kapat */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                {language === 'tr' ? '📚 Popüler Derslerle Hemen Başla' : '📚 Start with Popular Lessons'}
+                    {/* Quizzes and Interview Preparation */}
+                    <div className={`rounded-2xl border p-6 flex flex-col justify-between gap-4 ${cardBg}`}>
+                        <div className="space-y-2.5">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${darkMode ? 'bg-blue-950 text-[#93C5FD]' : 'bg-[#EFF6FF] text-[#2563EB]'}`}>
+                                <HelpCircle className="w-5 h-5" />
+                            </div>
+                            <h3 className={`text-lg font-bold ${cardTitleColor}`}>
+                                {language === 'tr' ? 'Quiz ve Mülakat Hazırlığı' : 'Quizzes and Interview Preparation'}
+                            </h3>
+                            <p className={`text-sm leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? 'Her konu için en az 50 mülakat sorusu, yapay zeka geri bildirimi ve ilerleme özeti.'
+                                    : '50+ interview questions per topic, AI-evaluated answers, and portfolio tracking.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button
+                                type="button"
+                                onClick={() => scrollToEl('interview-warmup')}
+                                className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline w-fit ${primaryLink}`}
+                            >
+                                <span>{language === 'tr' ? 'Isınma Sorularını Gör' : 'Try Interview Warm-Up'}</span>
+                                <ArrowRight className="w-4 h-4" />
+                            </button>
+                            <Link
+                                to="/portfolio"
+                                className={`text-sm font-semibold hover:underline ${tealLink}`}
+                            >
+                                {language === 'tr' ? 'QA Portfolyo' : 'QA Portfolio'}
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ── Interactive Practice Playground (Opens right below Practice Cards) ── */}
+            {playgroundOpen && (
+                <section id="practice-playground" ref={playgroundRef} className="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+                    <div className="rounded-2xl border border-slate-800 bg-slate-900 text-slate-100 overflow-hidden shadow-lg">
+                        <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap gap-1.5">
+                                {playgroundSections.map((sec) => (
+                                    <button
+                                        key={sec.id}
+                                        type="button"
+                                        onClick={() => setActiveSection(sec.id)}
+                                        data-testid={`nav-${sec.id}`}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                            activeSection === sec.id
+                                                ? 'bg-[#2563EB] text-white'
+                                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                        }`}
+                                    >
+                                        {sec.name}
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setPlaygroundOpen(false)}
+                                className="text-xs font-semibold text-slate-400 hover:text-white px-2 py-1"
+                            >
+                                ✕ {language === 'tr' ? 'Kapat' : 'Close'}
+                            </button>
+                        </div>
+                        <div className="p-4 sm:p-6">
+                            {renderSection()}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {/* ── SECTION 6: Explore Popular Topics ── */}
+            <section id="popular-topics" ref={topicsRef} className={`border-y ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-[#F8FAFC] border-slate-200'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-12">
+                    <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+                        <div>
+                            <h2 className={`text-2xl font-bold tracking-tight ${headingColor}`}>
+                                {language === 'tr' ? 'Popüler Konuları Keşfet' : 'Explore Popular Topics'}
                             </h2>
-                            <span className={`text-[11px] font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                                {language === 'tr' ? '· Giriş yapmadan ücretsiz erişim' : '· Free access without login'}
-                            </span>
+                            <p className={`mt-1 text-sm sm:text-base ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? `QA mühendislerinin en sık başladığı 8 temel konu — istersen tüm ${TOTAL_TOPICS_COUNT} konuluk kataloğu açabilirsin.`
+                                    : `Eight core topics QA engineers start with most — expand below to browse all ${TOTAL_TOPICS_COUNT} subjects.`}
+                            </p>
                         </div>
                         <button
                             type="button"
-                            onClick={toggleAllCategories}
+                            onClick={() => setAllTopicsOpen(!allTopicsOpen)}
                             data-testid="toggle-all-lessons"
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${
+                            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-sm font-semibold transition-colors ${
                                 darkMode
-                                    ? 'border-indigo-500/40 bg-indigo-950/50 text-indigo-200 hover:bg-indigo-900/60'
-                                    : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+                                    ? 'border-[#60A5FA] text-[#60A5FA] hover:bg-slate-800 hover:text-[#93C5FD]'
+                                    : 'border-[#2563EB] text-[#2563EB] hover:bg-[#EFF6FF]'
                             }`}
                         >
-                            {allCatsExpanded
-                                ? (language === 'tr' ? 'Özet görünüm ▴' : 'Compact view ▴')
-                                : (language === 'tr' ? 'Tüm 32 dersi gör ▾' : 'Show all 32 lessons ▾')}
+                            <span>
+                                {allTopicsOpen
+                                    ? (language === 'tr' ? 'Popüler Konulara Dön ▴' : 'Show Popular Only ▴')
+                                    : (language === 'tr' ? `Tüm Konuları Keşfet (${TOTAL_TOPICS_COUNT}) ▾` : `Explore All Topics (${TOTAL_TOPICS_COUNT}) ▾`)}
+                            </span>
                         </button>
                     </div>
 
-                    {/* Category grid — 2 cols on sm, 3 on md, 4 on lg */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
-
-                        {/* 1. Programlama Dilleri */}
-                        <div className={`rounded-xl border overflow-hidden flex flex-col ${darkMode ? 'bg-gray-800/90 border-indigo-700/50 shadow-lg' : 'bg-white border-indigo-200 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-indigo-900/50 border-indigo-700/40' : 'bg-indigo-50 border-indigo-100'}`}>
-                                <span className="text-sm">🐍</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-indigo-200' : 'text-indigo-700'}`}>{t('home.category.languages')}</span>
-                            </div>
-                            <div className="p-2.5 flex flex-wrap gap-1.5 content-start flex-1">
-                                <span className="relative inline-block">
-                                    <Link to="/java" data-testid="nav-java" className={`inline-flex items-center ${nb('orange')} home-featured-lesson-btn home-featured-amber`}>☕ Java</Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">③</span>
-                                </span>
-                                <Link to="/typescript" data-testid="nav-typescript" className={`inline-flex items-center ${nb('indigo')} home-featured-lesson-btn home-featured-indigo`}>💻 TS</Link>
-                                <span className="relative inline-block">
-                                    <Link
-                                        to="/algorithms"
-                                        data-testid="nav-algorithms"
-                                        className={`inline-flex items-center ${nb('violet')} home-featured-lesson-btn home-featured-rose hover:scale-125 hover:backdrop-blur-xl hover:bg-white/20 hover:border-white/40 hover:shadow-[0_12px_32px_rgba(34,211,238,0.35)]`}
-                                        style={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
-                                    >
-                                        {t('home.learnAlgorithms')}
-                                    </Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">①</span>
-                                </span>
-                                <Link to="/python" data-testid="nav-python" className={nb('yellow')}>🐍 Python</Link>
-                                <Link to="/sql" data-testid="nav-sql" className={nb('blue')}>🗄️ SQL</Link>
-                                {expandedCats.languages && (
-                                    <>
-                                        <Link to="/javascript" data-testid="nav-javascript" className={nb('yellow')}>🟨 JS</Link>
-                                        <a href="https://hasankocaman.github.io/boltJSTScompare/" className={nb('blue')}>JS↔TS</a>
-                                        <button onClick={() => { setActiveSection('lang-compare'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>🔀 {language === 'tr' ? '3 Dil' : '3 Languages'}</button>
-                                    </>
-                                )}
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toggleCategory('languages')}
-                                data-testid="expand-languages"
-                                className={`w-full px-3 py-1.5 text-[11px] font-bold border-t transition-colors ${
+                    {/* 8 Selected Popular Topics */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {POPULAR_TOPICS.map((topic) => {
+                            const topicTitle = typeof topic.name === 'string'
+                                ? topic.name
+                                : (language === 'tr' ? topic.name.tr : topic.name.en)
+                            return (
+                            <Link
+                                key={topic.to}
+                                to={topic.to}
+                                className={`group rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                                     darkMode
-                                        ? 'border-gray-700/80 text-indigo-300/90 hover:bg-indigo-900/30'
-                                        : 'border-indigo-100 text-indigo-600 hover:bg-indigo-50'
+                                        ? 'border-slate-800 bg-[#111827] hover:border-[#60A5FA]/60'
+                                        : 'border-slate-200 bg-white hover:border-[#2563EB] hover:bg-[#EFF6FF]/40'
                                 }`}
                             >
-                                {expandedCats.languages
-                                    ? (language === 'tr' ? 'Daha az göster ▴' : 'Show less ▴')
-                                    : (language === 'tr' ? 'Tümünü gör (+3) ▾' : 'See all (+3) ▾')}
-                            </button>
-                        </div>
-
-                        {/* 2. Test Otomasyon */}
-                        <div className={`rounded-xl border overflow-hidden flex flex-col ${darkMode ? 'bg-gray-800/90 border-emerald-700/50 shadow-lg' : 'bg-white border-emerald-200 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-emerald-900/40 border-emerald-700/40' : 'bg-emerald-50 border-emerald-100'}`}>
-                                <span className="text-sm">🧪</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-emerald-200' : 'text-emerald-700'}`}>{t('home.category.testTools')}</span>
-                            </div>
-                            <div className="p-2.5 flex flex-wrap gap-1.5 content-start flex-1">
-                                <span className="relative inline-block">
-                                    <Link to="/what-is-testing" data-testid="nav-what-is-testing" className={`inline-flex items-center ${nb('violet')} home-featured-lesson-btn home-featured-violet`}>{t('home.learnTesting')}</Link>
-                                    <span aria-hidden="true" className="absolute -top-2.5 -left-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
-                                        {language === 'tr' ? '🚀 Buradan başla' : '🚀 Start here'}
-                                    </span>
-                                </span>
-                                <span className="relative inline-block">
-                                    <Link to="/manual-testing" data-testid="nav-manual-testing" className={`inline-flex items-center ${nb('blue')} home-featured-lesson-btn home-featured-sky`}>{t('home.learnManualTesting')}</Link>
-                                    <span aria-hidden="true" className="absolute -top-2 -right-1.5 z-10 flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black leading-none pointer-events-none shadow-sm bg-amber-400 text-gray-900">②</span>
-                                </span>
-                                <Link to="/selenium" data-testid="nav-selenium" className={`inline-flex items-center ${nb('emerald')} home-featured-lesson-btn home-featured-emerald`}>🟢 Selenium</Link>
-                                <Link to="/playwright" data-testid="nav-playwright" className={`inline-flex items-center ${nb('purple')} home-featured-lesson-btn home-featured-fuchsia`}>🎭 Playwright</Link>
-                                <Link to="/cypress" data-testid="nav-cypress" className={nb('purple')}>🌲 Cypress</Link>
-                                {expandedCats.testTools && (
-                                    <>
-                                        <Link to="/qa-frontend" data-testid="nav-qa-frontend" className={nb('purple')}>🖥️ {language === 'tr' ? 'QA için Frontend' : 'Frontend for QA'}</Link>
-                                        <Link to="/rest-assured" data-testid="nav-rest-assured" className={nb('emerald')}>🧪 REST Assured</Link>
-                                        <Link to="/gauge" data-testid="nav-gauge" className={nb('orange')}>📏 Gauge</Link>
-                                        <Link to="/jira" data-testid="nav-jira" className={nb('blue')}>📋 Jira</Link>
-                                        <Link to="/appium" data-testid="nav-appium" className={nb('green')}>📱 Appium</Link>
-                                        <Link to="/browserstack" data-testid="nav-browserstack" className={nb('orange')}>☁️ BrowserStack</Link>
-                                        <span className="relative inline-block">
-                                            <Link to="/claude-ai" data-testid="nav-claude-ai" className={`inline-flex items-center gap-1.5 ${nb('orange')}`}>
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" className="flex-shrink-0" aria-hidden="true">
-                                                    <g>
-                                                        <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" />
-                                                        <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" />
-                                                        <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" />
-                                                        <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" />
-                                                        <rect x="10.4" y="1" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                        <rect x="10.4" y="13.8" width="3.2" height="9.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                        <rect x="1" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                        <rect x="13.8" y="10.4" width="9.2" height="3.2" rx="1.6" transform="rotate(45 12 12)" />
-                                                    </g>
-                                                </svg>
-                                                Claude AI
-                                            </Link>
-                                            <span aria-hidden="true" className="absolute -top-2.5 -right-1.5 z-10 px-1.5 py-0.5 rounded-full text-[8px] font-black leading-none whitespace-nowrap pointer-events-none shadow-sm bg-rose-500 text-white">
-                                                {language === 'tr' ? 'YENİ' : 'NEW'}
-                                            </span>
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className={`text-[11px] font-bold uppercase tracking-wider ${tagAccent}`}>
+                                            {language === 'tr' ? topic.tag.tr : topic.tag.en}
                                         </span>
-                                        <Link to="/llm-agents" data-testid="nav-llm-agents" className={nb('violet')}>🧠 LLM & Agents</Link>
-                                        <Link to="/security" data-testid="nav-security" className={nb('red')}>🔒 {language === 'tr' ? 'Siber Güvenlik' : 'Cyber Security'}</Link>
-                                        <button onClick={() => { setActiveSection('comparison'); setTimeout(() => { contentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50) }} className={nb('violet')}>⚖️ {language === 'tr' ? 'Karşılaştır' : 'Compare Tools'}</button>
-                                    </>
-                                )}
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toggleCategory('testTools')}
-                                data-testid="expand-testTools"
-                                className={`w-full px-3 py-1.5 text-[11px] font-bold border-t transition-colors ${
-                                    darkMode
-                                        ? 'border-gray-700/80 text-emerald-300/90 hover:bg-emerald-900/30'
-                                        : 'border-emerald-100 text-emerald-700 hover:bg-emerald-50'
-                                }`}
-                            >
-                                {expandedCats.testTools
-                                    ? (language === 'tr' ? 'Daha az göster ▴' : 'Show less ▴')
-                                    : (language === 'tr' ? 'Tümünü gör (+10) ▾' : 'See all (+10) ▾')}
-                            </button>
-                        </div>
-
-                        {/* 3. API & Performans */}
-                        <div className={`rounded-xl border overflow-hidden flex flex-col ${darkMode ? 'bg-gray-800/90 border-orange-700/50 shadow-lg' : 'bg-white border-orange-200 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-orange-900/40 border-orange-700/40' : 'bg-orange-50 border-orange-100'}`}>
-                                <span className="text-sm">⚡</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-orange-200' : 'text-orange-700'}`}>{t('home.category.performanceApi')}</span>
-                            </div>
-                            <div className="p-2.5 flex flex-wrap gap-1.5 content-start flex-1">
-                                <Link to="/postman" data-testid="nav-postman" className={`inline-flex items-center ${nb('orange')} home-featured-lesson-btn home-featured-orange`}>📮 Postman</Link>
-                                <Link to="/api-testing" data-testid="nav-api-testing" className={nb('indigo')}>🔌 API Testing</Link>
-                                <Link to="/jmeter" data-testid="nav-jmeter" className={nb('orange')}>📊 JMeter</Link>
-                                <Link to="/bruno" data-testid="nav-bruno" className={nb('blue')}>📦 Bruno</Link>
-                            </div>
-                        </div>
-
-                        {/* 4. DevOps & Cloud */}
-                        <div className={`rounded-xl border overflow-hidden flex flex-col ${darkMode ? 'bg-gray-800/90 border-cyan-700/50 shadow-lg' : 'bg-white border-cyan-200 shadow-sm'}`}>
-                            <div className={`px-3 py-2 flex items-center gap-1.5 border-b ${darkMode ? 'bg-cyan-900/40 border-cyan-700/40' : 'bg-cyan-50 border-cyan-100'}`}>
-                                <span className="text-sm">🛠️</span>
-                                <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-cyan-200' : 'text-cyan-700'}`}>{t('home.category.devOps')}</span>
-                            </div>
-                            <div className="p-2.5 flex flex-wrap gap-1.5 content-start flex-1">
-                                <Link to="/git-github" data-testid="nav-git-github" className={`inline-flex items-center ${nb('emerald')} home-featured-lesson-btn home-featured-teal`}>🔀 Git/GitHub</Link>
-                                <Link to="/docker" data-testid="nav-docker" className={nb('cyan')}>🐳 Docker</Link>
-                                <Link to="/linux" data-testid="nav-linux" className={nb('orange')}>🐧 Linux</Link>
-                                <Link to="/qa-shop" data-testid="nav-qa-shop-card" className={nb('violet')}>🛒 {language === 'tr' ? 'QA Shop Dükkân' : 'QA Shop Store'}</Link>
-                                <Link to="/jenkins" data-testid="nav-jenkins" className={nb('blue')}>🔧 Jenkins</Link>
-                                {expandedCats.devOps && (
-                                    <>
-                                        {isAdmin && <Link to="/backend" data-testid="nav-backend" className={nb('cyan')}>🧩 {language === 'tr' ? 'Basit Backend' : 'Simple Backend'}</Link>}
-                                        {/* QA Shop referans sayfaları — dükkân yukarıda her zaman görünür,
-                                            şartname/backlog/kurulum "Tümünü gör" altında derli toplu durur. */}
-                                        <Link to="/qa-shop-spec" data-testid="nav-qa-shop-spec-card" className={nb('indigo')}>📋 {language === 'tr' ? 'QA Shop Şartname' : 'QA Shop Spec'}</Link>
-                                        <Link to="/qa-shop-backlog" data-testid="nav-qa-shop-backlog-card" className={nb('violet')}>🗂️ {language === 'tr' ? 'QA Shop Backlog' : 'QA Shop Backlog'}</Link>
-                                        <Link to="/qa-shop-setup" data-testid="nav-qa-shop-setup-card" className={nb('indigo')}>🛠️ {language === 'tr' ? 'QA Shop Kurulum' : 'QA Shop Setup'}</Link>
-                                        <Link to="/kubernetes" data-testid="nav-kubernetes" className={nb('violet')}>☸️ K8s</Link>
-                                        <Link to="/kafka" data-testid="nav-kafka" className={nb('orange')}>🟠 Kafka</Link>
-                                        <Link to="/aws" data-testid="nav-aws" className={nb('orange')}>☁️ AWS</Link>
-                                        <Link to="/azure" data-testid="nav-azure" className={nb('blue')}>🔷 Azure</Link>
-                                    </>
-                                )}
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => toggleCategory('devOps')}
-                                data-testid="expand-devOps"
-                                className={`w-full px-3 py-1.5 text-[11px] font-bold border-t transition-colors ${
-                                    darkMode
-                                        ? 'border-gray-700/80 text-cyan-300/90 hover:bg-cyan-900/30'
-                                        : 'border-cyan-100 text-cyan-700 hover:bg-cyan-50'
-                                }`}
-                            >
-                                {expandedCats.devOps
-                                    ? (language === 'tr' ? 'Daha az göster ▴' : 'Show less ▴')
-                                    : (language === 'tr' ? 'Tümünü gör (+7) ▾' : 'See all (+7) ▾')}
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-            </nav>
-
-            {/* ── QA Shop test altyapısı afişi ──────────────────────────────
-                Siteye gelen kişi test altyapısını ARAMADAN görmeli. Daha önce
-                yalnızca kategori kartlarındaki küçük linklerden ulaşılıyordu;
-                orası sayfanın çok aşağısı ve isim benzerliği yüzünden
-                fark edilmiyordu.
-
-                DÜKKÂNA işaret ediyor, şartnameye değil. Önceki sıra (önce oku,
-                sonra kur, en son dene) mantıklı görünüyordu ama ölçüm tersini
-                gösterdi: gelen kişi önce KURCALAMAK istiyor. Dükkân Docker
-                olmadan da açılıyor (tarayıcı modu), yani afiş bir okuma
-                listesine değil çalışan bir sisteme çıkıyor. Şartname ve kurulum
-                dükkânın üstündeki geçiş şeridinden bir tık uzakta — referans
-                rafı, giriş kapısı değil. Rakamlar afişte duruyor çünkü "gerçek
-                veritabanı" iddiasını somutlaştıran şey onlar. */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <Link
-                    to="/qa-shop"
-                    data-testid="qa-shop-banner"
-                    className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border-2 p-3.5 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl md:gap-4 md:p-5 ${
-                        darkMode
-                            ? 'border-emerald-700/60 bg-gradient-to-r from-emerald-900/50 via-teal-900/40 to-cyan-900/40 hover:border-emerald-500/80 hover:shadow-emerald-900/40'
-                            : 'border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 hover:border-emerald-400 hover:shadow-emerald-200/60'
-                    }`}
-                >
-                    <span className="pointer-events-none absolute -left-20 top-0 h-full w-16 rotate-12 bg-white/20 blur-xl transition-transform duration-700 group-hover:translate-x-[800%]" />
-
-                    <div className={`flex-shrink-0 rounded-xl p-2.5 shadow-lg transition-transform duration-200 group-hover:scale-110 md:p-3 ${
-                        darkMode ? 'bg-emerald-700/60' : 'bg-emerald-600'
-                    }`}>
-                        <span className="text-2xl md:text-3xl">🧪</span>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                        <p className={`text-sm font-extrabold md:text-base ${darkMode ? 'text-emerald-200' : 'text-emerald-900'}`}>
-                            {language === 'tr'
-                                ? 'Ücretsiz Test Altyapısı — gerçek API + database, kayıt yok'
-                                : 'Free Testing Playground — real API + database, no signup'}
-                        </p>
-                        <p className={`mt-0.5 text-xs leading-relaxed md:text-sm ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                            {language === 'tr'
-                                ? 'Dükkânı şimdi aç ve kurcalamaya başla — kurulum gerekmiyor. Sabit cevap döndüren deneme API\'lerinin aksine burada stok gerçekten düşer, sipariş tabloya yazılır.'
-                                : 'Open the store and start poking at it right now — no setup needed. Unlike practice APIs that return canned responses, here stock genuinely drops and orders are written to a table.'}
-                        </p>
-                        {/* Rakamlar iddiayı somutlaştırır — mobilde de görünür kalsın diye sarmalı */}
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {[
-                                { v: '18', tr: 'tablo', en: 'tables' },
-                                { v: '41', tr: 'endpoint', en: 'endpoints' },
-                                { v: '16', tr: 'user story', en: 'user stories' },
-                                { v: '10', tr: 'kontrollü bug', en: 'controlled bugs' },
-                            ].map((chip) => (
-                                <span
-                                    key={chip.v + chip.en}
-                                    className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold md:text-[11px] ${
-                                        darkMode
-                                            ? 'border-emerald-600/60 bg-emerald-900/40 text-emerald-200'
-                                            : 'border-emerald-300 bg-white text-emerald-800'
-                                    }`}
-                                >
-                                    {chip.v} {language === 'tr' ? chip.tr : chip.en}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div
-                        className="hidden flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg transition-all duration-200 group-hover:scale-105 group-hover:gap-2 sm:flex"
-                        style={{ background: 'linear-gradient(135deg, #059669, #0891b2)' }}
-                    >
-                        {language === 'tr' ? 'Dükkânı aç' : 'Open the store'}
-                        <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-                    </div>
-                </Link>
-            </div>
-
-            {/* ── Trend Skill Widget — sayfayı açan herkes hemen görsün ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <TrendingSkillsWidget darkMode={darkMode} />
-            </div>
-
-            {/* ── Üyelik Tanıtım Banner'ı — sadece misafirler için ── */}
-            {!session && <MembershipPromo darkMode={darkMode} />}
-
-            {/* ── Kaldığın Yerden Devam Et Banner ── */}
-            {/* resumePoint yalnızca "📍 Kaldığın yeri kaydet" butonuna EN SON ne zaman
-                basıldığını tutar — o route'un GERÇEKTEN tamamlanıp tamamlanmadığını
-                bilmez (saveProgress'in yazdığı point objesi status taşımaz). Kullanıcı
-                bir sekmeyi bitirdikten SONRA bu düğmeye basmışsa (ya da bitirmeden önce
-                basıp sonra bitirmişse), route zaten `learnqa_completed_routes`'a girmiş
-                olabilir — bu durumda "kaldığın yerden devam et" demek "Haritan seni
-                bekliyor" kartıyla ÇELİŞİR (bkz. 2026-07-20 kullanıcı bildirimi). Route
-                zaten tamamlanmışsa bu kart hiç gösterilmez, doğru öneri zaten aşağıdaki
-                kariyer haritası widget'ından gelir. */}
-            {resumePoint?.routePath && !getLocalCompletedRoutes().has(resumePoint.routePath) && (() => {
-                const lessonName = RESUME_LESSON_NAMES[resumePoint.routePath]?.[language]
-                    || resumePoint.routePath.replace(/^\//, '').replace(/-/g, ' ')
-                const tabLabel = (resumePoint.topicLabel || '').replace(/^[^\p{L}\p{N}]+/u, '').trim()
-                const resumeMessage = language === 'tr'
-                    ? `${displayName ? `${displayName}, ` : ''}en son ${lessonName} dersinde${tabLabel ? ` ${tabLabel} sekmesinde` : ''} kalmıştın. Devam etmek ister misin?`
-                    : `${displayName ? `${displayName}, ` : ''}you last left off${tabLabel ? ` at ${tabLabel}` : ''} in ${lessonName}. Want to continue?`
-
-                return (
-                    <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                        <Link
-                            to={resumePoint.routePath}
-                            state={{ openTab: Number.isFinite(Number(resumePoint.topicSlug)) ? Number(resumePoint.topicSlug) : 0 }}
-                            data-testid="resume-banner"
-                            className={`group flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${
-                                darkMode
-                                    ? 'border-sky-700/60 bg-gradient-to-r from-sky-900/50 via-cyan-900/40 to-blue-900/40 hover:border-sky-500/80'
-                                    : 'border-sky-300 bg-gradient-to-r from-sky-50 via-cyan-50 to-blue-50 hover:border-sky-400'
-                            }`}
-                        >
-                            <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg ${darkMode ? 'bg-sky-700/60' : 'bg-sky-600'}`}>
-                                <Save className="h-6 w-6 md:h-7 md:w-7 text-white" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                    {language === 'tr' ? 'Kaldığın yerden devam et' : 'Continue where you left off'}
-                                </h2>
-                                <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-sky-200/80' : 'text-sky-700'}`}>
-                                    {resumeMessage}
-                                </p>
-                            </div>
-                            <div className={`flex-shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg whitespace-nowrap ${darkMode ? 'bg-sky-600' : 'bg-sky-600'}`}>
-                                {language === 'tr' ? 'Git' : 'Go'} →
-                            </div>
-                        </Link>
-                    </div>
-                )
-            })()}
-
-            {/* ── QA Sprint Simulator Banner — resume-banner ile AYNI statik kalıp
-                (Documents/sprint-simulator-and-open-items-plan.md §6.1 S2). Yeni
-                tasarım icat edilmedi; sadece renk şeması + ikon farklılaştırıldı. ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <Link
-                    to="/sprint"
-                    data-testid="sprint-simulator-banner"
-                    className={`group flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${
-                        darkMode
-                            ? 'border-amber-700/60 bg-gradient-to-r from-amber-900/40 via-orange-900/30 to-rose-900/30 hover:border-amber-500/80'
-                            : 'border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 hover:border-amber-400'
-                    }`}
-                >
-                    <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg ${darkMode ? 'bg-amber-700/60' : 'bg-amber-600'}`}>
-                        <span className="text-2xl md:text-3xl">🏃</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                            {language === 'tr' ? '🎯 QA Sprint Simülatörüne katıl' : '🎯 Join the QA Sprint Simulator'}
-                        </h2>
-                        <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-amber-700'}`}>
-                            {language === 'tr'
-                                ? 'Ders okumuyorsun, bir ekibe giriyorsun: bug\'ı analiz et, test case yaz, otomasyona dök, CI\'da doğrula, merge\'e hazırla.'
-                                : 'You are not reading a lesson, you are joining a team: analyze the bug, write the test case, automate it, verify it in CI, get it ready to merge.'}
-                        </p>
-                    </div>
-                    <div className={`flex-shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg whitespace-nowrap ${darkMode ? 'bg-amber-600' : 'bg-amber-600'}`}>
-                        {language === 'tr' ? 'Sprint\'e katıl' : 'Join the sprint'} →
-                    </div>
-                </Link>
-            </div>
-
-            {/* ── QA Portfolyo Banner — sprint banner'ının AYNI kalıbı, ayırt
-                edici teal/emerald şemasıyla. Yeni tasarım icat edilmedi; sadece
-                renk + ikon farklılaştırıldı. Sadece EKLENDİ, mevcut hiçbir blok
-                yeniden düzenlenmedi. ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <Link
-                    to="/portfolio"
-                    data-testid="portfolio-banner"
-                    className={`group flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${
-                        darkMode
-                            ? 'border-teal-700/60 bg-gradient-to-r from-teal-900/40 via-emerald-900/30 to-cyan-900/30 hover:border-teal-500/80'
-                            : 'border-teal-300 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 hover:border-teal-400'
-                    }`}
-                >
-                    <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg ${darkMode ? 'bg-teal-700/60' : 'bg-teal-600'}`}>
-                        <span className="text-2xl md:text-3xl">🗂️</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                            {language === 'tr' ? '🗂️ QA Portfolyonu gör' : '🗂️ See your QA Portfolio'}
-                        </h2>
-                        <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-teal-200/80' : 'text-teal-700'}`}>
-                            {language === 'tr'
-                                ? 'Çözdüğün görevler, kapattığın bug\'lar ve ustalaştığın konular tek sayfada — Markdown olarak kopyalayıp paylaşabilirsin.'
-                                : 'The missions you solved, the bugs you closed and the topics you mastered on one page — copy it as Markdown and share it.'}
-                        </p>
-                    </div>
-                    <div className="flex-shrink-0 rounded-xl bg-teal-600 px-3 py-2 text-xs font-bold text-white shadow-lg whitespace-nowrap">
-                        {language === 'tr' ? 'Portfolyoyu aç' : 'Open the portfolio'} →
-                    </div>
-                </Link>
-            </div>
-
-            {/* ── Mülakat Isınma Turu — herkese açık, gate'siz soru-cevap ──
-                Ders sayfalarındaki mülakat sekmesi %60 quiz barajının arkasında;
-                burası o içeriğin gate'siz, GÖRÜNÜR karşılığı. Ana sayfanın
-                FAQPage şeması yalnızca bu görünür metinden üretilir. ── */}
-            <InterviewWarmup darkMode={darkMode} />
-
-            {/* ── "Bugün" şeridi (Learning OS Faz 1, plan §5-F3) — günlük hedef + streak + Devam et ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                {(() => {
-                    const { goal, streak, lastPos } = dailyLoop
-                    const isInvite = goal.units === 0 && streak.streak === 0
-                    // Devam-et hedefi tek kaynaktan: önce sekme-derinlikli son konum,
-                    // yoksa kariyer haritasının sıradaki düğümü (plan §4 öneri 4).
-                    // lastPos, o route ZATEN tamamlanmış olsa bile son ziyaret edilen
-                    // sekmeyi hatırlamaya devam eder (her sekme değişiminde otomatik
-                    // güncellenir, tamamlanma durumunu kontrol etmez) — bu yüzden
-                    // "zaten tamamlanmış route'a geri dön" gibi çelişkili bir öneriye
-                    // düşmemek için burada da tamamlanma kontrolü yapılır (bkz. yukarıdaki
-                    // resume-banner'daki aynı düzeltme, 2026-07-20 kullanıcı bildirimi).
-                    const lastPosCompleted = lastPos && getLocalCompletedRoutes().has(lastPos.route)
-                    const continueTarget = (lastPos && !lastPosCompleted)
-                        ? {
-                            to: lastPos.route,
-                            state: { openTab: lastPos.tabIndex },
-                            label: RESUME_LESSON_NAMES[lastPos.route]?.[language]
-                                || lastPos.route.replace(/^\//, '').replace(/-/g, ' '),
-                        }
-                        : mentorMapState.state === 'progress'
-                            ? {
-                                to: mentorMapState.nextNode.route,
-                                state: undefined,
-                                label: mentorMapState.nextNode.title?.[language] || '',
-                            }
-                            : null
-
-                    if (isInvite) {
-                        return (
-                            <div
-                                data-testid="daily-strip-invite"
-                                className={`flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-4 ${darkMode
-                                    ? 'border-amber-700/60 bg-gradient-to-r from-amber-900/40 via-orange-900/30 to-amber-900/40'
-                                    : 'border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50'
-                                    }`}
-                            >
-                                <div className={`flex-shrink-0 rounded-xl p-2.5 shadow-lg ${darkMode ? 'bg-amber-700/60' : 'bg-amber-500'}`}>
-                                    <span className="text-xl md:text-2xl">🎯</span>
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                        {language === 'tr' ? 'Bugün 10 birimle başla' : 'Start today with 10 units'}
-                                    </h2>
-                                    <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-amber-700'}`}>
-                                        {language === 'tr'
-                                            ? 'Quiz cevapla, egzersiz bitir — günlük hedefini doldur, streak\'ini başlat. 🔥'
-                                            : 'Answer quizzes, finish exercises — hit your daily goal and start your streak. 🔥'}
+                                    </div>
+                                    <div className="flex items-center gap-2.5">
+                                        <TopicIcon route={topic.to} className="w-5 h-5" />
+                                        <h3 className={`text-base font-bold ${cardTitleColor}`}>{topicTitle}</h3>
+                                    </div>
+                                    <p className={`text-xs leading-relaxed ${secondaryText}`}>
+                                        {language === 'tr' ? topic.desc.tr : topic.desc.en}
                                     </p>
                                 </div>
-                            </div>
-                        )
-                    }
-
-                    const percent = Math.min(100, Math.round((goal.units / goal.goal) * 100))
-                    return (
-                        <div
-                            data-testid="daily-strip"
-                            className={`flex flex-wrap items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-4 ${darkMode
-                                ? 'border-amber-700/60 bg-gradient-to-r from-amber-900/40 via-orange-900/30 to-amber-900/40'
-                                : 'border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50'
-                                }`}
-                        >
-                            {/* Streak — grace kuralı: dün hedefliyse ❄️ donmuş görünür. */}
-                            <span
-                                data-testid="daily-streak"
-                                title={streak.frozen
-                                    ? (language === 'tr' ? 'Streak donmuş — bugün çalışırsan devam eder!' : 'Streak frozen — study today to keep it going!')
-                                    : streak.streak === 0
-                                        ? (language === 'tr' ? 'Bugünkü hedefi doldurunca serin başlar' : 'Hit today\'s goal to start your streak')
-                                        : (language === 'tr' ? 'Üst üste hedefli gün sayın' : 'Consecutive goal-met days')}
-                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-black ${darkMode ? 'bg-amber-800/60 text-amber-200' : 'bg-amber-100 text-amber-800'}`}
-                            >
-                                {streak.streak === 0 && !streak.frozen
-                                    ? <>🌱 {language === 'tr' ? 'Bugün başladın!' : 'You started today!'}</>
-                                    : <>{streak.frozen ? '❄️' : '🔥'} {streak.streak} {language === 'tr' ? 'gün' : streak.streak === 1 ? 'day' : 'days'}</>}
-                            </span>
-
-                            {/* Günlük hedef barı */}
-                            <div className="flex items-center gap-2 flex-1 min-w-[140px]">
-                                <div
-                                    data-testid="daily-goal-bar"
-                                    role="progressbar"
-                                    aria-valuenow={goal.units}
-                                    aria-valuemin={0}
-                                    aria-valuemax={goal.goal}
-                                    aria-label={language === 'tr' ? `Günlük hedef: ${goal.units}/${goal.goal} birim` : `Daily goal: ${goal.units}/${goal.goal} units`}
-                                    className={`h-2.5 flex-1 max-w-[220px] rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-amber-100'}`}
-                                >
-                                    <div
-                                        className="h-full rounded-full transition-all duration-500"
-                                        style={{ width: `${percent}%`, background: 'linear-gradient(90deg, #f59e0b, #f97316)' }}
-                                    />
-                                </div>
-                                <p className={`text-xs font-bold whitespace-nowrap ${darkMode ? 'text-amber-200/90' : 'text-amber-700'}`}>
-                                    {goal.units}/{goal.goal}
-                                </p>
-                                {goal.met && (
-                                    <span
-                                        data-testid="daily-goal-done"
-                                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black ${darkMode ? 'bg-emerald-800/60 text-emerald-200' : 'bg-emerald-100 text-emerald-700'}`}
-                                    >
-                                        🎉 {language === 'tr' ? 'Bugünkü hedef tamam!' : 'Daily goal done!'}
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Devam et — sekme-derinlikli son konum ya da haritanın sıradaki düğümü */}
-                            {continueTarget && (
-                                <Link
-                                    to={continueTarget.to}
-                                    state={continueTarget.state}
-                                    data-testid="daily-continue"
-                                    className="flex-shrink-0 inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg transition-transform duration-200 hover:scale-105 whitespace-nowrap"
-                                    style={{ background: 'linear-gradient(135deg, #f59e0b, #f97316)' }}
-                                >
-                                    ▶️ {language === 'tr' ? 'Devam et' : 'Continue'}{continueTarget.label ? `: ${continueTarget.label}` : ''}
-                                </Link>
-                            )}
-                        </div>
-                    )
-                })()}
-
-                {/* Weak Topic Reminders */}
-                {dailyLoop.weakTopics && dailyLoop.weakTopics.length > 0 && (
-                    <div
-                        data-testid="weak-topic-reminder"
-                        className={`mt-3 flex flex-wrap items-center gap-2 rounded-xl p-2.5 px-4 text-xs font-medium border ${darkMode
-                            ? 'bg-indigo-950/40 border-indigo-800/60 text-indigo-200'
-                            : 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                            }`}
-                    >
-                        <p className={`text-xs font-bold ${darkMode ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                            {language === 'tr' ? 'Bir tekrar iyi gelir:' : 'A quick refresher would help:'}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                            {dailyLoop.weakTopics.map((w) => (
-                                <Link
-                                    key={w.route}
-                                    to={w.route}
-                                    data-testid="weak-topic-link"
-                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${darkMode
-                                        ? 'bg-indigo-900/60 text-indigo-200 hover:bg-indigo-800/70'
-                                        : 'bg-white text-indigo-700 hover:bg-indigo-100'
-                                        }`}
-                                >
-                                    {RESUME_LESSON_NAMES[w.route]?.[language] || w.route.replace(/^\//, '').replace(/-/g, ' ')}
-                                    <span className={darkMode ? 'text-indigo-400' : 'text-indigo-500'}>%{w.mastery}</span>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                <ActivityHeatmap darkMode={darkMode} language={language} />
-            </div>
-
-            {/* ── Öğrenme Analitiği panosu (öğrenme yazısı #7) — sadece en az bir
-                quiz denenmişse render edilir (LearningAnalytics içinde hasData gate'i) ── */}
-            <LearningAnalytics darkMode={darkMode} language={language} />
-
-            {/* ── Kişisel Mentor (öğrenme yazısı #5) — analitiğin hemen altında;
-                kalıcı zayıflık varsa "N gündür X'te takılıyorsun" + somut adımlar
-                (MentorPanel içinde zayıflık yoksa hiç render edilmez) ── */}
-            <MentorPanel darkMode={darkMode} language={language} />
-
-            {/* ── "Bugünkü Tekrar" kartı (WP4) — sadece tekrar zamanı gelmiş soru varsa görünür ── */}
-            {dueReviewCount > 0 && (
-                <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                    <button
-                        onClick={() => setReviewPanelOpen(true)}
-                        data-testid="review-queue-card"
-                        className={`group w-full flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 text-left transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${darkMode
-                            ? 'border-emerald-700/60 bg-gradient-to-r from-emerald-900/40 via-teal-900/30 to-emerald-900/40 hover:border-emerald-500/80'
-                            : 'border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 hover:border-emerald-400'
-                            }`}
-                    >
-                        <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg transition-transform duration-200 group-hover:scale-110 ${darkMode ? 'bg-emerald-700/60' : 'bg-emerald-600'}`}>
-                            <span className="text-2xl md:text-3xl">🔄</span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                    {language === 'tr' ? '🔄 Bugünkü Tekrar' : '🔄 Today\'s Review'}
-                                </h2>
-                                {/* Mikro-oturum zaman çerçevesi (retention-and-motivation-plan.md Aşama D,
-                                    learning-os-redesign-plan.md §7 Faz 3 dilimi) — "Flow State" endişesine
-                                    cevap: açık bir süre taahhüdü, düşük bağlılık hissi verir. Panel zaten
-                                    en fazla REVIEW_QUEUE_SESSION_SIZE soru gösterdiği için (bkz.
-                                    ReviewQueuePanel.jsx) tahmin buna göre hesaplanır, ~30sn/soru. */}
-                                <span
-                                    data-testid="review-queue-time-estimate"
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${darkMode ? 'bg-emerald-800/60 text-emerald-200' : 'bg-emerald-100 text-emerald-700'}`}
-                                >
-                                    ⏱ {language === 'tr'
-                                        ? `~${Math.max(1, Math.round(Math.min(dueReviewCount, REVIEW_QUEUE_SESSION_SIZE) * 0.5))} dk`
-                                        : `~${Math.max(1, Math.round(Math.min(dueReviewCount, REVIEW_QUEUE_SESSION_SIZE) * 0.5))} min`}
+                                <span className={`text-xs font-semibold inline-flex items-center gap-1 ${primaryLink}`}>
+                                    {language === 'tr' ? 'Derse Git' : 'Open Lesson'} <ArrowRight className="w-3.5 h-3.5" />
                                 </span>
-                            </div>
-                            <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-emerald-200/80' : 'text-emerald-700'}`}>
-                                {language === 'tr'
-                                    ? `${dueReviewCount} soru seni bekliyor — daha önce yanlış yaptıkların.`
-                                    : `${dueReviewCount} question${dueReviewCount === 1 ? '' : 's'} waiting for you — ones you got wrong before.`}
-                            </p>
-                        </div>
-                        <div className={`flex-shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg whitespace-nowrap ${darkMode ? 'bg-emerald-600' : 'bg-emerald-600'}`}>
-                            {language === 'tr' ? 'Başla' : 'Start'} →
-                        </div>
-                    </button>
-                </div>
-            )}
+                            </Link>
+                            )
+                        })}
+                    </div>
 
-            {reviewPanelOpen && (
-                <ReviewQueuePanel
-                    darkMode={darkMode}
-                    language={language}
-                    onClose={() => {
-                        setReviewPanelOpen(false)
-                        setDueReviewCount(getQueueStats(Date.now()).dueCount)
-                    }}
-                />
-            )}
-
-            {/* ── Ders Tamamlama Kuralları — herkese açık, şeffaflık için ── */}
-            <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
-                <div className={`rounded-2xl border-2 overflow-hidden ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
-                    <button
-                        onClick={() => setRulesOpen((prev) => !prev)}
-                        data-testid="completion-rules-toggle"
-                        className="w-full flex items-center justify-between gap-3 p-4 md:p-5 text-left"
-                    >
-                        <div className="flex items-center gap-3">
-                            <span className="text-2xl flex-shrink-0">📐</span>
-                            <div>
-                                <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                                    {language === 'tr' ? 'Bir ders nasıl "tamamlandı" sayılır?' : 'How does a lesson count as "completed"?'}
-                                </h2>
-                                <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                                    {language === 'tr' ? 'Tıkla ve kuralları gör — tüm kullanıcılar için geçerlidir.' : 'Tap to see the rules — the same for every user.'}
-                                </p>
-                            </div>
-                        </div>
-                        {rulesOpen ? <ChevronUp className={darkMode ? 'text-gray-400' : 'text-gray-500'} /> : <ChevronDown className={darkMode ? 'text-gray-400' : 'text-gray-500'} />}
-                    </button>
-
-                    {rulesOpen && (
-                        <div className={`px-4 pb-5 md:px-5 space-y-3 text-sm leading-relaxed border-t ${darkMode ? 'border-gray-700 text-gray-300' : 'border-gray-100 text-gray-700'}`}>
-                            {[
-                                {
-                                    icon: '🧠',
-                                    tr: ['Her sekmede en az bir quiz sorusu bulunur.', 'Bir sekmeyi manuel olarak "tamamlandı" diye işaretleyemezsin — gerçekten doğru cevaplaman gerekir.', 'Bir quiz sorusunu yanlış cevapladığında aynı soru tekrar gösterilmez — alternatif bir soru sorulur, doğru cevabı ezberleyip geçemezsin.'],
-                                    en: ['Every tab has at least one quiz question.', 'You can\'t manually mark a tab "completed" — you have to actually answer it correctly.', 'If you answer a quiz question incorrectly, you won\'t see the same question again — you get an alternative question instead, so you can\'t pass by memorizing the answer.'],
-                                },
-                                {
-                                    icon: '🔒',
-                                    tr: ['Sayfadaki TÜM sekmelerin quizlerinin en az %60\'ını doğru cevaplamadan Mülakat Soruları sekmesine geçemezsin.', 'Sidebar\'da: boş kutu = henüz denenmedi, kırmızı ✗ = denendi ama %60\'ı geçemedi, yeşil ✓ = geçti.'],
-                                    en: ['You can\'t unlock the Interview Questions tab until you\'ve answered at least 60% of the quizzes across ALL tabs on the page correctly.', 'In the sidebar: empty box = not tried yet, red ✗ = tried but below 60%, green ✓ = passed.'],
-                                },
-                                {
-                                    icon: '🤖',
-                                    tr: ['Bir quiz sorusunu cevapladığında AI, senin SEÇTİĞİN cevaba özel bir açıklama yazar — sadece "doğru cevap bu" demez, neden öyle olduğunu (veya neden yanlış seçtiğini) öğretir.'],
-                                    en: ['When you answer a quiz question, the AI writes an explanation specific to YOUR choice — not just "the answer is X", but why (or why your pick was wrong).'],
-                                },
-                                {
-                                    icon: '🎤',
-                                    tr: ['Mülakat sorularında çoktan seçmeli şık YOKTUR — gerçek bir mülakatta olduğu gibi kendi cümlelerinle cevap yazarsın. Cevap sana önceden gösterilmez.', 'AI seni mantığına/akıl yürütmene göre değerlendirir, kelime ezberine göre değil.', 'AI\'ın değerlendirmesine katılmıyorsan itiraz edip kendi gerekçeni yazabilirsin — AI itirazını gerçek bir teknik tartışma gibi inceler.'],
-                                    en: ['Interview questions have NO multiple-choice options — just like a real interview, you write your own answer in your own words. The answer is never shown to you in advance.', 'The AI judges your reasoning and logic, not rote keyword matching.', 'If you disagree with the AI\'s verdict, you can dispute it and write your own justification — the AI treats it as a real technical discussion.'],
-                                },
-                                {
-                                    icon: '🏅',
-                                    tr: ['Mülakat pratiğinde örnek sorularının ortalaması %80\'e ulaşınca o sekme — ve gerekli sekme sayısına ulaşıldığında bitirme rozeti — kazanılır.'],
-                                    en: ['Once your average score on the sampled interview questions reaches 80%, that tab — and, once enough tabs are done, a completion badge — is earned.'],
-                                },
-                            ].map((rule, i) => (
-                                <div key={i} className="flex items-start gap-3">
-                                    <span className="text-lg flex-shrink-0">{rule.icon}</span>
-                                    <div className="space-y-1">
-                                        {(language === 'tr' ? rule.tr : rule.en).map((line, j) => (
-                                            <p key={j} className={j === 0 ? 'font-semibold' : 'opacity-90'}>{line}</p>
+                    {/* Expandable Full Catalog */}
+                    {allTopicsOpen && (
+                        <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5" data-testid="main-navigation">
+                            {ALL_TOPIC_CATEGORIES.map((cat) => (
+                                <div key={cat.key} className={`rounded-xl border p-4 ${cardBg}`}>
+                                    <h3 className={`text-xs font-bold uppercase tracking-wider mb-3 ${tagAccent}`}>
+                                        {language === 'tr' ? cat.title.tr : cat.title.en}
+                                    </h3>
+                                    <ul className="space-y-1.5">
+                                        {cat.items.map((item) => (
+                                            <li key={item.to}>
+                                                <Link
+                                                    to={item.to}
+                                                    data-testid={item.testId}
+                                                    className={`!flex !flex-row items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                                        darkMode
+                                                            ? 'text-[#E2E8F0] hover:bg-slate-800 hover:text-[#93C5FD]'
+                                                            : 'text-[#0F172A] hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+                                                    }`}
+                                                >
+                                                    <TopicIcon route={item.to} className="w-4 h-4" />
+                                                    <span>{language === 'tr' ? item.tr : item.en}</span>
+                                                </Link>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
-            </div>
-
-            {/* Practice Area — hemen playground (<main>) üstünde */}
-            <section
-                ref={practiceSectionRef}
-                className={`transition-colors duration-300 border-b ${darkMode ? 'bg-gray-900 border-gray-700' : 'bg-gray-50 border-gray-200'}`}
-                aria-label={t('home.category.practice')}
-            >
-                <div className="container mx-auto px-3 md:px-6 py-4 md:py-5">
-                    <div className={`rounded-xl border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-purple-100 shadow-sm'}`}>
-                        {/* flex-wrap ZORUNLU: dış kapsayıcı `overflow-hidden` taşıyor,
-                            sarma olmadan sağdaki admin butonu dar ekranda sessizce
-                            kırpılır — görünmeyen ama DOM'da var olan bir link olur. */}
-                        <div className={`px-3 py-2 flex flex-wrap items-center gap-1.5 border-b ${darkMode ? 'bg-purple-900/30 border-gray-700' : 'bg-purple-50 border-purple-100'}`}>
-                            <span className="text-sm">🎯</span>
-                            <span className={`text-xs font-bold tracking-wide uppercase ${darkMode ? 'text-purple-300' : 'text-purple-700'}`}>{t('home.category.practice')}</span>
-                            {/* QA Shop pratik ortamının ÖN KAPISI. Girişi buraya
-                                kondu çünkü aranacağı yer burası: bu bölüm sayfa
-                                İÇİ element oyun alanı, o sayfa ise AYRI bir
-                                veritabanı/API ortamı. İkisi farklı şeyler ve
-                                isim benzerliği kafa karıştırıyordu.
-                                DÜKKÂNA işaret ediyor: buradan çıkan kişi
-                                okuyacak bir belge değil, kurcalayacak çalışan
-                                bir sistem bulmalı. */}
-                            <Link
-                                to="/qa-shop"
-                                data-testid="nav-qa-shop-store-cta"
-                                className={`ml-auto min-h-[36px] flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all hover:scale-105 ${darkMode ? 'border-indigo-600 bg-indigo-900/40 text-indigo-200 hover:bg-indigo-800/50' : 'border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}
-                            >
-                                🛒 {language === 'tr' ? 'QA Shop: gerçek API ve database ile pratik' : 'QA Shop: practice with a real API and database'}
-                            </Link>
-                        </div>
-                        <div className="p-2 flex flex-wrap gap-1">
-                            {sections.map((section) => (
-                                <button
-                                    key={section.id}
-                                    onClick={() => setActiveSection(section.id)}
-                                    data-testid={`nav-${section.id}`}
-                                    className={`px-2.5 py-1.5 rounded-lg font-semibold text-xs whitespace-nowrap border transition-all duration-200 hover:scale-105 hover:shadow-md ${
-                                        activeSection === section.id
-                                            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105 border-transparent'
-                                            : darkMode
-                                                ? 'bg-gray-700 border-gray-600 text-gray-200 hover:bg-purple-900/70 hover:text-purple-100 hover:border-purple-700'
-                                                : 'bg-white border-purple-200 text-purple-700 hover:bg-purple-100 hover:border-purple-400'
-                                    }`}
-                                >
-                                    <span className="sm:hidden">{section.shortName}</span>
-                                    <span className="hidden sm:inline">{section.name}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                </div>
             </section>
 
-            {/* Main Content */}
-            <main ref={contentSectionRef} className="container mx-auto px-3 py-4 md:px-6 md:py-8">
-                <div className="animate-fadeIn">
-                    {renderSection()}
-                </div>
+            {/* ── Interview Warmup (Preserved for FAQPage Schema Visibility) ── */}
+            <div id="interview-warmup">
+                <InterviewWarmup darkMode={darkMode} />
+            </div>
 
-                {/* Uygulama hakkında genel yorumlar — herkes okuyabilir, sadece üyeler yazabilir */}
+            {/* ── Trending Skills (Live Weekly Snapshot) ── */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+                <TrendingSkillsWidget darkMode={darkMode} />
+            </div>
+
+            {/* ── Community Comments ── */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
                 <CommentsSection pagePath="/" darkMode={darkMode} />
-            </main>
+            </div>
 
-            {/* Footer */}
-            <footer className="bg-gray-900 text-white mt-10 md:mt-16">
-                {/* Main footer content */}
-                <div className="container mx-auto px-4 md:px-6 pt-8 md:pt-12 pb-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-8 md:mb-10">
-
-                        {/* Brand Column */}
-                        <div className="col-span-2 md:col-span-1">
-                            <div className="flex items-center gap-2 mb-3">
-                                <span className="text-2xl">🎓</span>
-                                <span className="text-lg font-bold text-white">LearnQA.dev</span>
-                            </div>
-                            <p className="text-gray-400 text-xs leading-relaxed mb-4" data-testid="footer-text">
-                                {t('footer.text')}
-                            </p>
-                            <div className="flex gap-2">
-                                <a
-                                    href="https://www.linkedin.com/in/hasankocaman/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title="LinkedIn — Hasan Kocaman"
-                                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0A66C2] hover:bg-[#0077B5] text-white text-xs font-semibold shadow-lg hover:shadow-[#0A66C2]/40 transition-all duration-200 hover:scale-105 active:scale-95 group"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
-                                    <span>Hasan Kocaman</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        {/* Diller */}
-                        <div>
-                            <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-1.5">
-                                <span>🐍</span> {language === 'tr' ? 'Diller' : 'Languages'}
-                            </h3>
-                            <ul className="space-y-1.5">
-                                {[
-                                    { to: '/java', label: '☕ Java' },
-                                    { to: '/python', label: '🐍 Python' },
-                                    { to: '/typescript', label: '💻 TypeScript' },
-                                    { to: '/javascript', label: '🟨 JavaScript' },
-                                    { to: '/sql', label: '🗄️ SQL' },
-                                    { to: '/algorithms', label: '🧠 Algorithms' },
-                                ].map(({ to, label }) => (
-                                    <li key={to}>
-                                        <Link to={to} className="text-gray-400 hover:text-white text-xs transition-colors duration-200 flex items-center gap-1">
-                                            {label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* Test Araçları */}
-                        <div>
-                            <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-1.5">
-                                <span>🧪</span> {language === 'tr' ? 'Test Araçları' : 'Test Tools'}
-                            </h3>
-                            <ul className="space-y-1.5">
-                                {[
-                                    { to: '/selenium', label: '🟢 Selenium' },
-                                    { to: '/manual-testing', label: language === 'tr' ? '🧭 Manuel Test' : '🧭 Manual Testing' },
-                                    { to: '/playwright', label: '🎭 Playwright' },
-                                    { to: '/qa-frontend', label: language === 'tr' ? '🖥️ QA için Frontend' : '🖥️ Frontend for QA' },
-                                    { to: '/appium', label: '📱 Appium' },
-                                    { to: '/rest-assured', label: '🧪 REST Assured' },
-                                    { to: '/gauge', label: '📏 Gauge' },
-                                    { to: '/jira', label: '📋 Jira' },
-                                    { to: '/postman', label: '📮 Postman' },
-                                    { to: '/api-testing', label: '🔌 API Testing' },
-                                    { to: '/bruno', label: '📦 Bruno' },
-                                    { to: '/jmeter', label: '📊 JMeter' },
-                                    { to: '/browserstack', label: '☁️ BrowserStack' },
-                                    { to: '/security', label: language === 'tr' ? '🔒 Siber Güvenlik' : '🔒 Cyber Security' },
-                                    { to: '/test-frameworks', label: '⚖️ Framework Karş.' },
-                                ].map(({ to, label }) => (
-                                    <li key={to}>
-                                        <Link to={to} className="text-gray-400 hover:text-white text-xs transition-colors duration-200">
-                                            {label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* DevOps & Cloud */}
-                        <div>
-                            <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-1.5">
-                                <span>🛠️</span> DevOps & Cloud
-                            </h3>
-                            <ul className="space-y-1.5">
-                                {[
-                                    { to: '/docker', label: '🐳 Docker' },
-                                    { to: '/git-github', label: '🔀 Git/GitHub' },
-                                    { to: '/linux', label: '🐧 Linux' },
-                                    ...(isAdmin ? [{ to: '/backend', label: language === 'tr' ? '🧩 Basit Backend' : '🧩 Simple Backend' }] : []),
-                                    // QA Shop pratik ortamının üç sayfası: önce kurcalanacak
-                                    // dükkân, sonra referans belgeler.
-                                    { to: '/qa-shop', label: language === 'tr' ? '🛒 QA Shop Dükkân' : '🛒 QA Shop Store' },
-                                    { to: '/qa-shop-spec', label: language === 'tr' ? '📋 QA Shop Şartname' : '📋 QA Shop Spec' },
-                                    { to: '/qa-shop-backlog', label: language === 'tr' ? '🗂️ QA Shop Backlog' : '🗂️ QA Shop Backlog' },
-                                    { to: '/qa-shop-setup', label: language === 'tr' ? '🛠️ QA Shop Kurulum' : '🛠️ QA Shop Setup' },
-                                    { to: '/jenkins', label: '🔧 Jenkins' },
-                                    { to: '/kubernetes', label: '☸️ Kubernetes' },
-                                    { to: '/kafka', label: '🟠 Kafka' },
-                                    { to: '/aws', label: '☁️ AWS' },
-                                    { to: '/azure', label: '🔷 Azure' },
-                                ].map(({ to, label }) => (
-                                    <li key={to}>
-                                        <Link to={to} className="text-gray-400 hover:text-white text-xs transition-colors duration-200">
-                                            {label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="mt-4 pt-4 border-t border-gray-700">
-                                <p className="text-gray-500 text-[11px] leading-relaxed">{t('footer.hint')}</p>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {/* Stats Bar */}
-                    <div className={`rounded-xl p-3 md:p-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-3 ${darkMode ? 'bg-gray-800' : 'bg-gray-800'}`}>
-                        {[
-                            { num: '23+', label: language === 'tr' ? 'Teknoloji' : 'Technologies' },
-                            { num: '1000+', label: language === 'tr' ? 'Mülakat Sorusu' : 'Interview Q&A' },
-                            { num: '100%', label: language === 'tr' ? 'Ücretsiz' : 'Free to Use' },
-                            { num: '4', label: language === 'tr' ? 'Etkileşimli Editör' : 'Live Editors' },
-                        ].map(({ num, label }) => (
-                            <div key={label} className="text-center">
-                                <div className="text-lg md:text-xl font-bold text-indigo-400">{num}</div>
-                                <div className="text-gray-400 text-[11px] mt-0.5">{label}</div>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Bottom bar */}
-                    <div className="border-t border-gray-700 pt-5 flex flex-col md:flex-row items-center justify-between gap-3">
-                        <p className="text-gray-500 text-xs">
-                            © 2025 LearnQA.dev — {language === 'tr' ? 'QA mühendisleri için özgürce kullanılabilir' : 'Free for QA engineers'}
+            {/* ── Clean Footer ── */}
+            <footer className={`border-t mt-8 ${darkMode ? 'bg-[#0B1120] border-slate-800 text-[#CBD5E1]' : 'bg-[#F8FAFC] border-slate-200 text-[#475569]'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div className="col-span-2 md:col-span-1 space-y-3">
+                        <div className={`font-extrabold text-base ${headingColor}`}>LearnQA.dev</div>
+                        <p className={`text-xs leading-relaxed ${mutedText}`} data-testid="footer-text">
+                            {t('footer.text')}
                         </p>
-                        <Link
-                            to="/what-is-testing"
-                            state={{ openTab: 5 }}
-                            className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white text-xs font-semibold transition-colors duration-200"
-                        >
-                            🗺️ {t('header.siteMap')}
-                        </Link>
+                        <div className="flex flex-col gap-1.5">
+                            <a
+                                href="https://www.linkedin.com/in/hasankocaman/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline w-fit ${primaryLink}`}
+                            >
+                                <CheckCircle2 className={`w-3.5 h-3.5 ${darkMode ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
+                                <span>Hasan Kocaman · LinkedIn</span>
+                            </a>
+                            <a
+                                href="https://app.slack.com/t/turkiyetester/join/kMbpDZxCLHm"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline w-fit ${tealLink}`}
+                            >
+                                <span>💬 {language === 'tr' ? 'TürkiyeTester Slack Topluluğu' : 'TurkiyeTester Slack Community'}</span>
+                            </a>
+                        </div>
                     </div>
+
+                    <div>
+                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
+                            {language === 'tr' ? 'Temel Yollar' : 'Core Paths'}
+                        </h3>
+                        <ul className="space-y-1.5 text-xs">
+                            <li><Link to="/what-is-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/what-is-testing" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Test Nedir?' : 'What is Testing?'}</span></Link></li>
+                            <li><Link to="/manual-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/manual-testing" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Manuel Test' : 'Manual Testing'}</span></Link></li>
+                            <li><Link to="/algorithms" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/algorithms" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Algoritma Temeli' : 'Algorithms'}</span></Link></li>
+                            <li><Link to="/qa-mentor" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/qa-mentor" className="w-3.5 h-3.5" /><span>QA Mentor</span></Link></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
+                            {language === 'tr' ? 'Otomasyon & API' : 'Automation & API'}
+                        </h3>
+                        <ul className="space-y-1.5 text-xs">
+                            <li><Link to="/java" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/java" className="w-3.5 h-3.5" /><span>Java</span></Link></li>
+                            <li><Link to="/playwright" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/playwright" className="w-3.5 h-3.5" /><span>Playwright</span></Link></li>
+                            <li><Link to="/selenium" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/selenium" className="w-3.5 h-3.5" /><span>Selenium</span></Link></li>
+                            <li><Link to="/api-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/api-testing" className="w-3.5 h-3.5" /><span>API Testing</span></Link></li>
+                            <li><Link to="/sql" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/sql" className="w-3.5 h-3.5" /><span>SQL</span></Link></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
+                            {language === 'tr' ? 'Pratik & Araçlar' : 'Labs & Tools'}
+                        </h3>
+                        <ul className="space-y-1.5 text-xs">
+                            <li><Link to="/qa-shop" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/qa-shop" className="w-3.5 h-3.5" /><span>QA Shop</span></Link></li>
+                            <li><Link to="/sprint" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/sprint" className="w-3.5 h-3.5" /><span>Sprint Simulator</span></Link></li>
+                            <li><Link to="/portfolio" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/portfolio" className="w-3.5 h-3.5" /><span>QA Portfolio</span></Link></li>
+                            <li><Link to="/what-is-testing/site-map" className={footerLinkHover}>{t('header.siteMap')}</Link></li>
+                        </ul>
+                    </div>
+                </div>
+                <div className={`border-t py-4 px-4 sm:px-6 text-center text-xs ${mutedText} ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                    © 2026 LearnQA.dev — Clear Learning, Practical Testing
                 </div>
             </footer>
-
-            {/* Fixed LinkedIn Badge */}
-            <a
-                href="https://www.linkedin.com/in/hasankocaman/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full shadow-lg text-xs font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                style={{ background: '#0A66C2', color: '#fff' }}
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
-                <span>{t('buttons.preparedBy')}&nbsp;</span>
-                <span>Hasan Kocaman</span>
-            </a>
-
-            {/* Fixed Home Button */}
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title={t('buttons.homeTooltip') || 'Back to top'}
-                style={{
-                    position: 'fixed', bottom: '16px', right: '16px',
-                    width: '44px', height: '44px', borderRadius: '50%',
-                    background: '#7c3aed', color: '#fff', border: 'none',
-                    cursor: 'pointer', fontSize: '22px', zIndex: 999,
-                    boxShadow: '0 4px 16px rgba(124,58,237,0.5)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(124,58,237,0.7)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(124,58,237,0.5)' }}
-            >
-                🏠
-            </button>
-        </div>
         </div>
     )
 }

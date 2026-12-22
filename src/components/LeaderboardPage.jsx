@@ -90,13 +90,6 @@ function LeaderboardPage() {
             <ScrollProgressBar />
             <TopicHeader darkMode={darkMode} setDarkMode={setDarkMode} />
 
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className={`fixed bottom-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full text-lg shadow-xl transition-all duration-200 hover:scale-110 ${darkMode ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
-                title="Back to top"
-            >
-                🏠
-            </button>
 
             <main className="container mx-auto max-w-2xl px-3 py-6 md:px-6 md:py-8">
                 <div className="mb-6 text-center">

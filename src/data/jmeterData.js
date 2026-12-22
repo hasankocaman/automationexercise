@@ -52,7 +52,7 @@ const jmeterCsvDataSetStep = {
   steps: [
     { id: 1, icon: '1️⃣', label: { tr: 'CSV dosyası bir VERİ HAVUZU sağlar…', en: 'The CSV file supplies a data POOL…' }, detail: { tr: '`users.csv` dosyası, `alice`/`bob`/`charlie`/`diana` gibi FARKLI kullanıcı adlarını içeren bir VERİ HAVUZU sağlar — sabit KODLANMIŞ tek bir kullanıcı DEĞİL.', en: 'The `users.csv` file supplies a POOL of DIFFERENT usernames like `alice`/`bob`/`charlie`/`diana` — NOT a single hard-CODED user.' } },
     { id: 2, icon: '2️⃣', label: { tr: 'Variable Names sütunları JMeter değişkenine…', en: 'Variable Names map columns to JMeter…' }, detail: { tr: '`Variable Names: username,password` ayarı, CSV\'nin SÜTUNLARINI `${username}`/`${password}` gibi JMeter DEĞİŞKENLERİNE eşler.', en: '`Variable Names: username,password` maps the CSV\'s COLUMNS to JMeter VARIABLES like `${username}`/`${password}`.' } },
-    { id: 3, icon: '3️⃣', label: { tr: 'Sharing Mode = All threads HERKESE dağıtır…', en: 'Sharing Mode = All threads DISTRIBUTES…' }, detail: { tr: '`Sharing Mode: All threads`, dosyadaki her SATIRIN farklı bir sanal kullanıcıya GİTMESİNİ sağlar — aksi halde HERKES aynı SATIRI okur.', en: '`Sharing Mode: All threads` ensures each ROW in the file goes to a DIFFERENT virtual user — otherwise EVERYONE reads the same ROW.' } },
+    { id: 3, icon: '3️⃣', label: { tr: 'Sharing Mode = All threads HERKESE dağıtır…', en: 'Sharing Mode = All threads DISTRIBUTES…' }, detail: { tr: '`Sharing Mode: All threads` (varsayılan), dosyayı TEK bir ortak okuyucudan dağıtır: her SATIR farklı bir sanal kullanıcıya gider. `Current thread` seçilirse her thread dosyayı baştan AÇAR ve HERKES aynı SATIRI okur.', en: '`Sharing Mode: All threads` (the default) hands the file out from ONE shared reader: each ROW goes to a DIFFERENT virtual user. Pick `Current thread` and every thread OPENS the file from the top, so EVERYONE reads the same ROW.' } },
     { id: 4, icon: '4️⃣', label: { tr: 'Yanlış paylaşım modu SESSİZ bir hataya…', en: 'The wrong sharing mode leads to a…' }, detail: { tr: 'Bu ayar YANLIŞ yapılırsa, 500 kullanıcılık bir test AYNI kimlik bilgisiyle sunucuyu döver — row-locking/session çakışması hataları PRODUCTION\'a kadar GİZLİ kalır.', en: 'Getting this setting WRONG means a 500-user test hammers the server with the SAME credentials — row-locking/session-contention bugs stay HIDDEN until PRODUCTION.' } },
   ],
 }
@@ -215,8 +215,8 @@ const jmeterVirtualUserJourneyFilm = {
     },
     {
       caption: {
-        tr: 'Adım 4 — Assertion, dönen yanıtı kontrol eder: durum kodu 200 mü? Body beklenen metni içeriyor mu? Assertion olmadan JMeter her yanıtı otomatik olarak "başarılı" sayar — bir hata sayfası bile PASS görünebilir.',
-        en: 'Step 4 — The Assertion checks the returned response: is the status code 200? Does the body contain the expected text? Without an assertion, JMeter marks every response as "success" automatically — even an error page could show as PASS.',
+        tr: 'Adım 4 — Assertion, dönen yanıtı kontrol eder: durum kodu 200 mü? Body beklenen metni içeriyor mu? Assertion olmadan JMeter yalnızca durum koduna bakar: 4xx ve 5xx yanıtlarını kendiliğinden FAIL sayar, ama 200 ile dönen bir hata sayfası PASS görünür.',
+        en: 'Step 4 — The Assertion checks the returned response: is the status code 200? Does the body contain the expected text? Without an assertion, JMeter only looks at the status code: it fails 4xx and 5xx responses on its own, but an error page returned with 200 shows as PASS.',
       },
       code: { tr: `Response Code == 200 ?`, en: `Response Code == 200 ?` },
       positions: {
@@ -239,8 +239,8 @@ const jmeterVirtualUserJourneyFilm = {
     },
     {
       caption: {
-        tr: 'Final (kontrast) — Assertion\'sız bir test hayal et: sunucu 500 Internal Server Error dönse bile JMeter bunu PASS sayar, çünkü hiç kimse yanıtı kontrol etmedi. Assertion eklemek, sessiz bir production hatasını erken yakalamakla aynı şeydir.',
-        en: 'Final (the contrast) — imagine a test with no Assertion: even if the server returns 500 Internal Server Error, JMeter marks it PASS, because nobody checked the response. Adding an Assertion is the difference between catching a production failure early and shipping it silently.',
+        tr: 'Final (kontrast) — Assertion\'sız bir test hayal et: sunucu 200 OK ile birlikte "Bir hata oluştu" sayfası dönse JMeter bunu PASS sayar, çünkü body\'yi hiç kimse kontrol etmedi. Assertion eklemek, sessiz bir production hatasını erken yakalamakla aynı şeydir.',
+        en: 'Final (the contrast) — imagine a test with no Assertion: if the server returns 200 OK with a "Something went wrong" page, JMeter marks it PASS, because nobody checked the body. Adding an Assertion is the difference between catching a production failure early and shipping it silently.',
       },
       positions: {
         server: { x: 24, y: 30, scale: 0.9 },
@@ -314,64 +314,77 @@ const jmeterJdkLaunchFilm = {
   ],
 }
 
-// 📚 Core Concepts — CSV Data Set Config'in ağaç seviyesi (scope) tuzağı
+// 📚 Core Concepts — CSV Data Set Config: konum (kim görür) ile Sharing Mode (kim hangi satırı alır) ayrımı.
+// JMeter davranışı: Sharing Mode varsayılanı "All threads"tir ve o kipte dosya tek bir senkronize
+// okuyucudan dağıtılır. "Herkes aynı satırı okur" durumu YALNIZCA "Current thread" kipinde oluşur.
 const jmeterCsvScopeFilm = {
   type: 'video-scene',
   id: 'jmeter-csv-scope-film',
   title: {
-    tr: '🎬 CSV Data Set Config Yanlış Yere Konursa: 500 Kullanıcı, TEK Satır',
-    en: '🎬 Misplacing CSV Data Set Config: 500 Users, ONE Shared Row',
+    tr: '🎬 Sharing Mode Yanlış Seçilirse: 500 Kullanıcı, TEK Satır',
+    en: '🎬 The Wrong Sharing Mode: 500 Users, ONE Row',
   },
   xpReward: 13,
   sceneDurationMs: 3400,
   stageHeight: 260,
   actors: [
-    { id: 'testplan', emoji: '🌳', label: { tr: 'Test Plan (kök)', en: 'Test Plan (root)' }, color: '#8b5cf6' },
-    { id: 'threadgroup', emoji: '👥', label: { tr: 'Thread Group (500 kullanıcı)', en: 'Thread Group (500 users)' }, color: '#0ea5e9' },
-    { id: 'csv', emoji: '📄', label: { tr: 'CSV Data Set Config', en: 'CSV Data Set Config' }, color: '#f59e0b' },
-    { id: 'sampler', emoji: '📡', label: { tr: 'HTTP Sampler', en: 'HTTP Sampler' }, color: '#22c55e' },
-    { id: 'ghost', emoji: '👻', label: { tr: '500 kullanıcı AYNI satırı okur', en: '500 users read the SAME row' }, color: '#ef4444' },
+    { id: 'threadgroup', emoji: '👥', label: { tr: '500 thread', en: '500 threads' }, color: '#0ea5e9' },
+    { id: 'file', emoji: '📄', label: { tr: 'users.csv', en: 'users.csv' }, color: '#f59e0b' },
+    { id: 'config', emoji: '⚙️', label: { tr: 'CSV Data Set Config', en: 'CSV Data Set Config' }, color: '#8b5cf6' },
+    { id: 'shared', emoji: '🔁', label: { tr: 'All threads', en: 'All threads' }, color: '#22c55e' },
+    { id: 'own', emoji: '📑', label: { tr: 'Current thread', en: 'Current thread' }, color: '#f97316' },
+    { id: 'sampler', emoji: '📡', label: { tr: 'POST /login', en: 'POST /login' }, color: '#10b981' },
+    { id: 'ghost', emoji: '👻', label: { tr: 'Hepsi AYNI satır', en: 'All on the SAME row' }, color: '#ef4444' },
   ],
   scenes: [
     {
       caption: {
-        tr: 'JMeter, test ağacını yukarıdan aşağıya, katı bir ebeveyn-çocuk ilişkisiyle değerlendirir — tıpkı Java\'da bir metod içinde tanımlanan değişkenin sadece o metoda ait olması, sınıf seviyesindeki bir alanın ise HERKESE açık olması gibi.',
-        en: 'JMeter evaluates the test tree top-down with a strict parent-child relationship — just like in Java, a variable declared inside a method belongs only to that method, while a class-level field is visible to EVERYONE.',
+        tr: '`users.csv` içinde 500 hesap var, Thread Group 500 sanal kullanıcı çalıştırıyor. Kimin hangi satırı okuyacağına ne karar verir: config\'in ağaçtaki yeri mi, yoksa içindeki tek bir açılır liste mi?',
+        en: '`users.csv` holds 500 accounts and the Thread Group runs 500 virtual users. What decides who reads which row: where the config sits in the tree, or a single dropdown inside it?',
       },
-      positions: { testplan: { x: 50, y: 50, scale: 1.1, pulse: true } },
+      positions: { threadgroup: { x: 28, y: 50, scale: 1.1 }, file: { x: 72, y: 50, scale: 1.1, pulse: true } },
     },
     {
       caption: {
-        tr: 'Adım 1 — Bir geliştirici, CSV Data Set Config\'i Thread Group\'un İÇİNE, HTTP Sampler ile aynı seviyeye koyar — niyeti "her sanal kullanıcı kendi satırını okusun" idi.',
-        en: 'Step 1 — A developer places the CSV Data Set Config INSIDE the Thread Group, at the same level as the HTTP Sampler — the intent was "each virtual user reads its own row".',
+        tr: 'Adım 1 — Konum yalnızca GÖRÜNÜRLÜĞÜ belirler: config Thread Group\'un içindeyse `${username}` o grubun sampler\'larında tanımlıdır, Test Plan kökündeyse bütün gruplarda. Java\'da metot içindeki değişken ile sınıf seviyesindeki alan arasındaki fark gibi. Satırın KİME gideceğini konum belirlemez.',
+        en: 'Step 1 — Position decides VISIBILITY only: inside a Thread Group, `${username}` is defined for that group\'s samplers; at the Test Plan root, for every group. Like a method-local variable versus a class-level field in Java. Position does not decide WHO gets which row.',
       },
-      positions: { testplan: { x: 18, y: 40, scale: 0.9 }, threadgroup: { x: 45, y: 50, scale: 1.1 }, csv: { x: 70, y: 55, scale: 1.2, pulse: true } },
-      beams: [{ from: 'threadgroup', to: 'csv' }],
+      positions: { threadgroup: { x: 22, y: 68, scale: 0.95 }, config: { x: 50, y: 30, scale: 1.2, pulse: true }, sampler: { x: 78, y: 68, scale: 1.0 } },
+      beams: [{ from: 'threadgroup', to: 'config' }, { from: 'config', to: 'sampler', color: '#8b5cf6' }],
     },
     {
       caption: {
-        tr: 'Adım 2 — AMA yanlışlıkla "Sharing Mode: All threads" yerine varsayılan ayar bırakılmış VE config, thread\'ler arasında paylaşılan tek bir dosya okuyucusuna bağlanmış — her thread AYNI satırdan okuyor.',
-        en: 'Step 2 — BUT the "Sharing Mode" was left at default instead of "All threads" correctly, AND the config ended up bound to one shared file reader across threads — every thread reads the SAME row.',
+        tr: 'Adım 2 — Satırı kimin alacağını `Sharing Mode` belirler. Varsayılan `All threads`: dosya BİR kez açılır ve her thread, iterasyonun başında SIRADAKİ satırı alır. Java\'da tek bir Iterator\'ı paylaşan thread\'lerin `synchronized` bir blokta sırayla `next()` çağırması gibi.',
+        en: 'Step 2 — `Sharing Mode` decides who gets which row. The default is `All threads`: the file is opened ONCE and each thread takes the NEXT row at the start of its iteration. Like threads sharing one Iterator in Java and calling `next()` in turn inside a `synchronized` block.',
       },
-      code: { tr: `# Beklenen: her kullanıcı FARKLI bir kullanıcı adı okur\n# Gerçek: 500 kullanıcı da AYNI satırı okuyor`, en: `# Expected: each user reads a DIFFERENT username\n# Actual: all 500 users read the SAME row` },
-      positions: { threadgroup: { x: 20, y: 40, opacity: 0.5, scale: 0.9 }, csv: { x: 48, y: 50, scale: 1.1 }, sampler: { x: 72, y: 55, scale: 1.2, pulse: true } },
-      beams: [{ from: 'csv', to: 'sampler', color: '#f59e0b' }],
+      code: { tr: `Sharing Mode: All threads   # varsayılan\n# 500 thread → 500 FARKLI satır`, en: `Sharing Mode: All threads   # the default\n# 500 threads → 500 DIFFERENT rows` },
+      positions: { file: { x: 20, y: 32, scale: 0.95 }, shared: { x: 50, y: 62, scale: 1.2, pulse: true }, threadgroup: { x: 80, y: 32, scale: 1.0 } },
+      beams: [{ from: 'file', to: 'shared', color: '#f59e0b' }, { from: 'shared', to: 'threadgroup', color: '#22c55e' }],
     },
     {
       caption: {
-        tr: 'Adım 3 (hayalet) — 500 sanal kullanıcı, farklı hesaplar yerine TEK bir kullanıcı hesabıyla sunucuya saldırır — bu, satır kilitleme (row-locking) ve oturum çakışması (session-contention) hatalarını GİZLER, çünkü production\'da her kullanıcı kendi hesabıyla girer.',
-        en: 'Step 3 (the ghost) — 500 virtual users hammer the server with ONE shared account instead of different ones — this HIDES row-locking and session-contention bugs, because in production every user logs in with their own account.',
+        tr: 'Adım 3 — Biri "her kullanıcının kendi verisi olsun" diye `Current thread` seçer. Ad kulağa doğru gelir, ama anlamı şudur: her thread dosyayı KENDİSİ açar. 500 ayrı okuyucunun hepsi 1. satırdan başlar.',
+        en: 'Step 3 — Someone picks `Current thread` so that "each user has its own data". The name sounds right, but it means every thread opens the file ITSELF. All 500 separate readers start at row 1.',
       },
-      positions: { sampler: { x: 22, y: 40, opacity: 0.5, scale: 0.9 }, ghost: { x: 62, y: 55, scale: 1.3, pulse: true } },
-      beams: [{ from: 'sampler', to: 'ghost', color: '#ef4444' }],
+      code: { tr: `Sharing Mode: Current thread\n# 1. iterasyon → 500 thread, hepsi 1. satır`, en: `Sharing Mode: Current thread\n# iteration 1 → 500 threads, all on row 1` },
+      positions: { file: { x: 20, y: 32, scale: 0.95, opacity: 0.6 }, own: { x: 50, y: 62, scale: 1.2, pulse: true }, threadgroup: { x: 80, y: 32, scale: 1.0 } },
+      beams: [{ from: 'file', to: 'own', color: '#f59e0b' }, { from: 'own', to: 'threadgroup', color: '#f97316' }],
     },
     {
       caption: {
-        tr: 'Ders — CSV Data Set Config Test Plan KÖKÜNE (global) konursa ve "Sharing Mode: All threads" doğru ayarlanırsa, her thread dosyadaki SIRADAKİ satırı alır — Java\'da bir Iterator\'ın thread-safe paylaşılan bir kaynaktan sırayla `.next()` çağırması gibi.',
-        en: 'The lesson — if CSV Data Set Config is placed at the Test Plan ROOT (global) with "Sharing Mode: All threads" correctly set, each thread gets the NEXT row in the file — like a thread-safe Iterator in Java where every thread calls `.next()` in turn on a shared source.',
+        tr: 'Adım 4 (hayalet) — 500 sanal kullanıcı aynı anda AYNI hesapla login olur. Sunucu 500 kullanıcının yükünü değil, tek hesabın 500 kopyasını görür: cache hep sıcaktır ve farklı kullanıcıların satırları arasındaki row-locking çekişmesi hiç oluşmaz. Rapor yeşildir ama ölçülen şey production değildir.',
+        en: 'Step 4 (the ghost) — 500 virtual users log in at once with the SAME account. The server sees 500 copies of one account, not the load of 500 users: the cache stays warm and row-locking contention between different users\' rows never happens. The report is green, but what it measured is not production.',
       },
-      positions: { ghost: { x: 30, y: 50, scale: 1.0, opacity: 0.4 }, testplan: { x: 62, y: 50, scale: 1.15, pulse: true } },
-      beams: [{ from: 'ghost', to: 'testplan', color: '#22c55e' }],
+      positions: { own: { x: 22, y: 28, scale: 0.9, opacity: 0.5 }, sampler: { x: 42, y: 52, scale: 1.05 }, ghost: { x: 66, y: 74, scale: 1.25, pulse: true } },
+      beams: [{ from: 'own', to: 'sampler', color: '#f97316' }, { from: 'sampler', to: 'ghost', color: '#ef4444' }],
+    },
+    {
+      caption: {
+        tr: 'Ders — `Sharing Mode`u `All threads`te bırak; config\'in yerini yalnızca değişkeni KİMİN göreceğine göre seç. Doğrulamak için tahmin etme, bak: ilk iterasyonda View Results Tree\'deki request body\'lerinde FARKLI `username` değerleri görmelisin.',
+        en: 'The lesson — leave `Sharing Mode` on `All threads`, and choose the config\'s position only by WHO should see the variable. To verify, do not guess, look: in the first iteration the request bodies in View Results Tree must show DIFFERENT `username` values.',
+      },
+      positions: { ghost: { x: 24, y: 30, scale: 0.9, opacity: 0.4 }, shared: { x: 50, y: 62, scale: 1.15, pulse: true }, sampler: { x: 78, y: 30, scale: 1.05 } },
+      beams: [{ from: 'shared', to: 'sampler', color: '#22c55e' }],
     },
   ],
 }
@@ -882,17 +895,18 @@ const jmeterCsvConfigPractice = {
   relatedTopicId: 'jmeter-real-world',
   id: 'jmeter-real-world',
   title: { tr: 'Kendin Dene: CSV Data Set Config\'i Doğru Kur', en: 'Try It Yourself: Configure CSV Data Set Config Correctly' },
-  starterCode: `// BUG: her sanal kullanici AYNI hesapla test ediyor, row-locking bug'lari GIZLENIYOR
-// TODO: 500 farkli kullanici icin CSV config ayarla
-CSV Data Set Config:
+  task: {
+    tr: 'Bu config ile 500 sanal kullanıcının hepsi AYNI hesapla login oluyor ve row-locking hataları gizleniyor. Sütunları `username,password` değişkenlerine eşleyen satırı ekle ve satırları kullanıcılara dağıtan kipi seç.',
+    en: 'With this config all 500 virtual users log in with the SAME account, and row-locking bugs stay hidden. Add the line that maps the columns to the `username,password` variables and pick the mode that spreads the rows across users.',
+  },
+  starterCode: `CSV Data Set Config:
   Filename: users.csv
-  Sharing Mode: ?`,
+  Sharing Mode: Current thread`,
   solutionCode: `CSV Data Set Config:
   Filename: users.csv
   Variable Names: username,password
-  Sharing Mode: All threads
-  # Test Plan KOKUNE konur, boylece her thread bir SONRAKI satiri alir`,
-  hint: { tr: '"Sharing Mode: All threads" + Test Plan kökünde konumlandırma, her thread\'in dosyadaki BİR SONRAKİ satırı almasını garanti eder.', en: '"Sharing Mode: All threads" + placement at the Test Plan root guarantees each thread gets the NEXT row in the file.' },
+  Sharing Mode: All threads`,
+  hint: { tr: '`Current thread` her thread\'e dosyayı baştan açtırır, bu yüzden hepsi 1. satırı okur. Dosyayı TEK bir ortak okuyucudan dağıtan kip hangisi? Bir de sütunları `username,password` değişkenlerine eşleyen satır eksik.', en: '`Current thread` makes every thread open the file from the top, so they all read row 1. Which mode hands the file out from ONE shared reader? The line that maps the columns to the `username,password` variables is missing too.' },
   successMessage: { tr: 'Doğru! Artık 500 kullanıcı 500 FARKLI hesapla test ediyor — row-locking ve session-contention hataları artık gizlenmiyor.', en: 'Correct! Now 500 users test with 500 DIFFERENT accounts — row-locking and session-contention bugs are no longer hidden.' },
 }
 
@@ -2070,7 +2084,7 @@ Response Assertion on Login:
               { level: 'intermediate', q: { en: 'Your performance test runs for 3 hours, and you want to watch response times and error rates trending live on a dashboard rather than waiting until the test finishes. What JMeter feature enables this?' }, a: { en: 'A Backend Listener configured with the InfluxDB (or Graphite) implementation streams every sample result to an external time-series database in real-time as the test runs, rather than only writing to a local .jtl file you can\'t meaningfully inspect until completion. Pairing this with a Grafana dashboard querying that InfluxDB instance gives a live, continuously-updating view of response times, error rates, and throughput while the 3-hour test is still running — letting you abort early if something is clearly broken instead of discovering it only after the full 3 hours.' } },
               { level: 'intermediate', q: { en: 'Every single request passes individually when you click through the test plan in GUI mode one at a time, but the same plan fails massively when run with 500 concurrent threads in Non-GUI mode. What are the most likely causes of this gap?' }, a: { en: 'Running one request at a time never exercises concurrency-dependent bugs — shared/incorrectly-scoped variables (one thread overwriting another\'s token due to a vars/props mistake), server-side resource exhaustion (connection pool exhaustion, DB lock contention) only manifesting under real concurrent load, and client-side resource limits (the JMeter machine running out of file handles or memory at 500 threads) are all invisible at 1-thread testing but very real at scale. Never trust a GUI single-click test as sufficient validation — concurrency behavior can only be validated by actually running with realistic concurrency, ideally first at a moderate scale before jumping straight to 500.' } },
               { level: 'intermediate', q: { en: 'Your load test results look unrealistically fast compared to what real users experience, and you suspect JMeter isn\'t modeling browser caching behavior at all. What\'s missing, and what does adding it actually change?' }, a: { en: 'By default, JMeter has no HTTP Cache Manager, meaning every request — including static assets a real browser would cache (CSS, JS, images) — gets fully re-fetched on every request, generating more server load than real traffic would and producing results that don\'t represent actual user experience. Adding an HTTP Cache Manager makes JMeter respect cache-control headers like a real browser, giving a more realistic profile — though for pure backend/API testing this often doesn\'t matter much, while for full-page web testing it can dramatically change both the generated load and the resulting timing.' } },
-              { level: 'intermediate', q: { en: 'You configure a CSV Data Set Config with "Sharing mode: All threads" expecting each virtual user to get a different row, but under high concurrency users end up getting overlapping or duplicate rows. What sharing mode mismatch causes this, and what should it be?' }, a: { en: '"All threads" sharing mode means ALL threads across the ENTIRE test plan pull from one shared, single read position in the CSV — under high concurrency, multiple threads can request "the next row" at nearly the same instant, producing overlapping reads that surprise people expecting strict one-row-per-user isolation. For most "each user gets unique data" scenarios, "Current thread group" is usually intended if data should be scoped per thread group, and ensuring your CSV has at least as many rows as concurrent threads avoids genuine collision regardless of sharing mode.' } },
+              { level: 'intermediate', q: { en: 'You configured a CSV Data Set Config with "Sharing Mode: All threads" and 500 unique rows, yet the application log shows the same account logging in more than once during the run. All threads is supposed to hand out a different row each time, so where do the duplicates come from, and how do you fix it?' }, a: { en: '"All threads" reads the file through ONE shared, synchronized reader, so two threads never receive the same line from a single pass over the file — the mode itself is not the cause. The usual cause is arithmetic: 500 threads × 10 iterations is 5,000 reads against 500 rows, and with "Recycle on EOF: True" the reader silently wraps back to row 1. Either supply at least threads × iterations rows, or set "Recycle on EOF: False" with "Stop thread on EOF: True" so the test stops instead of reusing data. The second cause is distributed testing: every remote engine reads its OWN copy of the file, so three engines send each row three times — split the CSV per engine. In Java terms it is one `BufferedReader` shared behind a `synchronized` method: the lock stops two threads getting the same line, but it cannot stop you from reopening the file once it runs out.' } },
               { level: 'intermediate', q: { en: 'Your load test shows response times degrading badly after 20 minutes, but you can\'t tell if the application server is actually struggling or if the JMeter test machine itself is the bottleneck. How do you distinguish these without guessing?' }, a: { en: 'Install the PerfMon plugin\'s server agent on the application-under-test\'s host and add a PerfMon Metrics Collector listener — this correlates CPU, memory, disk I/O, and network usage of the SERVER directly alongside JMeter\'s response-time graph on the same timeline, so you can see whether server CPU genuinely spikes when response times degrade (real server-side bottleneck) or stays flat while only the JMeter machine\'s own CPU/memory climbs (client-side bottleneck). Without this correlation, "response times got worse" is a symptom with at least two very different root causes requiring completely different fixes.' } },
               { level: 'intermediate', q: { en: 'A teammate\'s load test has every one of 1,000 virtual users log in within the first 2 seconds, runs for 10 minutes, then everyone logs out simultaneously. Why is this an unrealistic load shape, and what should a more realistic test look like?' }, a: { en: 'Real traffic essentially never arrives as a near-instant spike followed by a flat plateau and an instant drop — that shape only tests the system\'s response to an artificial login storm, not its behavior under sustained, gradually-varying real-world load. A more realistic shape has three phases: a gradual ramp-up (mimicking organic traffic growth), a steady-state period at target load (long enough to observe stable behavior and GC pauses, not just a snapshot), and a gradual ramp-down rather than instantly killing all sessions at once. The Ultimate Thread Group plugin makes defining multi-phase load shapes far easier than chaining basic Thread Groups manually.' } },
               { level: 'intermediate', q: { en: 'Two engineers disagree about whether a slow load test result reflects a real application problem or a JMeter test machine limitation. What specific evidence would settle this disagreement?' }, a: { en: 'Check JMeter\'s own resource usage during the test (PerfMon on the JMeter machine itself, OS-level monitoring, or JMeter\'s own JVM heap usage) — if the JMeter machine\'s CPU is pegged at 100% or its heap is near max while the application server\'s CPU sits comfortably low, the bottleneck is the LOAD GENERATOR, not the system under test. If the application server shows high CPU/memory/connection-pool saturation correlated exactly with the response time degradation, that\'s a genuine server-side bottleneck. Never trust a degrading response-time graph alone — always correlate against BOTH client-side and server-side resource metrics before concluding where the bottleneck lives.' } },
@@ -3095,7 +3109,7 @@ docker run --rm -v $(pwd):/tests justb4/jmeter \\
               { level: 'intermediate', q: { tr: 'Performans testin 3 saat çalışıyor, ve test bitene kadar beklemek yerine yanıt sürelerini ve hata oranlarını canlı bir dashboard\'da trend olarak izlemek istiyorsun. Bunu hangi JMeter özelliği sağlar?' }, a: { tr: 'InfluxDB (veya Graphite) implementasyonuyla yapılandırılmış bir Backend Listener, test çalışırken her örnek sonucunu gerçek zamanlı olarak harici bir zaman serisi veritabanına stream eder, tamamlanana kadar anlamlı şekilde inceleyemeyeceğin lokal bir .jtl dosyasına yazmak yerine. Bunu, o InfluxDB instance\'ını sorgulayan bir Grafana dashboard\'uyla eşleştirmek, 3 saatlik test hâlâ çalışırken yanıt sürelerinin, hata oranlarının ve throughput\'un canlı, sürekli güncellenen bir görünümünü verir — bir şeyin açıkça bozuk olduğunu sadece tam 3 saati yaktıktan sonra keşfetmek yerine erken iptal etmeni sağlar.' } },
               { level: 'intermediate', q: { tr: 'Test planında tek tek GUI modunda her isteğe tıkladığında her istek tek tek başarılı oluyor, ama aynı plan Non-GUI modunda 500 eşzamanlı thread\'le çalıştırıldığında kitlesel olarak başarısız oluyor. Bu farkın en olası sebepleri nedir?' }, a: { tr: 'Tek bir istekle çalıştırmak hiçbir zaman concurrency-bağımlı bug\'ları test etmez — paylaşılan/yanlış-kapsamlı değişkenler (bir vars/props hatası nedeniyle bir thread\'in başka birinin token\'ını ezmesi), sunucu-tarafı kaynak tükenmesi (connection pool tükenmesi, DB lock çekişmesi) sadece gerçek eşzamanlı yük altında ortaya çıkar, ve client-tarafı kaynak limitleri (JMeter makinesinin 500 thread\'de dosya handle\'ı veya bellek tükenmesi) hepsi 1-thread test etmede görünmezdir ama ölçekte gerçektir. Bir GUI tek-tıklama testini yeterli doğrulama olarak asla güvenme — concurrency davranışı sadece gerçekçi eşzamanlılıkla gerçekten çalıştırarak doğrulanabilir, ideal olarak önce 500\'e direkt atlamadan ılımlı bir ölçekte.' } },
               { level: 'intermediate', q: { tr: 'Yük testi sonuçların gerçek kullanıcıların deneyimlediğine kıyasla gerçekçi olmayacak kadar hızlı görünüyor, ve JMeter\'ın tarayıcı cache davranışını hiç modellemediğinden şüpheleniyorsun. Eksik olan ne, ve eklemek gerçekte neyi değiştirir?' }, a: { tr: 'Varsayılan olarak, JMeter\'da bir HTTP Cache Manager yoktur, bu da gerçek bir tarayıcının cache\'leyeceği statik varlıklar (CSS, JS, görseller) dahil her isteğin her seferinde sunucudan tamamen yeniden çekildiği anlamına gelir, gerçek trafikten daha fazla sunucu yükü üretir ve gerçek kullanıcı deneyimini temsil etmeyen sonuçlar verir. Bir HTTP Cache Manager eklemek, JMeter\'ın gerçek bir tarayıcının yaptığı gibi cache-control header\'larına uymasını sağlar, daha gerçekçi bir profil verir — ama sadece backend/API testi için bu genellikle önemli değildir, tam sayfa web testi için ise üretilen yükü ve sonuçtaki zamanlamayı dramatik şekilde değiştirebilir.' } },
-              { level: 'intermediate', q: { tr: 'Bir CSV Data Set Config\'i "Sharing mode: All threads" ile yapılandırıyorsun, her sanal kullanıcının farklı bir satır almasını bekliyorsun, ama yüksek eşzamanlılık altında kullanıcılar örtüşen veya tekrarlanan satırlar alıyor. Hangi sharing mode uyumsuzluğu buna yol açar, ve ne olmalıydı?' }, a: { tr: '"All threads" sharing mode, TÜM test planındaki TÜM thread\'lerin CSV\'de tek bir paylaşılan, tek okuma pozisyonundan çektiği anlamına gelir — yüksek eşzamanlılık altında, birden fazla thread neredeyse aynı anda "bir sonraki satırı" isteyebilir, kesin kullanıcı-başına-tek-satır izolasyonu bekleyen insanları şaşırtan örtüşen okumalar üretebilir. Çoğu "her kullanıcı kendi benzersiz verisini alır" senaryosu için, veri thread grubu başına kapsamlanmalıysa "Current thread group" genellikle amaçlanandır, ve CSV\'nin eşzamanlı thread sayısından en az kadar satıra sahip olduğundan emin olmak, sharing mode ne olursa olsun gerçek çakışmayı önler.' } },
+              { level: 'intermediate', q: { tr: 'Bir CSV Data Set Config\'i "Sharing Mode: All threads" ve 500 benzersiz satırla kurdun, ama koşum sırasında uygulama log\'unda aynı hesabın birden fazla kez login olduğunu görüyorsun. All threads her seferinde farklı bir satır dağıtmalıydı; tekrarlar nereden geliyor ve nasıl düzeltirsin?' }, a: { tr: '"All threads" dosyayı TEK bir ortak, senkronize okuyucudan okur; dosyanın üzerinden tek geçişte iki thread asla aynı satırı almaz, yani sebep kipin kendisi değildir. Olağan sebep aritmetiktir: 500 thread × 10 iterasyon, 500 satıra karşı 5.000 okuma demektir ve "Recycle on EOF: True" iken okuyucu sessizce 1. satıra geri sarar. Ya en az thread × iterasyon kadar satır sağlarsın ya da "Recycle on EOF: False" ile "Stop thread on EOF: True" seçersin; böylece test veriyi yeniden kullanmak yerine durur. İkinci sebep distributed testtir: her remote engine dosyanın KENDİ kopyasını okur, yani üç engine her satırı üç kez gönderir; CSV\'yi engine başına bölmek gerekir. Java karşılığı, `synchronized` bir metodun arkasında paylaşılan tek bir `BufferedReader` nesnesidir: lock iki thread\'in aynı satırı almasını engeller, ama dosya bitince onu baştan açmanı engelleyemez.' } },
               { level: 'intermediate', q: { tr: 'Yük testin 20 dakika sonra yanıt sürelerinin kötü şekilde bozulduğunu gösteriyor, ama uygulama sunucusunun gerçekten zorlanıp zorlanmadığını yoksa JMeter test makinesinin kendisinin darboğaz olup olmadığını söyleyemiyorsun. Tahmin etmeden bunları nasıl ayırt edersin?' }, a: { tr: 'Test edilen uygulamanın host\'una PerfMon eklentisinin server agent\'ını kur ve bir PerfMon Metrics Collector listener ekle — bu, SUNUCU\'nun CPU, bellek, disk I/O ve network kullanımını JMeter\'ın kendi yanıt-süresi grafiğiyle aynı zaman çizelgesinde doğrudan ilişkilendirir, böylece sunucu CPU\'sunun yanıt süreleri bozulduğunda gerçekten sıçrayıp sıçramadığını (gerçek sunucu-tarafı darboğaz) yoksa sadece JMeter makinesinin kendi CPU/belleğinin tırmanırken sabit kalıp kalmadığını (client-tarafı darboğaz) görebilirsin. Bu ilişkilendirme olmadan, "yanıt süreleri kötüleşti" en az iki çok farklı kök sebebi olan, tamamen farklı düzeltmeler gerektiren bir semptomdur.' } },
               { level: 'intermediate', q: { tr: 'Bir takım arkadaşının yük testinde 1.000 sanal kullanıcının hepsi ilk 2 saniyede login oluyor, 10 dakika çalışıyor, sonra hepsi eşzamanlı olarak logout oluyor. Bu neden gerçekçi olmayan bir yük şekli, ve daha gerçekçi bir test nasıl görünmeli?' }, a: { tr: 'Gerçek trafik esasen hiçbir zaman düz bir plato ve anlık bir düşüşü takip eden anlık bir sıçrama olarak gelmez — bu şekil sadece sistemin yapay, hepsi-bir-anda bir login fırtınasına tepkisini test eder, sürdürülen, kademeli olarak değişen gerçek-dünya yükü altındaki davranışını değil. Daha gerçekçi bir yük şekli üç aşamaya sahiptir: kademeli bir ramp-up (organik trafik büyümesini taklit eder), hedef yükte bir steady-state periyodu (sadece bir anlık görüntü değil, kararlı davranışı ve GC duraklamalarını gözlemlemek için yeterince uzun), ve hepsini bir anda öldürmek yerine kademeli bir ramp-down. Ultimate Thread Group eklentisi, çoklu-aşamalı yük şekillerini elle temel Thread Group\'ları zincirlemekten çok daha kolay tanımlamanı sağlar.' } },
               { level: 'intermediate', q: { tr: 'İki mühendis, yavaş bir yük testi sonucunun gerçek bir uygulama sorununu mu yoksa bir JMeter test makinesi kısıtlamasını mı yansıttığı konusunda anlaşamıyor. Bu anlaşmazlığı çözecek spesifik kanıt nedir?' }, a: { tr: 'Test sırasında JMeter\'ın kendi kaynak kullanımını kontrol et (JMeter makinesinin kendisinde PerfMon, OS-seviyesi izleme, veya JMeter\'ın kendi JVM heap kullanımı) — JMeter makinesinin CPU\'su %100\'e tutturulmuşsa veya heap\'i maksimuma yakınsa, uygulama sunucusunun CPU\'su rahatça düşükken, darboğaz YÜK ÜRETİCİSİDİR, test edilen sistem değil. Uygulama sunucusu yanıt süresi bozulmasıyla tam olarak ilişkili yüksek CPU/bellek/connection-pool doygunluğu gösteriyorsa, bu gerçek bir sunucu-tarafı darboğazdır. Sadece kötüleşen bir yanıt-süresi grafiğine asla güvenme — darboğazın nerede yaşadığına karar vermeden önce her zaman HEM client-tarafı HEM sunucu-tarafı kaynak metrikleriyle ilişkilendir.' } },

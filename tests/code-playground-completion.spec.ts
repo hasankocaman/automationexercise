@@ -51,7 +51,9 @@ test.describe('code-playground XP/tamamlama kaydı — sessiz veri kaybı regres
         await textarea.fill(solution);
         await page.getByRole('button', { name: /Çalıştır ve Kontrol Et/i }).first().click();
 
-        await expect(page.getByText(/Doğru! Kod beklenen çözümle eşleşti/i)).toBeVisible({ timeout: 5_000 });
+        // Bu egzersizin kendi `successMessage` metni var; genel "eşleşti" cümlesi
+        // yerine o basılır (yazılmış metin ekrana çıkmalı — aşağıdaki /jmeter testi).
+        await expect(page.getByText(/Doğru! Java bildiğin için Python/i)).toBeVisible({ timeout: 5_000 });
 
         // Asıl regresyon kontrolü: UI mesajı DEĞİL, altındaki veri.
         const xpState = await page.evaluate(() => {
@@ -70,6 +72,47 @@ test.describe('code-playground XP/tamamlama kaydı — sessiz veri kaybı regres
         await page.getByRole('button', { name: /Cevabı Kontrol Et/i }).click();
 
         await expect(checkbox).toHaveAttribute('aria-checked', 'true', { timeout: 5_000 });
+
+        await context.close();
+    });
+
+    // Kök vaka (2026-10-11): 15 sayfadaki 140 egzersiz `title` / tekil `hint` /
+    // `successMessage` alanlarıyla yazılmıştı, bileşen ise yalnızca `label` /
+    // `hints` / `expected` okuyordu. Sonuç: egzersiz ekrana başlıksız, ipucusuz,
+    // üstünde BOŞ bir kod kutusuyla çıkıyor ve çözülünce genel "Test geçti"
+    // diyordu. Hiçbir kapı bunu görmedi — veri geçerliydi, sayfa açılıyordu.
+    // Bu test yazılmış metnin GERÇEKTEN ekrana çıktığını doğrular.
+    test('/jmeter — egzersizin başlığı, ipucu ve başarı mesajı ekranda görünür', async ({ browser }) => {
+        test.setTimeout(60_000);
+        const context = await browser.newContext({ serviceWorkers: 'block' });
+        const page = await context.newPage();
+
+        await page.goto('/jmeter/real-world-usage');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const block = page
+            .locator('[data-testid="code-playground-block"]')
+            .filter({ hasText: 'Kendin Dene: CSV Data Set Config' });
+        await expect(block).toHaveCount(1);
+        await block.scrollIntoViewIfNeeded();
+
+        // Gösterilecek kod yokken boş bir kod kutusu basılmaz.
+        await expect(block.locator('pre')).toHaveCount(0);
+
+        // Tekil `hint` alanı ipucu düğmesini açar ve metni gösterir.
+        await block.getByRole('button', { name: /İpucu/ }).click();
+        await block.getByRole('button', { name: /İpucu göster/ }).click();
+        await expect(block.getByText(/dosyayı baştan açtırır/)).toBeVisible();
+
+        // Blok aynı anda TEK panel gösterir: ipucu açılınca yazma paneli kapanır.
+        await block.getByRole('button', { name: 'Kod Yaz ve Dene' }).click();
+        const textarea = block.locator('textarea');
+        await expect(textarea).toHaveValue(/Sharing Mode: Current thread/);
+        await textarea.fill('CSV Data Set Config:\n  Filename: users.csv\n  Variable Names: username,password\n  Sharing Mode: All threads');
+        await block.getByRole('button', { name: /Çalıştır ve Kontrol Et/i }).click();
+
+        // Genel onay cümlesi değil, egzersizin KENDİ başarı mesajı.
+        await expect(block.getByText(/500 kullanıcı 500 FARKLI hesapla/)).toBeVisible({ timeout: 5_000 });
 
         await context.close();
     });

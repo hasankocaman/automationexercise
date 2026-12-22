@@ -3942,7 +3942,7 @@ const cypressOnlyDangerFilm = {
     { id: 'test1', emoji: '1️⃣', label: { tr: 'it.only(...) — odaklı test', en: 'it.only(...) — focused test' }, color: '#f59e0b' },
     { id: 'others', emoji: '📦', label: { tr: '47 diğer test', en: '47 other tests' }, color: '#94a3b8' },
     { id: 'commit', emoji: '📝', label: { tr: 'git commit', en: 'git commit' }, color: '#0ea5e9' },
-    { id: 'ci', emoji: '🚨', label: { tr: 'CI: "48/48 PASS"', en: 'CI: "48/48 PASS"' }, color: '#ef4444' },
+    { id: 'ci', emoji: '🚨', label: { tr: 'CI: "1/1 PASS"', en: 'CI: "1/1 PASS"' }, color: '#ef4444' },
   ],
   scenes: [
     {

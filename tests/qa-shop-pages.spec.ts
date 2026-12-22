@@ -1025,15 +1025,16 @@ test('ana sayfa — test altyapısı afişi üst şeritte ve DÜKKÂNA gidiyor',
     await expect(banner, 'test altyapısı afişi yok').toBeVisible();
     await expect(banner).toHaveAttribute('href', '/qa-shop');
 
-    // Sayfanın ÜST bölümünde mi: QA Mentor ve Dersler grid'inin hemen altında,
-    // ancak ana oyun alanından (<main>) yukarıda olmalı.
+    // Yeniden tasarımda (2026-12) afiş "Pratik Yaparak Öğren" kartındadır ve
+    // tam konu kataloğunun ÜSTÜNDE kalmalıdır (sayfanın üst yarısı).
     const bannerBox = await banner.boundingBox();
-    const mainBox = await page.locator('main').boundingBox();
-    expect(bannerBox!.y, 'afiş ana oyun alanının altında kalmış').toBeLessThan(mainBox!.y);
+    const topicsBox = await page.locator('#popular-topics').boundingBox();
+    expect(bannerBox!.y, 'afiş konu kataloğunun altına düşmüş').toBeLessThan(topicsBox!.y);
 
-    // İddiayı somutlaştıran rakamlar afişte
-    const text = await banner.innerText();
-    for (const n of ['18', '41', '16', '10']) {
+    // İddiayı somutlaştıran rakamlar afişin kartında. 46 = sözleşmedeki işlem
+    // sayısı (bir dönem 41 yazıyordu ve yanlıştı).
+    const text = await banner.locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]').innerText();
+    for (const n of ['18', '46']) {
         expect(text, `afişte ${n} rakamı yok`).toContain(n);
     }
 });
@@ -1043,10 +1044,9 @@ test('ana sayfa — üç QA Shop linki de anonim kullanıcıya görünüyor', as
     await page.goto('/');
     await page.waitForSelector('[data-testid="main-title"]', { timeout: 60_000 });
 
-    // Dükkân linki varsayılan özet görünümde her zaman görünür; şartname ve
-    // kurulum linkleri DevOps sütunundaki "Tümünü gör" ile açılır.
-    await expect(page.locator('[data-testid="nav-qa-shop-card"]'), 'nav-qa-shop-card görünmüyor').toBeVisible();
-    await page.locator('[data-testid="expand-devOps"]').click();
+    // Yeniden tasarımda (2026-12) üç link tam konu kataloğundadır ve katalog
+    // "tüm konular" düğmesiyle açılır.
+    await page.getByTestId('toggle-all-lessons').click();
 
     for (const id of ['nav-qa-shop-spec-card', 'nav-qa-shop-setup-card', 'nav-qa-shop-card']) {
         const link = page.locator(`[data-testid="${id}"]`);
@@ -1054,8 +1054,8 @@ test('ana sayfa — üç QA Shop linki de anonim kullanıcıya görünüyor', as
         await expect(link, `${id} tıklanabilir değil`).toBeEnabled();
     }
 
-    // Öne çıkan giriş de yerinde ve DÜKKÂNA gidiyor.
-    const frontDoor = page.locator('[data-testid="nav-qa-shop-store-cta"]');
+    // Öne çıkan giriş ("Pratik Yaparak Öğren" afişi) de yerinde ve DÜKKÂNA gidiyor.
+    const frontDoor = page.locator('[data-testid="qa-shop-banner"]');
     await expect(frontDoor).toBeVisible();
     await expect(frontDoor).toHaveAttribute('href', '/qa-shop');
 

@@ -1,5 +1,7 @@
 import { access, readFile } from 'node:fs/promises'
-import { LOCALES, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath, seoFor } from '../src/utils/seo.js'
+import {
+    LOCALES, OG_IMAGE_SIZE, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath, ogImagePath, ogImageUrl, seoFor,
+} from '../src/utils/seo.js'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
 import { MIN_INDEXABLE_WORDS, buildSectionSeoIndex } from './lib/sectionSeo.mjs'
 import { AUTHOR, AUTHOR_ID, ORGANIZATION, ORGANIZATION_ID } from '../src/utils/authorship.js'
@@ -106,6 +108,71 @@ function checkIdentity(html, urlPath, label) {
     }
 }
 
+// ─── Paylaşım önizleme görseli ───────────────────────────────────────────────
+// Sosyal ağ botları JS çalıştırmaz; görseli yalnızca statik kabuktan okurlar.
+// Bu yüzden üç şey birlikte doğrulanır: (1) kabuk doğru adresi taşıyor,
+// (2) o dosya dist/ içinde GERÇEKTEN var, (3) boyutu platformların beklediği
+// 1200×630. Etiket doğru ama dosya eksikse paylaşım yine görselsiz çıkar ve
+// bunu sayfanın kendisinde hiçbir şey belli etmez.
+const OG_MAX_BYTES = 400 * 1024
+const socialImageCache = new Map()
+let socialImagePages = 0
+
+async function inspectSocialImage(imagePath) {
+    if (socialImageCache.has(imagePath)) return socialImageCache.get(imagePath)
+    let result
+    try {
+        const file = await readFile(new URL(`../dist${imagePath}`, import.meta.url))
+        const isPng = file.length > 24 && file.toString('latin1', 1, 4) === 'PNG'
+        result = isPng
+            // PNG başlığı: IHDR genişlik/yükseklik 16. ve 20. bayttan başlar.
+            ? { width: file.readUInt32BE(16), height: file.readUInt32BE(20), bytes: file.length }
+            : { invalid: true }
+    } catch {
+        result = { missing: true }
+    }
+    socialImageCache.set(imagePath, result)
+    return result
+}
+
+async function checkSocialImage(html, routePath, locale, urlPath) {
+    const imageUrl = ogImageUrl(routePath, locale)
+    const imagePath = ogImagePath(routePath, locale)
+    socialImagePages += 1
+
+    if (!html.includes(`<meta property="og:image" content="${imageUrl}" />`)) {
+        errors.push(`Missing/incorrect og:image for ${urlPath} (expected ${imageUrl})`)
+    }
+    if (!html.includes(`<meta name="twitter:image" content="${imageUrl}" />`)) {
+        errors.push(`Missing/incorrect twitter:image for ${urlPath} (expected ${imageUrl})`)
+    }
+    if (!html.includes('<meta name="twitter:card" content="summary_large_image" />')) {
+        errors.push(`twitter:card must be summary_large_image for ${urlPath}`)
+    }
+    if (!html.includes(`<meta property="og:image:width" content="${OG_IMAGE_SIZE.width}" />`)
+        || !html.includes(`<meta property="og:image:height" content="${OG_IMAGE_SIZE.height}" />`)) {
+        errors.push(`Missing og:image:width/height for ${urlPath}`)
+    }
+
+    // Dosya düzeyindeki sorun dosya başına BİR kez raporlanır: aynı görseli
+    // onlarca sekme kabuğu paylaşır, her biri için tekrar yazmak asıl hatayı boğar.
+    const image = await inspectSocialImage(imagePath)
+    if (image.reported) return
+    image.reported = true
+    if (image.missing) {
+        errors.push(`og:image file is not in dist for ${urlPath}: ${imagePath} (npm run og:images)`)
+    } else if (image.invalid) {
+        errors.push(`og:image is not a PNG: ${imagePath}`)
+    } else {
+        if (image.width !== OG_IMAGE_SIZE.width || image.height !== OG_IMAGE_SIZE.height) {
+            errors.push(`og:image has wrong dimensions ${image.width}x${image.height}: ${imagePath}`)
+        }
+        if (image.bytes > OG_MAX_BYTES) {
+            errors.push(`og:image is too large (${Math.round(image.bytes / 1024)} KB > ${OG_MAX_BYTES / 1024} KB): ${imagePath}`)
+        }
+    }
+}
+
 const checkedRoutes = ROUTE_SEO.filter((seo) => !seo.dynamic)
 let checked = 0
 
@@ -163,6 +230,7 @@ for (const locale of LOCALES) {
         }
 
         checkIdentity(html, urlPath, 'route')
+        await checkSocialImage(html, entry.path, locale, urlPath)
     }
 }
 
@@ -331,6 +399,7 @@ for (const locale of LOCALES) {
             if (!html.includes('data-seo-section="true"')) {
                 errors.push(`Missing crawlable section body for ${urlPath}`)
             }
+            await checkSocialImage(html, entry.path, locale, urlPath)
             if (!html.includes('"@type": "BreadcrumbList"')) {
                 errors.push(`Missing BreadcrumbList structured data for section ${urlPath}`)
             }
@@ -466,3 +535,4 @@ console.log(`Answer-first paragraphs: ${answerPages} sayfa (görünür gövdede 
 console.log(`Rich results: ${coursePages} pages with Course, ${faqPages} with FAQPage, ${howToPages} with HowTo (her biri görünür içerikle doğrulandı).`)
 console.log(`Authorship: ${AUTHOR.name} / ${ORGANIZATION.name} — her sayfada şema + görünür künye doğrulandı.`)
 console.log(`Noindex shells: ${noindexShells} (sitemap dışı, robots=noindex doğrulandı).`)
+console.log(`Paylaşım görseli: ${socialImagePages} kabukta og:image doğrulandı, ${socialImageCache.size} dosya dist içinde ve ${OG_IMAGE_SIZE.width}x${OG_IMAGE_SIZE.height}.`)

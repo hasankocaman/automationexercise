@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { MAP_A, MAP_C1 } from '../src/data/qaMentorData.js';
 import { PROFILE_VERSION } from '../src/utils/careerMapProfile.js';
 import { waitForAppReady } from './helpers/app-ready';
+import { pathForSection } from '../src/utils/sectionRoutes.js';
 
 // Kariyer Haritası v2 — sihirbaz mutlu yolu, "kararsızım" akışı, localStorage
 // kalıcılığı, geri düğmesi, ana sayfa kutusu 3 durumu ve anonim ilerleme yüzdesi.
@@ -118,7 +119,10 @@ test.describe('Kariyer Haritası v2 — sihirbaz, kalıcılık, ana sayfa kutusu
         await expect(page.getByTestId('mentor-option-L_CODER')).toBeVisible();
     });
 
-    test('5a) Ana sayfa kutusu — temiz localStorage: "Kişisel QA Kariyer Haritanı Oluştur" daveti görünür', async ({ browser }) => {
+    // Ana sayfa yeniden tasarımında (2026-12) sihirbaz daveti ayrı bir kutu değil,
+    // "Yazılım Testine Yeniyim" kartındaki ikincil bağlantıdır; kayıtlı harita
+    // varsa ilerleme ayrı bir "devam et" şeridinde görünür.
+    test('5a) Ana sayfa — temiz localStorage: kişisel harita daveti görünür, devam şeridi yok', async ({ browser }) => {
         test.setTimeout(30_000);
         const context = await browser.newContext({ serviceWorkers: 'block' });
         const page = await context.newPage();
@@ -128,13 +132,15 @@ test.describe('Kariyer Haritası v2 — sihirbaz, kalıcılık, ana sayfa kutusu
 
         const banner = page.getByTestId('qa-mentor-banner');
         await expect(banner).toBeVisible();
-        await expect(banner).toContainText('kişisel QA yol haritanı çıkar');
-        await expect(banner).toContainText('Yol Haritamı Çıkar');
+        await expect(banner).toContainText('Kişisel Harita Oluştur');
+        await expect(banner).toHaveAttribute('href', '/qa-mentor');
+        // Kayıtlı harita yokken "kaldığın yerden devam" şeridi çıkmamalı.
+        await expect(page.getByTestId('continue-banner')).toHaveCount(0);
 
         await context.close();
     });
 
-    test('5b) Ana sayfa kutusu — kayıtlı qaMentorProfile ile: "Devam et" / kaldığın yer ifadesi görünür', async ({ browser }) => {
+    test('5b) Ana sayfa — kayıtlı qaMentorProfile ile: devam şeridi ilerlemeyi ve sıradaki düğümü gösterir', async ({ browser }) => {
         test.setTimeout(30_000);
         const context = await browser.newContext({ serviceWorkers: 'block' });
 
@@ -154,11 +160,104 @@ test.describe('Kariyer Haritası v2 — sihirbaz, kalıcılık, ana sayfa kutusu
         await page.goto('/');
         await page.waitForSelector('[data-testid="main-title"]', { timeout: 30_000 });
 
-        const banner = page.getByTestId('qa-mentor-banner');
+        // Hiç düğüm tamamlanmadı: ilerleme 0/N, "Devam Et" ilk düğüme götürür.
+        const banner = page.getByTestId('continue-banner');
         await expect(banner).toBeVisible();
-        await expect(banner).toContainText('Haritan seni bekliyor');
-        await expect(banner).toContainText('Devam et');
+        await expect(banner).toContainText(`0/${MAP_C1.nodes.length}`);
+        await expect(banner.getByRole('link', { name: /Devam Et/ })).toHaveAttribute('href', MAP_C1.nodes[0].route);
 
+        await context.close();
+    });
+
+    // ── Haritasını takip eden üye: ana sayfa yeniden tasarlanırken ilerlemesi
+    // BOZULMAMALI (kullanıcı talebi, 2026-12-22). Yayındaki sürüm üyeye sıradaki
+    // dersin ADINI ve kaydettiği sekmeye dönüşü gösteriyordu; yenisi de göstermeli.
+    // Ana sayfa bu kayıtları yalnızca OKUR — ziyaret hiçbir şeyi değiştirmemeli.
+    const memberProfile = () => ({
+        version: PROFILE_VERSION,
+        answers: { level: 'coder', lang: 'java', uiTool: 'selenium', weeklyHours: 8 },
+        mapId: 'map_c1',
+        nodes: MAP_C1.nodes.map((n: any) => ({ route: n.route, title: n.title, emoji: n.emoji })),
+        createdAt: '2026-11-01T10:00:00.000Z',
+    });
+    const COMPLETED_KEY = 'learnqa_completed_routes';
+
+    test('5c) Haritanın ortasındaki üye: sıradaki dersin adı, doğru ilerleme ve "Devam Et" o derse gider', async ({ browser }) => {
+        test.setTimeout(60_000);
+        const context = await browser.newContext({ serviceWorkers: 'block' });
+        const done = MAP_C1.nodes.slice(0, 3).map((n: any) => n.route);
+        const next = MAP_C1.nodes[3];
+        await context.addInitScript(([pk, pj, ck, cj]) => {
+            window.localStorage.setItem(pk as string, pj as string);
+            window.localStorage.setItem(ck as string, cj as string);
+        }, [PROFILE_KEY, JSON.stringify(memberProfile()), COMPLETED_KEY, JSON.stringify(done)]);
+
+        const page = await context.newPage();
+        await page.goto('/');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const row = page.getByTestId('continue-map-row');
+        await expect(row).toContainText(`3/${MAP_C1.nodes.length}`);
+        await expect(row).toContainText(next.title.tr);
+        await expect(row.getByRole('link', { name: /Devam Et/ })).toHaveAttribute('href', next.route);
+        await context.close();
+    });
+
+    test('5d) Haritayı bitirmiş üye: bitirdiği yazar, bağlantı haritasına götürür', async ({ browser }) => {
+        test.setTimeout(60_000);
+        const context = await browser.newContext({ serviceWorkers: 'block' });
+        const all = MAP_C1.nodes.map((n: any) => n.route);
+        await context.addInitScript(([pk, pj, ck, cj]) => {
+            window.localStorage.setItem(pk as string, pj as string);
+            window.localStorage.setItem(ck as string, cj as string);
+        }, [PROFILE_KEY, JSON.stringify(memberProfile()), COMPLETED_KEY, JSON.stringify(all)]);
+
+        const page = await context.newPage();
+        await page.goto('/');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const row = page.getByTestId('continue-map-row');
+        await expect(row).toContainText('ana yolu bitirdin');
+        await expect(row.getByRole('link')).toHaveAttribute('href', '/qa-mentor');
+        await context.close();
+    });
+
+    test('5e) Üye başka bir derste kaldıysa: kaydettiği SEKMEYE döner; ana sayfa ve ders ziyareti kayıtları değiştirmez', async ({ browser }) => {
+        test.setTimeout(90_000);
+        const context = await browser.newContext({ serviceWorkers: 'block' });
+        const done = [MAP_C1.nodes[0].route];
+        const profileJson = JSON.stringify(memberProfile());
+        const doneJson = JSON.stringify(done);
+        // Haritadaki sıradaki dersten FARKLI bir derste, 3. sekmede kalmış.
+        const saved = { route: '/sql', tabIndex: 2, updatedAt: Date.now() };
+        expect(MAP_C1.nodes[1].route).not.toBe(saved.route);
+        await context.addInitScript(([pk, pj, ck, cj, lj]) => {
+            // Yalnız ilk yüklemede yaz: sonraki yüklemelerde sayfanın kendi
+            // yazdıklarını ezersek "değişmedi" iddiası hiçbir şey ölçmez.
+            if (window.localStorage.getItem('__seeded')) return;
+            window.localStorage.setItem('__seeded', '1');
+            window.localStorage.setItem(pk as string, pj as string);
+            window.localStorage.setItem(ck as string, cj as string);
+            window.localStorage.setItem('learnqa_last_position', lj as string);
+        }, [PROFILE_KEY, profileJson, COMPLETED_KEY, doneJson, JSON.stringify(saved)]);
+
+        const page = await context.newPage();
+        await page.goto('/');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const banner = page.getByTestId('continue-banner');
+        await expect(page.getByTestId('continue-map-row')).toContainText(`1/${MAP_C1.nodes.length}`);
+        await expect(banner).toContainText('SQL');
+        await page.getByTestId('resume-link').click();
+        await expect(page).toHaveURL(new RegExp(`${pathForSection('/sql', saved.tabIndex)}$`));
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const after = await page.evaluate(([pk, ck]) => ({
+            profile: window.localStorage.getItem(pk),
+            done: window.localStorage.getItem(ck),
+        }), [PROFILE_KEY, COMPLETED_KEY]);
+        expect(after.profile, 'kişisel harita kaydı değişmemeli').toBe(profileJson);
+        expect(after.done, 'tamamlanan dersler kaydı değişmemeli').toBe(doneJson);
         await context.close();
     });
 

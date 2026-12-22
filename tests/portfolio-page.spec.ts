@@ -285,13 +285,15 @@ test.describe('QA Portfolyo — /portfolio', () => {
         await context.close();
     });
 
-    test('ana sayfadaki giriş kartı /portfolio\'ya götürüyor', async ({ browser }) => {
+    // Yeniden tasarımda (2026-12) ayrı bir portfolyo afişi yok; giriş, yol
+    // haritasının son adımındaki (Canlı Proje) ilgili bağlantıdır.
+    test('ana sayfadaki yol haritası /portfolio\'ya götürüyor', async ({ browser }) => {
         const context = await browser.newContext({ serviceWorkers: 'block' });
         const page = await context.newPage();
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
 
-        const banner = page.getByTestId('portfolio-banner');
+        const banner = page.getByTestId('home-roadmap').locator('a[href="/portfolio"]');
         await expect(banner).toBeVisible();
         await banner.click();
 

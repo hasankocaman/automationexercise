@@ -1,213 +1,25 @@
 /* ═════════════════════════════════════════════════════════════════
-   HomePage — Hafif Ambiyans Katmanı (İndigo/Mor/Pembe — mevcut marka
-   paletiyle uyumlu, TopicPage tabanlı rollout sayfalarından farklı
-   olarak hero banner/pipeline/konsol İÇERMEZ; HomePage kendine özgü
-   bir yapı kullanır, bu yüzden sadece parçacık + gece gökyüzü + yağmur
-   + ses aç/kapa eklenir. Mevcut arama modalı, üyelik banner'ı ve diğer
-   etkileşimlere dokunulmaz.
+   HomePage — LearnQA ("Clear Learning, Practical Testing")
+   Sakin, okunaklı, aşırı parlama/neon içermeyen temiz yüzeyler.
    ═════════════════════════════════════════════════════════════════ */
 
 .homepage-page {
-  --home-accent:   #818cf8;
-  --home-accent-2: #c084fc;
-  --home-pink:     #f472b6;
+  --lqa-blue: #2563EB;
+  --lqa-navy: #0B1F4D;
+  --lqa-teal: #0F766E;
+  --lqa-blue-soft: #EFF6FF;
+  --lqa-teal-soft: #CCFBF1;
   position: relative;
 }
 
-/* ── Ambient Arka Plan Işıması (mevcut arka planın üstüne hafif katman) ── */
-.homepage-page::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 15% 20%, rgba(129, 140, 248, 0.08) 0%, transparent 52%),
-    radial-gradient(ellipse at 85% 80%, rgba(244, 114, 182, 0.07) 0%, transparent 52%),
-    radial-gradient(ellipse at 70% 15%, rgba(192, 132, 252, 0.06) 0%, transparent 44%);
-  pointer-events: none;
-  z-index: 0;
-  animation: home-glow-pulse 9s ease-in-out infinite alternate;
+.homepage-page .lqa-focus-ring:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
-@keyframes home-glow-pulse {
-  from { opacity: 0.5; }
-  to   { opacity: 1.0; }
-}
-
-/* ── Yüzen Parçacıklar ─────────────────────────────────────────── */
-.home-particle {
-  position: fixed;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 1;
-  animation: home-float var(--dur, 14s) var(--delay, 0s) infinite linear;
-}
-
-@keyframes home-float {
-  0%   { transform: translateY(105vh); opacity: 0; }
-  8%   { opacity: 0.4; }
-  92%  { opacity: 0.4; }
-  100% { transform: translateY(-10vh); opacity: 0; }
-}
-
-/* ── Light Mode Yağmur ve Şimşek Efektleri ─────────────────────── */
-.homepage-page .min-h-screen:not(.dark-mode) {
-  animation: home-lightning-flash 10s infinite ease-in-out;
-  transition: filter 0.15s ease;
-}
-
-@keyframes home-lightning-flash {
-  0%, 92%, 94.5%, 96%, 100% {
-    filter: brightness(1) contrast(1);
-  }
-  93% {
-    filter: brightness(1.25) contrast(1.06) saturate(1.1);
-  }
-  94% {
-    filter: brightness(1.08);
-  }
-  95% {
-    filter: brightness(1.3) contrast(1.1) saturate(1.15);
-  }
-}
-
-.homepage-page .min-h-screen:not(.dark-mode)::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    radial-gradient(1.2px 25px at 30px 10px, rgba(129, 140, 248, 0.14), transparent),
-    radial-gradient(1.2px 32px at 130px 90px, rgba(244, 114, 182, 0.12), transparent),
-    radial-gradient(1.2px 22px at 250px 30px, rgba(192, 132, 252, 0.14), transparent),
-    radial-gradient(1.2px 35px at 70px 190px, rgba(129, 140, 248, 0.12), transparent),
-    radial-gradient(1.2px 26px at 210px 110px, rgba(244, 114, 182, 0.14), transparent),
-    radial-gradient(1.8px 30px at 310px 240px, rgba(192, 132, 252, 0.16), transparent);
-  background-size: 380px 380px;
-  opacity: 0.9;
-  pointer-events: none;
-  z-index: 999;
-  animation: home-rain-anim 0.7s infinite linear;
-}
-
-@keyframes home-rain-anim {
-  0% { background-position: 0px 0px; }
-  100% { background-position: 38px 380px; }
-}
-
-/* ── Öne Çıkan Dersler Paneli & Yanıp Sönen 5 Temel Ders Butonu ── */
-.home-lessons-showcase {
-  position: relative;
-  border-radius: 1rem;
-}
-
-.dark-mode .home-lessons-showcase {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.72) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(17, 24, 39, 0.92) 100%);
-  border: 2px solid rgba(129, 140, 248, 0.45);
-  box-shadow:
-    0 12px 36px rgba(0, 0, 0, 0.45),
-    0 0 28px rgba(99, 102, 241, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.min-h-screen:not(.dark-mode) .home-lessons-showcase {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.92) 50%, rgba(250, 245, 255, 0.94) 100%);
-  border: 2px solid rgba(99, 102, 241, 0.35);
-  box-shadow:
-    0 10px 30px rgba(79, 70, 229, 0.12),
-    0 0 20px rgba(139, 92, 246, 0.1);
-}
-
-/* 9 temel ders butonu (Test Nedir, Manuel Test, Algoritma Temeli, Java, Selenium, Playwright, TS, Postman, Git/GitHub):
-   kullanıcı sayfayı açar açmaz gözün doğrudan yakalayacağı belirgin
-   yanıp sönme (parlak halka + kenarlık + iç ışık nabzı). */
-.home-featured-lesson-btn {
-  position: relative;
-  overflow: hidden;
-  font-weight: 800 !important;
-  border-width: 2px !important;
-  border-color: rgba(var(--hl-rgb, 168, 85, 247), 0.9) !important;
-  animation: home-featured-blink 2.4s ease-in-out infinite;
-  will-change: box-shadow, filter, border-color;
-}
-
-.dark-mode .home-featured-lesson-btn {
-  background: linear-gradient(
-    135deg,
-    rgba(var(--hl-rgb, 168, 85, 247), 0.34),
-    rgba(var(--hl-rgb, 168, 85, 247), 0.16)
-  ) !important;
-  color: #ffffff !important;
-}
-
-.min-h-screen:not(.dark-mode) .home-featured-lesson-btn {
-  background: linear-gradient(
-    135deg,
-    rgba(var(--hl-rgb, 168, 85, 247), 0.18),
-    rgba(var(--hl-rgb, 168, 85, 247), 0.08)
-  ) !important;
-}
-
-.home-featured-lesson-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent 80%
-  );
-  transform: translateX(-130%);
-  animation: home-featured-sheen 2.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.home-featured-lesson-btn:hover {
-  animation-play-state: paused;
-  box-shadow:
-    0 0 0 3px rgba(var(--hl-rgb, 168, 85, 247), 0.55),
-    0 0 22px rgba(var(--hl-rgb, 168, 85, 247), 0.75) !important;
-  filter: brightness(1.15);
-}
-
-.home-featured-violet  { --hl-rgb: 192, 132, 252; animation-delay: 0s; }
-.home-featured-sky     { --hl-rgb: 56, 189, 248;  animation-delay: 0.18s; }
-.home-featured-amber   { --hl-rgb: 251, 146, 60;  animation-delay: 0.36s; }
-.home-featured-fuchsia { --hl-rgb: 232, 121, 249; animation-delay: 0.54s; }
-.home-featured-indigo  { --hl-rgb: 129, 140, 248; animation-delay: 0.72s; }
-.home-featured-emerald { --hl-rgb: 52, 211, 153;  animation-delay: 0.9s; }
-.home-featured-rose    { --hl-rgb: 244, 114, 182; animation-delay: 1.08s; }
-.home-featured-orange  { --hl-rgb: 249, 115, 22;  animation-delay: 1.26s; }
-.home-featured-teal    { --hl-rgb: 45, 212, 191;  animation-delay: 1.44s; }
-
-@keyframes home-featured-blink {
-  0%, 100% {
-    border-color: rgba(var(--hl-rgb, 168, 85, 247), 0.45);
-    box-shadow:
-      0 0 0 0 rgba(var(--hl-rgb, 168, 85, 247), 0.15),
-      0 0 6px rgba(var(--hl-rgb, 168, 85, 247), 0.22);
-    filter: brightness(0.96);
-  }
-  50% {
-    border-color: rgba(var(--hl-rgb, 168, 85, 247), 1);
-    box-shadow:
-      0 0 0 4px rgba(var(--hl-rgb, 168, 85, 247), 0.32),
-      0 0 20px rgba(var(--hl-rgb, 168, 85, 247), 0.78);
-    filter: brightness(1.22);
-  }
-}
-
-@keyframes home-featured-sheen {
-  0%, 55% { transform: translateX(-130%); }
-  100%    { transform: translateX(130%); }
-}
-
-/* ── Reduced Motion — tüm animasyonları kapat ─────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .homepage-page::before                                  { animation: none; opacity: 0.6; }
-  .home-particle                                           { animation: none; opacity: 0; }
-  .homepage-page .min-h-screen:not(.dark-mode)            { animation: none !important; }
-  .homepage-page .min-h-screen:not(.dark-mode)::before     { animation: none !important; display: none !important; }
-  .home-featured-lesson-btn                                { animation: none !important; filter: none !important; box-shadow: 0 0 0 2px rgba(var(--hl-rgb, 168, 85, 247), 0.5); }
-  .home-featured-lesson-btn::after                         { animation: none !important; display: none !important; }
+  .homepage-page * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

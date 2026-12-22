@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <!-- Theme bootstrap: apply dark/light class BEFORE any CSS is computed to prevent FOCT -->
     <script>
-      (function(){try{var s=localStorage.getItem('darkMode');var d=s!==null?JSON.parse(s):true;if(d){document.documentElement.classList.add('dark-mode');document.documentElement.classList.remove('light-mode-forced');}else{document.documentElement.classList.add('light-mode-forced');document.documentElement.classList.remove('dark-mode');}}catch(e){}})();
+      (function(){try{if(localStorage.getItem('lqa_light_default_v2')){localStorage.removeItem('lqa_light_default_v2');localStorage.removeItem('darkMode');}var s=localStorage.getItem('darkMode');var d=s!==null?JSON.parse(s):true;if(d){document.documentElement.classList.add('dark-mode');document.documentElement.classList.remove('light-mode-forced');}else{document.documentElement.classList.add('light-mode-forced');document.documentElement.classList.remove('dark-mode');}}catch(e){}})();
     </script>
     <meta name="google" content="notranslate" />
     <!-- Google Search Console — "URL öneki" mülkü (https://learnqa.dev/) sahiplik
@@ -27,7 +27,15 @@
     <meta property="og:description" content="Learn Selenium, Playwright, Java, Python, SQL, API testing, DevOps and cloud tools with hands-on QA engineering lessons, quizzes and interview practice." />
     <meta property="og:url" content="https://learnqa.dev/" />
     <meta property="og:site_name" content="LearnQA.dev" />
-    <meta name="twitter:card" content="summary" />
+    <!-- Paylaşım önizleme görseli. Buradaki adres yalnızca ŞABLONDUR: her sayfanın
+         statik kabuğu kendi görselini yazar (scripts/generate-static-routes.mjs).
+         Görseller build sırasında üretilir: scripts/build-og-images.mjs -->
+    <meta property="og:image" content="https://learnqa.dev/og/home-en.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://learnqa.dev/og/home-en.png" />
     <meta name="twitter:title" content="QA Learning Platform for Test Automation Engineers | LearnQA.dev" />
     <meta name="twitter:description" content="Learn Selenium, Playwright, Java, Python, SQL, API testing, DevOps and cloud tools with hands-on QA engineering lessons, quizzes and interview practice." />
     <script type="application/ld+json">

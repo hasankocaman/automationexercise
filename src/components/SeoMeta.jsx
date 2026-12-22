@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { alternatesFor, canonicalUrl, getSeoForPath } from '../utils/seo'
+import { alternatesFor, canonicalUrl, getSeoForPath, ogImageUrl } from '../utils/seo'
 import { getSeoOverride, subscribeSeoOverride } from '../lib/seoOverride'
 
 function upsertMeta(selector, attrs) {
@@ -90,7 +90,12 @@ function SeoMeta() {
             content: seo.locale === 'tr' ? 'en_US' : 'tr_TR',
         })
 
-        upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary' })
+        // Sosyal ağ botları bu değeri statik kabuktan okur; burada güncellenmesinin
+        // sebebi istemci içi gezinmede bir önceki sayfanın görselinin kalmaması.
+        const image = ogImageUrl(seo.path, seo.locale)
+        upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image })
+        upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
+        upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: image })
         upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title })
         upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description })
     }, [pathname, override])

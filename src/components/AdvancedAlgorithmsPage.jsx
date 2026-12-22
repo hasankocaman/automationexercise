@@ -1387,13 +1387,6 @@ function AdvancedAlgorithmsPage() {
                 </div>
             </main>
 
-            <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title={language === 'tr' ? 'Sayfanin basina don' : 'Back to top'}
-                className="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-violet-600 text-xl text-white shadow-lg shadow-violet-600/30 transition hover:scale-110 hover:bg-violet-500"
-            >
-                🏠
-            </button>
         </div>
     )
 }

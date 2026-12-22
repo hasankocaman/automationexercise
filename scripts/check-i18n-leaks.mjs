@@ -142,6 +142,12 @@ const STRICT_ZERO_FILES = new Set([
   // qaShopKavramlarData.js: dükkân ve API sayfasındaki kavram baloncukları,
   // baştan tam bilingual. TopicPage ders sayfası değildir.
   'qaShopKavramlarData.js',
+  // socialCardsData.js / socialClipsData.js: paylaşım kartı ve sosyal klip
+  // metinleri, baştan tam bilingual. Uygulamaya girmezler (yalnızca build
+  // script'leri okur) ama dışarıya giden metindir — EN tarafında Türkçe
+  // karakter, paylaşılan görselde ve klipte doğrudan görünür.
+  'socialCardsData.js',
+  'socialClipsData.js',
 ])
 
 // `why`/`note` (java-compare): JavaCompareBlock EN modda `${key}_en` kardeşini

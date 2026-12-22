@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { trackMapEvent } from '../utils/mapEvents'
 import { getLessonSocialProof } from '../lib/socialProof'
+import NextStepBridge from './NextStepBridge'
 
 const CONFETTI_COLORS = ['#f59e0b', '#22c55e', '#6366f1', '#ec4899', '#06b6d4', '#a855f7']
 
@@ -43,6 +44,7 @@ function LessonFinishBadge({ language, darkMode, completedCount, total, lessonTi
     }, [done, route])
 
     return (
+        <>
         <div
             data-testid="lesson-finish-badge"
             data-state={done ? 'done' : 'progress'}
@@ -136,6 +138,8 @@ function LessonFinishBadge({ language, darkMode, completedCount, total, lessonTi
                 </>
             )}
         </div>
+        <NextStepBridge language={language} darkMode={darkMode} route={route} />
+        </>
     )
 }
 

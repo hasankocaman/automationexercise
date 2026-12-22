@@ -1,56 +1,98 @@
 import { test, expect } from '@playwright/test';
+import { GUIDED_STAGES } from '../src/utils/guidedLearningPath.js';
 import { waitForAppReady } from './helpers/app-ready';
 
-// WP2 (fableplan.md) — Ana sayfa kategori kartlarına "önerilen sıra" görsel
-// ipucu rozetleri eklendi (kart etiketlerine dokunmadan, sadece köşelerine
-// absolute-positioned span'lar): /what-is-testing → "🚀 Buradan başla",
-// /algorithms → ①, /manual-testing → ②, /java → ③ — bkz. HomePage.jsx
-// "Navigasyon — Kategori Kartları" bölümü. Rozetler `aria-hidden="true"` ve
-// `pointer-events-none`, yani ekran okuyucuyu/tıklamayı etkilememeli.
-test.describe('WP2 — Ana sayfa "önerilen sıra" rozetleri', () => {
-    test('/ — TR modda 4 rozet doğru linklerin köşesinde görünür', async ({ page }) => {
+// Ana sayfa "önerilen sıra" ipuçları.
+//
+// Eski tasarımda kategori kartlarının köşesinde dekoratif rozetler vardı
+// (🚀 Buradan başla, ①②③). Yeniden tasarımda (2026-12) önerilen sıra rozetle
+// değil, iki görünür öğeyle verilir:
+//   - en üstteki başlangıç bandındaki "1. Adımla Başla" → yolun ilk dersi
+//     (sayfada bu düğmeden YALNIZCA BİR tane olur; hero'daki kopya kaldırıldı)
+//   - yol haritası kartları: 1, 2, 3 … numaralı adımlar, her biri kendi dersine bağlı
+// Sıra src/utils/guidedLearningPath.js'ten gelir; beklenen değerler oradan
+// türetilir. Haritanın tamamı tests/learning-path.spec.ts'te doğrulanır —
+// bu dosya ilk adımların sırasına ve iki dildeki metne odaklanır.
+
+const FIRST_STEPS = GUIDED_STAGES.slice(0, 3);
+
+test.describe('Ana sayfa — önerilen sıra ipuçları', () => {
+    test('/ — TR: "1. Adımla Başla" ilk derse bağlı, ilk üç adım sırayla numaralı', async ({ page }) => {
         test.setTimeout(60_000);
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
-        await page.waitForSelector('[data-testid="main-title"]', { timeout: 30_000 });
 
-        // href$= kullanılıyor çünkü EN modda URL /en öneki taşır
-        // (/en/what-is-testing).
-        const startHereBadge = page.locator('a[href$="/what-is-testing"]').locator('xpath=following-sibling::span[1]');
-        await expect(startHereBadge).toHaveText('🚀 Buradan başla');
+        const start = page.getByTestId('start-band-step1');
+        await expect(start).toHaveText('1. Adımla Başla');
+        await expect(start).toHaveAttribute('href', GUIDED_STAGES[0].lessons[0]);
+        // Aynı işi yapan ikinci bir düğme olmamalı.
+        await expect(page.getByRole('link', { name: '1. Adımla Başla' })).toHaveCount(1);
+        await expect(page.getByTestId('hero-start-learning')).toHaveCount(0);
 
-        await expect(page.locator('[data-testid="nav-algorithms"]').locator('xpath=following-sibling::span[1]')).toHaveText('①');
-        await expect(page.locator('[data-testid="nav-manual-testing"]').locator('xpath=following-sibling::span[1]')).toHaveText('②');
-        await expect(page.locator('[data-testid="nav-java"]').locator('xpath=following-sibling::span[1]')).toHaveText('③');
-
-        // Rozetler dekoratif olmalı — tıklama hedefini bloklamıyor, ekran okuyucudan gizli.
-        await expect(startHereBadge).toHaveAttribute('aria-hidden', 'true');
-        await expect(startHereBadge).toHaveCSS('pointer-events', 'none');
+        for (const stage of FIRST_STEPS) {
+            const card = page.getByTestId(`home-stage-${stage.num}`);
+            await expect(card).toContainText(String(stage.num));
+            await expect(card).toContainText(stage.label.tr);
+            await expect(card.locator(`a[href="${stage.lessons[0]}"]`)).toHaveCount(1);
+        }
     });
 
-    test('/ — EN modda "Buradan başla" rozeti "Start here" olarak değişir', async ({ page }) => {
+    test('/ — EN: dil değişince ipuçları İngilizce olur, sıra aynı kalır', async ({ page }) => {
         test.setTimeout(60_000);
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
-        await page.waitForSelector('[data-testid="main-title"]', { timeout: 30_000 });
 
-        await page.locator('[data-testid="language-toggle"] button', { hasText: 'ENG' }).click();
+        await page.getByTestId('language-toggle').getByRole('button', { name: 'EN', exact: true }).click();
 
-        // Dil değişimi bir React durum güncellemesi DEĞİL, tam sayfa
-        // navigasyonudur (`window.location.assign('/en/')` — LanguageContext).
-        // Yani tıklamadan sonra baştan bir belge yüklenir: önce arama motorları
-        // için üretilen statik gövde gelir, uygulama ancak ondan sonra devreye
-        // girer. O gövdede rozet span'ları YOKTUR — navigasyon beklenmezse
-        // doğrulama ürünü değil, yüklenmekte olan kabuğu ölçer.
+        // Dil değişimi tam sayfa navigasyonudur (window.location.assign('/en/')):
+        // önce statik kabuk gelir, uygulama ondan sonra mount olur. Navigasyon
+        // beklenmezse doğrulama yüklenmekte olan kabuğu ölçer.
         await page.waitForURL(/\/en\/?$/, { timeout: 30_000 });
         await waitForAppReady(page, { timeout: 30_000 });
 
-        // href$= kullanılıyor çünkü EN modda URL /en öneki taşır
-        // (/en/what-is-testing).
-        const startHereBadge = page.locator('a[href$="/what-is-testing"]').locator('xpath=following-sibling::span[1]');
-        await expect(startHereBadge).toHaveText('🚀 Start here');
+        const start = page.getByTestId('start-band-step1');
+        await expect(start).toHaveText('Start with Step 1');
+        await expect(start).toHaveAttribute('href', `/en${GUIDED_STAGES[0].lessons[0]}`);
 
-        // Sayısal rozetler dile bağlı değil, değişmemeli.
-        await expect(page.locator('[data-testid="nav-algorithms"]').locator('xpath=following-sibling::span[1]')).toHaveText('①');
+        for (const stage of FIRST_STEPS) {
+            await expect(page.getByTestId(`home-stage-${stage.num}`)).toContainText(stage.label.en);
+        }
+    });
+});
+
+// Ana sayfanın EN ÜSTÜ (kullanıcı kararı, 2026-12-22): yeni gelen kullanıcı ilk
+// olarak başlangıç bandını görür ve oradan devam eder; ilerlemesi olan kullanıcı
+// aynı yerde "kaldığın yerden devam" şeridini görür.
+test.describe('Ana sayfa — en üstteki başlangıç bandı', () => {
+    test('yeni kullanıcı: bant hero\'nun üstünde, ilk ekranda tam görünür ve yol haritası sihirbazına götürür', async ({ page }) => {
+        test.setTimeout(60_000);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const band = page.getByTestId('start-band');
+        await expect(band).toBeVisible();
+        await expect(page.getByTestId('continue-banner')).toHaveCount(0);
+
+        const bandBox = (await band.boundingBox())!;
+        // main-title menü çubuğundaki logodur; hero'nun ölçüsü sayfadaki tek <h1>'dir.
+        const heroBox = (await page.locator('h1').first().boundingBox())!;
+        expect(bandBox.y, 'bant hero\'nun üstünde olmalı').toBeLessThan(heroBox.y);
+        expect(bandBox.y + bandBox.height, 'bant ilk ekranda tam görünmeli').toBeLessThanOrEqual(800);
+
+        await expect(page.getByTestId('start-band-step1')).toHaveAttribute('href', GUIDED_STAGES[0].lessons[0]);
+        await page.getByTestId('start-band-roadmap').click();
+        await expect(page).toHaveURL(/\/qa-mentor$/);
+    });
+
+    test('ilerlemesi olan kullanıcı: bandın yerinde "devam et" şeridi', async ({ page }) => {
+        test.setTimeout(60_000);
+        await page.addInitScript(() => {
+            window.localStorage.setItem('learnqa_last_position', JSON.stringify({ route: '/sql', tabIndex: 2, ts: Date.now() }));
+        });
+        await page.goto('/');
+        await waitForAppReady(page, { timeout: 30_000 });
+        await expect(page.getByTestId('continue-banner')).toBeVisible();
+        await expect(page.getByTestId('start-band')).toHaveCount(0);
     });
 });

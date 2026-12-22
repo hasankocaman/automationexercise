@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
+import TopicRoadmapBar from './TopicRoadmapBar'
 
 // --- Search Highlighter ---
 function highlightText(html, query) {
@@ -87,19 +88,6 @@ function ScrollProgressBar() {
     )
 }
 
-// --- Home Button ---
-function HomeButton() {
-    const { language } = useLanguage()
-    return (
-        <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            title={language === 'tr' ? 'Başa dön' : 'Back to top'}
-            className="fixed bottom-4 right-4 w-11 h-11 rounded-full bg-orange-600 hover:bg-orange-500 text-white border-none cursor-pointer text-xl z-50 shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-orange-600/30"
-        >
-            🏠
-        </button>
-    )
-}
 
 // --- Skeleton Loader ---
 const SkeletonLoader = ({ darkMode }) => (
@@ -679,7 +667,6 @@ export default function JavaDocPage() {
     return (
         <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-900 text-gray-100' : 'bg-gradient-to-br from-orange-50/50 via-amber-50/30 to-yellow-50/50 text-gray-800'}`}>
             <ScrollProgressBar />
-            <HomeButton />
 
             {/* Custom Header */}
             <header className={`sticky top-0 z-50 shadow-md border-b transition-all duration-300 backdrop-blur-md ${darkMode ? 'bg-gray-800/95 border-gray-700' : 'bg-white/95 border-gray-200'}`}>
@@ -732,6 +719,9 @@ export default function JavaDocPage() {
                     </div>
                 </div>
             </header>
+            {/* Öğrenme yolundaki yer. Başlığın İÇİNE değil altına konur: bu sayfanın
+                yapışkan yan menüsü başlık yüksekliğine göre konumlanmış (top-…). */}
+            <TopicRoadmapBar darkMode={darkMode} focusMode={false} />
 
             <div className="container mx-auto px-4 py-6 max-w-7xl">
                 <div className="flex gap-6 items-start relative">

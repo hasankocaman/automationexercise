@@ -244,7 +244,7 @@
     <loc>https://learnqa.dev/cypress/installation</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/installation" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/installation" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -252,7 +252,7 @@
     <loc>https://learnqa.dev/cypress/basic-commands-and-selector-strategy</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/basic-commands-and-selector-strategy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/basic-commands-and-selector-strategy" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -260,7 +260,7 @@
     <loc>https://learnqa.dev/cypress/actions-forms-and-drag-and-drop</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/actions-forms-and-drag-and-drop" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/actions-forms-and-drag-and-drop" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -268,7 +268,7 @@
     <loc>https://learnqa.dev/cypress/time-travel-and-retry-ability</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/time-travel-and-retry-ability" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/time-travel-and-retry-ability" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -276,7 +276,7 @@
     <loc>https://learnqa.dev/cypress/network-and-cy-intercept</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/network-and-cy-intercept" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/network-and-cy-intercept" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -284,7 +284,7 @@
     <loc>https://learnqa.dev/cypress/writing-and-organizing-tests</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/writing-and-organizing-tests" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/writing-and-organizing-tests" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -292,7 +292,7 @@
     <loc>https://learnqa.dev/cypress/framework-architecture-solid-pom</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/framework-architecture-solid-pom" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/framework-architecture-solid-pom" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -300,7 +300,7 @@
     <loc>https://learnqa.dev/cypress/variables-aliases-and-test-isolation</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/variables-aliases-and-test-isolation" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/variables-aliases-and-test-isolation" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -308,7 +308,7 @@
     <loc>https://learnqa.dev/cypress/component-testing</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/component-testing" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/component-testing" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -316,7 +316,7 @@
     <loc>https://learnqa.dev/cypress/stubs-spies-clock-and-fixtures</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/stubs-spies-clock-and-fixtures" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/stubs-spies-clock-and-fixtures" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -324,7 +324,7 @@
     <loc>https://learnqa.dev/cypress/debugging-and-selector-playground</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/debugging-and-selector-playground" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/debugging-and-selector-playground" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -332,7 +332,7 @@
     <loc>https://learnqa.dev/cypress/ci-cd-and-cross-browser-testing</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/ci-cd-and-cross-browser-testing" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/ci-cd-and-cross-browser-testing" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -340,7 +340,7 @@
     <loc>https://learnqa.dev/cypress/cypress-only-superpowers</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/cypress-only-superpowers" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/cypress-only-superpowers" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -348,7 +348,7 @@
     <loc>https://learnqa.dev/cypress/real-world</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/real-world" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/real-world" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -356,7 +356,7 @@
     <loc>https://learnqa.dev/cypress/ecosystem</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/ecosystem" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/ecosystem" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -364,7 +364,7 @@
     <loc>https://learnqa.dev/cypress/cypress-vs-selenium-vs-playwright</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/cypress-vs-selenium-vs-playwright" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/cypress-vs-selenium-vs-playwright" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -372,7 +372,7 @@
     <loc>https://learnqa.dev/cypress/common-errors</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/cypress/common-errors" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/cypress/common-errors" />
-    <lastmod>2026-08-28T10:56:54+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1084,7 +1084,7 @@
     <loc>https://learnqa.dev/jmeter/installation-and-first-launch</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/jmeter/installation-and-first-launch" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/jmeter/installation-and-first-launch" />
-    <lastmod>2026-07-27T15:38:39+03:00</lastmod>
+    <lastmod>2026-10-11T12:43:36+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1092,7 +1092,7 @@
     <loc>https://learnqa.dev/jmeter/core-concepts-and-building-your-first</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/jmeter/core-concepts-and-building-your-first" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/jmeter/core-concepts-and-building-your-first" />
-    <lastmod>2026-07-27T15:38:39+03:00</lastmod>
+    <lastmod>2026-10-11T12:43:36+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1100,7 +1100,7 @@
     <loc>https://learnqa.dev/jmeter/advanced-jmeter</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/jmeter/advanced-jmeter" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/jmeter/advanced-jmeter" />
-    <lastmod>2026-07-27T15:38:39+03:00</lastmod>
+    <lastmod>2026-10-11T12:43:36+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1108,7 +1108,7 @@
     <loc>https://learnqa.dev/jmeter/real-world-usage</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/jmeter/real-world-usage" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/jmeter/real-world-usage" />
-    <lastmod>2026-07-27T15:38:39+03:00</lastmod>
+    <lastmod>2026-10-11T12:43:36+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1116,7 +1116,7 @@
     <loc>https://learnqa.dev/jmeter/ecosystem</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/jmeter/ecosystem" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/jmeter/ecosystem" />
-    <lastmod>2026-07-27T15:38:39+03:00</lastmod>
+    <lastmod>2026-10-11T12:43:36+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1124,7 +1124,7 @@
     <loc>https://learnqa.dev/postman/installation-and-first-request</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/installation-and-first-request" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/installation-and-first-request" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1132,7 +1132,7 @@
     <loc>https://learnqa.dev/postman/collections-variables-and-microservices</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/collections-variables-and-microservices" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/collections-variables-and-microservices" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1140,7 +1140,7 @@
     <loc>https://learnqa.dev/postman/writing-automated-tests</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/writing-automated-tests" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/writing-automated-tests" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1148,7 +1148,7 @@
     <loc>https://learnqa.dev/postman/real-world-usage</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/real-world-usage" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/real-world-usage" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1156,7 +1156,7 @@
     <loc>https://learnqa.dev/postman/ecosystem</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/ecosystem" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/ecosystem" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1164,7 +1164,7 @@
     <loc>https://learnqa.dev/postman/common-errors</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/postman/common-errors" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/postman/common-errors" />
-    <lastmod>2026-08-01T13:28:21+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2196,7 +2196,7 @@
     <loc>https://learnqa.dev/git-github/installation-and-first-configuration</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/installation-and-first-configuration" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/installation-and-first-configuration" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2204,7 +2204,7 @@
     <loc>https://learnqa.dev/git-github/git-basics-status-add-commit-diff</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/git-basics-status-add-commit-diff" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/git-basics-status-add-commit-diff" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2212,7 +2212,7 @@
     <loc>https://learnqa.dev/git-github/gitignore-keep-the-right-files-out</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/gitignore-keep-the-right-files-out" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/gitignore-keep-the-right-files-out" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2220,7 +2220,7 @@
     <loc>https://learnqa.dev/git-github/branch-and-switch-create-rename</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/branch-and-switch-create-rename" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/branch-and-switch-create-rename" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2228,7 +2228,7 @@
     <loc>https://learnqa.dev/git-github/merge-and-conflict-bring-changes-together</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/merge-and-conflict-bring-changes-together" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/merge-and-conflict-bring-changes-together" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2236,7 +2236,7 @@
     <loc>https://learnqa.dev/git-github/rebase-and-advanced-flow-cherry-pick</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/rebase-and-advanced-flow-cherry-pick" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/rebase-and-advanced-flow-cherry-pick" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2244,7 +2244,7 @@
     <loc>https://learnqa.dev/git-github/github-workflow-repository-remote-pull-request</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/github-workflow-repository-remote-pull-request" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/github-workflow-repository-remote-pull-request" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2252,7 +2252,7 @@
     <loc>https://learnqa.dev/git-github/pull-request-open-review-approve-request</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/pull-request-open-review-approve-request" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/pull-request-open-review-approve-request" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2260,7 +2260,7 @@
     <loc>https://learnqa.dev/git-github/github-actions-for-qa-ci-reports</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/github-actions-for-qa-ci-reports" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/github-actions-for-qa-ci-reports" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2268,7 +2268,7 @@
     <loc>https://learnqa.dev/git-github/github-pages-static-deploy-custom-domain</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/github-pages-static-deploy-custom-domain" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/github-pages-static-deploy-custom-domain" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2276,7 +2276,7 @@
     <loc>https://learnqa.dev/git-github/real-work-risks-and-team-safety</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/real-work-risks-and-team-safety" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/real-work-risks-and-team-safety" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2284,7 +2284,7 @@
     <loc>https://learnqa.dev/git-github/git-and-github-error-dictionary</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/git-github/git-and-github-error-dictionary" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/git-github/git-and-github-error-dictionary" />
-    <lastmod>2026-08-01T12:19:03+03:00</lastmod>
+    <lastmod>2026-10-11T14:09:42+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

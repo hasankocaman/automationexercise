@@ -1613,10 +1613,10 @@ const gitForcePushRescueFilm = {
     },
     {
       caption: {
-        tr: 'Panik — ama Git UNUTMAZ. `git reflog`, HEAD\'in gittiği her yerin bir kaydını tutar; ezilen commit\'lerin eski hash\'i hâlâ orada duruyor.',
-        en: 'Panic — but Git NEVER forgets. `git reflog` keeps a record of everywhere HEAD has been; the old hash of the crushed commits is still sitting right there.',
+        tr: 'Panik — ama commit\'ler hemen yok olmaz. Push\'tan önce `git fetch` yaptıysan `git reflog show origin/main`, origin/main\'in ESKİ ucunu hâlâ gösterir; yapmadıysan o commit\'leri local\'inde tutan bir takım arkadaşı tek yoldur.',
+        en: 'Panic — but the commits are not gone at once. If you ran `git fetch` before pushing, `git reflog show origin/main` still shows the OLD tip of origin/main; if you did not, a teammate who still has those commits locally is the only way back.',
       },
-      code: { tr: `git reflog\n# a1b2c3d HEAD@{1}: commit: fix(payment): ...`, en: `git reflog\n# a1b2c3d HEAD@{1}: commit: fix(payment): ...` },
+      code: { tr: `git reflog show origin/main\n# a1b2c3d origin/main@{1}: fetch: fast-forward`, en: `git reflog show origin/main\n# a1b2c3d origin/main@{1}: fetch: fast-forward` },
       positions: {
         crushed: { x: 22, y: 45, scale: 0.85, opacity: 0.6 },
         reflog: { x: 58, y: 50, scale: 1.2, pulse: true },
@@ -1625,10 +1625,10 @@ const gitForcePushRescueFilm = {
     },
     {
       caption: {
-        tr: 'Kurtarma: `git reset --hard <eski-hash>` local\'i o ana geri taşır, sonra normal bir `git push --force` ile origin ONARILIR. Kayıp geri geldi.',
-        en: 'Recovery: `git reset --hard <old-hash>` takes local back to that moment, then a normal `git push --force` REPAIRS origin. The loss is undone.',
+        tr: 'Kurtarma: eski ucu doğrudan geri gönder — `git push --force-with-lease origin <eski-hash>:main`. origin ONARILIR; kendi commit\'ini sonra bunun üstüne yeniden taşırsın.',
+        en: 'Recovery: push the old tip straight back — `git push --force-with-lease origin <old-hash>:main`. Origin is REPAIRED; you then replay your own commit on top of it.',
       },
-      code: { tr: `git reset --hard a1b2c3d\ngit push --force origin main`, en: `git reset --hard a1b2c3d\ngit push --force origin main` },
+      code: { tr: `git push --force-with-lease origin a1b2c3d:main`, en: `git push --force-with-lease origin a1b2c3d:main` },
       positions: {
         reflog: { x: 22, y: 45, scale: 0.85, opacity: 0.6 },
         origin: { x: 58, y: 50, scale: 1.2, pulse: true },

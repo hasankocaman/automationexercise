@@ -39,6 +39,7 @@ Bu proje birden fazla AI aracıyla (Claude Code, Antigravity, Windsurf, Trae) ge
 | **`Documents/video-rollout-plan.md`** | Video-scene (film bloğu) veri şeması referansı, film spesifikasyon kalıbı ve ilk dalgaların (pilot sayfalar) uygulama detayları + Sonnet prompt şablonları. | Herhangi bir sayfaya `video-scene` filmi eklerken — şema ve kalıp buradan alınır. |
 | **`Documents/video-sitewide-plan.md`** | "Her sekmede video + animasyon + sandbox" standardının (Bölüm 9.5) kalan TÜM sayfalara sıralı yayılım planı: dalga sırası, sayfa envanteri, sayfa başına iş akışı, parametrik prompt şablonu. | Sıradaki sayfayı Bölüm 9.5 standardına yükseltirken — hangi sayfa, hangi sırayla, nasıl. |
 | **`Documents/search-console-checklist.md`** | Google Search Console'da ELLE yapılacak adımların kutucuklu, güncel durumlu listesi: sahiplik doğrulaması (yapıldı), kademeli sitemap gönderimi, dizine ekleme istekleri, ilk 2 hafta beklentisi, ölçüm ritmi, sorun giderme tablosu. Ayrıca hesap gerektiren diğer adımlar (GitHub repo About/Website, LinkedIn, Bing, analytics, tanıtım yazıları). | Search Console / yayın sonrası görünürlük işlerinde. `codexSeo.md` ile çakışırsa BU dosya günceldir. |
+| **`Documents/social-preview-and-clips-plan.md`** | Paylaşım önizleme görselleri (`og:image`) ve sosyal medya kliplerinin mimarisi, kart/klip yazım kuralları, Opus/Sonnet görev dağılımı, dalga envanteri ve parametrik Sonnet promptları. Ayrıca "ders sayfasına MP4 gömülmez, sayfa içi animasyon kütüphanesi eklenmez" kararının ölçümlü gerekçesi. | Yeni bir sayfaya paylaşım kartı yazarken, klip tanımlarken/kaydederken ya da biri "siteye video/animasyon kütüphanesi ekleyelim" önerdiğinde. |
 | **`Documents/sandbox-and-framework-plan.md`** | İki kalıcı yayılım planı: (1) her sekmede her konudan sonra sandbox/practice ekleme (Bölüm 9.1/9.2 boşluk kapatma), (2) framework kurulması gereken sayfalara (Selenium, Playwright, Cypress, REST Assured, Appium, Gauge) SOLID/POM mindmap mimari modülü ekleme. Fable/Sonnet görev dağılımı ve parametrik promptlar içerir. | Sandbox boşluğu kapatırken veya framework mimarisi modülü eklerken — hangi sayfa öncelikli, hangi promptla. |
 
 **Kural:** Bu dosyalardan biri diğeriyle çelişiyorsa, en güncel olanı değil, **bu dosyanın (CLAUDE.md) tanımladığı sorumluluk alanına uygun olanı** doğru kabul et — yani SEO sorusu varsa `codexSeo.md`, güncel durum sorusu varsa `NEXT_SESSION.md` otoritedir. **`NEXT_SESSION.md` hariç** hiçbir kalıcı kural dosyasına commit hash veya anlık bilgi yazma — anlık durum sadece `NEXT_SESSION.md`'dedir.
@@ -251,6 +252,7 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
 - Temiz URL kullan: `/selenium`, asla `/#/selenium` değil.
 - **Dil-ayrık URL (zorunlu):** çıplak path = **Türkçe**, `/en/<path>` = **İngilizce**. URL dil için tek otoritedir; `localStorage.language` dili belirlemez. `/en` varyantı `main.jsx`'teki `basename` ile otomatik oluşur — yeni route eklerken elle `/en` route'u YAZILMAZ. Detay: `codexSeo.md` §0.
 - Her route için `src/utils/seo.js` içinde metadata olmalı; title `LearnQA.dev` içermeli, description 80–180 karakter aralığında olmalı, canonical `https://learnqa.dev/...` formatında olmalı. **Metadata İKİ dilde de zorunludur:** girdinin `title`/`description` alanları İngilizce, `tr: { title, description }` bloğu Türkçe. Eksik veya İngilizceyle özdeş TR metadata build'i kırar.
+- **Paylaşım önizleme görseli (`og:image`) zorunludur:** her indekslenen sayfanın iki dilde birer 1200×630 kartı vardır. Kart METNİ `src/data/socialCardsData.js`'tedir; görseller build sırasında `scripts/build-og-images.mjs` ile üretilir (`public/og/`, depoya girmez). Yeni route eklerken kartını yaz ya da sayfayı `PENDING_CARDS`'a ekle — ikisi de yoksa build kırılır. Adres üç yerde basılır (şablon / statik kabuk / `SeoMeta`) ve üçü de `seo.js`'teki `ogImageUrl()`'i çağırır; adresi elle kurma. Sosyal ağ botları JS çalıştırmaz, yani asıl önemli olan KABUKTAKİ etikettir. Kart şablonu ya da çok sayıda kart değişirse `OG_IMAGE_VERSION` artırılır (sosyal ağlar görseli adres bazında önbellekler).
 - Build zinciri (`npm run build`) SEO kontrollerini geçmelidir: `check-seo → generate-seo-files → vite build → generate-static-routes → check-dist-seo`.
 - Eski standalone `.html` dosyaları React route'larını gölgelememeli; legacy `.html` URL gerekiyorsa `public/*.html` içinde hafif canonical redirect dosyası olarak tutulmalı.
 - İçerik SEO'su: her sayfa tek bir ana arama niyetini hedeflemeli (örn. "Selenium WebDriver tutorial for QA engineers"); sadece araç ismi değil, problem odaklı başlıklar da üretilmeli (wait strategies, Page Object Model, API testing gibi).
@@ -273,6 +275,14 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
 - Yeni teknoloji route'u eklenirse: ayrı component, ayrı route, ayrı data dosyası ve SEO metadata birlikte eklenir (Bölüm 2).
 - Sekmeli sayfalarda yatay tab bar değil, **sol dikey sidebar** kullan (`TopicPage` referans).
 - Her sayfada zorunlu: dil toggle (sağ üst), scroll progress bar, fixed home butonu (sağ alt, 🏠).
+  🏠 **bulunduğu sayfanın başına kaydırır, sayfadan çıkmaz** (kullanıcı kararı,
+  2026-12-22) ve `App.jsx`'te TEK YERDE render edilir (`HomeButton.jsx`).
+  Sayfaya ayrı kopya YAZILMAZ — önceden 12 kopya 7 renge, 3 konuma ayrışmış ve
+  biri sohbet düğmesini örtüyordu. Yalnız `/qa-shop*` hariçtir (kendi ⬆ düğmesi var).
+- Öğrenme yolu (adım sayısı, sıra, "sıradaki ders") yalnızca
+  `src/utils/guidedLearningPath.js`'te tanımlanır; ana sayfa, ders üstü şerit ve
+  ders sonu kartı oradan türetir. Yeni bir ders route'u bir adıma bağlanmazsa
+  `scripts/check-learning-path.mjs` build'i kırar.
 - Kod blokları Prism highlight + copy button ile gösterilir, satır yorumları zorunlu.
 - Dışa bağımlı görsel dosyası ekleme; diyagram gerekiyorsa inline SVG veya CSS kullan.
 - `simple-box` block formatında `title` field kullanma; sadece `emoji` + bilingual `content`.
@@ -296,6 +306,17 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
   | uç / uç nokta | `endpoint` |
   | yığın (Docker / teknoloji yığını) | `stack` |
   | kusur | `defect` |
+  | kol (Git / Jenkins) | `branch` |
+  | aşama (Jenkinsfile) | `stage` |
+  | işaretçi (conflict) | `marker` |
+  | istek / cevap (HTTP) | `request` / `response` |
+
+  Son dört satır (2026-10-11) sosyal klip metinlerinde yazıldı ve incelemede
+  yakalandı. "kol" sitenin Git ve Jenkins içeriğinde HİÇ geçmiyordu; yani
+  yazan, sitenin dilini değil kendi çevirisini kullanmıştı. Bir terimden emin
+  değilsen o sayfanın TR içeriğinde SAY (ölçülen: `branch` 456 / "dal" 19 /
+  "kol" 0 · `stage` 408 / "aşama" 14 · `marker` 32 / "işaretçi" 6) ve çoğunluğa
+  uy. Sayım iki dakika sürer; tahmin, kullanıcının anlamadığı bir kelime üretir.
 
   Kural terimin KENDİSİNE bağlıdır, kelimeye değil: `playwrightData.js`'teki
   "kiracı ofis" bir BİNA benzetmesidir (gerçek dünya anlamı), yazılım terimi
@@ -499,6 +520,12 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   vitrin mevcut inline SVG'ye düşer, yani görselsiz ortamda (CI) sayfa
   bozulmaz. Ders anlatımı, diyagram ve şemalar için kural **aynen sürer**.
 - ❌ Teknik terimi Türkçeye çevirme.
+- ❌ Ders sayfasına MP4/WebM gömmek ya da sayfa içi animasyon için GSAP / Lottie /
+  Framer Motion / Remotion eklemek. Ölçüldü (2026-10-11): sitede sıfır animasyon
+  kütüphanesi var ve açık yok (571 kod bloğuna 744 animasyon); mevcut
+  `video-scene` filmleri iki dilli, etkileşimli ve 0 bayt medyadır — MP4 bunların
+  hepsini kaybeder. Videonun yeri site DIŞIDIR (sosyal medya klipleri) ve o
+  klipler depoya girmez (bkz. `Documents/social-preview-and-clips-plan.md`).
 - ❌ Editör/canlı örnek olmadan kod bloğu bırakma.
 - ❌ Java karşılaştırması yapmadan Python/TS konusu anlatma.
 - ❌ W3Schools'daki bir konuyu atlama (Python/TS/SQL).
@@ -559,6 +586,10 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   dönen HTTP hatası "bağlantı koptu" sanılıp çalışan sistem bozuk gösterilir
   (Bölüm 23.29). Ağın kopması (`!res`) ile sunucunun "hayır" demesi (`!res.ok`)
   asla aynı sayılmaz.
+- ❌ Bir bloğa, bileşenin OKUMADIĞI bir alan adıyla metin yazmak (`hints` yerine
+  `hint`, `label` yerine `title`) — bileşen bilmediği alanı sessizce yok sayar,
+  metin veride durur ama ekrana hiç çıkmaz ve hiçbir kapı bunu söylemez
+  (Bölüm 23.31). Alan adını bileşende doğrula, bloğu tarayıcıda aç.
 
 ---
 
@@ -1705,3 +1736,63 @@ diskinde olması gereken bir akış varsa indirme bağlantısı zorunludur.
   build'ini ÇALIŞTIRMAZ, eski `dist/`i servis eder. Bu turda bilerek bozulan
   kod yine YEŞİL geçti; mutasyon ancak `npm run build`'den sonra kırmızıya
   döndü (§22 "yayınlanan artefaktı test et" kuralının doğrudan sonucu).
+
+### 23.30. Görsele metin dizerken satır yüksekliğini VARSAYMA — yazı tipinden ölç
+
+- **Belirti:** Üretilen bir görselde (paylaşım kartı gibi) başlık ile alt metin
+  arası karttan karta oynuyor; ya da iki satırlık bir başlık "alana sığmıyor"
+  diye reddediliyor.
+- **Kök Neden (ölçüldü, 2026-10-11, `build-og-images.mjs`):** iki ayrı
+  varsayım aynı anda yanlıştı.
+  1. `sharp`'ın metin görseli MÜREKKEBE göre kırpılır: son satırda `g/y/ğ`
+     varsa görsel ~0,2em uzar, yoksa uzamaz. Alt metni görselin altına
+     hizalamak aynı şablonda boşluğu 15 px oynattı.
+  2. Pango'nun `line_height` çarpanı yazı tipi BOYUTUNU değil, yazı tipinin
+     KENDİ satır yüksekliğini çarpar. "satır aralığı = boyut × 1,08" diye
+     hesaplanan satır sayısı ~%30 saptı: iki satır dört sayıldı ve sığan kart
+     build'i kırdı.
+- **Çözüm:** Ölçü birimlerini yazı tipinden ÖLÇ (`headlineMetrics`): `H`,
+  iki satır `H` ve `Hg` dizilir; büyük harf yüksekliği, satır aralığı ve
+  descender derinliği aradaki farklardan çıkar. Konum mürekkepten değil
+  satır sayısından türetilen TABAN ÇİZGİSİNDEN hesaplanır.
+- **Önleme:** Görsel üreten bir kapı yazınca çıktıya BAK
+  (`npm run og:images -- --sheet`). "Komut hata vermedi" bir görselin doğru
+  dizildiğini kanıtlamaz; buradaki iki kusurun ikisi de ancak görsele
+  bakınca görüldü.
+- **Yan tuzak — bu depoda Git Bash:** eğik çizgiyle başlayan argüman
+  (`--only=/jmeter`) dosya yoluna çevrilip bozulur; sayfa adları eğik çizgisiz
+  yazılır (`--only=jmeter,home`). Ayrıca `node - <<'EOF'` ile yazılan
+  script'lerde ters eğik çizgi YARIYA iner (`\\n` gerçek satır sonu, `\/`
+  düz `/` olur) ve hedef dosyayı sessizce bozar; ters eğik çizgi içeren
+  düzenlemeyi `Edit` ile yap.
+
+### 23.31. Veride YAZILI alan, ekranda GÖRÜNEN alan demek değildir
+
+- **Belirti:** Bir alıştırma ekrana başlıksız ve ipucusuz çıkıyor, üstünde boş
+  bir kod kutusu duruyor, çözülünce genel bir "Test geçti" diyor. Veri
+  dosyasında ise başlık, ipucu ve başarı mesajı özenle yazılmış.
+- **Kök Neden (ölçüldü, 2026-10-11):** `code-playground` bloğu iki ayrı
+  şemayla yazılmıştı. Bileşen `label` / `task` / `hints[]` / `expected`
+  okuyordu; 15 sayfadaki **140 blok** ise `title` / tekil `hint` /
+  `successMessage` kullanıyordu. Bileşen bilmediği alanı sessizce yok sayar:
+  veri geçerlidir, sayfa açılır, içerik bütünlüğü ve i18n kapıları o metni
+  TARAR (yani "var" sayar) ama hiçbir kapı onun basılıp basılmadığına bakmaz.
+  Bulunmasının tek sebebi, düzeltilen bir alıştırmanın tarayıcıda açılıp
+  ekran görüntüsüne BAKILMASIYDI.
+- **Çözüm:** `CodePlaygroundBlock` artık üç alanı da geri düşüş olarak okur
+  (asıl alanlar doluysa onlar önceliklidir) ve gösterilecek kod yokken boş
+  kutu basmaz. Tek yerden düzeltme 140 bloğu birden görünür kıldı.
+- **Önleme:** Bir blok tipine veri yazmadan önce, kullanacağın ALAN ADININ
+  bileşende okunduğunu doğrula (`grep "block\.<alan>" src/components/`) —
+  komşu bir veri sabitini taklit etmek yetmez, o da aynı hatayı taşıyor
+  olabilir. Yeni bir blok ekledikten sonra onu tarayıcıda aç ve yazdığın HER
+  metnin ekranda olduğunu gör. Koruyan test:
+  `tests/code-playground-completion.spec.ts` → "/jmeter — egzersizin başlığı,
+  ipucu ve başarı mesajı ekranda görünür".
+- **Yan ders — içerik doğruluğu kapıların dışındadır:** aynı turda bir film,
+  bir animasyon adımı, bir alıştırma ve bir mülakat cevabı JMeter'ın
+  `Sharing mode` davranışını YANLIŞ anlatıyordu ve dördü de bütün kapılardan
+  geçiyordu. Bir aracın davranışı hakkında yazılan iddia, o aracın
+  dokümantasyonuyla karşılaştırılmadan doğru sayılmaz; bir yerde yanlış
+  bulunursa aynı sayfada aynı iddia ARANIR (`grep`), çünkü genellikle tek
+  değildir.

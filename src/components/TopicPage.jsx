@@ -3678,31 +3678,6 @@ function ScrollProgressBar() {
     )
 }
 
-// ─── HomeButton ───────────────────────────────────────────────────────────────
-
-function HomeButton() {
-    const { language } = useLanguage()
-    return (
-        <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            title={language === 'tr' ? 'Başa dön' : 'Back to top'}
-            style={{
-                position: 'fixed', bottom: '16px', right: '16px',
-                width: '44px', height: '44px', borderRadius: '50%',
-                background: '#7c3aed', color: '#fff', border: 'none',
-                cursor: 'pointer', fontSize: '22px', zIndex: 999,
-                boxShadow: '0 4px 16px rgba(124,58,237,0.5)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                transition: 'transform 0.2s, box-shadow 0.2s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(124,58,237,0.7)' }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(124,58,237,0.5)' }}
-        >
-            🏠
-        </button>
-    )
-}
-
 // ─── SaveProgressButton ────────────────────────────────────────────────────────
 // "Kaldığım yeri kaydet": her TopicPage'de görünür, sabit konumlu. Üye değilse
 // localStorage'a yazar, üyeyse ayrıca Supabase user_progress'e de kaydeder
@@ -17714,9 +17689,18 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
 
         case 'simple-box':
             return (
-                <div key={i} className="mt-4 p-4 rounded-xl border-2 flex items-start gap-3" style={{ background: '#fef3c7', borderColor: '#f59e0b' }}>
+                <div
+                    key={i}
+                    className={`mt-4 p-4 rounded-xl border-2 flex items-start gap-3 ${
+                        darkMode ? 'bg-amber-950/35 border-amber-500/40' : ''
+                    }`}
+                    style={darkMode ? undefined : { background: '#fef3c7', borderColor: '#f59e0b' }}
+                >
                     <span className="text-2xl flex-shrink-0">{block.emoji || '💡'}</span>
-                    <p className="text-sm leading-relaxed" style={{ color: '#78350f' }}>
+                    <p
+                        className={`text-sm leading-relaxed ${darkMode ? 'text-[#FDE68A]' : ''}`}
+                        style={darkMode ? undefined : { color: '#78350f' }}
+                    >
                         {highlightGlossaryTerms(tx(block.content, language), language, darkMode)}
                     </p>
                 </div>
@@ -20840,7 +20824,6 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     return (
         <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'dark-mode bg-gray-900' : bgLight}`}>
             <ScrollProgressBar />
-            <HomeButton />
             <SaveProgressButton
                 pageKey={pageKey}
                 tabIndex={activeTab}
@@ -20875,7 +20858,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                     </div>
                 </div>
             )}
-            <TopicHeader darkMode={darkMode} setDarkMode={setDarkMode} focusMode={focusMode} setFocusMode={setFocusMode} soundToggle={headerExtra} showQaMentorLink={showQaMentorLink} />
+            <TopicHeader darkMode={darkMode} setDarkMode={setDarkMode} focusMode={focusMode} setFocusMode={setFocusMode} soundToggle={headerExtra} showQaMentorLink={showQaMentorLink} lessonProgress={{ done: completedCount, total: tabs?.length || 0 }} />
 
             <main className="container mx-auto px-3 py-4 md:px-4 md:py-8 max-w-7xl">
                 {/* Hero */}
