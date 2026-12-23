@@ -10,7 +10,30 @@
 
 ---
 
-## 🎼 2026-12-23 · Opus — /maestro sayfası TAMAMLANDI, 13 sekme (`feat/maestro-page`, push YOK)
+## 🏠 2026-12-23 · Opus — ana sayfa: skill kartı üstte, Giriş Yap üyelik kartı, tam footer (main'e alındı)
+
+- "Bu Hafta En Çok Aranan Skill'ler" kartı sayfanın dibinden en üst bandın
+  altına taşındı (`home-trending-skills`). Veri gelmezse `empty:hidden` ile
+  boş kutu bırakmaz. TEST Supabase projesine (`learnqa-test`) `trending_skills`
+  + `trending_skills_meta` tabloları açıldı ve prod'dan 122 satırlık kopya
+  yüklendi — yerelde kart görünsün diye; kopya güncellenmez (sync fonksiyonu
+  yalnız prod'da).
+- Ana sayfada "Giriş Yap"ın üstüne gelince `MembershipPromo` (variant
+  `popover`) düğmenin altında açılır, fare çekilince kapanır; klavye/Escape
+  destekli, dokunmatikte açılmaz (`AccountMenu` `promoOnHover`). Yalnız ana
+  sayfada; ders sayfaları değişmedi.
+- Eski kusurlar: açık temada beyaz başlıkta "Giriş Yap" yazısı görünmüyordu
+  (`AccountMenu` `onLight`); Slack ve LinkedIn bağlantılarında simge metnin
+  üstüne düşüyordu (§23.17).
+- Footer 13 elle yazılmış bağlantıdan 51'e: ders sütunları
+  `ALL_TOPIC_CATEGORIES`'ten türetilir + `FOOTER_EXTRA_LINKS`. Yeni test
+  `home-footer-links.spec.ts` beklenen listeyi `ROUTE_SEO`'dan türetir:
+  indekslenen yeni sayfa footer'a girmezse kırılır. `TopicIcon`'a
+  leaderboard/test-frameworks/basit-backend simgesi + belge takma adları.
+- Testler: home-trending-skills 3, home-login-promo 5, home-footer-links 2;
+  ana sayfa + i18n + jargon paketi 78/78, topic-pages-ui 58/58.
+
+## 🎼 2026-12-23 · Opus — /maestro sayfası TAMAMLANDI, 13 sekme (main'e alındı)
 
 Kullanıcı "bütün sayfa bitmeli, yeni projemde ihtiyacım olacak" dedi; S1-S9
 iş paketlerinin hepsini Sonnet'e bırakmadan Opus yazdı. Dal
@@ -33,8 +56,7 @@ iş paketlerinin hepsini Sonnet'e bırakmadan Opus yazdı. Dal
   agent'ta KVM (sayfa ölçmeyi öğretiyor), BrowserStack build durum değerleri
   (doküman tutarsız; sayfa "kendi hesabında bir kez yazdır" diyor), bazı
   Maestro hata metinleri ("…gibi bir mesaj" olarak tarif edildi).
-- `main`'e alınmadı. Dal, yerel `main`'in (`d6a6f6f`) hemen üstünde: yalnızca
-  Maestro commit'lerini taşıyor. main'e alma ve push kararı kullanıcıda.
+- Kullanıcı kararıyla `main`'e alındı ve push edildi (2026-12-23).
 
 ### (önceki kayıt) /maestro sayfası açıldı, Sekme 0 + altyapı
 

@@ -9,8 +9,16 @@ function baseRoute(route) {
     return first ? `/${first}` : ''
 }
 
+// Referans belgeleri ait oldukları dersin simgesini kullanır.
+const ICON_ALIASES = {
+    '/java-document': '/java',
+    '/git-document': '/git-github',
+    '/qa-shop-api': '/qa-shop-spec',
+}
+
 export default function TopicIcon({ route, className = 'w-4 h-4' }) {
-    const key = baseRoute(route)
+    const raw = baseRoute(route)
+    const key = ICON_ALIASES[raw] || raw
     const common = {
         viewBox: '0 0 24 24',
         fill: 'none',
@@ -410,6 +418,33 @@ export default function TopicIcon({ route, className = 'w-4 h-4' }) {
                 <svg {...common}>
                     <circle cx="12" cy="12" r="9.2" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.9" />
                     <polygon points="15.8,8.2 13.4,13.4 8.2,15.8 10.6,10.6" fill="#2563EB" />
+                </svg>
+            )
+
+        case '/leaderboard':
+            return (
+                <svg {...common}>
+                    <path d="M7.5 4.5H16.5V9.5C16.5 12 14.5 14 12 14C9.5 14 7.5 12 7.5 9.5V4.5Z" fill="#F59E0B" />
+                    <path d="M7.5 6.5H4.8C4.8 9 5.9 10.3 7.8 10.6M16.5 6.5H19.2C19.2 9 18.1 10.3 16.2 10.6" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+                    <path d="M12 14V17.2M8.5 19.5H15.5" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+            )
+
+        case '/test-frameworks':
+            return (
+                <svg {...common}>
+                    <rect x="4" y="11" width="4" height="8.5" rx="1.2" fill="#2563EB" />
+                    <rect x="10" y="6.5" width="4" height="13" rx="1.2" fill="#0F766E" />
+                    <rect x="16" y="9" width="4" height="10.5" rx="1.2" fill="#7C3AED" />
+                </svg>
+            )
+
+        case '/basit-backend':
+            return (
+                <svg {...common}>
+                    <ellipse cx="12" cy="6" rx="7" ry="2.6" fill="#336791" />
+                    <path d="M5 6V17.5C5 19 8.1 20.1 12 20.1C15.9 20.1 19 19 19 17.5V6" stroke="#336791" strokeWidth="1.9" />
+                    <path d="M5 11.8C5 13.3 8.1 14.4 12 14.4C15.9 14.4 19 13.3 19 11.8" stroke="#336791" strokeWidth="1.6" />
                 </svg>
             )
 

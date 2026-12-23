@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
 import { AVATAR_EMOJIS } from '../lib/avatarEmojis'
+import MembershipPromo from './MembershipPromo'
 
 function Avatar({ name, avatarUrl, avatarEmoji, size = 28 }) {
     const initial = (name || '?').trim().charAt(0).toUpperCase()
@@ -37,7 +38,19 @@ function Avatar({ name, avatarUrl, avatarEmoji, size = 28 }) {
     )
 }
 
-export default function AccountMenu({ darkMode }) {
+// Fareyle üstüne gelinebilen cihaz mı? Dokunmatikte "hover" yoktur: dokunma
+// zaten giriş sayfasına götürür, kartın bir an açılıp kaybolması yalnızca
+// titreme olurdu.
+function canHover() {
+    return typeof window !== 'undefined'
+        && typeof window.matchMedia === 'function'
+        && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
+// onLight: menü AÇIK zeminli bir başlıkta duruyorsa (ana sayfa). Varsayılan
+// renkler ders sayfalarının koyu lacivert başlığı için: orada yarı saydam beyaz
+// düğme okunur, beyaz başlıkta ise "Giriş Yap" yazısı zeminle birlikte kaybolur.
+export default function AccountMenu({ darkMode, promoOnHover = false, onLight = false }) {
     const { language } = useLanguage()
     const { session, displayName, avatarUrl, avatarEmoji, setAvatarEmoji, email, isAdmin, signOut, earnedBadges, xp, getStreak } = useAuth()
     const navigate = useNavigate()
@@ -47,6 +60,33 @@ export default function AccountMenu({ darkMode }) {
     const [streak, setStreak] = useState(0)
     const containerRef = useRef(null)
     const isTr = language === 'tr'
+    const light = !darkMode && onLight
+
+    // Üyelik kartı: "Giriş Yap"ın üstüne gelince düğmenin altında belirir,
+    // fare çekilince kaybolur. Düğmeden karta geçerken araya giren boşlukta
+    // kapanmasın diye kapanış kısa bir gecikmeyle yapılır. Kart ilk açılışa
+    // kadar DOM'a hiç girmez (gizli bir kopya sayfada durmasın); ilk açılıştan
+    // sonra yerinde kalır ki kapanırken de aşağı kayarak gitsin.
+    const [promoMounted, setPromoMounted] = useState(false)
+    const [promoOpen, setPromoOpen] = useState(false)
+    const promoCloseTimer = useRef(null)
+    useEffect(() => () => clearTimeout(promoCloseTimer.current), [])
+    function openPromo() {
+        if (!promoOnHover) return
+        clearTimeout(promoCloseTimer.current)
+        if (!promoMounted) {
+            setPromoMounted(true)
+            // Önce kapalı hâlde yerleşsin, bir sonraki karede açılsın: yoksa
+            // ilk açılışta yukarı kayma animasyonu görünmez.
+            requestAnimationFrame(() => requestAnimationFrame(() => setPromoOpen(true)))
+        } else {
+            setPromoOpen(true)
+        }
+    }
+    function closePromoSoon() {
+        clearTimeout(promoCloseTimer.current)
+        promoCloseTimer.current = setTimeout(() => setPromoOpen(false), 180)
+    }
 
     // Streak sorgusu sadece menü açıldığında çalışır — her sayfa yüklemesinde
     // gereksiz bir Supabase isteği eklememek için.
@@ -66,14 +106,45 @@ export default function AccountMenu({ darkMode }) {
     }, [])
 
     if (!session) {
-        return (
+        const loginButton = (
             <button
                 onClick={() => navigate('/login')}
                 data-testid="nav-login"
-                className={`px-2 py-1 md:py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1 ${darkMode ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                aria-describedby={promoOnHover && promoOpen ? 'nav-login-promo' : undefined}
+                className={`px-2 py-1 md:py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1 ${darkMode ? 'bg-indigo-600 text-white hover:bg-indigo-500' : light ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]' : 'bg-white/20 text-white hover:bg-white/30'}`}
             >
                 🔑 <span className="hidden sm:inline">{isTr ? 'Giriş Yap' : 'Sign In'}</span>
             </button>
+        )
+        if (!promoOnHover) return loginButton
+
+        return (
+            <div
+                className="relative"
+                onMouseEnter={() => { if (canHover()) openPromo() }}
+                onMouseLeave={closePromoSoon}
+                onFocus={openPromo}
+                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closePromoSoon() }}
+                onKeyDown={(e) => { if (e.key === 'Escape') setPromoOpen(false) }}
+            >
+                {loginButton}
+                {promoMounted && (
+                    // pt-2: düğme ile kart arasındaki köprü — fare bu boşluktan
+                    // geçerken "dışarı çıktı" sayılmasın.
+                    <div
+                        id="nav-login-promo"
+                        data-testid="nav-login-promo"
+                        data-open={promoOpen ? 'true' : 'false'}
+                        className={`absolute right-0 top-full z-[150] pt-2 w-[min(40rem,calc(100vw-2rem))] transition-all duration-200 ease-out ${
+                            promoOpen
+                                ? 'visible opacity-100 translate-y-0'
+                                : 'invisible opacity-0 translate-y-4 pointer-events-none'
+                        }`}
+                    >
+                        <MembershipPromo darkMode={darkMode} variant="popover" />
+                    </div>
+                )}
+            </div>
         )
     }
 
@@ -101,10 +172,10 @@ export default function AccountMenu({ darkMode }) {
             <button
                 onClick={() => setOpen((prev) => !prev)}
                 data-testid="nav-account"
-                className={`flex items-center gap-1.5 px-1.5 py-1 rounded-lg transition-all duration-200 ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white/20 hover:bg-white/30'}`}
+                className={`flex items-center gap-1.5 px-1.5 py-1 rounded-lg transition-all duration-200 ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : light ? 'bg-slate-100 hover:bg-slate-200' : 'bg-white/20 hover:bg-white/30'}`}
             >
                 <Avatar name={nameLabel} avatarUrl={avatarUrl} avatarEmoji={avatarEmoji} />
-                <span className="hidden lg:inline text-xs font-semibold text-white max-w-[100px] truncate">
+                <span className={`hidden lg:inline text-xs font-semibold max-w-[100px] truncate ${light ? 'text-slate-800' : 'text-white'}`}>
                     {nameLabel}
                 </span>
                 <span

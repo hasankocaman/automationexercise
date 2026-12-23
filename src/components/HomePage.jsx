@@ -124,6 +124,27 @@ const ALL_TOPIC_CATEGORIES = [
 
 const TOTAL_TOPICS_COUNT = ALL_TOPIC_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0)
 
+// Footer'ın son sütunu: ders kategorilerinde olmayan ama herkese açık ve
+// indekslenen sayfalar (referans belgeler, kariyer ve pratik araçları).
+// Footer ders sütunlarını ALL_TOPIC_CATEGORIES'ten okur; bu liste yalnızca
+// onların dışında kalanları taşır.
+const FOOTER_EXTRA_LINKS = {
+    key: 'labs',
+    title: { tr: 'Pratik, Kariyer & Referans', en: 'Labs, Career & Reference' },
+    items: [
+        { to: '/qa-mentor', tr: 'QA Mentor', en: 'QA Mentor' },
+        { to: '/sprint', tr: 'Sprint Simülatörü', en: 'Sprint Simulator' },
+        { to: '/portfolio', tr: 'QA Portfolyo', en: 'QA Portfolio' },
+        { to: '/leaderboard', tr: 'Liderlik Tablosu', en: 'Leaderboard' },
+        { to: '/test-frameworks', tr: 'Framework Karşılaştırması', en: 'Framework Comparison' },
+        { to: '/qa-shop-api', tr: 'QA Shop API Sözleşmesi', en: 'QA Shop API Contract' },
+        { to: '/basit-backend', tr: 'Basit Backend', en: 'Basit Backend' },
+        { to: '/java-document', tr: 'Java Referans Rehberi', en: 'Java Reference Guide' },
+        { to: '/git-document', tr: 'Git Referans Rehberi', en: 'Git Reference Guide' },
+        { to: '/what-is-testing/site-map', tr: 'Site Haritası', en: 'Site Map', icon: false },
+    ],
+}
+
 function HomePage() {
     const { language, t, toggleLanguage } = useLanguage()
     const { session, displayName, getResumePoint } = useAuth()
@@ -632,7 +653,7 @@ function HomePage() {
                             🎯
                         </button>
 
-                        <AccountMenu darkMode={darkMode} />
+                        <AccountMenu darkMode={darkMode} promoOnHover onLight />
 
                         <button
                             type="button"
@@ -862,6 +883,13 @@ function HomePage() {
                     </div>
                 </section>
             )}
+
+            {/* ── Bu haftanın en çok aranan skill'leri: ilk açılışta görünsün diye
+                en üst bandın hemen altında (kullanıcı kararı, 2026-12-23). Veri
+                gelmezse bileşen hiçbir şey basmaz, boş kutu kalmaz. ── */}
+            <div data-testid="home-trending-skills" className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 empty:hidden">
+                <TrendingSkillsWidget darkMode={darkMode} />
+            </div>
 
             {/* Kaldığın yer: kart değil, kapatılabilir küçük bir bildirim. Hoş
                 geldin kartı açıkken gösterilmez (ikisi aynı köşeyi kullanır).
@@ -1748,11 +1776,6 @@ function HomePage() {
                 <InterviewWarmup darkMode={darkMode} />
             </div>
 
-            {/* ── Trending Skills (Live Weekly Snapshot) ── */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
-                <TrendingSkillsWidget darkMode={darkMode} />
-            </div>
-
             {/* ── Community Comments ── */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
                 <CommentsSection pagePath="/" darkMode={darkMode} />
@@ -1760,8 +1783,11 @@ function HomePage() {
 
             {/* ── Clean Footer ── */}
             <footer className={`border-t mt-8 ${darkMode ? 'bg-[#0B1120] border-slate-800 text-[#CBD5E1]' : 'bg-[#F8FAFC] border-slate-200 text-[#475569]'}`}>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-                    <div className="col-span-2 md:col-span-1 space-y-3">
+                {/* Ders sütunları ALL_TOPIC_CATEGORIES'ten türetilir: "Tüm Konular"
+                    paneline eklenen her ders footer'a da kendiliğinden girer. Önceden
+                    footer elle yazılmış 13 bağlantıydı ve 39 dersin çoğu eksikti. */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8" data-testid="home-footer-links">
+                    <div className="col-span-2 md:col-span-3 lg:col-span-1 space-y-3">
                         <div className={`font-extrabold text-base ${headingColor}`}>LearnQA.dev</div>
                         <p className={`text-xs leading-relaxed ${mutedText}`} data-testid="footer-text">
                             {t('footer.text')}
@@ -1771,10 +1797,15 @@ function HomePage() {
                                 href="https://www.linkedin.com/in/hasankocaman/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline w-fit ${primaryLink}`}
+                                className={`text-xs font-semibold hover:underline w-fit ${primaryLink}`}
                             >
-                                <CheckCircle2 className={`w-3.5 h-3.5 ${darkMode ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
-                                <span>Hasan Kocaman · LinkedIn</span>
+                                {/* Dizilim içteki span'de: sitenin genel kuralı flex
+                                    kaptaki <a>'yı inline-block yapıp simgeyi metnin
+                                    üstüne düşürüyordu. */}
+                                <span className="inline-flex items-center gap-1.5">
+                                    <CheckCircle2 className={`w-3.5 h-3.5 ${darkMode ? 'text-[#2DD4BF]' : 'text-[#0F766E]'}`} />
+                                    <span>Hasan Kocaman · LinkedIn</span>
+                                </span>
                             </a>
                             <a
                                 href="https://app.slack.com/t/turkiyetester/join/kMbpDZxCLHm"
@@ -1787,42 +1818,23 @@ function HomePage() {
                         </div>
                     </div>
 
-                    <div>
-                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
-                            {language === 'tr' ? 'Temel Yollar' : 'Core Paths'}
-                        </h3>
-                        <ul className="space-y-1.5 text-xs">
-                            <li><Link to="/what-is-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/what-is-testing" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Test Nedir?' : 'What is Testing?'}</span></Link></li>
-                            <li><Link to="/manual-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/manual-testing" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Manuel Test' : 'Manual Testing'}</span></Link></li>
-                            <li><Link to="/algorithms" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/algorithms" className="w-3.5 h-3.5" /><span>{language === 'tr' ? 'Algoritma Temeli' : 'Algorithms'}</span></Link></li>
-                            <li><Link to="/qa-mentor" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/qa-mentor" className="w-3.5 h-3.5" /><span>QA Mentor</span></Link></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
-                            {language === 'tr' ? 'Otomasyon & API' : 'Automation & API'}
-                        </h3>
-                        <ul className="space-y-1.5 text-xs">
-                            <li><Link to="/java" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/java" className="w-3.5 h-3.5" /><span>Java</span></Link></li>
-                            <li><Link to="/playwright" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/playwright" className="w-3.5 h-3.5" /><span>Playwright</span></Link></li>
-                            <li><Link to="/selenium" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/selenium" className="w-3.5 h-3.5" /><span>Selenium</span></Link></li>
-                            <li><Link to="/api-testing" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/api-testing" className="w-3.5 h-3.5" /><span>API Testing</span></Link></li>
-                            <li><Link to="/sql" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/sql" className="w-3.5 h-3.5" /><span>SQL</span></Link></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
-                            {language === 'tr' ? 'Pratik & Araçlar' : 'Labs & Tools'}
-                        </h3>
-                        <ul className="space-y-1.5 text-xs">
-                            <li><Link to="/qa-shop" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/qa-shop" className="w-3.5 h-3.5" /><span>QA Shop</span></Link></li>
-                            <li><Link to="/sprint" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/sprint" className="w-3.5 h-3.5" /><span>Sprint Simulator</span></Link></li>
-                            <li><Link to="/portfolio" className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}><TopicIcon route="/portfolio" className="w-3.5 h-3.5" /><span>QA Portfolio</span></Link></li>
-                            <li><Link to="/what-is-testing/site-map" className={footerLinkHover}>{t('header.siteMap')}</Link></li>
-                        </ul>
-                    </div>
+                    {[...ALL_TOPIC_CATEGORIES, FOOTER_EXTRA_LINKS].map((cat) => (
+                        <div key={cat.key} data-testid={`footer-col-${cat.key}`}>
+                            <h3 className={`font-bold text-xs uppercase tracking-wider mb-3 ${tagAccent}`}>
+                                {language === 'tr' ? cat.title.tr : cat.title.en}
+                            </h3>
+                            <ul className="space-y-1.5 text-xs">
+                                {cat.items.map((item) => (
+                                    <li key={item.to}>
+                                        <Link to={item.to} className={`!inline-flex !flex-row items-center gap-1.5 ${footerLinkHover}`}>
+                                            {item.icon !== false && <TopicIcon route={item.to} className="w-3.5 h-3.5" />}
+                                            <span>{language === 'tr' ? item.tr : item.en}</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
                 <div className={`border-t py-4 px-4 sm:px-6 text-center text-xs ${mutedText} ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                     © 2026 LearnQA.dev — Clear Learning, Practical Testing

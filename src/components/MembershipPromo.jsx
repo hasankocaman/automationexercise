@@ -28,25 +28,32 @@ const BENEFITS = [
     },
 ]
 
-export default function MembershipPromo({ darkMode }) {
+// variant="page"   → ana sayfadaki tam genişlikli kart (varsayılan)
+// variant="popover" → başlıktaki "Giriş Yap" düğmesinin üstüne gelince açılan
+//                     aynı içerik; dar kutuya sığsın diye iki sütun, başlığı
+//                     <h2> değil (sayfanın başlık hiyerarşisine karışmasın) ve
+//                     düğmesinin test kimliği ayrı (iki kopya aynı kimliği taşımasın).
+export default function MembershipPromo({ darkMode, variant = 'page' }) {
     const { language } = useLanguage()
     const navigate = useNavigate()
     const isTr = language === 'tr'
+    const popover = variant === 'popover'
+    const TitleTag = popover ? 'p' : 'h2'
 
     return (
-        <div className="container mx-auto px-3 pt-4 md:px-6 md:pt-6">
+        <div className={popover ? '' : 'container mx-auto px-3 pt-4 md:px-6 md:pt-6'}>
             <div
-                className={`overflow-hidden rounded-2xl border-2 p-5 md:p-8 ${
+                className={`overflow-hidden rounded-2xl border-2 ${popover ? 'p-4 shadow-2xl' : 'p-5 md:p-8'} ${
                     darkMode
                         ? 'border-indigo-700/50 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950'
                         : 'border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50'
                 }`}
             >
-                <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+                <div className={`flex flex-col items-start justify-between gap-4 ${popover ? 'sm:flex-row sm:items-center' : 'md:flex-row md:items-center'}`}>
                     <div>
-                        <h2 className={`text-lg font-black md:text-2xl ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                        <TitleTag className={`font-black ${popover ? 'text-base' : 'text-lg md:text-2xl'} ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                             {isTr ? '🎓 Ücretsiz üye ol, öğrenmeni kişiselleştir' : '🎓 Join for free and personalize your learning'}
-                        </h2>
+                        </TitleTag>
                         <p className={`mt-1 text-xs md:text-sm ${darkMode ? 'text-indigo-200/80' : 'text-indigo-700'}`}>
                             {isTr
                                 ? 'Üyelik tamamen ücretsizdir — kredi kartı gerekmez.'
@@ -55,14 +62,14 @@ export default function MembershipPromo({ darkMode }) {
                     </div>
                     <button
                         onClick={() => navigate('/login')}
-                        data-testid="membership-promo-cta"
+                        data-testid={popover ? 'nav-login-promo-cta' : 'membership-promo-cta'}
                         className="flex-shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-transform hover:scale-105 hover:bg-indigo-500"
                     >
                         {isTr ? 'Üye Ol / Giriş Yap →' : 'Join / Sign In →'}
                     </button>
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${popover ? 'mt-4 gap-2.5' : 'mt-5 gap-3 lg:grid-cols-4'}`}>
                     {BENEFITS.map(({ Icon, tr, en, link }, i) => {
                         const text = isTr ? tr : en
                         return (
@@ -81,10 +88,15 @@ export default function MembershipPromo({ darkMode }) {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={(e) => e.stopPropagation()}
-                                        className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${darkMode ? 'text-indigo-300 hover:text-indigo-200' : 'text-indigo-600 hover:text-indigo-700'}`}
+                                        className={`mt-2 text-xs font-semibold ${darkMode ? 'text-indigo-300 hover:text-indigo-200' : 'text-indigo-600 hover:text-indigo-700'}`}
                                     >
-                                        <ExternalLink size={11} />
-                                        {isTr ? link.tr : link.en}
+                                        {/* Dizilim bağlantıda değil içteki span'de: sitenin
+                                            genel bağlantı kuralı <a>'yı inline-block yapıp
+                                            flex'i eziyor, simge metnin üstüne düşüyordu. */}
+                                        <span className="inline-flex items-center gap-1">
+                                            <ExternalLink size={11} />
+                                            {isTr ? link.tr : link.en}
+                                        </span>
                                     </a>
                                 )}
                             </div>
