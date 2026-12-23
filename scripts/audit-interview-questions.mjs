@@ -39,6 +39,7 @@ const PAGES = [
     { route: '/gauge', file: 'gaugeData.js', exportName: 'gaugeData' },
     { route: '/api-testing', file: 'apiTestingData.js', exportName: 'apiTestingData' },
     { route: '/jira', file: 'jiraData.js', exportName: 'jiraData' },
+    { route: '/maestro', file: 'maestroData.js', exportName: 'maestroData' },
 ];
 
 const MIN_TOTAL = 50;

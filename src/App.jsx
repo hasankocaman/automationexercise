@@ -91,6 +91,7 @@ const SECTION_PAGE_ELEMENTS = {
     '/bruno': <BrunoPage />,
     '/rest-assured': <RestAssuredPage />,
     '/gauge': <GaugePage />,
+    '/maestro': <MaestroPage />,
     '/docker': <DockerPage />,
     '/jenkins': <JenkinsPage />,
     '/kubernetes': <KubernetesPage />,

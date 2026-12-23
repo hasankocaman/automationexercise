@@ -1,7 +1,7 @@
 // AUTO-GENERATED — elle düzenleme yalnızca bir slug'ı BİLEREK sabitlemek için.
 // Üretici: scripts/generate-section-slugs.mjs (npm run seo:section-slugs)
 // Kural: bir slug yayına çıktıktan sonra DEĞİŞMEZ (bkz. üretici dosyasındaki not).
-// 33 ders sayfası · 445 bölüm.
+// 34 ders sayfası · 458 bölüm.
 export const SECTION_SLUGS = {
     '/selenium': [
         { slug: 'what-is-selenium', title: "What is Selenium? How Does It Work?" },
@@ -360,6 +360,21 @@ export const SECTION_SLUGS = {
         { slug: 'real-scenario', title: "Real Scenario — Product Search & Add to Cart" },
         { slug: 'common-errors-and-solutions', title: "Common Errors & Solutions" },
         { slug: '50-question-comprehensive-interview-simulation', title: "50-Question Comprehensive Interview Simulation" },
+    ],
+    '/maestro': [
+        { slug: 'why-maestro', title: "Why Maestro?" },
+        { slug: 'setup', title: "Setup" },
+        { slug: 'flow-anatomy', title: "Flow Anatomy" },
+        { slug: 'selectors', title: "Selectors" },
+        { slug: 'waiting-and-flakiness', title: "Waiting & Flakiness" },
+        { slug: 'subflows-params-conditions', title: "Subflows, Params, Conditions" },
+        { slug: 'workspace-tags-and-reports', title: "Workspace, Tags & Reports" },
+        { slug: 'emulator-docker-and-kvm', title: "Emulator, Docker & KVM" },
+        { slug: 'maestro-on-browserstack', title: "Maestro on BrowserStack" },
+        { slug: 'maestro-in-a-java-repo-adapter', title: "Maestro in a Java Repo: Adapter" },
+        { slug: 'pipeline-azure-allure-grafana', title: "Pipeline: Azure, Allure, Grafana" },
+        { slug: 'troubleshooting', title: "Troubleshooting" },
+        { slug: 'interview-q', title: "Interview Q&A" },
     ],
     '/browserstack': [
         { slug: 'what-is-browserstack', title: "What is BrowserStack? How Does the Architecture Work?" },

@@ -45,11 +45,12 @@ Grafana'da trend gösterme** (sitedeki tek Grafana anlatımı JMeter + InfluxDB)
   dönüp metni okunmaz yapıyordu — ekran görüntüsüyle yakalandı).
 - **Sekme URL'leri:** `sectionSeo.mjs` 2'den az bölümü olan sayfaya sekme URL'i
   üretmez; `check-seo.mjs` ise `App.jsx`'teki `SECTION_PAGE_ELEMENTS`
-  tablosuyla manifesti karşılaştırır. Bu yüzden `/maestro` o tabloya **henüz
-  eklenmedi** — ikinci sekmeyi ekleyen iş paketi (WP-S1) ekler.
-- **Mülakat denetimi:** `audit-interview-questions.mjs` listesine `/maestro`
-  **henüz eklenmedi** (50 soru yokken build kırılırdı) — WP-S9 ekler.
-- **`TRIO_COMPLETE_PAGES`:** sayfa tamamlanınca eklenir (WP-S9).
+  tablosuyla manifesti karşılaştırır. `/maestro` tabloya ikinci sekmeyle
+  birlikte eklendi; 13 sekmenin adresi `sectionSlugs.js`'te üretildi.
+- **Mülakat denetimi:** `/maestro`, `audit-interview-questions.mjs`
+  listesinde (50 soru, 15/20/15).
+- **`TRIO_COMPLETE_PAGES`:** `maestroData.js` listede; her sekmede film +
+  animasyon + sandbox build'de denetlenir.
 - **Cucumber kararı:** sayfa Cucumber'ı Maestro'nun üstüne katman olarak
   ÖĞRETMEZ. Maestro flow'u zaten iş dilinde okunur; üstüne Gherkin koymak aynı
   niyeti iki kez yazmaktır. Adaptör sekmesinde bu bir akıl yürütme sorusu
@@ -60,18 +61,18 @@ Grafana'da trend gösterme** (sitedeki tek Grafana anlatımı JMeter + InfluxDB)
 | # | Sekme (TR / EN) | Kapsam | Kim |
 |---|---|---|---|
 | 0 | 📱 Neden Maestro? / Why Maestro? | Taksi analojisi, Appium ile yan yana kod, karşılaştırma tablosu, tek Java reposu senaryosu, iOS gerçek cihaz sınırı | ✅ Opus |
-| 1 | ⚙️ Kurulum / Setup | Java 17+, `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, Windows/macOS/Linux, Android SDK + AVD, `adb devices`, `maestro --version`, iOS simülatörü + idb (yalnız macOS), Maestro Studio | WP-S1 |
-| 2 | 📄 Flow Anatomisi / Flow Anatomy | `appId`, `---`, `launchApp` (`clearState`), `tapOn`, `inputText`, `eraseText`, `scroll`, `swipe`, `back`, `hideKeyboard`, `assertVisible` / `assertNotVisible`, `takeScreenshot` | WP-S2 |
-| 3 | 🎯 Seçiciler / Selectors | metin, `id`, `index`, regex, göreli seçiciler (`below`, `above`, `childOf`...), durum (`enabled`, `checked`); erişilebilirlik etiketi ile id ilişkisi; Appium locator önceliğiyle karşılaştırma | WP-S2 |
-| 4 | ⏱️ Bekleme ve Flakiness / Waiting & Flakiness | otomatik bekleme, `extendedWaitUntil`, `waitForAnimationToEnd`, `optional`, `retry`; "sleep neden çözüm değil" | WP-S3 |
-| 5 | 🧩 Alt Flow, Parametre, Koşul / Subflows, Params, Conditions | `runFlow`, `env` + `-e`, `when` koşulları, `repeat`, `runScript` / `evalScript` (JS), `onFlowStart` / `onFlowComplete` | WP-S3 |
-| 6 | 🗂️ Workspace, Tag ve Rapor / Workspace, Tags & Reports | `config.yaml`, flow klasörü, `tags` + `--include-tags` / `--exclude-tags`, `--format junit --output`, hata ayıklama çıktısı ve ekran görüntüleri | WP-S4 |
-| 7 | 🐳 Emülatör, Docker ve KVM / Emulator, Docker & KVM | Docker'da Android emülatörü, `/dev/kvm`, nested virtualization, Microsoft-hosted ve self-hosted agent farkı, headless emülatör, cihazın açılmasını bekleme | WP-S5 |
-| 8 | ☁️ BrowserStack'te Maestro / Maestro on BrowserStack | uygulama yükleme → `app_url`, flow'ları zip'leyip yükleme → `test_suite_url`, build tetikleme, cihaz listesi, tag filtresi, yeniden koşum, paralel koşum kotası, gerçek iPhone, Beta durumu | WP-S5 |
-| 9 | ☕ Java Reposunda Maestro: Adaptör / Maestro in a Java Repo: Adapter | §9.6 beş görünüm (bkz. Bölüm 5) + `MaestroRunner` arayüzü, lokal ve BrowserStack adaptörü, JUnit 5 ile her flow'u ayrı test yapmak, Cucumber sorusu | WP-S6 |
-| 10 | 🚀 Pipeline: Azure, Allure, Grafana | PR / merge / gece tetikleyicileri, `PublishTestResults@2` (JUnit), Allure, sonuçları PostgreSQL'e yazıp Grafana'da trend | WP-S7 |
-| 11 | 🚨 Yaygın Hatalar / Troubleshooting | `error-dictionary` (≥8 gerçek hata) | WP-S8 |
-| 12 | 💼 Mülakat Soruları / Interview Q&A | 50 soru (15/20/15) | WP-S9 |
+| 1 | ⚙️ Kurulum / Setup | Java 17+, `curl -fsSL "https://get.maestro.mobile.dev" \| bash`, Windows/macOS/Linux, Android SDK + AVD, `adb devices`, `maestro --version`, iOS simülatörü + Xcode (yalnız macOS), Maestro Studio | ✅ Opus (WP-S1 kapsamı) |
+| 2 | 📄 Flow Anatomisi / Flow Anatomy | `appId`, `---`, `launchApp` (`clearState`), `tapOn`, `inputText`, `eraseText`, `scroll`, `swipe`, `back`, `hideKeyboard`, `assertVisible` / `assertNotVisible`, `takeScreenshot` | ✅ Opus (WP-S2 kapsamı) |
+| 3 | 🎯 Seçiciler / Selectors | metin, `id`, `index`, regex, göreli seçiciler (`below`, `above`, `childOf`...), durum (`enabled`, `checked`); erişilebilirlik etiketi ile id ilişkisi; Appium locator önceliğiyle karşılaştırma | ✅ Opus (WP-S2 kapsamı) |
+| 4 | ⏱️ Bekleme ve Flakiness / Waiting & Flakiness | otomatik bekleme, `extendedWaitUntil`, `waitForAnimationToEnd`, `optional`, `retry`; "sleep neden çözüm değil" | ✅ Opus (WP-S3 kapsamı) |
+| 5 | 🧩 Alt Flow, Parametre, Koşul / Subflows, Params, Conditions | `runFlow`, `env` + `-e`, `when` koşulları, `repeat`, `runScript` / `evalScript` (JS), `onFlowStart` / `onFlowComplete` | ✅ Opus (WP-S3 kapsamı) |
+| 6 | 🗂️ Workspace, Tag ve Rapor / Workspace, Tags & Reports | `config.yaml`, flow klasörü, `tags` + `--include-tags` / `--exclude-tags`, `--format junit --output`, hata ayıklama çıktısı ve ekran görüntüleri | ✅ Opus (WP-S4 kapsamı) |
+| 7 | 🐳 Emülatör, Docker ve KVM / Emulator, Docker & KVM | Docker'da Android emülatörü, `/dev/kvm`, nested virtualization, Microsoft-hosted ve self-hosted agent farkı, headless emülatör, cihazın açılmasını bekleme | ✅ Opus (WP-S5 kapsamı) |
+| 8 | ☁️ BrowserStack'te Maestro / Maestro on BrowserStack | uygulama yükleme → `app_url`, flow'ları zip'leyip yükleme → `test_suite_url`, build tetikleme, cihaz listesi, tag filtresi, yeniden koşum, paralel koşum kotası, gerçek iPhone (iOS 15+) | ✅ Opus (WP-S5 kapsamı) |
+| 9 | ☕ Java Reposunda Maestro: Adaptör / Maestro in a Java Repo: Adapter | §9.6 beş görünüm (bkz. Bölüm 5) + `MaestroRunner` arayüzü, lokal ve BrowserStack adaptörü, JUnit 5 ile her flow'u ayrı test yapmak, Cucumber sorusu | ✅ Opus (WP-S6 kapsamı) |
+| 10 | 🚀 Pipeline: Azure, Allure, Grafana | PR / merge / gece tetikleyicileri, `PublishTestResults@2` (JUnit), Allure, sonuçları PostgreSQL'e yazıp Grafana'da trend | ✅ Opus (WP-S7 kapsamı) |
+| 11 | 🚨 Yaygın Hatalar / Troubleshooting | `error-dictionary` (≥8 gerçek hata) | ✅ Opus (WP-S8 kapsamı) |
+| 12 | 💼 Mülakat Soruları / Interview Q&A | 50 soru (15/20/15) | ✅ Opus (WP-S9 kapsamı) |
 
 ## 4. Opus Tarafından Tamamlananlar
 
@@ -133,15 +134,18 @@ public final class BrowserStackMaestroRunner implements MaestroRunner { ... }
 - Maestro CLI Java 17 veya üstünü ister; kurulum
   `curl -fsSL "https://get.maestro.mobile.dev" | bash` (macOS'ta Homebrew de var).
 - Fiziksel iOS cihazı yerelde **desteklenmez**; iOS simülatörü desteklenir ve
-  flow koşmadan önce Facebook `idb` kurulmalıdır.
+  macOS + Xcode + Command Line Tools ister. (İlk taslakta yazılan Facebook
+  `idb` şartı güncel dokümanda YOK — sayfaya yazılmadı.)
 - JUnit raporu yalnızca CLI bayrağıyla üretilir: `--format junit --output <dosya>`
   (`config.yaml` ile ayarlanamaz).
-- BrowserStack App Automate Maestro'yu destekler ve dokümanında **Beta** olarak
-  işaretlidir. Akış: uygulamayı yükle (`app_url`), flow'ları zip'leyip yükle
+- BrowserStack App Automate Maestro'yu destekler. (İlk taslaktaki **Beta**
+  ibaresi güncel sayfalarda geçmiyor — sayfaya yazılmadı.) Gerçek iOS cihazı
+  iOS 15 ve üstü için desteklenir. Akış: uygulamayı yükle (`app_url`), flow'ları zip'leyip yükle
   (`test_suite_url`), Android/iOS build endpoint'ine POST; tag filtresi,
   otomatik yeniden koşum ve yalnızca kalanları koşma özellikleri var.
 
-**Sonnet YAZMADAN ÖNCE resmi dokümanda doğrulamalı** (docs.maestro.dev,
+**Doğrulandı ya da sayfada ölçme yöntemi olarak öğretildi** (sekmeler Opus
+tarafından bu listeye göre yazıldı; aşağıdaki maddeler tarihî kayıttır) (docs.maestro.dev,
 browserstack.com/docs/app-automate/maestro, learn.microsoft.com):
 - Windows'ta yerel kurulumun güncel adımları (WSL mi, yerel mi).
 - `extendedWaitUntil`, `retry`, `optional`, `when`, `repeat` sözdizimi ve
@@ -159,6 +163,10 @@ browserstack.com/docs/app-automate/maestro, learn.microsoft.com):
 > geçirir.
 
 ## 7. Sonnet İş Paketleri
+
+> ✅ **Tüm paketler (S1-S9) Opus tarafından yazıldı** — kullanıcı sayfanın tek
+> oturumda bitmesini istedi. Aşağıdaki promptlar, sayfaya ileride yeni bir
+> sekme eklemek ya da bir sekmeyi yeniden yazmak için şablon olarak duruyor.
 
 > **Sıra:** WP-S1 → S2 → ... → S9. Her WP ayrı oturum ve ayrı commit olabilir.
 > **Yayın:** sayfa şu an tek sekmeli; `main`'e push edildiği an herkese açık

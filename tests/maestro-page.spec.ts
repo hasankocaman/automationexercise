@@ -58,6 +58,42 @@ test.describe('/maestro sayfası', () => {
         await expect(page.getByTestId('maestro-console-output')).not.toContainText('[Passed]');
     });
 
+    // Her sekmenin kendi filmi, kendi bölüm adresinde render olur. Başlığın
+    // bir parçası doğrulanır: yanlış sekmenin filmi açılsa test düşer.
+    // Mülakat sekmesi bilerek dışarıda: içeriği quiz kilidinin arkasındadır.
+    const TAB_FILMS: Array<[string, RegExp]> = [
+        ['setup', /Kurulum Teşhisi: Kırmızı İlk Koşumdan Yeşile/],
+        ['flow-anatomy', /Flow Satır Satır: Fail-Fast Ne Demek/],
+        ['selectors', /Aynı Metin İki Yerde: Yanlış Ürün Nasıl Silinir/],
+        ['waiting-and-flakiness', /12 Saniyelik Açılış Ekranı/],
+        ['subflows-params-conditions', /Giriş Ekranı Değişti/],
+        ['workspace-tags-and-reports', /Aynı Klasör, İki Koşum/],
+        ['emulator-docker-and-kvm', /Emülatör Pipeline'da Açılmıyor/],
+        ['maestro-on-browserstack', /Üç İstek, Bir Build/],
+        ['maestro-in-a-java-repo-adapter', /Aynı Test Sınıfı, İki Hedef/],
+        ['pipeline-azure-allure-grafana', /Bir Gece Koşumu, Tek XML, Üç Hedef/],
+        ['troubleshooting', /Kırmızı Bir Koşum: Sorun Hangi Katmanda/],
+    ];
+
+    for (const [slug, title] of TAB_FILMS) {
+        test(`/maestro/${slug} sekmesinde film render olur`, async ({ browser }) => {
+            test.setTimeout(60_000);
+            const context = await browser.newContext({ serviceWorkers: 'block' });
+            const page = await context.newPage();
+
+            await page.goto(`/maestro/${slug}`);
+            await waitForAppReady(page, { timeout: 30_000 });
+
+            const block = page.getByTestId('video-scene-block').first();
+            await block.scrollIntoViewIfNeeded();
+            await expect(block).toBeVisible();
+            await expect(block).toContainText(title);
+            await expect(block.getByTestId('video-scene-caption')).not.toBeEmpty();
+
+            await context.close();
+        });
+    }
+
     test('/en/maestro İngilizce başlık ve konsol metniyle açılır', async ({ page }) => {
         await page.goto('/en/maestro');
         await waitForAppReady(page);

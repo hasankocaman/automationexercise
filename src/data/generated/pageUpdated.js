@@ -32,6 +32,7 @@ export const PAGE_UPDATED = {
   "/kubernetes": "2026-07-21T19:22:10+03:00",
   "/linux": "2026-08-28T10:56:54+03:00",
   "/llm-agents": "2026-07-18T20:52:19+03:00",
+  "/maestro": "2026-12-23T14:39:49+03:00",
   "/manual-testing": "2026-07-21T16:00:01+03:00",
   "/playwright": "2026-08-13T18:28:43+03:00",
   "/postman": "2026-10-11T14:09:42+03:00",
@@ -44,7 +45,7 @@ export const PAGE_UPDATED = {
   "/sql": "2026-12-18T00:03:27+03:00",
   "/test-automation": "2026-08-02T21:48:34+03:00",
   "/typescript": "2026-07-28T09:55:56+03:00",
-  "/what-is-testing": "2026-08-29T01:11:25+03:00"
+  "/what-is-testing": "2026-12-23T14:39:49+03:00"
 }
 
 export function pageUpdatedFor(routePath) {
