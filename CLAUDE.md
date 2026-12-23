@@ -114,6 +114,7 @@ Uygulama temiz URL yapısı kullanır. Hash URL (`/#/...`) kullanılmaz.
 - `/kubernetes` — Kubernetes for QA
 - `/kafka` — Kafka for QA
 - `/appium` — Appium mobile testing
+- `/maestro` — Maestro: YAML flow'larla mobil UI testi, Docker'da emülatör/KVM, BrowserStack, Java adaptörü ve pipeline raporlaması (tek ağaçlı `src/data/maestroData.js`; `fillMissingCodeTrios` KULLANMAZ, plan ve iş paketleri `Documents/maestro.md`)
 - `/browserstack` — BrowserStack cloud testing
 - `/aws` — AWS for QA
 - `/azure` — Azure / Azure DevOps for QA

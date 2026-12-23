@@ -177,6 +177,17 @@ export const socialCardsData = {
                 en: "Specs, @Step bindings, @FindBy PageFactory and a JSON locator repository.",
             },
         },
+        '/maestro': {
+            mark: 'Ma',
+            headline: {
+                tr: "Maestro: mobil testi YAML ile yaz",
+                en: "Maestro: mobile tests in YAML",
+            },
+            hook: {
+                tr: "Otomatik bekleme, Docker'da emülatör, BrowserStack ve Java pipeline'ında JUnit raporu.",
+                en: "Built-in waiting, emulators in Docker, BrowserStack and JUnit reports in a Java pipeline.",
+            },
+        },
         '/test-frameworks': {
             mark: 'VS',
             headline: {

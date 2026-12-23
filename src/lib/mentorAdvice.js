@@ -19,7 +19,7 @@ const ROUTE_LABELS = {
     '/api-testing': 'API Testing', '/qa-frontend': 'Frontend for QA', '/bruno': 'Bruno',
     '/rest-assured': 'REST Assured', '/gauge': 'Gauge', '/jira': 'Jira', '/docker': 'Docker',
     '/jenkins': 'Jenkins', '/kubernetes': 'Kubernetes', '/kafka': 'Kafka',
-    '/appium': 'Appium', '/browserstack': 'BrowserStack', '/aws': 'AWS', '/azure': 'Azure',
+    '/appium': 'Appium', '/maestro': 'Maestro', '/browserstack': 'BrowserStack', '/aws': 'AWS', '/azure': 'Azure',
     '/test-frameworks': 'Test Frameworks', '/git-github': 'Git & GitHub', '/linux': 'Linux',
     '/security': 'Cyber Security', '/what-is-testing': 'Testing Basics', '/manual-testing': 'Manual Testing',
 }
@@ -220,6 +220,15 @@ export const ROUTE_ADVICE = {
         },
         actions: [
             { label: { tr: 'Mobil locator önceliğini tekrar et', en: 'Revisit mobile locator priority' }, route: '/appium' },
+        ],
+    },
+    '/maestro': {
+        tip: {
+            tr: 'Maestro flow\'una sabit bir bekleme (sleep) eklemek flaky testi çözmez, sadece yavaşlatır. Komutlar elementi zaten bekleme süresi boyunca arar; kırmızı bir flow\'da önce seçicinin ekrandaki metinle hâlâ eşleşip eşleşmediğine bak.',
+            en: 'Adding a fixed sleep to a Maestro flow does not fix a flaky test, it only slows it down. Commands already search for the element throughout the wait period; on a red flow, first check whether the selector still matches the text on screen.',
+        },
+        actions: [
+            { label: { tr: 'tapOn bekleme mantığını tekrar et', en: 'Revisit how tapOn waits' }, route: '/maestro' },
         ],
     },
     '/aws': {

@@ -1485,7 +1485,8 @@ class TestDiscountCalculation:
         type: 'link-grid',
         cols: 2,
         items: [
-          { icon: '📱', route: '/appium', label: { tr: 'Appium', en: 'Appium' }, desc: { tr: 'Android ve iOS\'ta gerçek cihaz/emülatör üzerinde dokunma, kaydırma gibi gerçek kullanıcı hareketlerini otomatikleştirme.', en: 'Automate real user gestures like tapping and swiping on real devices or emulators for Android and iOS.' } }
+          { icon: '📱', route: '/appium', label: { tr: 'Appium', en: 'Appium' }, desc: { tr: 'Android ve iOS\'ta gerçek cihaz/emülatör üzerinde dokunma, kaydırma gibi gerçek kullanıcı hareketlerini otomatikleştirme.', en: 'Automate real user gestures like tapping and swiping on real devices or emulators for Android and iOS.' } },
+          { icon: '🎼', route: '/maestro', label: { tr: 'Maestro', en: 'Maestro' }, desc: { tr: 'Mobil UI testlerini derleme gerektirmeyen YAML flow\'larıyla yazma; otomatik bekleme, emülatör ve BrowserStack koşumu.', en: 'Write mobile UI tests as YAML flows with no compile step; built-in waiting, emulator and BrowserStack runs.' } }
         ]
       },
       {

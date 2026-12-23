@@ -84,6 +84,7 @@ const ALL_TOPIC_CATEGORIES = [
             { to: '/rest-assured', tr: 'REST Assured', en: 'REST Assured', testId: 'nav-rest-assured' },
             { to: '/gauge', tr: 'Gauge', en: 'Gauge', testId: 'nav-gauge' },
             { to: '/appium', tr: 'Appium', en: 'Appium', testId: 'nav-appium' },
+            { to: '/maestro', tr: 'Maestro', en: 'Maestro', testId: 'nav-maestro' },
             { to: '/browserstack', tr: 'BrowserStack', en: 'BrowserStack', testId: 'nav-browserstack' },
             { to: '/jira', tr: 'Jira', en: 'Jira', testId: 'nav-jira' },
             { to: '/claude-ai', tr: 'Claude AI', en: 'Claude AI', testId: 'nav-claude-ai' },

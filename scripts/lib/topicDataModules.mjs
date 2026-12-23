@@ -29,6 +29,7 @@ export const DATA_MODULES = {
     '/kubernetes': { file: '../../src/data/kubernetesData.js', exportName: 'kubernetesData' },
     '/kafka': { file: '../../src/data/kafkaData.js', exportName: 'kafkaData' },
     '/appium': { file: '../../src/data/appiumData.js', exportName: 'appiumData' },
+    '/maestro': { file: '../../src/data/maestroData.js', exportName: 'maestroData' },
     '/browserstack': { file: '../../src/data/browserstackData.js', exportName: 'browserstackData' },
     '/git-github': { file: '../../src/data/gitGithubData.js', exportName: 'gitGithubData' },
     '/linux': { file: '../../src/data/linuxData.js', exportName: 'linuxData' },

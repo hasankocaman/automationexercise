@@ -143,6 +143,7 @@ export const LESSONS = {
     },
     '/gauge': { title: { tr: 'Gauge', en: 'Gauge' } },
     '/appium': { title: { tr: 'Appium (Mobil)', en: 'Appium (Mobile)' } },
+    '/maestro': { title: { tr: 'Maestro (Mobil)', en: 'Maestro (Mobile)' } },
     '/browserstack': { title: { tr: 'BrowserStack', en: 'BrowserStack' } },
     '/jira': {
         title: { tr: 'Jira & İş Takibi', en: 'Jira & Issue Tracking' },
@@ -320,7 +321,7 @@ export const GUIDED_STAGES = [
         },
         intro: ['/test-automation', '/qa-frontend', '/test-frameworks'],
         lessons: ['/selenium', '/playwright', '/cypress'],
-        related: ['/gauge', '/appium', '/browserstack'],
+        related: ['/gauge', '/appium', '/maestro', '/browserstack'],
     },
     {
         id: 'jira',

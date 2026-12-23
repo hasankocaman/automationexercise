@@ -158,6 +158,15 @@ export const ROUTE_SEO = [
         },
     },
     {
+        path: '/maestro',
+        title: 'Maestro Tutorial: Mobile UI Testing with YAML Flows | LearnQA.dev',
+        description: 'Learn Maestro mobile testing: write YAML flows, rely on built-in waiting, run Android emulators in Docker and BrowserStack, and report JUnit results from a Java CI pipeline.',
+        tr: {
+            title: 'Maestro Eğitimi: YAML Flow ile Mobil UI Testi | LearnQA.dev',
+            description: 'Maestro ile mobil test otomasyonu: YAML flow yaz, otomatik beklemeye güven, Android emülatörünü Docker ve BrowserStack üzerinde koş, sonucu Java pipeline\'ında raporla.',
+        },
+    },
+    {
         path: '/jira',
         title: 'Jira Tutorial for QA Engineers: Bug Tracking and JQL | LearnQA.dev',
         description: 'Learn Jira as a QA engineer: bug report anatomy, issue types, workflows, JQL queries, Scrum and Kanban boards, test management and REST API automation.',

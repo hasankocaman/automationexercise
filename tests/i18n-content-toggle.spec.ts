@@ -84,7 +84,7 @@ test.describe('AC03 — dil değiştirme (TR ⇄ EN) ve localStorage kalıcılı
 // baseline'ında zaten 0 ihlalle işaretliydi.
 const SAMPLE_ROUTES_FOR_EN_AUDIT = [
     '/jmeter', '/sql', '/typescript', '/javascript', '/python', '/test-frameworks',
-    '/postman', '/bruno', '/jenkins', '/docker', '/rest-assured', '/gauge', '/kubernetes',
+    '/postman', '/bruno', '/jenkins', '/docker', '/rest-assured', '/gauge', '/maestro', '/kubernetes',
     '/kafka', '/appium', '/playwright', '/cypress', '/selenium', '/aws', '/azure',
     '/browserstack', '/git-github', '/linux', '/java', '/what-is-testing',
     '/claude-ai', '/llm-agents', '/api-testing', '/jira', '/security',

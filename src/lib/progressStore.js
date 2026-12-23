@@ -174,7 +174,7 @@ export const SKILL_CATEGORIES = [
     {
         id: 'ui-automation',
         label: { tr: 'UI Otomasyon', en: 'UI Automation' },
-        routes: ['/selenium', '/playwright', '/cypress', '/appium', '/browserstack', '/gauge'],
+        routes: ['/selenium', '/playwright', '/cypress', '/appium', '/maestro', '/browserstack', '/gauge'],
     },
     {
         id: 'api-backend',

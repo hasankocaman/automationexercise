@@ -23,7 +23,7 @@ const ROUTE_LABELS = {
     '/api-testing': 'API Testing', '/qa-frontend': 'Frontend for QA', '/bruno': 'Bruno',
     '/rest-assured': 'REST Assured', '/gauge': 'Gauge', '/jira': 'Jira', '/docker': 'Docker',
     '/jenkins': 'Jenkins', '/kubernetes': 'Kubernetes', '/kafka': 'Kafka',
-    '/appium': 'Appium', '/browserstack': 'BrowserStack', '/aws': 'AWS', '/azure': 'Azure',
+    '/appium': 'Appium', '/maestro': 'Maestro', '/browserstack': 'BrowserStack', '/aws': 'AWS', '/azure': 'Azure',
     '/test-frameworks': 'Test Frameworks', '/git-github': 'Git & GitHub', '/linux': 'Linux',
     '/security': 'Cyber Security', '/what-is-testing': 'Testing Basics', '/manual-testing': 'Manual Testing',
 }

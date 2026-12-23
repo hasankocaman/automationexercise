@@ -124,6 +124,8 @@ const STRICT_ZERO_FILES = new Set([
   // Tamamen temizlenmiş sayfalar — sıfır-tolerans (§23.1). Yeni bir sızıntı build'i kırar.
   // jiraData.js: yeni sayfa, baştan tam bilingual yazıldı — sıfır tolerans.
   'jiraData.js',
+  // maestroData.js: yeni sayfa, baştan tam bilingual yazıldı — sıfır tolerans.
+  'maestroData.js',
   'gaugeData.js', 'javascriptData.js', 'restAssuredData.js', 'securityData.js',
   'kafkaData.js', 'basitBackendData.js', 'jmeterData.js', 'playwrightData.js',
   'cypressData.js', 'typescriptData.js', 'sqlData.js', 'pythonData.js',

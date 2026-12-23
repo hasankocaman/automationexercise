@@ -49,6 +49,7 @@ const ROUTE_MAP = {
   '/kubernetes': 'kubernetesData',
   '/kafka': 'kafkaData',
   '/appium': 'appiumData',
+  '/maestro': 'maestroData',
   '/browserstack': 'browserstackData',
   '/aws': 'awsData',
   '/azure': 'azureData',

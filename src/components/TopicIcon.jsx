@@ -269,6 +269,17 @@ export default function TopicIcon({ route, className = 'w-4 h-4' }) {
                 </svg>
             )
 
+        case '/maestro':
+            return (
+                <svg {...common}>
+                    <circle cx="12" cy="12" r="9.2" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="1.8" />
+                    <rect x="8.4" y="5.6" width="7.2" height="12.8" rx="1.6" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.4" />
+                    <path d="M10.2 13.6V9.6L13.4 8.8V12.8" stroke="#C026D3" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="9.6" cy="13.8" r="0.9" fill="#C026D3" />
+                    <circle cx="12.8" cy="13" r="0.9" fill="#C026D3" />
+                </svg>
+            )
+
         case '/browserstack':
             return (
                 <svg {...common}>

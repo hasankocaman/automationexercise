@@ -36,6 +36,7 @@ const PAGES = {
   linux: 'linuxData.js',
   'what-is-testing': 'whatIsTestingData.js',
   gauge: 'gaugeData.js',
+  maestro: 'maestroData.js',
   bruno: 'brunoData.js',
   python: 'pythonData.js',
   typescript: 'typescriptData.js',

@@ -34,6 +34,7 @@ const PlaywrightPage = lazy(() => import('./components/PlaywrightPage'))
 const CypressPage = lazy(() => import('./components/CypressPage'))
 const SeleniumPage = lazy(() => import('./components/SeleniumPage'))
 const GaugePage = lazy(() => import('./components/GaugePage'))
+const MaestroPage = lazy(() => import('./components/MaestroPage'))
 const AWSPage = lazy(() => import('./components/AWSPage'))
 const AzurePage = lazy(() => import('./components/AzurePage'))
 const BrowserStackPage = lazy(() => import('./components/BrowserStackPage'))
@@ -166,6 +167,7 @@ function App() {
                     <Route path="/cypress" element={<CypressPage />} />
                     <Route path="/selenium" element={<SeleniumPage />} />
                     <Route path="/gauge" element={<GaugePage />} />
+                    <Route path="/maestro" element={<MaestroPage />} />
                     <Route path="/aws" element={<AWSPage />} />
                     <Route path="/azure" element={<AzurePage />} />
                     <Route path="/browserstack" element={<BrowserStackPage />} />

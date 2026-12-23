@@ -13,7 +13,7 @@ import { auditTabButtons, CONTENT_AREA } from './helpers/button-audit';
 // Yeni bir TopicPage route'u eklenirse buraya da eklenmeli (bkz. CLAUDE.md Bölüm 2).
 const TOPIC_ROUTES = [
     '/jmeter', '/sql', '/typescript', '/javascript', '/python', '/test-frameworks',
-    '/postman', '/bruno', '/jenkins', '/docker', '/rest-assured', '/gauge', '/kubernetes',
+    '/postman', '/bruno', '/jenkins', '/docker', '/rest-assured', '/gauge', '/maestro', '/kubernetes',
     '/kafka', '/appium', '/playwright', '/cypress', '/selenium', '/aws', '/azure',
     '/browserstack', '/git-github', '/linux', '/java', '/what-is-testing',
     '/claude-ai', '/llm-agents', '/api-testing', '/qa-frontend', '/jira',
