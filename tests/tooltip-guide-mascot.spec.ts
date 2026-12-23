@@ -73,7 +73,7 @@ test.describe('Kavram Tooltip\'i rehber karakteri (mascot)', () => {
         await waitForAppReady(page, { timeout: 30_000 });
 
         const mascotBox = await page.getByTestId('tooltip-guide-badge').boundingBox();
-        const chatWidgetBox = await page.locator('.fixed.bottom-20.left-4').first().boundingBox();
+        const chatWidgetBox = await page.locator('div.fixed.bottom-4.right-4.flex-col').first().boundingBox();
         expect(mascotBox).toBeTruthy();
         expect(chatWidgetBox).toBeTruthy();
 
