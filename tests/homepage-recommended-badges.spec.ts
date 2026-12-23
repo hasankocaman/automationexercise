@@ -42,7 +42,7 @@ test.describe('Ana sayfa — önerilen sıra ipuçları', () => {
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
 
-        await page.getByTestId('language-toggle').getByRole('button', { name: 'EN', exact: true }).click();
+        await page.getByTestId('language-toggle').getByRole('button', { name: 'ENG', exact: true }).click();
 
         // Dil değişimi tam sayfa navigasyonudur (window.location.assign('/en/')):
         // önce statik kabuk gelir, uygulama ondan sonra mount olur. Navigasyon
@@ -85,14 +85,20 @@ test.describe('Ana sayfa — en üstteki başlangıç bandı', () => {
         await expect(page).toHaveURL(/\/qa-mentor$/);
     });
 
-    test('ilerlemesi olan kullanıcı: bandın yerinde "devam et" şeridi', async ({ page }) => {
+    test('haritası olmayan ama bir derse başlamış kullanıcı: bant kalır, kaldığı yer küçük bir bildirimdir', async ({ page }) => {
         test.setTimeout(60_000);
         await page.addInitScript(() => {
+            window.localStorage.setItem('learnqa_onboarding_seen', 'true');
             window.localStorage.setItem('learnqa_last_position', JSON.stringify({ route: '/sql', tabIndex: 2, ts: Date.now() }));
         });
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
-        await expect(page.getByTestId('continue-banner')).toBeVisible();
-        await expect(page.getByTestId('start-band')).toHaveCount(0);
+        // Ana çağrı hâlâ kişisel haritayı oluşturmak; kaldığı yer bunun yerini almaz.
+        await expect(page.getByTestId('start-band')).toBeVisible();
+        await expect(page.getByTestId('continue-banner')).toHaveCount(0);
+        const toast = page.getByTestId('resume-toast');
+        await expect(toast).toBeVisible();
+        await expect(toast).toContainText('SQL');
+        await expect(toast.getByTestId('resume-link')).toHaveAttribute('href', '/sql');
     });
 });

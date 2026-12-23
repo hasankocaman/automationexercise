@@ -8,6 +8,7 @@ import LoginPage from './components/LoginPage'
 import ChatWidget from './components/ChatWidget'
 import CommentsWidget from './components/CommentsWidget'
 import HomeButton from './components/HomeButton'
+import RoadmapButton from './components/RoadmapButton'
 import MentorNudge from './components/MentorNudge'
 import { recordSnapshot } from './lib/mentorSnapshots'
 import { SECTION_ROUTE_PATHS } from './utils/sectionRoutes'
@@ -139,6 +140,8 @@ function App() {
             {!otomasyonHedefi && !isHomePage && <CommentsWidget />}
             {/* 🏠 her sayfada tek kaynaktan: bulunduğu sayfanın başına kaydırır */}
             <HomeButton />
+            {/* 🗺️ her sayfada tek kaynaktan: yol haritasını panelde gösterir */}
+            <RoadmapButton />
             <MentorNudge />
             <Suspense fallback={<RouteFallback />}>
                 <Routes>

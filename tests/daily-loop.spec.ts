@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { waitForAppReady } from './helpers/app-ready';
+import { pathForSection } from '../src/utils/sectionRoutes.js';
 
 // Learning OS Faz 1 (Documents/learning-os-redesign-plan.md §8.2-S3) — Ana
 // sayfa "Bugün" şeridi (streak/hedef/Devam-et) ve ActivityHeatmap testleri.
@@ -128,7 +129,7 @@ test.describe('Learning OS Faz 1 — Bugün şeridi + ActivityHeatmap', () => {
         await context.close();
     });
 
-    test('/ — learnqa_last_position varsa Devam-et CTA sekme-derinlikli o route\'a gider', async ({ browser }) => {
+    test('/ — learnqa_last_position varsa TEK bir devam düğmesi o route\'un kayıtlı sekmesine gider', async ({ browser }) => {
         test.setTimeout(60_000);
         const context = await browser.newContext({ serviceWorkers: 'block' });
         const now = Date.now();
@@ -139,12 +140,22 @@ test.describe('Learning OS Faz 1 — Bugün şeridi + ActivityHeatmap', () => {
             LAST_POSITION_KEY,
             JSON.stringify({ route: '/docker', tabIndex: 2, updatedAt: now }),
         ]);
+        // Hoş geldin kartı açıkken kaldığı yer bildirimi bekletilir; bu test
+        // kartı değil devam bağlantısını ölçtüğü için kartı görmüş kullanıcıyla kurulur.
+        await context.addInitScript(() => window.localStorage.setItem('learnqa_onboarding_seen', 'true'));
         const page = await context.newPage();
 
         await page.goto('/');
-        await page.waitForSelector('[data-testid="daily-continue"]', { timeout: 30_000 });
-        const href = await page.getByTestId('daily-continue').getAttribute('href');
-        expect(href).toBe('/docker');
+        // Devam bağlantısı kaldığı yer bildiriminde; Bugün şeridi aynı hedefe
+        // ikinci bir düğme koymaz (iki düğme aynı yere gidince kafa karışıyordu).
+        await page.waitForSelector('[data-testid="resume-link"]', { timeout: 30_000 });
+        expect(await page.getByTestId('resume-link').getAttribute('href')).toBe('/docker');
+        await expect(page.getByTestId('daily-strip')).toBeVisible();
+        await expect(page.getByTestId('daily-continue')).toHaveCount(0);
+
+        // Sekme derinliği: tıklayınca kayıtlı sekmeye (2) açılır.
+        await page.getByTestId('resume-link').click();
+        await expect(page).toHaveURL(new RegExp(pathForSection('/docker', 2) + '$'));
 
         await context.close();
     });

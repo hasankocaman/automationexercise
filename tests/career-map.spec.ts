@@ -245,9 +245,9 @@ test.describe('Kariyer Haritası v2 — sihirbaz, kalıcılık, ana sayfa kutusu
         await page.goto('/');
         await waitForAppReady(page, { timeout: 30_000 });
 
-        const banner = page.getByTestId('continue-banner');
+        // Kaldığı yer artık harita kartının satırı değil, kapatılabilir bir bildirim.
         await expect(page.getByTestId('continue-map-row')).toContainText(`1/${MAP_C1.nodes.length}`);
-        await expect(banner).toContainText('SQL');
+        await expect(page.getByTestId('resume-toast')).toContainText('SQL');
         await page.getByTestId('resume-link').click();
         await expect(page).toHaveURL(new RegExp(`${pathForSection('/sql', saved.tabIndex)}$`));
         await waitForAppReady(page, { timeout: 30_000 });

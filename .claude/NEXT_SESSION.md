@@ -10,6 +10,24 @@
 
 ---
 
+## 🗺️ 2026-12-23 · Opus — Karşılama + yol haritası yönlendirmesi (commit'lenmedi, push YOK)
+
+`main` hâlâ `a919a20`'de (deploy'u testler zaman aşımıyla düşmüştü). Üstünde
+commit'lenmemiş: aşağıdaki "Ek 3" düzeltmeleri + bu iş. Kullanıcı localhost'ta
+bakacak; push için açık onay bekleniyor.
+
+| Kullanıcı kararı | Uygulama |
+|---|---|
+| İlk kez gelen kişi "LearnQA.dev'e hoş geldin!" kartını görür | `OnboardingTour` artık YALNIZ haritası olmayan + kartı görmemiş kişide açılır (harita kaydı tek başına yeter; bayrak başka cihazda yazılmış olabilir). Son adım metni artık var olmayan "👋 Yeni misin?" kartı yerine gerçek düğmeyi söyler |
+| Son düğmeden sonra "Kişisel Yol Haritanı Oluştur" yanıp söner + el işareti | `onDone('finish')` → düğme görünür alana kayar ve odak alır; kart kapalıyken düğmede `roadmap-cue-pulse` + 👉 (`index.css`, hareket azaltma tercihinde sabit halka) |
+| Haritası olan kişi kartı görmez; harita kartında el işareti | `continue-banner` yalnız harita satırı; "Devam Et"/"Haritana Git" yanında 👉 |
+| Kaldığı yer yalnızca bir bildirim | Kart satırı kaldırıldı → sol altta kapatılabilir `resume-toast` (oturumluk kapanır, `sessionStorage`). Haritası olmayan ama derse başlamış kişi artık başlangıç bandını + bildirimi görür |
+| Yol haritası her sayfada tek düğmeyle | `RoadmapButton.jsx` (App.jsx'te tek yerde, 🏠'ın üstünde, /qa-shop* hariç): sağdan panel; harita varsa adımları/ilerleme/"Buradasın", yoksa 10 adım + "oluştur" |
+
+Doğrulama: build yeşil; `tests/roadmap-guidance.spec.ts` 10/10 (iki bilinçli
+bozma ile kırmızıya döndüğü görüldü). Güncellenen: `homepage-recommended-badges`
+("devam şeridi" testi → bant + bildirim), `career-map` 5e (SQL artık bildirimde), `daily-loop` devam testi (kart açıkken bildirim bekletildiği için kartı görmüş kullanıcıyla kurulur). Etkilenen 13 dosyada 132 test yeşil.
+
 ## 🧭 2026-12-22 · Opus — Öğrenme yolu tek kaynağa bağlandı (commit'lenmedi)
 
 Kullanıcı değerlendirme istedi; en büyük bulgu: aynı yol beş yerde beş farklı
@@ -40,6 +58,15 @@ Ayrıca `mobile-smoke` 8 test yerelde WebKit kurulu olmadığı için açılamad
 açılıyor). 🏠 tek bileşene alındı (`HomeButton.jsx`, App.jsx'te global, sayfanın
 başına kaydırır, `bottom-36` — sohbet/yorum düğmelerinin üstü); 12 sayfa içi
 kopya silindi. Test: `tests/home-button.spec.ts`.
+
+**Ek 3 (2026-12-23) — birleştirme sonrası düzeltme:**
+- `main`'e birleştirilen yeni ana sayfa tasarımı eski ana sayfanın üye özelliklerini düşürmüştü (Bugün şeridi/streak, aktivite haritası, öğrenme analitiği, mentor paneli, tekrar kuyruğu kartı, tamamlama kuralları, onboarding turu, üyelik tanıtımı, yakınlaştırma ve odak modu düğmeleri). Hepsi yeni tasarıma geri taşındı (`HomePage.jsx`); veri/senkron koduna dokunulmadı. Daily-loop, mentor, review-queue, analytics testleri artık geçiyor.
+- Bilerek GERİ GETİRİLMEDİ: yağmur sesi düğmesi (yeni tasarımda yağmur efekti yok).
+- Dil düğmesi etiketi yeniden `ENG` (testler bunu bekliyor). Onboarding kartı sol alta alındı (üstteki başlangıç bandını örtüyordu).
+- Bu makinede düşen ama benim değişikliğimden BAĞIMSIZ testler: `mobile-smoke` (WebKit kurulu değil) ve `/qa-shop` ürün listesi 4 test + `tooltip-guide-mascot:69` (saf main'de de düşüyor — CI'da ayrıca doğrulanmalı).
+- CI `test` işi 30 dk sınırını aşmıştı (501 test, 1 işçi); birleştirme sonrası düşen testler yeniden denemelerle süreyi şişirmişti.
+- /security zaten herkese açık (rota, SEO, sitemap tamam); 12 sekmenin hepsi hatasız açılıyor.
+- Opus incelemesi (aynı gün) bulup düzeltti: (1) eklenen yakınlaştırma+odak düğmeleri 320-414 px'de başlığı taşırıp ☰ menüyü ekran dışına itiyordu → yakınlaştırma yalnız xl+, odak modu md altında menü çekmecesinde, logo yazısı 460 px altında gizli; 320-1300 px taramasında taşma yok. (2) Yakınlaştırma açık temada beyaz zeminde görünmüyordu → ZoomControls'a `onLight`. (3) Üyeye aynı yere giden iki düğme (üst şerit + Bugün şeridi) → Bugün şeridindeki kaldırıldı, daily-loop testi güncellendi. (4) Analitik/mentor/üyelik bileşenleri 1536 px üstünde taşıyordu → max-w-7xl sarmalayıcı. (5) Karşılama kartı telefonda sohbet düğmesinin altında kalıyordu → mobilde bottom-24. (6) CI test işi süresi 30 → 45 dk.
 
 **Ek 2 (aynı gün):**
 - Başlangıç bandı ana sayfanın EN ÜSTÜNDE; hero'daki ikinci "1. Adımla Başla"

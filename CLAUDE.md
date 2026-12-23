@@ -279,6 +279,11 @@ SEO altyapısı bu projede **zorunludur**, opsiyonel değildir — misyonun yar�
   2026-12-22) ve `App.jsx`'te TEK YERDE render edilir (`HomeButton.jsx`).
   Sayfaya ayrı kopya YAZILMAZ — önceden 12 kopya 7 renge, 3 konuma ayrışmış ve
   biri sohbet düğmesini örtüyordu. Yalnız `/qa-shop*` hariçtir (kendi ⬆ düğmesi var).
+  Aynı ilke 🗺️ için de geçerli (kullanıcı kararı, 2026-12-23): yol haritası her
+  sayfada TEK düğmeyle açılır, `RoadmapButton.jsx` App.jsx'te tek yerde, 🏠'ın
+  üstünde; veriyi yalnızca OKUR. Hoş geldin kartı yalnız kişisel haritası
+  OLMAYAN ilk ziyaretçiye açılır; "kaldığın yer" ana sayfada kart satırı değil,
+  kapatılabilir bir bildirimdir.
 - Öğrenme yolu (adım sayısı, sıra, "sıradaki ders") yalnızca
   `src/utils/guidedLearningPath.js`'te tanımlanır; ana sayfa, ders üstü şerit ve
   ders sonu kartı oradan türetir. Yeni bir ders route'u bir adıma bağlanmazsa

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, Menu, X, ArrowRight, BookOpen, FlaskConical, HelpCircle, CheckCircle2, Compass, Code2, Check } from 'lucide-react'
+import { ChevronDown, ChevronUp, Menu, X, ArrowRight, BookOpen, FlaskConical, HelpCircle, CheckCircle2, Compass, Code2, Check } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
 import { search as searchContent } from '../utils/searchIndex'
@@ -28,7 +28,18 @@ import {
     stageProgress,
     lessonTitle,
 } from '../utils/guidedLearningPath'
-import { readLastPosition } from '../lib/progressStore'
+import { readLastPosition, getWeakCompletedTopics } from '../lib/progressStore'
+import ZoomControls from './ZoomControls'
+import MembershipPromo from './MembershipPromo'
+import ReviewQueuePanel from './ReviewQueuePanel'
+import ActivityHeatmap from './ActivityHeatmap'
+import LearningAnalytics from './LearningAnalytics'
+import MentorPanel from './MentorPanel'
+import OnboardingTour from './OnboardingTour'
+import { hasSeenOnboarding, markOnboardingSeen } from '../lib/onboarding'
+import { getQueueStats, REVIEW_QUEUE_SESSION_SIZE } from '../lib/reviewQueue'
+import { getDailyGoalProgress, getStreak, subscribeToActivityChanges, checkStreakStatus } from '../lib/activityLog'
+import { trackMapEvent } from '../utils/mapEvents'
 import '../homepage-effects.css'
 
 // Öğrenme yolunun adımları ve bölümleri utils/guidedLearningPath.js'ten gelir —
@@ -143,6 +154,105 @@ function HomePage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [searchResults, setSearchResults] = useState([])
     const [resumePoint, setResumePoint] = useState(null)
+    const [rulesOpen, setRulesOpen] = useState(false)
+    // Odak Modu — dekoratif efektleri (parçacık, gece gökyüzü, glitch, 3D tilt, ambiyans sesi)
+    // sadece CSS ile kapatır (bkz. src/focus-mode.css). darkMode ile birebir aynı kalıp.
+    const [focusMode, setFocusMode] = useState(() => {
+        const saved = localStorage.getItem('focusMode')
+        const isFocus = saved !== null ? JSON.parse(saved) : false
+        if (isFocus) {
+            document.documentElement.classList.add('focus-mode')
+        } else {
+            document.documentElement.classList.remove('focus-mode')
+        }
+        return isFocus
+    })
+    // WP4 "Bugünkü Tekrar": daha önce yanlış cevaplanmış, tekrar zamanı gelmiş
+    // quiz sorusu sayısı — 0 ise kart hiç gösterilmez.
+    const [dueReviewCount, setDueReviewCount] = useState(0)
+    const [reviewPanelOpen, setReviewPanelOpen] = useState(false)
+    // İlk ziyaretçi hoş geldin turu (retention-and-motivation-plan.md §6.4
+    // Aşama E.3) — localStorage bayrağı `false` dönene kadar (SSR/ilk render
+    // güvenliği için) gösterilmez, mount sonrası bir kez kontrol edilir.
+    // Kişisel yol haritasını bir kez oluşturmuş kullanıcıya kart HİÇ gösterilmez
+    // (bayrak başka bir cihazda yazılmış olsa bile harita kaydı yeterli kanıt).
+    // createRoot ile render edildiği için ilk değer doğrudan okunur: önce
+    // işaretin görünüp kart açılınca kaybolması (titreme) böyle önlenir.
+    const [showOnboarding, setShowOnboarding] = useState(
+        () => !hasSeenOnboarding() && !(readMentorProfile()?.nodes?.length > 0),
+    )
+    const roadmapCtaRef = useRef(null)
+    function dismissOnboarding(reason) {
+        markOnboardingSeen()
+        setShowOnboarding(false)
+        // Turu sonuna kadar izleyen kullanıcıyı tek bir sonraki adıma götür:
+        // haritayı oluşturma düğmesi görünür alana gelir ve odak ona geçer.
+        if (reason === 'finish') {
+            requestAnimationFrame(() => {
+                const el = roadmapCtaRef.current
+                if (!el) return
+                let azHareket = false
+                try { azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { /* eski tarayıcı */ }
+                el.scrollIntoView({ behavior: azHareket ? 'auto' : 'smooth', block: 'center' })
+                el.focus({ preventScroll: true })
+            })
+        }
+    }
+    // "Kaldığın yer" bildirimi: kapatılırsa bu oturumda bir daha çıkmaz.
+    const RESUME_TOAST_KEY = 'learnqa_resume_toast_closed'
+    const [resumeToastClosed, setResumeToastClosed] = useState(() => {
+        try { return window.sessionStorage.getItem(RESUME_TOAST_KEY) === '1' } catch { return false }
+    })
+    function closeResumeToast() {
+        try { window.sessionStorage.setItem(RESUME_TOAST_KEY, '1') } catch { /* sessionStorage kapalı olabilir */ }
+        setResumeToastClosed(true)
+    }
+
+    useEffect(() => {
+        setDueReviewCount(getQueueStats(Date.now()).dueCount)
+    }, [])
+
+    // "Bugün" şeridi (Learning OS Faz 1, plan §5-F3) — activityLog'dan senkron
+    // okunur (mentorMapState kalıbı); aynı sekmede quiz/egzersiz tamamlanırsa
+    // subscribeToActivityChanges ile canlı güncellenir.
+    const readDailyLoop = () => ({
+        goal: getDailyGoalProgress(Date.now()),
+        streak: getStreak(Date.now()),
+        weakTopics: getWeakCompletedTopics(2),
+    })
+    const [dailyLoop, setDailyLoop] = useState(readDailyLoop)
+    useEffect(() => subscribeToActivityChanges(() => setDailyLoop(readDailyLoop())), [])
+
+    // Plan §8.2-S5 — event ölçümü (fire-and-forget, mapEvents.js kalıbı):
+    // dashboard_viewed yalnızca "Bugün" şeridi AKTİF durumdayken (davet
+    // modunda DEĞİLKEN), oturum başına 1 kez tetiklenir — ilk mount'taki
+    // dailyLoop değeri kullanılır, sonraki state güncellemeleri tekrar
+    // TETİKLEMEZ. checkStreakStatus zaman geçmesiyle sessizce kırılan
+    // streak'leri (kullanıcı hiç dönmeden) mount başına yakalar.
+    // dailyLoopEventsFiredRef: React.StrictMode dev modda mount→cleanup→
+    // mount döngüsü yaptığından (bkz. JenkinsSandboxBlock.jsx mountedRef
+    // kalıbı) ref olmadan bu blok geliştirme ortamında 2 kez çalışıp
+    // streak_broken'ı yanlışlıkla iki kez atardı — üretimde StrictMode
+    // devre dışı olsa da ref korumasız bırakmak riskli.
+    const dailyLoopEventsFiredRef = useRef(false)
+    useEffect(() => {
+        if (dailyLoopEventsFiredRef.current) return
+        dailyLoopEventsFiredRef.current = true
+        const isInviteAtMount = dailyLoop.goal.units === 0 && dailyLoop.streak.streak === 0
+        if (!isInviteAtMount) trackMapEvent('dashboard_viewed')
+        checkStreakStatus(Date.now())
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    useEffect(() => {
+        localStorage.setItem('focusMode', JSON.stringify(focusMode))
+        if (focusMode) {
+            document.documentElement.classList.add('focus-mode')
+        } else {
+            document.documentElement.classList.remove('focus-mode')
+        }
+    }, [focusMode])
+
 
     const searchInputRef = useRef(null)
     const navRef = useRef(null)
@@ -363,6 +473,10 @@ function HomePage() {
     return (
         <div className={`homepage-page min-h-screen transition-colors duration-200 ${shellBg}`}>
 
+            {showOnboarding && (
+                <OnboardingTour darkMode={darkMode} language={language} onDone={dismissOnboarding} />
+            )}
+
             {/* ── SECTION 1: Clean Responsive Navigation Bar ── */}
             <header
                 ref={navRef}
@@ -380,7 +494,7 @@ function HomePage() {
                         <span className="w-8 h-8 rounded-lg bg-[#2563EB] text-white font-black text-sm flex items-center justify-center shadow-sm">
                             LQ
                         </span>
-                        <span className={`font-extrabold text-base sm:text-lg tracking-tight ${headingColor}`}>
+                        <span className={`hidden min-[460px]:inline font-extrabold text-base sm:text-lg tracking-tight ${headingColor}`}>
                             LearnQA.dev
                         </span>
                     </Link>
@@ -440,7 +554,7 @@ function HomePage() {
                     </nav>
 
                     {/* Right Controls: Search, TR/EN, Theme, Login/Profile, Mobile Toggle */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                         <button
                             type="button"
                             onClick={() => setSearchOpen(true)}
@@ -467,7 +581,7 @@ function HomePage() {
                                         : (darkMode ? 'bg-slate-900 text-slate-300 hover:bg-slate-800' : 'bg-white text-[#475569] hover:bg-slate-50')
                                 }`}
                             >
-                                EN
+                                ENG
                             </button>
                             <button
                                 type="button"
@@ -495,6 +609,28 @@ function HomePage() {
                             {darkMode ? '☀️' : '🌙'}
                         </button>
 
+                        {/* Yakınlaştırma geniş ekranda başlıkta; dar ekranda başlık taşar ve
+                            menü düğmesi ekran dışına itilir, orada tarayıcının kendi
+                            yakınlaştırması zaten var. */}
+                        <div className="hidden xl:block">
+                            <ZoomControls darkMode={darkMode} onLight />
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setFocusMode(!focusMode)}
+                            data-testid="focus-mode-toggle"
+                            aria-label={language === 'tr' ? 'Odak modu — dekoratif efektleri kapat' : 'Focus mode — turn off decorative effects'}
+                            title={language === 'tr' ? 'Odak modu — dekoratif efektleri kapat' : 'Focus mode — turn off decorative effects'}
+                            className={`hidden md:inline-flex px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors lqa-focus-ring ${
+                                focusMode
+                                    ? 'border-emerald-400 bg-emerald-500 text-white hover:bg-emerald-400'
+                                    : (darkMode ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-[#475569] hover:bg-slate-50')
+                            }`}
+                        >
+                            🎯
+                        </button>
+
                         <AccountMenu darkMode={darkMode} />
 
                         <button
@@ -511,6 +647,21 @@ function HomePage() {
                 {/* Mobile Navigation Drawer */}
                 {mobileMenuOpen && (
                     <div className={`lg:hidden border-t px-4 py-4 space-y-4 ${darkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'}`}>
+                        {/* Dar ekranda başlıkta yer olmadığı için odak modu burada. */}
+                        <button
+                            type="button"
+                            onClick={() => setFocusMode(!focusMode)}
+                            data-testid="focus-mode-toggle-mobile"
+                            aria-pressed={focusMode}
+                            className={`md:hidden w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border text-sm font-medium ${
+                                focusMode
+                                    ? 'border-emerald-400 bg-emerald-500/10 text-emerald-500'
+                                    : (darkMode ? 'border-slate-800 text-slate-200' : 'border-slate-200 text-[#0F172A]')
+                            }`}
+                        >
+                            <span>🎯 {language === 'tr' ? 'Odak modu' : 'Focus mode'}</span>
+                            <span className="text-xs font-semibold">{focusMode ? (language === 'tr' ? 'Açık' : 'On') : (language === 'tr' ? 'Kapalı' : 'Off')}</span>
+                        </button>
                         {navDropdowns.map((menu) => (
                             <div key={menu.id} className="space-y-1.5">
                                 <div className={`text-xs font-bold uppercase tracking-wider ${mutedText}`}>{menu.label}</div>
@@ -598,12 +749,13 @@ function HomePage() {
                 </div>
             )}
 
-            {/* ── EN ÜST: yeni gelen kullanıcı başlangıç bandını, ilerlemesi olan
-                kullanıcı "kaldığın yerden devam" şeridini görür. Ana sayfaya ilk
-                gelen kişinin ilk tıklayacağı yer burasıdır. ── */}
-            {(mentorMapState.state !== 'none' || continueRoute) ? (
+            {/* ── EN ÜST: kişisel haritası olan kullanıcı yalnızca harita kartını
+                görür (el işareti "Devam Et"i gösterir); haritası olmayan başlangıç
+                bandını görür. "Kaldığın yer" bu kartın satırı değil, aşağıdaki
+                kapatılabilir bildirimdir. ── */}
+            {mentorMapState.state !== 'none' ? (
                     <section data-testid="continue-banner" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
-                        <div className={`rounded-xl border divide-y ${darkMode ? 'divide-slate-800' : 'divide-slate-200'} ${surfaceBg}`}>
+                        <div className={`rounded-xl border ${surfaceBg}`}>
                             {/* Kişisel harita satırı — üyenin haritası ve ilerlemesi
                                 tarayıcıdaki kayıttan okunur (giriş yapınca sunucudan
                                 eşitlenir); bu satır yalnızca OKUR, hiçbir şey yazmaz. */}
@@ -630,14 +782,17 @@ function HomePage() {
                                                 </span>
                                             </div>
                                         </div>
-                                        <Link
-                                            to={n.route}
-                                            state={sameAsResume ? { openTab: resumeTarget.tab } : undefined}
-                                            className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
-                                        >
-                                            <span>{language === 'tr' ? 'Devam Et' : 'Continue Learning'}</span>
-                                            <ArrowRight className="w-4 h-4" />
-                                        </Link>
+                                        <span className="inline-flex items-center gap-2">
+                                            <span aria-hidden="true" data-testid="roadmap-hand" className="roadmap-cue-hand text-xl">👉</span>
+                                            <Link
+                                                to={n.route}
+                                                state={sameAsResume ? { openTab: resumeTarget.tab } : undefined}
+                                                className={`!inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
+                                            >
+                                                <span>{language === 'tr' ? 'Devam Et' : 'Continue Learning'}</span>
+                                                <ArrowRight className="w-4 h-4" />
+                                            </Link>
+                                        </span>
                                     </div>
                                 )
                             })()}
@@ -648,31 +803,13 @@ function HomePage() {
                                             ? '🏆 Haritandaki ana yolu bitirdin! Ekstra derslerle uzmanlaşabilirsin.'
                                             : '🏆 You finished your map\'s main path! Specialize with extra lessons.'}
                                     </p>
-                                    <Link to="/qa-mentor" className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}>
-                                        <span>{language === 'tr' ? 'Haritana Git' : 'View Your Map'}</span>
-                                        <ArrowRight className="w-4 h-4" />
-                                    </Link>
-                                </div>
-                            )}
-                            {/* Kaldığın yer satırı — haritadaki sıradaki dersle aynıysa
-                                yukarıdaki "Devam Et" zaten o sekmeyi açar, tekrar gösterilmez. */}
-                            {resumeTarget && !(mentorMapState.state === 'progress' && resumeTarget.route === mentorMapState.nextNode.route) && (
-                                <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                                    <p className={`text-sm ${secondaryText}`}>
-                                        <span aria-hidden="true" className="mr-1.5">📍</span>
-                                        {language === 'tr'
-                                            ? <>En son <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, true)}</strong> dersinde{resumeTarget.tabLabel ? ` “${resumeTarget.tabLabel}” sekmesinde` : ''} kalmıştın.</>
-                                            : <>You last left off in <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, false)}</strong>{resumeTarget.tabLabel ? ` at “${resumeTarget.tabLabel}”` : ''}.</>}
-                                    </p>
-                                    <Link
-                                        to={resumeTarget.route}
-                                        state={{ openTab: resumeTarget.tab }}
-                                        data-testid="resume-link"
-                                        className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}
-                                    >
-                                        <span>{language === 'tr' ? 'Kaldığın Yere Dön' : 'Resume'}</span>
-                                        <ArrowRight className="w-4 h-4" />
-                                    </Link>
+                                    <span className="inline-flex items-center gap-2">
+                                        <span aria-hidden="true" data-testid="roadmap-hand" className="roadmap-cue-hand text-xl">👉</span>
+                                        <Link to="/qa-mentor" className={`!inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${primaryLink}`}>
+                                            <span>{language === 'tr' ? 'Haritana Git' : 'View Your Map'}</span>
+                                            <ArrowRight className="w-4 h-4" />
+                                        </Link>
+                                    </span>
                                 </div>
                             )}
                         </div>
@@ -695,14 +832,24 @@ function HomePage() {
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
-                            <Link
-                                to="/qa-mentor"
-                                data-testid="start-band-roadmap"
-                                className="!inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
-                            >
-                                <span>{language === 'tr' ? 'Kişisel Yol Haritanı Oluştur' : 'Build Your Personal Roadmap'}</span>
-                                <ArrowRight className="w-4 h-4 flex-shrink-0" />
-                            </Link>
+                            {/* Hoş geldin kartı açıkken işaret yok (kart zaten
+                                anlatıyor); kart kapanınca düğme yanıp söner ve el
+                                işareti onu gösterir. */}
+                            <span className="inline-flex items-center gap-2">
+                                {!showOnboarding && (
+                                    <span aria-hidden="true" data-testid="roadmap-hand" className="roadmap-cue-hand text-2xl">👉</span>
+                                )}
+                                <Link
+                                    to="/qa-mentor"
+                                    ref={roadmapCtaRef}
+                                    data-testid="start-band-roadmap"
+                                    data-cue={showOnboarding ? 'off' : 'on'}
+                                    className={`!inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm sm:text-base transition-colors whitespace-nowrap ${showOnboarding ? '' : 'roadmap-cue-pulse'}`}
+                                >
+                                    <span>{language === 'tr' ? 'Kişisel Yol Haritanı Oluştur' : 'Build Your Personal Roadmap'}</span>
+                                    <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                                </Link>
+                            </span>
                             <Link
                                 to="/what-is-testing"
                                 data-testid="start-band-step1"
@@ -713,6 +860,50 @@ function HomePage() {
                         </div>
                     </div>
                 </section>
+            )}
+
+            {/* Kaldığın yer: kart değil, kapatılabilir küçük bir bildirim. Hoş
+                geldin kartı açıkken gösterilmez (ikisi aynı köşeyi kullanır).
+                Telefonda sağ alttaki sohbet düğmesinin satırına inmemesi için
+                yukarıda durur (karşılama kartıyla aynı konum). */}
+            {resumeTarget && !showOnboarding && !resumeToastClosed && (
+                <div
+                    data-testid="resume-toast"
+                    role="status"
+                    aria-live="polite"
+                    className={`fixed bottom-24 left-4 z-[140] w-[calc(100%-6rem)] max-w-sm rounded-xl border p-3 shadow-2xl sm:bottom-4 md:left-6 ${
+                        darkMode ? 'border-slate-700 bg-[#111827]' : 'border-slate-200 bg-white'
+                    }`}
+                >
+                    <div className="flex items-start gap-2">
+                        <span aria-hidden="true" className="text-lg leading-none mt-0.5">📍</span>
+                        <div className="min-w-0 flex-1">
+                            <p className={`text-xs leading-relaxed ${secondaryText}`}>
+                                {language === 'tr'
+                                    ? <>En son <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, true)}</strong> dersinde{resumeTarget.tabLabel ? ` “${resumeTarget.tabLabel}” sekmesinde` : ''} kalmıştın.</>
+                                    : <>You last left off in <strong className={cardTitleColor}>{lessonTitle(resumeTarget.route, false)}</strong>{resumeTarget.tabLabel ? ` at “${resumeTarget.tabLabel}”` : ''}.</>}
+                            </p>
+                            <Link
+                                to={resumeTarget.route}
+                                state={{ openTab: resumeTarget.tab }}
+                                data-testid="resume-link"
+                                className={`mt-1 !inline-flex items-center gap-1 text-xs font-bold hover:underline ${primaryLink}`}
+                            >
+                                <span>{language === 'tr' ? 'Kaldığın Yere Dön' : 'Resume'}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={closeResumeToast}
+                            data-testid="resume-toast-close"
+                            aria-label={language === 'tr' ? 'Bildirimi kapat' : 'Dismiss notification'}
+                            className={`min-h-[36px] min-w-[36px] flex-shrink-0 rounded-lg text-sm ${darkMode ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-300' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
+                        >
+                            ✕
+                        </button>
+                    </div>
+                </div>
             )}
 
             {/* ── SECTION 2: Hero ── */}
@@ -821,6 +1012,130 @@ function HomePage() {
                     </div>
                 </div>
             </section>
+
+            {/* ── "Bugün" şeridi (Learning OS Faz 1, plan §5-F3) — günlük hedef + streak + Devam et ── */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-6">
+                {(() => {
+                    const { goal, streak } = dailyLoop
+                    const isInvite = goal.units === 0 && streak.streak === 0
+                    // "Devam et" düğmesi bu şeritte YOK: aynı hedef (son konum ya da
+                    // haritanın sıradaki dersi) sayfanın en üstündeki devam şeridinde
+                    // zaten var; iki ayrı düğmenin aynı yere götürmesi kafa karıştırıyordu.
+
+                    if (isInvite) {
+                        return (
+                            <div
+                                data-testid="daily-strip-invite"
+                                className={`flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-4 ${darkMode
+                                    ? 'border-amber-700/60 bg-gradient-to-r from-amber-900/40 via-orange-900/30 to-amber-900/40'
+                                    : 'border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50'
+                                    }`}
+                            >
+                                <div className={`flex-shrink-0 rounded-xl p-2.5 shadow-lg ${darkMode ? 'bg-amber-700/60' : 'bg-amber-500'}`}>
+                                    <span className="text-xl md:text-2xl">🎯</span>
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                        {language === 'tr' ? 'Bugün 10 birimle başla' : 'Start today with 10 units'}
+                                    </h2>
+                                    <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-amber-200/80' : 'text-amber-700'}`}>
+                                        {language === 'tr'
+                                            ? 'Quiz cevapla, egzersiz bitir — günlük hedefini doldur, streak\'ini başlat. 🔥'
+                                            : 'Answer quizzes, finish exercises — hit your daily goal and start your streak. 🔥'}
+                                    </p>
+                                </div>
+                            </div>
+                        )
+                    }
+
+                    const percent = Math.min(100, Math.round((goal.units / goal.goal) * 100))
+                    return (
+                        <div
+                            data-testid="daily-strip"
+                            className={`flex flex-wrap items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-4 ${darkMode
+                                ? 'border-amber-700/60 bg-gradient-to-r from-amber-900/40 via-orange-900/30 to-amber-900/40'
+                                : 'border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50'
+                                }`}
+                        >
+                            {/* Streak — grace kuralı: dün hedefliyse ❄️ donmuş görünür. */}
+                            <span
+                                data-testid="daily-streak"
+                                title={streak.frozen
+                                    ? (language === 'tr' ? 'Streak donmuş — bugün çalışırsan devam eder!' : 'Streak frozen — study today to keep it going!')
+                                    : streak.streak === 0
+                                        ? (language === 'tr' ? 'Bugünkü hedefi doldurunca serin başlar' : 'Hit today\'s goal to start your streak')
+                                        : (language === 'tr' ? 'Üst üste hedefli gün sayın' : 'Consecutive goal-met days')}
+                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-black ${darkMode ? 'bg-amber-800/60 text-amber-200' : 'bg-amber-100 text-amber-800'}`}
+                            >
+                                {streak.streak === 0 && !streak.frozen
+                                    ? <>🌱 {language === 'tr' ? 'Bugün başladın!' : 'You started today!'}</>
+                                    : <>{streak.frozen ? '❄️' : '🔥'} {streak.streak} {language === 'tr' ? 'gün' : streak.streak === 1 ? 'day' : 'days'}</>}
+                            </span>
+
+                            {/* Günlük hedef barı */}
+                            <div className="flex items-center gap-2 flex-1 min-w-[140px]">
+                                <div
+                                    data-testid="daily-goal-bar"
+                                    role="progressbar"
+                                    aria-valuenow={goal.units}
+                                    aria-valuemin={0}
+                                    aria-valuemax={goal.goal}
+                                    aria-label={language === 'tr' ? `Günlük hedef: ${goal.units}/${goal.goal} birim` : `Daily goal: ${goal.units}/${goal.goal} units`}
+                                    className={`h-2.5 flex-1 max-w-[220px] rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-amber-100'}`}
+                                >
+                                    <div
+                                        className="h-full rounded-full transition-all duration-500"
+                                        style={{ width: `${percent}%`, background: 'linear-gradient(90deg, #f59e0b, #f97316)' }}
+                                    />
+                                </div>
+                                <p className={`text-xs font-bold whitespace-nowrap ${darkMode ? 'text-amber-200/90' : 'text-amber-700'}`}>
+                                    {goal.units}/{goal.goal}
+                                </p>
+                                {goal.met && (
+                                    <span
+                                        data-testid="daily-goal-done"
+                                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black ${darkMode ? 'bg-emerald-800/60 text-emerald-200' : 'bg-emerald-100 text-emerald-700'}`}
+                                    >
+                                        🎉 {language === 'tr' ? 'Bugünkü hedef tamam!' : 'Daily goal done!'}
+                                    </span>
+                                )}
+                            </div>
+
+                        </div>
+                    )
+                })()}
+
+                {/* Weak Topic Reminders */}
+                {dailyLoop.weakTopics && dailyLoop.weakTopics.length > 0 && (
+                    <div
+                        data-testid="weak-topic-reminder"
+                        className={`mt-3 flex flex-wrap items-center gap-2 rounded-xl p-2.5 px-4 text-xs font-medium border ${darkMode
+                            ? 'bg-indigo-950/40 border-indigo-800/60 text-indigo-200'
+                            : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                            }`}
+                    >
+                        <p className={`text-xs font-bold ${darkMode ? 'text-indigo-200' : 'text-indigo-800'}`}>
+                            {language === 'tr' ? 'Bir tekrar iyi gelir:' : 'A quick refresher would help:'}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                            {dailyLoop.weakTopics.map((w) => (
+                                <Link
+                                    key={w.route}
+                                    to={w.route}
+                                    data-testid="weak-topic-link"
+                                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${darkMode
+                                        ? 'bg-indigo-900/60 text-indigo-200 hover:bg-indigo-800/70'
+                                        : 'bg-white text-indigo-700 hover:bg-indigo-100'
+                                        }`}
+                                >
+                                    {lessonTitle(w.route, language === 'tr') || w.route.replace(/^\//, '').replace(/-/g, ' ')}
+                                    <span className={darkMode ? 'text-indigo-400' : 'text-indigo-500'}>%{w.mastery}</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
 
             {/* ── SECTION 3: Choose Your Learning Path ── */}
             <section id="choose-path" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
@@ -1184,6 +1499,145 @@ function HomePage() {
                     </div>
                 </section>
             )}
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-6">
+                <ActivityHeatmap darkMode={darkMode} language={language} />
+            </div>
+
+            {/* ── Öğrenme Analitiği panosu (öğrenme yazısı #7) — sadece en az bir
+                quiz denenmişse render edilir (LearningAnalytics içinde hasData gate'i) ── */}
+            <div className="max-w-7xl mx-auto"><LearningAnalytics darkMode={darkMode} language={language} /></div>
+
+            {/* ── Kişisel Mentor (öğrenme yazısı #5) — analitiğin hemen altında;
+                kalıcı zayıflık varsa "N gündür X'te takılıyorsun" + somut adımlar
+                (MentorPanel içinde zayıflık yoksa hiç render edilmez) ── */}
+            <div className="max-w-7xl mx-auto"><MentorPanel darkMode={darkMode} language={language} /></div>
+
+            {/* ── "Bugünkü Tekrar" kartı (WP4) — sadece tekrar zamanı gelmiş soru varsa görünür ── */}
+            {dueReviewCount > 0 && (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-6">
+                    <button
+                        onClick={() => setReviewPanelOpen(true)}
+                        data-testid="review-queue-card"
+                        className={`group w-full flex items-center gap-3 md:gap-4 rounded-2xl border-2 p-3.5 md:p-5 text-left transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${darkMode
+                            ? 'border-emerald-700/60 bg-gradient-to-r from-emerald-900/40 via-teal-900/30 to-emerald-900/40 hover:border-emerald-500/80'
+                            : 'border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 hover:border-emerald-400'
+                            }`}
+                    >
+                        <div className={`flex-shrink-0 rounded-xl p-2.5 md:p-3 shadow-lg transition-transform duration-200 group-hover:scale-110 ${darkMode ? 'bg-emerald-700/60' : 'bg-emerald-600'}`}>
+                            <span className="text-2xl md:text-3xl">🔄</span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                    {language === 'tr' ? '🔄 Bugünkü Tekrar' : '🔄 Today\'s Review'}
+                                </h2>
+                                {/* Mikro-oturum zaman çerçevesi (retention-and-motivation-plan.md Aşama D,
+                                    learning-os-redesign-plan.md §7 Faz 3 dilimi) — "Flow State" endişesine
+                                    cevap: açık bir süre taahhüdü, düşük bağlılık hissi verir. Panel zaten
+                                    en fazla REVIEW_QUEUE_SESSION_SIZE soru gösterdiği için (bkz.
+                                    ReviewQueuePanel.jsx) tahmin buna göre hesaplanır, ~30sn/soru. */}
+                                <span
+                                    data-testid="review-queue-time-estimate"
+                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${darkMode ? 'bg-emerald-800/60 text-emerald-200' : 'bg-emerald-100 text-emerald-700'}`}
+                                >
+                                    ⏱ {language === 'tr'
+                                        ? `~${Math.max(1, Math.round(Math.min(dueReviewCount, REVIEW_QUEUE_SESSION_SIZE) * 0.5))} dk`
+                                        : `~${Math.max(1, Math.round(Math.min(dueReviewCount, REVIEW_QUEUE_SESSION_SIZE) * 0.5))} min`}
+                                </span>
+                            </div>
+                            <p className={`text-xs md:text-sm leading-relaxed ${darkMode ? 'text-emerald-200/80' : 'text-emerald-700'}`}>
+                                {language === 'tr'
+                                    ? `${dueReviewCount} soru seni bekliyor — daha önce yanlış yaptıkların.`
+                                    : `${dueReviewCount} question${dueReviewCount === 1 ? '' : 's'} waiting for you — ones you got wrong before.`}
+                            </p>
+                        </div>
+                        <div className={`flex-shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white shadow-lg whitespace-nowrap ${darkMode ? 'bg-emerald-600' : 'bg-emerald-600'}`}>
+                            {language === 'tr' ? 'Başla' : 'Start'} →
+                        </div>
+                    </button>
+                </div>
+            )}
+
+            {reviewPanelOpen && (
+                <ReviewQueuePanel
+                    darkMode={darkMode}
+                    language={language}
+                    onClose={() => {
+                        setReviewPanelOpen(false)
+                        setDueReviewCount(getQueueStats(Date.now()).dueCount)
+                    }}
+                />
+            )}
+
+            {/* ── Ders Tamamlama Kuralları — herkese açık, şeffaflık için ── */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-6">
+                <div className={`rounded-2xl border-2 overflow-hidden ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
+                    <button
+                        onClick={() => setRulesOpen((prev) => !prev)}
+                        data-testid="completion-rules-toggle"
+                        className="w-full flex items-center justify-between gap-3 p-4 md:p-5 text-left"
+                    >
+                        <div className="flex items-center gap-3">
+                            <span className="text-2xl flex-shrink-0">📐</span>
+                            <div>
+                                <h2 className={`text-sm md:text-base font-black ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                    {language === 'tr' ? 'Bir ders nasıl "tamamlandı" sayılır?' : 'How does a lesson count as "completed"?'}
+                                </h2>
+                                <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                                    {language === 'tr' ? 'Tıkla ve kuralları gör — tüm kullanıcılar için geçerlidir.' : 'Tap to see the rules — the same for every user.'}
+                                </p>
+                            </div>
+                        </div>
+                        {rulesOpen ? <ChevronUp className={darkMode ? 'text-gray-400' : 'text-gray-500'} /> : <ChevronDown className={darkMode ? 'text-gray-400' : 'text-gray-500'} />}
+                    </button>
+
+                    {rulesOpen && (
+                        <div className={`px-4 pb-5 md:px-5 space-y-3 text-sm leading-relaxed border-t ${darkMode ? 'border-gray-700 text-gray-300' : 'border-gray-100 text-gray-700'}`}>
+                            {[
+                                {
+                                    icon: '🧠',
+                                    tr: ['Her sekmede en az bir quiz sorusu bulunur.', 'Bir sekmeyi manuel olarak "tamamlandı" diye işaretleyemezsin — gerçekten doğru cevaplaman gerekir.', 'Bir quiz sorusunu yanlış cevapladığında aynı soru tekrar gösterilmez — alternatif bir soru sorulur, doğru cevabı ezberleyip geçemezsin.'],
+                                    en: ['Every tab has at least one quiz question.', 'You can\'t manually mark a tab "completed" — you have to actually answer it correctly.', 'If you answer a quiz question incorrectly, you won\'t see the same question again — you get an alternative question instead, so you can\'t pass by memorizing the answer.'],
+                                },
+                                {
+                                    icon: '🔒',
+                                    tr: ['Sayfadaki TÜM sekmelerin quizlerinin en az %60\'ını doğru cevaplamadan Mülakat Soruları sekmesine geçemezsin.', 'Sidebar\'da: boş kutu = henüz denenmedi, kırmızı ✗ = denendi ama %60\'ı geçemedi, yeşil ✓ = geçti.'],
+                                    en: ['You can\'t unlock the Interview Questions tab until you\'ve answered at least 60% of the quizzes across ALL tabs on the page correctly.', 'In the sidebar: empty box = not tried yet, red ✗ = tried but below 60%, green ✓ = passed.'],
+                                },
+                                {
+                                    icon: '🤖',
+                                    tr: ['Bir quiz sorusunu cevapladığında AI, senin SEÇTİĞİN cevaba özel bir açıklama yazar — sadece "doğru cevap bu" demez, neden öyle olduğunu (veya neden yanlış seçtiğini) öğretir.'],
+                                    en: ['When you answer a quiz question, the AI writes an explanation specific to YOUR choice — not just "the answer is X", but why (or why your pick was wrong).'],
+                                },
+                                {
+                                    icon: '🎤',
+                                    tr: ['Mülakat sorularında çoktan seçmeli şık YOKTUR — gerçek bir mülakatta olduğu gibi kendi cümlelerinle cevap yazarsın. Cevap sana önceden gösterilmez.', 'AI seni mantığına/akıl yürütmene göre değerlendirir, kelime ezberine göre değil.', 'AI\'ın değerlendirmesine katılmıyorsan itiraz edip kendi gerekçeni yazabilirsin — AI itirazını gerçek bir teknik tartışma gibi inceler.'],
+                                    en: ['Interview questions have NO multiple-choice options — just like a real interview, you write your own answer in your own words. The answer is never shown to you in advance.', 'The AI judges your reasoning and logic, not rote keyword matching.', 'If you disagree with the AI\'s verdict, you can dispute it and write your own justification — the AI treats it as a real technical discussion.'],
+                                },
+                                {
+                                    icon: '🏅',
+                                    tr: ['Mülakat pratiğinde örnek sorularının ortalaması %80\'e ulaşınca o sekme — ve gerekli sekme sayısına ulaşıldığında bitirme rozeti — kazanılır.'],
+                                    en: ['Once your average score on the sampled interview questions reaches 80%, that tab — and, once enough tabs are done, a completion badge — is earned.'],
+                                },
+                            ].map((rule, i) => (
+                                <div key={i} className="flex items-start gap-3">
+                                    <span className="text-lg flex-shrink-0">{rule.icon}</span>
+                                    <div className="space-y-1">
+                                        {(language === 'tr' ? rule.tr : rule.en).map((line, j) => (
+                                            <p key={j} className={j === 0 ? 'font-semibold' : 'opacity-90'}>{line}</p>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Bu üç bileşen kendi "container" kabını kullanır; 1536 px üstünde sayfanın
+                geri kalanından geniş açılmasınlar diye sayfa genişliğine sarılır. */}
+            {!session && <div className="max-w-7xl mx-auto"><MembershipPromo darkMode={darkMode} /></div>}
 
             {/* ── SECTION 6: Explore Popular Topics ── */}
             <section id="popular-topics" ref={topicsRef} className={`border-y ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-[#F8FAFC] border-slate-200'}`}>

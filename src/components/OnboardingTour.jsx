@@ -35,12 +35,14 @@ const STEPS = [
         emoji: '🚀',
         title: { tr: 'İlk ne yapmalısın?', en: 'What should you do first?' },
         body: {
-            tr: 'Yukarıdaki "👋 Yeni misin?" kartına tıkla, 4 kısa soruyla haritan hazır olsun.',
-            en: 'Tap the "👋 New Here?" card above — 4 quick questions and your map is ready.',
+            tr: 'Yukarıdaki "Kişisel Yol Haritanı Oluştur" düğmesine tıkla, 4 kısa soruyla haritan hazır olsun.',
+            en: 'Tap "Build Your Personal Roadmap" above — 4 quick questions and your map is ready.',
         },
     },
 ]
 
+// onDone(neden): 'finish' (son adımdaki düğme), 'skip' (Geç) ya da 'close' (✕).
+// Ana sayfa 'finish'te kullanıcıyı haritayı oluşturma düğmesine yönlendirir.
 function OnboardingTour({ darkMode, language, onDone }) {
     const isTr = language === 'tr'
     const [step, setStep] = useState(0)
@@ -53,11 +55,11 @@ function OnboardingTour({ darkMode, language, onDone }) {
             // role="region" (not "dialog"): bu bileşen focus-trap yapmaz, engellemez —
             // "dialog" semantiği yanıltıcı olurdu. Ayrıca index.css'teki
             // `[role="dialog"] { transform: none !important }` kuralı (modallardaki
-            // hover-scale sızıntısını önlemek için) top-center konumlama transform'unu
-            // (-translate-x-1/2) ezerdi — "region" bu çakışmayı da bypass eder.
+            // hover-scale sızıntısını önlemek için) transform'a dayanan konumlamayı ezerdi.
+            // Kart sol altta durur: üstteki başlangıç bandını ve düğmelerini örtmez.
             role="region"
             aria-label={isTr ? 'Hoş geldin turu' : 'Welcome tour'}
-            className={`fixed top-16 left-1/2 z-[150] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border-2 p-4 shadow-2xl md:top-20 ${
+            className={`fixed bottom-24 left-4 z-[150] w-[calc(100%-6rem)] max-w-sm rounded-2xl border-2 p-4 shadow-2xl sm:bottom-4 sm:w-full md:left-6 ${
                 darkMode ? 'border-indigo-700/60 bg-gray-800' : 'border-indigo-300 bg-white'
             }`}
         >
@@ -73,7 +75,7 @@ function OnboardingTour({ darkMode, language, onDone }) {
                 </div>
                 <button
                     type="button"
-                    onClick={onDone}
+                    onClick={() => onDone('close')}
                     data-testid="onboarding-close"
                     aria-label={isTr ? 'Turu kapat' : 'Close tour'}
                     className={`min-h-[36px] min-w-[36px] flex-shrink-0 rounded-lg text-sm ${darkMode ? 'text-gray-500 hover:bg-gray-700 hover:text-gray-300' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'}`}
@@ -99,7 +101,7 @@ function OnboardingTour({ darkMode, language, onDone }) {
                     {!isLast && (
                         <button
                             type="button"
-                            onClick={onDone}
+                            onClick={() => onDone('skip')}
                             data-testid="onboarding-skip"
                             className={`min-h-[36px] rounded-lg px-2.5 text-xs font-bold ${darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
                         >
@@ -108,7 +110,7 @@ function OnboardingTour({ darkMode, language, onDone }) {
                     )}
                     <button
                         type="button"
-                        onClick={() => (isLast ? onDone() : setStep((s) => s + 1))}
+                        onClick={() => (isLast ? onDone('finish') : setStep((s) => s + 1))}
                         data-testid="onboarding-next"
                         className={`min-h-[36px] rounded-lg px-3 text-xs font-bold text-white shadow ${darkMode ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-indigo-600 hover:bg-indigo-700'}`}
                     >

@@ -589,3 +589,35 @@ button, a, [role="button"] {
   .brick-drop-anim { animation: none; }
 }
 
+
+/* Yol haritası yönlendirmesi: yeni gelen kullanıcıya "Kişisel Yol Haritanı
+   Oluştur", haritası olana "Devam Et" gösterilir. Düğme halkayla yanıp söner,
+   yanındaki el işareti düğmeye doğru dürter. */
+@keyframes roadmapCuePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.75); }
+  50% { box-shadow: 0 0 0 10px rgba(96, 165, 250, 0); }
+}
+
+@keyframes roadmapCueBlink {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+@keyframes roadmapHandNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+.roadmap-cue-pulse {
+  animation: roadmapCuePulse 1.4s ease-out infinite, roadmapCueBlink 1.4s ease-in-out infinite;
+}
+
+.roadmap-cue-hand {
+  display: inline-block;
+  animation: roadmapHandNudge 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-cue-pulse { animation: none; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.8); }
+  .roadmap-cue-hand { animation: none; }
+}
