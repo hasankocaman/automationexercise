@@ -6,6 +6,9 @@ import { useAuth } from '../context/AuthContext'
 import { loadSearchIndex, searchIndex } from '../utils/searchIndex'
 import { readMentorProfile, getLocalCompletedRoutes } from '../utils/careerMapProfile'
 import InterviewWarmup from './InterviewWarmup'
+import HomeVideoStrip from './HomeVideoStrip'
+import HomeVideoRail, { useRailCards } from './HomeVideoRail'
+import { useZoom } from '../context/ZoomContext'
 import AccountMenu from './AccountMenu'
 import BasicElements from './BasicElements'
 import ComplexInteractions from './ComplexInteractions'
@@ -532,6 +535,16 @@ function HomePage() {
     })()
     const continueRoute = resumeTarget?.route || null
 
+    // Geniş ekranda videolar sol kenarda dikey durur; yatay şerit orada yalnızca
+    // "Tümü" istenince açılır (aynı kartlar iki kez görünmesin).
+    const { zoom } = useZoom()
+    const railCards = useRailCards(zoom)
+    const [allVideosOpen, setAllVideosOpen] = useState(false)
+    const showAllVideos = () => {
+        setAllVideosOpen(true)
+        setTimeout(() => document.getElementById('home-videos')?.scrollIntoView({ behavior: 'smooth' }), 50)
+    }
+
     const shellBg = darkMode ? 'bg-[#0B1120] text-[#CBD5E1]' : 'bg-white text-[#0F172A]'
     const surfaceBg = darkMode ? 'bg-[#111827] border-slate-800' : 'bg-[#F8FAFC] border-slate-200'
     const cardBg = darkMode ? 'bg-[#111827] border-slate-800' : 'bg-white border-slate-200'
@@ -851,6 +864,12 @@ function HomePage() {
                 </div>
             )}
 
+            {railCards > 0 && (
+                <div className="relative">
+                    <HomeVideoRail cards={railCards} darkMode={darkMode} language={language} onShowAll={showAllVideos} />
+                </div>
+            )}
+
             {/* ── EN ÜST: kişisel haritası olan kullanıcı yalnızca harita kartını
                 görür (el işareti "Devam Et"i gösterir); haritası olmayan başlangıç
                 bandını görür. "Kaldığın yer" bu kartın satırı değil, aşağıdaki
@@ -1121,6 +1140,16 @@ function HomePage() {
                     </div>
                 </div>
             </section>
+
+            {(!railCards || allVideosOpen) && (
+                <HomeVideoStrip
+                    categories={[...ALL_TOPIC_CATEGORIES, FOOTER_EXTRA_LINKS]}
+                    darkMode={darkMode}
+                    language={language}
+                    showAll={allVideosOpen}
+                    setShowAll={setAllVideosOpen}
+                />
+            )}
 
             {/* ── "Bugün" şeridi (Learning OS Faz 1, plan §5-F3) — günlük hedef + streak + Devam et ── */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-6">

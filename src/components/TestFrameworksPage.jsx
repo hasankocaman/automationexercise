@@ -4,6 +4,7 @@ import FrameworkComparison from './FrameworkComparison'
 import PlaywrightLangCompare from './PlaywrightLangCompare'
 import PythonFrameworksTab from './PythonFrameworksTab'
 import VideoSceneBlock from './VideoSceneBlock'
+import LessonVideoBlock from './LessonVideoBlock'
 import StepAnimationBlock from './StepAnimationBlock'
 import CodePlaygroundBlock from './CodePlaygroundBlock'
 import { useLanguage } from '../context/LanguageContext'
@@ -180,6 +181,7 @@ function TestFrameworksPage() {
 
                     {/* Main Content */}
                     <div className="flex-1 min-w-0">
+                        <div className="mb-6"><LessonVideoBlock slug="test-frameworks" darkMode={darkMode} language={language} /></div>
                         <div className={`rounded-2xl p-4 md:p-8 shadow-md ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
                             <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                                 {sections[activeSection].emoji}{' '}

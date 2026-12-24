@@ -55,15 +55,8 @@ test('SQL tabs load and render without crash', async ({ page }) => {
 
         expect(hasErrorText).toBe(false);
 
-        if (i !== interviewTabIndex) {
-            const hasLockWarning = bodyContent.includes('Mülakat sorularına geçmeden önce') ||
-                                   bodyContent.includes('unlock Interview Questions');
-            expect(hasLockWarning).toBe(false);
-        } else {
-            const hasLockWarning = bodyContent.includes('Mülakat sorularına geçmeden önce') ||
-                                   bodyContent.includes('unlock Interview Questions');
-            expect(hasLockWarning).toBe(true);
-        }
+        // Mülakat sekmesi kilitli değil, OKUMA MODUNDA açılır; band yalnız o sekmede durur.
+        expect(await page.getByTestId('interview-read-mode').count()).toBe(i === interviewTabIndex ? 1 : 0);
     }
 
     expect(errors).toHaveLength(0);

@@ -1,0 +1,377 @@
+<!doctype html>
+<!--
+  Playwright dersinin tanıtım videosu. Sayfa bir "sahne"dir, kendi kendine
+  oynamaz: window.seek(t) çağrılınca t saniyesindeki kareyi çizer. Hiçbir CSS
+  animasyonu ya da zamanlayıcı yoktur, bu yüzden aynı t her makinede aynı kareyi
+  verir. Kareleri render.mjs toplar. Tarayıcıda denemek için: ?lang=tr&t=14
+  ya da ?lang=tr&play=1
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+  :root { --bg:#0a1412; --panel:#101e1b; --line:#213631; --ink:#f3f1e7; --mute:#8fa59d; --ok:#45d483; --bad:#ff5d4d; --hot:#ffb938; --sky:#6fc3ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; }
+  .mono { font-family:'JetBrains Mono',monospace; font-variant-ligatures:none; }
+  #view { position:absolute; inset:0; overflow:hidden; }
+  #world { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; }
+  #grid { position:absolute; left:-2400px; top:-1600px; width:8400px; height:5200px; background-image:radial-gradient(#1d312c 2px, transparent 2.4px); background-size:60px 60px; }
+  .abs { position:absolute; }
+  .win { position:absolute; border-radius:18px; overflow:hidden; background:var(--panel); box-shadow:0 0 0 1.5px var(--line), 0 40px 90px #0009; }
+  .bar { height:52px; display:flex; align-items:center; gap:10px; padding:0 20px; background:#0d1917; border-bottom:1.5px solid var(--line); color:var(--mute); font-size:19px; }
+  .bar i { width:13px; height:13px; border-radius:50%; background:#2b443d; }
+  .bar span { margin-left:14px; }
+  /* Editör */
+  #code { padding:26px 0; font-size:27px; line-height:43px; white-space:pre; }
+  #code div { display:flex; height:43px; }
+  #code div > b { width:66px; padding-right:20px; text-align:right; color:#3d5a51; font-weight:400; }
+  #code div.hl { background:#45d48314; }
+  #code div.del { background:#ff5d4d1f; }
+  .k{color:#ff9d76}.s{color:#b9e27c}.f{color:#6fc3ff}.p{color:#8fa59d}.n{color:#f3f1e7}
+  .caret { display:inline-block; width:3px; height:32px; background:var(--hot); vertical-align:-7px; margin-left:2px; }
+  /* Mağaza sayfası: 900×620, her yerde ölçeklenerek kullanılır */
+  .shop { position:absolute; left:0; top:0; width:900px; height:620px; border-radius:18px; overflow:hidden; background:#fbf8ef; color:#1b2421; transform-origin:0 0; box-shadow:0 0 0 1.5px #d8d2c0, 0 40px 90px #0009; }
+  .shop .chrome { height:56px; background:#e9e3d3; display:flex; align-items:center; gap:10px; padding:0 20px; }
+  .shop .chrome i { width:13px; height:13px; border-radius:50%; background:#c9c0a8; }
+  .shop .url { margin-left:16px; flex:1; height:34px; border-radius:17px; background:#fbf8ef; font-size:18px; line-height:34px; padding:0 18px; color:#6b6a5d; }
+  .shop .head { position:absolute; left:0; right:0; top:56px; height:74px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; border-bottom:1.5px solid #e6dfcd; background:#fbf8ef; z-index:2; }
+  .shop .head strong { font-size:26px; font-weight:800; letter-spacing:-.02em; }
+  .shop .cart { position:relative; width:46px; height:42px; }
+  .shop .badge { position:absolute; right:-14px; top:-10px; min-width:32px; height:32px; border-radius:16px; background:#1b2421; color:#fff; font-size:19px; font-weight:700; line-height:32px; text-align:center; }
+  .shop .banner { position:absolute; left:0; right:0; top:130px; height:58px; background:#ffcf5c; font-weight:700; font-size:21px; line-height:58px; text-align:center; transform-origin:50% 0; }
+  .shop .body { position:absolute; left:0; right:0; top:130px; height:490px; }
+  .shop .photo { position:absolute; left:40px; top:36px; width:380px; height:380px; border-radius:20px; background:#dfe9dc; }
+  .shop h3 { position:absolute; left:460px; top:52px; width:410px; font-size:42px; line-height:1.1; font-weight:800; letter-spacing:-.03em; }
+  .shop .price { position:absolute; left:460px; top:168px; font-size:30px; font-weight:600; color:#4f5b52; }
+  .shop .ln { position:absolute; left:460px; height:12px; border-radius:6px; background:#e6dfcd; }
+  .shop .btn { position:absolute; left:460px; top:290px; width:380px; height:84px; border-radius:16px; background:#14784a; color:#fff; font-size:28px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:16px; }
+  .shop .spin { width:28px; height:28px; border-radius:50%; border:4px solid #0003; border-top-color:#1b2421; }
+  .shop .veil { position:absolute; inset:130px 0 0 0; background:#fbf8ef; z-index:1; }
+  #target { position:absolute; border:5px solid #7a4dff; border-radius:22px; }
+  #target span { position:absolute; left:-5px; top:-50px; background:#7a4dff; color:#fff; font-size:21px; line-height:40px; padding:0 16px; border-radius:10px; white-space:nowrap; }
+  .cursor { position:absolute; width:52px; height:52px; z-index:9; transform-origin:0 0; filter:drop-shadow(0 6px 8px #0006); }
+  .ring { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:6px solid #14784a; }
+  .side { position:absolute; width:400px; border-radius:18px; background:var(--panel); box-shadow:0 0 0 1.5px var(--line), 0 30px 70px #0009; padding:26px 28px; }
+  .side h5 { font-size:22px; font-weight:500; color:var(--mute); margin-bottom:16px; }
+  .chk { display:flex; align-items:center; gap:18px; height:62px; font-size:27px; }
+  .dot { width:34px; height:34px; border-radius:50%; border:3px solid #35524a; position:relative; flex:none; }
+  .dot svg { position:absolute; inset:-3px; width:34px; height:34px; }
+  .thumb { position:absolute; width:190px; height:131px; }
+  .act { position:absolute; left:0; width:380px; height:62px; line-height:62px; padding-left:28px; font-size:23px; color:var(--mute); }
+  /* Ekran katmanı */
+  #scrim { position:absolute; left:0; right:0; bottom:0; height:330px; background:linear-gradient(#0a141200, #0a1412f5 42%, #0a1412); }
+  #cap { position:absolute; left:110px; right:110px; bottom:72px; height:160px; }
+  #cap .key { font-size:34px; font-weight:700; color:var(--hot); height:52px; }
+  #cap .txt { font-size:62px; line-height:1.16; font-weight:800; letter-spacing:-.028em; }
+  .w { display:inline-block; white-space:pre; }
+  #steps { position:absolute; right:110px; bottom:206px; display:flex; gap:12px; }
+  #steps i { width:58px; height:9px; border-radius:5px; background:#28403a; overflow:hidden; display:block; }
+  #steps i b { display:block; height:100%; background:var(--hot); }
+  .hook { position:absolute; width:820px; }
+  .hook h2 { font-size:92px; line-height:1.03; font-weight:800; letter-spacing:-.04em; margin-bottom:44px; }
+  .term { border-radius:18px; background:#081210; padding:30px 36px; font-size:33px; line-height:52px; box-shadow:0 0 0 1.5px var(--line); white-space:pre; }
+  #ask { position:absolute; left:110px; bottom:110px; font-size:104px; line-height:1.03; font-weight:800; letter-spacing:-.04em; }
+  #end { position:absolute; inset:0; background:var(--bg); }
+  #flash { position:absolute; inset:0; background:var(--bad); }
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="world"><div id="grid"></div></div>
+  <div id="scrim"></div>
+  <div id="cap"><div class="key"></div><div class="txt"></div></div>
+  <div id="steps"></div>
+  <div id="hook"></div>
+  <div id="ask"></div>
+  <div id="end"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search)
+const TR = (Q.get('lang') || 'tr') === 'tr'
+const L = (tr, en) => TR ? tr : en
+const DURATION = 43
+window.DURATION = DURATION
+window.POSTER = 15.9
+// Am9 · Fmaj7 · Cmaj7 · G6: açılışta gerilimli, sonda C'ye çözülür
+window.MUSIC = { bpm: 96, start: 3.6, chords: [[45, 60, 64, 67, 71], [41, 57, 60, 64, 67], [48, 55, 60, 64, 71], [43, 59, 62, 64, 67]] }
+window.CUES = [['ding', .7, 79, .07], ['thud', 1.93, .55], ['alarm', 1.93], ...[3.2, 8.9, 13.0, 16.95, 19.15, 22.6, 27.7, 33.6].map(x => ['whoosh', x]),
+  ['type', 7.0, 8.7, 24], ['type', 11.9, 12.7, 10], ['type', 17.7, 19.2, 26], ['type', 33.9, 34.6, 10], ['ding', 9.0, 76], ['ding', 14, 76, .06], ['ding', 14.5, 78, .06], ['ding', 15, 80, .06], ['ding', 15.8, 83, .06], ['tick', 16.2, .2],
+  ['ding', 19.7, 64, .05], ['ding', 20.15, 64, .05], ['ding', 20.6, 64, .05], ['ding', 21.05, 83], ['ding', 24.7, 76, .05], ['thud', 25.75, .28], ...[0, 1, 2, 3, 4].map(i => ['tick', 29.35 + i * .33]),
+  ['thud', 31.2, .3], ['ding', 36.1, 76, .1], ['ding', 36.45, 79, .1], ['ding', 36.8, 84, .1], ['whoosh', 38.7, 1, .06], ['chord', 39.4, [48, 60, 64, 67, 72, 76]]]
+
+/* ── Matematik ── */
+let t = 0
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
+const seg = (a, b) => clamp((t - a) / (b - a))
+const lerp = (a, b, p) => a + (b - a) * p
+const out = p => 1 - Math.pow(1 - p, 3)
+const inOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+const back = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2)
+const $ = (s, r = document) => r.querySelector(s)
+const world = $('#world')
+function el(html, parent = world) { const d = document.createElement('div'); d.innerHTML = html.trim(); const n = d.firstChild; parent.appendChild(n); return n }
+const css = (n, o) => { for (const k in o) n.style[k] = o[k] }
+const vis = (n, o) => { n.style.opacity = o; n.style.visibility = o <= 0.001 ? 'hidden' : 'visible' }
+
+/* ── Kod editörü ── */
+const editor = el(`<div class="win" style="left:0;top:0;width:900px;height:620px"><div class="bar mono"><i></i><i></i><i></i><span>${L('sepet.spec.ts', 'cart.spec.ts')}</span></div><div id="code" class="mono"></div></div>`)
+const T1 = L("test('sepete ekler', async ({ page }) => {", "test('adds to cart', async ({ page }) => {")
+const T2 = L("  await page.goto('/urun/kulaklik');", "  await page.goto('/product/headphones');")
+const OLD = ["  const button = page.locator(", "    '//div[3]/div[2]/button'", "  );"]
+const NEW = ["  const button = page.getByRole('button', {", L("    name: 'Sepete Ekle',", "    name: 'Add to Cart',"), "  });"]
+const CLICK = "  await button.click();"
+const CART = "  const cart = page.getByTestId('cart-count');"
+const EXPECT = "  await expect(cart).toHaveText('1');"
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+function paint(s) {
+  return s.replace(/('[^']*'?)|\b(const|await|async)\b|([A-Za-z]+)(?=\()|([{}()\[\];,.=>]+)|([^'{}()\[\];,.=>]+?)(?=\b|['{}()\[\];,.=>]|$)/g,
+    (m, str, kw, fn, pu) => str ? `<i class="s" style="font-style:normal">${esc(m)}</i>` : kw ? `<i class="k" style="font-style:normal">${m}</i>` : fn ? `<i class="f" style="font-style:normal">${m}</i>` : pu ? `<i class="p" style="font-style:normal">${esc(m)}</i>` : esc(m))
+}
+/** Çok satırlı metni a→b arasında harf harf yazar. */
+function typed(lines, a, b) {
+  const total = lines.reduce((n, l) => n + l.trimStart().length, 0)
+  let left = Math.floor(total * seg(a, b)); const res = []
+  if (t < a) return res
+  for (const l of lines) {
+    const pad = l.length - l.trimStart().length, body = l.trimStart()
+    const take = Math.min(left, body.length)
+    res.push({ s: ' '.repeat(pad) + body.slice(0, take), caret: take < body.length || (l === lines.at(-1) && t < b + .5) })
+    left -= take
+    if (take < body.length) break
+  }
+  return res
+}
+let lastCode = ''
+function drawCode() {
+  const rows = [{ s: T1 }, { s: T2 }, { s: '' }]
+  if (t < 6.9) OLD.forEach(s => rows.push({ s, del: t > 6.1 }))
+  else typed(NEW, 7.0, 8.7).forEach(r => rows.push({ ...r, hl: t < 11 }))
+  if (t >= 11.9) typed([CLICK], 11.9, 12.7).forEach(r => rows.push({ ...r, hl: t < 17 }))
+  if (t >= 17.7) { rows.push({ s: '' }); typed([CART, EXPECT], 17.7, 19.2).forEach(r => rows.push({ ...r, hl: t < 22 })) }
+  rows.push({ s: '});' })
+  const html = rows.map((r, i) => `<div class="${r.del ? 'del' : r.hl ? 'hl' : ''}"><b>${i + 1}</b><span${r.del ? ' style="text-decoration:line-through #ff5d4d 3px"' : ''}>${paint(r.s)}${r.caret ? '<u class="caret"></u>' : ''}</span></div>`).join('')
+  if (html !== lastCode) { $('#code').innerHTML = html; lastCode = html }
+}
+
+/* ── Mağaza sayfası ── */
+const HEAD = `<svg viewBox="0 0 380 380" width="380" height="380"><path d="M92 214v-24a98 98 0 0 1 196 0v24" fill="none" stroke="#1b2421" stroke-width="20" stroke-linecap="round"/><rect x="66" y="196" width="62" height="104" rx="28" fill="#e4573d"/><rect x="252" y="196" width="62" height="104" rx="28" fill="#e4573d"/><rect x="112" y="204" width="24" height="88" rx="12" fill="#1b2421"/><rect x="244" y="204" width="24" height="88" rx="12" fill="#1b2421"/></svg>`
+const CARTSVG = `<svg viewBox="0 0 46 42" width="46" height="42" fill="none" stroke="#1b2421" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7l6 23h22l6-17H12"/><circle cx="18" cy="36" r="2.5" fill="#1b2421"/><circle cx="34" cy="36" r="2.5" fill="#1b2421"/></svg>`
+const ARROW = `<svg viewBox="0 0 52 52"><path d="M4 3l13 41 8-17 18-6z" fill="#101614" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>`
+function shop(x, y, scale, parent = world) {
+  const n = el(`<div class="shop" style="left:${x}px;top:${y}px;transform:scale(${scale})">
+    <div class="chrome"><i></i><i></i><i></i><div class="url mono">shop.test/${L('urun/kulaklik', 'product/headphones')}</div></div>
+    <div class="head"><strong>${L('Ses Dükkânı', 'The Sound Shop')}</strong><div class="cart">${CARTSVG}<div class="badge">0</div></div></div>
+    <div class="banner">${L('Bugün kargo bedava', 'Free shipping today')}</div>
+    <div class="body"><div class="photo">${HEAD}</div><h3>${L('Kablosuz Kulaklık', 'Wireless Headphones')}</h3><div class="price">${L('1.299 TL', '$49.00')}</div>
+      <div class="ln" style="top:228px;width:360px"></div><div class="ln" style="top:252px;width:270px"></div>
+      <div class="btn"><div class="spin"></div><span></span></div></div>
+    <div class="veil"></div></div>`, parent)
+  const r = { n, badge: $('.badge', n), banner: $('.banner', n), body: $('.body', n), btn: $('.btn', n), spin: $('.spin', n), txt: $('.btn span', n), veil: $('.veil', n) }
+  /** st: banner 0-1, loading bool, press 0-1, count, pop 0-1, veil 0-1 */
+  r.set = st => {
+    const b = st.banner ?? 0
+    css(r.banner, { transform: `scaleY(${b})`, opacity: b })
+    r.body.style.transform = `translateY(${b * 58}px)`
+    css(r.btn, { background: st.loading ? '#d9d2bf' : '#14784a', color: st.loading ? '#6b6a5d' : '#fff', transform: `scale(${1 - .06 * (st.press ?? 0)})` })
+    css(r.spin, { display: st.loading ? 'block' : 'none', transform: `rotate(${t * 420}deg)` })
+    r.txt.textContent = st.loading ? L('Yükleniyor', 'Loading') : L('Sepete Ekle', 'Add to Cart')
+    r.badge.textContent = st.count ?? 0
+    css(r.badge, { background: st.count ? '#e4573d' : '#1b2421', transform: `scale(${1 + .75 * Math.sin(Math.PI * clamp(st.pop ?? 0))})` })
+    vis(r.veil, st.veil ?? 0)
+  }
+  return r
+}
+const TICK = `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#45d483"/><path d="M9.5 17.5l5 5 10-11" fill="none" stroke="#0a1412" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const CROSS = `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ff5d4d"/><path d="M11 11l12 12M23 11L11 23" stroke="#0a1412" stroke-width="4" stroke-linecap="round"/></svg>`
+
+const main = shop(980, 0, 1)
+const target = el(`<div id="target"><span class="mono">button "${L('Sepete Ekle', 'Add to Cart')}"</span></div>`, main.n)
+target.style.zIndex = 3
+const mainRing = el('<div class="ring"></div>'), mainCur = el(`<div class="cursor">${ARROW}</div>`)
+
+/* ── 2. adım: hazır mı kontrolleri ── */
+const CHECKS = [['visible', 14.0], ['stable', 14.5], ['receives events', 15.0], ['enabled', 15.8]]
+const chkBox = el(`<div class="side mono" style="left:1930px;top:150px"><h5>click()</h5>${CHECKS.map(c => `<div class="chk"><div class="dot">${TICK}</div>${c[0]}</div>`).join('')}</div>`)
+/* ── 3. adım: yeniden deneme ── */
+const POLLS = [[19.7, 0], [20.15, 0], [20.6, 0], [21.05, 1]]
+const pollBox = el(`<div class="side mono" style="left:1930px;top:90px"><h5>toHaveText('1')</h5>${POLLS.map(p => `<div class="chk"><div class="dot" style="border-color:transparent">${p[1] ? TICK : CROSS}</div>"${p[1]}"</div>`).join('')}<div style="height:12px;border-radius:6px;background:#28403a;margin-top:22px;overflow:hidden"><div id="pb" style="height:100%;background:var(--ok)"></div></div><div id="pt" style="font-size:22px;color:var(--mute);margin-top:12px"></div></div>`)
+
+/* ── 4. adım: fixture ── */
+const FX = [40, 670, 1300], FY = 1290
+const names = [L('sepete ekler', 'adds to cart'), L('sepet boş başlar', 'cart starts empty'), L('kupon uygular', 'applies a coupon')]
+const fxShops = FX.map(x => shop(x, FY, .6))
+const fxLabels = FX.map((x, i) => el(`<div class="abs mono" style="left:${x}px;top:${FY - 62}px;width:540px;font-size:27px;color:var(--ink)">test('${names[i]}')</div>`))
+const walls = [FX[1] - 45, FX[2] - 45].map(x => el(`<div class="abs" style="left:${x - 3}px;top:${FY - 70}px;width:6px;height:450px;border-radius:3px;background:var(--sky)"></div>`))
+const leak = el(`<div class="abs" style="width:64px;height:64px;border-radius:50%;background:#e4573d;font-weight:800;font-size:32px;line-height:64px;text-align:center;color:#fff">1</div>`)
+
+/* ── 5. adım: trace ── */
+const TX = 2600
+const trace = el(`<div class="win" style="left:${TX}px;top:0;width:1400px;height:700px"><div class="bar mono"><i></i><i></i><i></i><span>Trace Viewer</span><span style="margin-left:auto">trace.zip</span></div>
+  <div class="abs" id="strip" style="left:0;right:0;top:52px;height:170px;background:#0c1816;border-bottom:1.5px solid var(--line)"></div>
+  <div class="abs mono" id="acts" style="left:0;top:240px;width:380px"></div>
+  <div class="abs" id="snap" style="left:400px;top:246px"></div>
+  <div class="abs mono" id="net" style="left:972px;top:246px;width:400px"></div></div>`)
+const thumbs = [0, 1, 2, 3, 4, 5].map(i => { const h = el(`<div class="abs" style="left:${40 + i * 224}px;top:20px;width:190px;height:131px;border-radius:8px;overflow:hidden"></div>`, $('#strip')); const s = shop(0, 0, .2112, h); return { h, s } })
+const head = el('<div class="abs" style="top:0;width:5px;height:170px;background:var(--hot)"></div>', $('#strip'))
+const ACTS = ['page.goto', 'getByRole', 'button.click', 'expect.toHaveText']
+const acts = ACTS.map((a, i) => el(`<div class="act" style="top:${i * 66}px">${a}</div>`, $('#acts')))
+const snap = shop(0, 0, .6, $('#snap'))
+const NET = [['GET', L('/urun/kulaklik', '/product/headpho…'), 200], ['GET', '/api/stock', 200], ['POST', '/api/cart', 503]]
+const net = NET.map((r, i) => el(`<div style="position:absolute;top:${44 + i * 66}px;left:0;width:400px;height:58px;line-height:58px;font-size:22px;border-radius:10px;padding:0 16px;display:flex;justify-content:space-between"><span><span style="color:var(--mute)">${r[0]}</span> ${r[1]}</span><b style="color:${r[2] === 200 ? 'var(--ok)' : 'var(--bad)'}">${r[2]}</b></div>`, $('#net')))
+el(`<div style="font-size:20px;color:var(--mute)">Network</div>`, $('#net'))
+const why = el(`<div style="position:absolute;top:262px;left:0;width:400px;font-family:'Plus Jakarta Sans';font-size:27px;line-height:1.3;font-weight:700;color:var(--ink)">${L('Sorun testte değil: sepet servisi 503 dönmüş.', 'The test is fine: the cart service returned 503.')}</div>`, $('#net'))
+
+/* ── Final: üç tarayıcı ── */
+const CY = 1290, CX = [2600, 3087, 3574], BR = ['chromium', 'firefox', 'webkit'], DONE = [36.1, 36.45, 36.8]
+const ciShops = CX.map(x => shop(x, CY, .4733))
+const ciLabels = CX.map((x, i) => el(`<div class="abs mono" style="left:${x}px;top:${CY - 62}px;width:426px;font-size:28px;display:flex;align-items:center;gap:14px"><div class="dot">${TICK}</div>${BR[i]}</div>`))
+const ciRings = CX.map((x) => el(`<div class="abs" style="left:${x - 5}px;top:${CY - 5}px;width:436px;height:304px;border-radius:15px;border:6px solid var(--ok)"></div>`))
+const ciCur = CX.map(() => el(`<div class="cursor">${ARROW}</div>`))
+const ciTerm = el(`<div class="term mono" style="position:absolute;left:2600px;top:${CY + 330}px;width:1400px;height:300px;font-size:27px;line-height:42px;padding:24px 34px"></div>`)
+const F = L('sepet.spec.ts › sepete ekler', 'cart.spec.ts › adds to cart')
+
+/* ── Kamera: [zaman, x, y, yakınlık] ── */
+const BOTH = [940, 395, .96], EDIT = [560, 350, 1.3], PAGE = [1610, 408, 1.13]
+const CAM = [[0, 470, 260, 2.1], [3.7, 470, 260, 2.1], [5.5, ...EDIT], [8.7, 590, 356, 1.27], [9.7, 1390, 408, 1.14], [11.2, 1410, 406, 1.17],
+  [12.0, 640, 390, 1.18], [12.8, 660, 390, 1.18], [13.8, ...PAGE], [16.9, 1635, 404, 1.16], [17.7, 600, 400, 1.18], [19.1, 620, 402, 1.18], [19.8, 1645, 408, 1.13], [22.4, 1660, 404, 1.16],
+  [23.7, 940, 1572, 1.0], [27.4, 948, 1566, 1.03], [28.7, 3300, 440, 1.08], [31.4, 3310, 440, 1.1], [32.2, 3370, 446, 1.16], [33.4, 3376, 446, 1.17],
+  [34.6, 3300, 1660, 1.02], [38.6, 3300, 1650, 1.06], [43, 3300, 1650, 1.2]]
+function camera() {
+  let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++
+  const a = CAM[i], b = CAM[i + 1], p = clamp((t - a[0]) / (b[0] - a[0]))
+  const far = Math.hypot(b[1] - a[1], b[2] - a[2]) > 120
+  const e = far ? inOut(p) : p
+  let x = lerp(a[1], b[1], e), y = lerp(a[2], b[2], e), z = lerp(a[3], b[3], e)
+  // Uzun geçişte kamera hafifçe geri çekilir: iki alanın yan yana durduğu hissedilir.
+  if (Math.hypot(b[1] - a[1], b[2] - a[2]) > 1000 && far) z *= 1 - .2 * Math.sin(Math.PI * e)
+  world.style.transform = `translate(960px,540px) scale(${z}) translate(${-x}px,${-y}px)`
+}
+
+/* ── Altyazılar ── */
+const CAPS = [
+  [5.7, 8.8, 0, 'Locator', L('Butonu adresiyle değil, adıyla bul.', 'Find the button by name, not by address.')],
+  [8.9, 11.5, 0, 'Locator', L('Sayfa değişir, test butonu yine bulur.', 'The page shifts. The test still finds it.')],
+  [11.8, 13.7, 1, 'Auto-wait', L('Bekleme kodu yazma.', 'Write no waiting code.')],
+  [13.8, 17.3, 1, 'Auto-wait', L('click(), buton hazır olana kadar bekler.', 'click() waits until the button is ready.')],
+  [17.6, 19.6, 2, 'Assertion', L('Sonucu doğrula.', 'Check the result.')],
+  [19.7, 22.7, 2, 'Assertion', L('expect(), doğru sonucu görene kadar dener.', 'expect() retries until the result is right.')],
+  [23.4, 27.7, 3, 'Fixture', L('Her test kendi temiz sayfasıyla başlar.', 'Every test starts with its own clean page.')],
+  [28.4, 31.3, 4, 'Trace', L('Yine düştü mü? Kaydı geri sar.', 'Still failing? Rewind the recording.')],
+  [31.4, 33.8, 4, 'Trace', L('Sebebi tahmin etme, gör.', 'See the cause. No guessing.')],
+  [34.4, 38.9, 5, 'CI', L('Aynı test, üç tarayıcı, hepsi yeşil.', 'Same test, three browsers, all green.')],
+]
+const STEP = [[5.6, 11.5], [11.6, 17.3], [17.4, 22.7], [22.8, 27.7], [27.8, 33.8]]
+$('#steps').innerHTML = STEP.map(() => '<i><b></b></i>').join('')
+let capId = -1
+function captions() {
+  const i = CAPS.findIndex(c => t >= c[0] && t < c[1])
+  const box = $('#cap')
+  if (i < 0) { vis(box, 0) } else {
+    const c = CAPS[i]
+    if (capId !== i) { capId = i; $('.key', box).textContent = c[2] < 5 ? `${c[2] + 1}. ${c[3]}` : c[3]; $('.txt', box).innerHTML = c[4].split(' ').map(w => `<span class="w">${esc(w)} </span>`).join('') }
+    box.querySelectorAll('.w').forEach((w, k) => { const p = out(seg(c[0] + k * .055, c[0] + k * .055 + .42)); css(w, { opacity: p, transform: `translateY(${(1 - p) * 34}px)` }) })
+    const sameKey = CAPS[i - 1]?.[2] === c[2]
+    $('.key', box).style.opacity = sameKey ? 1 : out(seg(c[0], c[0] + .3))
+    vis(box, 1 - seg(c[1] - .22, c[1]))
+  }
+  vis($('#steps'), seg(5.4, 5.8) * (1 - seg(38.6, 38.9)))
+  document.querySelectorAll('#steps b').forEach((b, k) => { b.style.width = seg(...STEP[k]) * 100 + '%'; b.style.background = t > 34 ? 'var(--ok)' : 'var(--hot)' })
+  vis($('#scrim'), seg(4.6, 5.4))
+}
+
+/* ── Açılış ve kapanış ── */
+const hook = $('#hook')
+const hA = el(`<div class="hook" style="left:110px;top:300px"><h2>${L('Sende geçiyor.', 'Passes for you.')}</h2><div class="term mono"><span style="color:var(--mute)">${L('bilgisayarın', 'your machine')}</span>\n<span style="color:var(--ok)">✓</span> ${L('sepete ekler', 'adds to cart')} <span style="color:var(--mute)">(1.4s)</span>\n<span style="color:var(--ok)">1 passed</span></div></div>`, hook)
+const hB = el(`<div class="hook" style="left:990px;top:300px"><h2 style="color:var(--bad)">${L("CI'da düşüyor.", 'Fails in CI.')}</h2><div class="term mono" style="box-shadow:0 0 0 3px var(--bad)"><span style="color:var(--mute)">CI</span>\n<span style="color:var(--bad)">✗</span> ${L('sepete ekler', 'adds to cart')} <span style="color:var(--mute)">(30.0s)</span>\n<span style="color:var(--bad)">1 failed</span></div></div>`, hook)
+$('#ask').innerHTML = L('Aynı test. Beş adımda düzeltelim.', 'Same test. Five steps to fix it.').split(/(?<=\.) /).map(s => `<div>${s}</div>`).join('')
+const LOGO = `<svg viewBox="0 0 64 64" width="84" height="84"><rect width="64" height="64" rx="14" fill="#1a1816" stroke="#ffffff33" stroke-width="1.5"/><path d="M16 34c0-10 7-18 17-18 6 0 11 3 14 8l-8 5c-1-3-3-5-6-5-5 0-8 4-8 10s3 10 8 10c3 0 6-2 7-5h-8v-8h18v4c0 11-7 19-17 19-10 0-17-8-17-20z" fill="#7c3aed"/><path d="M14 49h36" stroke="#10b981" stroke-width="5" stroke-linecap="round"/></svg>`
+$('#end').innerHTML = `<div class="abs e" style="left:110px;top:110px;display:flex;align-items:center;gap:22px;font-size:44px;font-weight:800">${LOGO}LearnQA.dev</div>
+  <div class="abs e" style="left:110px;top:350px;font-size:150px;line-height:1;font-weight:800;letter-spacing:-.045em">Playwright</div>
+  <div class="abs e" style="left:110px;top:530px;width:1500px;font-size:62px;line-height:1.2;font-weight:600;letter-spacing:-.02em;color:var(--ink)">${L('Beş adımın hepsini yazarak, deneyerek öğren.', 'Learn all five steps by writing and running them.')}</div>
+  <div class="abs e mono" style="left:110px;top:760px;font-size:58px;font-weight:700;color:var(--ok)">learnqa.dev${L('', '/en')}/playwright</div>
+  <div class="abs e" style="left:110px;top:860px;font-size:36px;color:var(--mute)">${L('Ücretsiz. 50 mülakat sorusu dahil.', 'Free. 50 interview questions included.')}</div>`
+
+/* ── Sahne ── */
+const CLICK_AT = 16.2, BTN = { x: 980 + 460 + 210, y: 130 + 58 + 290 + 48 }
+function draw() {
+  camera(); drawCode(); captions()
+  // Ana sayfa: 9.2'de bant girer, 12.8'de sayfa yavaş bir ağda yeniden yüklenir
+  const banner = back(seg(9.4, 10.0))
+  const veil = t > 12.7 && t < 14 ? 1 - out(seg(13.4, 13.9)) : 0
+  const loading = t > 12.7 && t < 15.75
+  const got = t >= 21.0
+  main.set({ banner, loading, veil, press: Math.sin(Math.PI * seg(CLICK_AT - .08, CLICK_AT + .22)), count: got ? 1 : 0, pop: seg(21.0, 21.45) })
+  const tg = seg(8.75, 9.1) * (1 - seg(11.5, 11.8)), g = lerp(60, 0, back(seg(8.75, 9.2)))
+  css(target, { left: 448 - g + 'px', top: 130 + 58 * banner + 278 - g + 'px', width: 404 + 2 * g + 'px', height: 108 + 2 * g + 'px' }); vis(target, tg)
+  // İmleç
+  const cp = inOut(seg(13.5, 14.6)), wob = t > 14.6 && t < CLICK_AT ? Math.sin((t - 14.6) * 5) * 5 : 0
+  const press = Math.sin(Math.PI * seg(CLICK_AT - .1, CLICK_AT + .2))
+  css(mainCur, { left: lerp(1050, BTN.x, cp) + 'px', top: lerp(720, BTN.y, cp) + wob + 'px', transform: `scale(${1.15 - .2 * press})` }); vis(mainCur, seg(13.5, 13.7) * (1 - seg(18.9, 19.2)))
+  const rp = seg(CLICK_AT, CLICK_AT + .6); css(mainRing, { left: BTN.x + 'px', top: BTN.y + 'px', transform: `scale(${.3 + 2 * out(rp)})` }); vis(mainRing, rp > 0 && rp < 1 ? 1 - rp : 0)
+  // Kontrol listesi
+  const co = out(seg(13.5, 13.95)); css(chkBox, { transform: `translateX(${(1 - co) * 60}px)` }); vis(chkBox, co * (1 - seg(17.0, 17.4)))
+  chkBox.querySelectorAll('.dot svg').forEach((s, i) => s.style.transform = `scale(${back(seg(CHECKS[i][1], CHECKS[i][1] + .28))})`)
+  chkBox.querySelectorAll('.chk').forEach((s, i) => s.style.color = t >= CHECKS[i][1] ? 'var(--ink)' : 'var(--mute)')
+  // Yeniden deneme listesi
+  const po = out(seg(19.2, 19.6)); css(pollBox, { transform: `translateX(${(1 - po) * 60}px)` }); vis(pollBox, po * (1 - seg(22.7, 23.0)))
+  pollBox.querySelectorAll('.chk').forEach((r, i) => { const p = back(seg(POLLS[i][0], POLLS[i][0] + .28)); css(r, { opacity: clamp(p), transform: `translateX(${(1 - p) * 26}px)` }) })
+  const sec = 1.35 * seg(19.6, 21.05); $('#pb').style.width = sec / 5 * 100 + '%'; $('#pt').textContent = `${sec.toFixed(1)}s / 5.0s`
+  // Fixture
+  fxShops.forEach((s, i) => {
+    const p = back(seg(22.9 + i * .22, 23.6 + i * .22)); s.n.style.transform = `translateY(${(1 - p) * 140}px) scale(.6)`; vis(s.n, clamp(p * 1.5))
+    vis(fxLabels[i], seg(23.3 + i * .22, 23.6 + i * .22))
+    s.set({ count: i === 0 && t > 24.7 ? 1 : 0, pop: i === 0 ? seg(24.7, 25.1) : 0, press: i === 0 ? Math.sin(Math.PI * seg(24.4, 24.7)) : 0 })
+  })
+  const hit = 25.75
+  walls.forEach((w, i) => { const p = out(seg(24.0 + i * .15, 24.5 + i * .15)), k = i === 0 ? Math.max(0, 1 - Math.abs(t - hit) / .35) : 0; css(w, { transform: `scaleY(${p}) scaleX(${1 + 1.6 * k})`, boxShadow: `0 0 ${24 + 70 * k}px ${k > .1 ? '#6fc3ff' : '#6fc3ff66'}` }); vis(w, p) })
+  { // Sepetteki "1" komşu teste geçmeye çalışır, duvara çarpıp düşer
+    const a = seg(25.1, hit), b = seg(hit, 26.7), x0 = FX[0] + 505, y0 = FY + 45, xw = FX[1] - 45 - 68
+    const x = t < hit ? lerp(x0 - 30, xw, a * a) : xw - 70 * out(b), y = t < hit ? y0 - 40 * Math.sin(Math.PI * a * .6) : y0 - 38 + 420 * b * b
+    css(leak, { left: x + 'px', top: y + 'px', transform: `rotate(${-140 * b}deg)` }); vis(leak, seg(25.1, 25.2) * (1 - seg(26.3, 26.7)))
+  }
+  // Trace: oynatma başı şeridi tarar, düşen adımda durur
+  const sc = inOut(seg(28.9, 31.2)), pos = sc * 5
+  head.style.left = 40 + 95 + pos * 224 + 'px'
+  const cur = Math.round(pos)
+  const frameState = i => ({ veil: i === 0 ? 1 : 0, banner: i > 1 ? 1 : 0, loading: i === 2, count: 0, press: i === 3 ? 1 : 0 })
+  thumbs.forEach((h, i) => { h.s.set(frameState(i)); css(h.h, { boxShadow: i === cur ? `0 0 0 5px ${i === 5 ? '#ff5d4d' : '#ffb938'}` : 'none', opacity: i === cur ? 1 : .55 }) })
+  snap.set(frameState(cur))
+  const ai = [0, 1, 2, 2, 3, 3][cur], fail = t > 31.2
+  acts.forEach((a, i) => css(a, { background: i === ai ? (fail && i === 3 ? '#ff5d4d26' : '#ffb9381f') : 'transparent', color: i === ai ? (fail && i === 3 ? 'var(--bad)' : 'var(--ink)') : 'var(--mute)' }))
+  net.forEach((n, i) => { vis(n, seg([29.2, 29.9, 30.7][i], [29.4, 30.1, 30.9][i])); if (i === 2) { const p = fail ? Math.max(0, Math.sin((t - 31.2) * 7) * Math.exp(-(t - 31.2))) : 0; css(n, { background: fail ? '#ff5d4d2e' : '#ff5d4d14', transform: `scale(${1 + .07 * p})` }) } else n.style.background = '#0c1816' })
+  { const p = out(seg(31.8, 32.3)); why.style.transform = `translateY(${(1 - p) * 20}px)`; vis(why, p) }
+  // CI
+  ciShops.forEach((s, i) => {
+    const c = 35.55 + i * .12, d = DONE[i], ok = t >= d
+    s.set({ banner: 1, loading: t < 35.1 + i * .15, count: ok ? 1 : 0, pop: seg(d, d + .4), press: Math.sin(Math.PI * seg(c, c + .25)) })
+    const p = inOut(seg(34.5 + i * .08, c)); css(ciCur[i], { left: CX[i] + lerp(40, 318, p) + 'px', top: CY + lerp(330, 246, p) + 'px', transform: 'scale(.8)' }); vis(ciCur[i], seg(34.4, 34.6) * (1 - seg(d, d + .3)))
+    vis(ciRings[i], seg(d, d + .15)); ciRings[i].style.transform = `scale(${1 + .05 * Math.sin(Math.PI * seg(d, d + .4))})`
+    $('.dot svg', ciLabels[i]).style.transform = `scale(${back(seg(d, d + .3))})`
+  })
+  let term = `<span style="color:var(--mute)">$</span> ${'npx playwright test'.slice(0, Math.floor(19 * seg(33.9, 34.6)))}`
+  if (t > 34.8) term += `\n<span style="color:var(--mute)">Running 3 tests using 3 workers</span>`
+  BR.forEach((b, i) => { if (t > DONE[i]) term += `\n<span style="color:var(--ok)">✓</span> [${b}] › ${F} <span style="color:var(--mute)">(1.${2 + i * 3}s)</span>` })
+  if (t > 37.2) term += `\n<span style="color:var(--ok);font-weight:700">3 passed (2.1s)</span>`
+  if (ciTerm.dataset.h !== term) { ciTerm.innerHTML = term; ciTerm.dataset.h = term }
+  // Açılış
+  const go = inOut(seg(3.3, 3.9))
+  const a1 = out(seg(.15, .7)), b1 = out(seg(1.75, 1.97)), shake = t > 1.95 ? Math.sin((t - 1.95) * 60) * 16 * Math.exp(-(t - 1.95) * 7) : 0
+  css(hA, { transform: `translate(${-go * 1100 + shake * .5}px,${(1 - a1) * 50}px)` }); vis(hA, a1 * lerp(1, .5, seg(1.8, 2.1)) * (1 - go))
+  css(hB, { transform: `translate(${go * 1100 + shake}px,0) scale(${lerp(1.5, 1, b1)})` }); vis(hB, b1 * (1 - go))
+  vis($('#flash'), t > 1.9 ? .3 * Math.exp(-(t - 1.9) * 6) : 0)
+  vis(world, seg(3.4, 4.2) * lerp(.35, 1, seg(5.0, 5.5)))
+  const ask = $('#ask'); [...ask.children].forEach((d, i) => { const p = out(seg(3.75 + i * .4, 4.2 + i * .4)); css(d, { opacity: p, transform: `translateY(${(1 - p) * 60}px)` }) }); vis(ask, 1 - seg(5.25, 5.5))
+  // Kapanış
+  const ep = inOut(seg(38.8, 39.5)); css($('#end'), { clipPath: `inset(${(1 - ep) * 100}% 0 0 0)` }); vis($('#end'), t > 38.8 ? 1 : 0)
+  document.querySelectorAll('#end .e').forEach((n, i) => { const p = out(seg(39.3 + i * .16, 39.9 + i * .16)); css(n, { opacity: p, transform: `translateY(${(1 - p) * 50}px)` }) })
+}
+window.seek = v => { t = v; draw() }
+window.ready = document.fonts.ready.then(() => Promise.all(['700 30px "JetBrains Mono"', '800 60px "Plus Jakarta Sans"', '400 30px "JetBrains Mono"', '600 30px "Plus Jakarta Sans"'].map(f => document.fonts.load(f, 'şığ A'))))
+window.seek(Number(Q.get('t') || 0))
+if (Q.get('play')) { const s = performance.now(); const f = () => { seek(((performance.now() - s) / 1000) % DURATION); requestAnimationFrame(f) }; f() }
+</script>
+</body>
+</html>

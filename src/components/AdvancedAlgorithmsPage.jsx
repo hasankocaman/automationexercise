@@ -3,6 +3,7 @@ import { algorithmsData } from '../data/algorithmsData'
 import { useLanguage } from '../context/LanguageContext'
 import TopicHeader from './TopicHeader'
 import VideoSceneBlock from './VideoSceneBlock'
+import LessonVideoBlock from './LessonVideoBlock'
 import { foldTurkish } from '../utils/foldTurkish'
 
 const neuroLabels = {
@@ -1315,6 +1316,8 @@ function AdvancedAlgorithmsPage() {
                         </div>
                     </div>
                 </section>
+
+                <LessonVideoBlock slug="advanced-algorithms" darkMode={darkMode} language={language} />
 
                 {/* Spaced Repetition Tracker when neuroMode is active */}
                 {neuroMode && (

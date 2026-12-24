@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Selenium tanıtım videosu: bir satır kodun tarayıcıya yolculuğu. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --bg:#ece9dc; --panel:#fffdf5; --line:#cbc5b1; --ink:#14251b; --mute:#6b7469; --ok:#1c9447; --bad:#d63a2b; --hot:#157a39; --shade:#4a45301f; --k:#a03a78; --s:#a85a10; --f:#1b62a8; --c:#157a39; }
+#world::before { content:''; position:absolute; left:-2000px; top:-1500px; width:11000px; height:6000px; background-image:linear-gradient(#ddd8c6 2px,transparent 2px),linear-gradient(90deg,#ddd8c6 2px,transparent 2px); background-size:80px 80px; }
+.pg { position:absolute; width:800px; height:560px; border-radius:20px; overflow:hidden; background:#fff; transform-origin:0 0; box-shadow:0 0 0 2px var(--line), 0 30px 70px var(--shade); }
+.pg .ch { height:58px; background:#dcd7c4; display:flex; align-items:center; gap:10px; padding:0 20px; }
+.pg .ch i { width:13px; height:13px; border-radius:50%; background:#b5ae97; }
+.pg .ch div { margin-left:14px; flex:1; height:34px; line-height:34px; border-radius:17px; background:#fff; padding:0 18px; font-size:19px; color:var(--mute); }
+.pg h4 { position:absolute; left:60px; top:96px; font-size:46px; font-weight:800; letter-spacing:-.03em; }
+.pg .in { position:absolute; left:60px; width:680px; height:72px; border-radius:14px; border:2.5px solid #d8d2bd; font-size:26px; line-height:67px; padding:0 24px; color:var(--mute); }
+.pg .bt { position:absolute; left:60px; top:400px; width:680px; height:92px; border-radius:16px; background:#14251b; color:#fff; font-size:34px; font-weight:700; line-height:92px; text-align:center; }
+.pg .sk { position:absolute; left:60px; border-radius:14px; background:#ebe7d9; }
+.pg .hi { position:absolute; inset:58px 0 0; background:var(--ok); color:#fff; font-size:72px; font-weight:800; letter-spacing:-.03em; display:flex; align-items:center; justify-content:center; }
+.pk { position:absolute; height:84px; line-height:84px; padding:0 34px; border-radius:42px; font-size:34px; font-weight:700; color:#fff; white-space:nowrap; box-shadow:0 14px 34px #0003; }
+.wire { position:absolute; height:8px; border-radius:4px; background:#bdb69f; }
+.tc { position:absolute; width:400px; height:150px; border-radius:18px; background:var(--panel); box-shadow:0 0 0 3px var(--line); padding:22px 26px; }
+.tc b { font-size:32px; font-weight:700; display:block; } .tc span { font-size:26px; display:block; margin-top:14px; }
+.tc .m { position:absolute; right:22px; top:22px; width:40px; height:40px; }
+.stamp { position:absolute; background:var(--bad); color:#fff; font-size:46px; font-weight:700; padding:22px 36px; border-radius:16px; white-space:nowrap; }
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+function page(x, y, z = 1) {
+  const n = el(`<div class="pg" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="ch"><i></i><i></i><i></i><div class="mono">shop.test/login</div></div><h4>${L('Giriş yap', 'Sign in')}</h4><div class="in" style="top:190px">ece@shop.test</div><div class="in" style="top:290px">••••••••</div><div class="bt">${L('Giriş', 'Log in')}</div>
+  <div class="sk" style="top:58px;left:0;right:0;height:502px;background:#fff;border-radius:0"><div class="sk" style="top:44px;width:300px;height:44px"></div><div class="sk" style="top:132px;width:680px;height:72px"></div><div class="sk" style="top:232px;width:680px;height:72px"></div></div><div class="hi">${L('Hoş geldin, Ece', 'Welcome, Ece')}</div></div>`)
+  const b = $('.bt', n), sk = $('.sk', n), hi = $('.hi', n)
+  n.set = s => { css(b, { outline: s.found ? '8px solid #2f7fe0' : 'none', outlineOffset: '6px', transform: `scale(${1 - .05 * (s.press || 0)})` }); vis(sk, s.load ?? 0); hi.style.clipPath = `circle(${(s.done || 0) * 125}% at 50% 78%)`; vis(hi, s.done ? 1 : 0) }
+  return n
+}
+/* ── A: kod → driver → tarayıcı ── */
+const code = codeBox(0, 0, 980, 330, 'LoginTest.java', 38)
+const SRC = ['WebElement login =', '    driver.findElement(By.id("login"));', '', 'login.click();']
+const W = [[980, 1420], [2060, 2460]].map(([a, b]) => el(`<div class="wire" style="left:${a}px;top:196px;width:${b - a}px"></div>`))
+const drv = el(`<div class="win" style="left:1420px;top:-30px;width:640px;height:420px;background:#14251b;color:#fff"><div class="bar mono" style="border-color:#2f4a3a;color:#a9bdb0"><span style="margin:0">ChromeDriver</span></div><div class="mono lg" style="padding:26px 30px;font-size:30px;line-height:60px;white-space:pre"></div></div>`)
+const br = page(2460, -80)
+const pk = el('<div class="pk mono"></div>')
+/* Paket turları: [baş, son, x0, x1, metin, renk] */
+const HOP = [[5.2, 6.1, 1000, 1700, 'POST /element', '#1b62a8'], [6.6, 7.4, 1700, 2520, 'POST /element', '#1b62a8'], [8.0, 9.4, 2520, 900, '200  f.1A', '#1c9447'], [10.1, 11.4, 900, 2700, 'POST /element/f.1A/click', '#1b62a8']]
+/* ── B: wait ── */
+const BY = 1500
+const wc = codeBox(-60, BY, 1120, 330, 'LoginTest.java', 38), wp = page(1180, BY - 70)
+const stamp = el(`<div class="stamp mono" style="left:20px;top:${BY + 370}px">NoSuchElementException</div>`)
+const TX = i => 0 + i * 240, PT = [16.9, 17.5, 18.1, 18.7]
+const rail = el(`<div class="wire" style="left:20px;top:${BY + 424}px;width:760px"></div>`)
+const pts = PT.map((_, i) => el(`<div class="abs" style="left:${TX(i)}px;top:${BY + 400}px;width:56px;height:56px">${i < 3 ? CROSS : TICK}</div>`))
+const lab = PT.map((_, i) => el(`<div class="abs mono" style="left:${TX(i) - 40}px;top:${BY + 468}px;width:136px;text-align:center;font-size:28px;color:var(--mute)">${(i * .5).toFixed(1)}s</div>`))
+/* ── C: Page Object ── */
+const PX = 4200
+const lp = codeBox(PX, 0, 760, 330, 'LoginPage.java', 38)
+const NAMES = TR ? ['giriş', 'çıkış', 'sepet', 'ödeme', 'profil', 'adres', 'sipariş', 'iade', 'kupon', 'arama', 'favori', 'yorum'] : ['login', 'logout', 'cart', 'payment', 'profile', 'address', 'order', 'refund', 'coupon', 'search', 'wishlist', 'review']
+const tc = NAMES.map((n, i) => { const c = el(`<div class="tc" style="left:${PX + 900 + (i % 3) * 430}px;top:${-140 + Math.floor(i / 3) * 176}px"><b>${n}</b><span class="mono"></span><div class="m"></div></div>`); return c })
+const ren = el(`<div class="pk mono" style="left:${PX}px;top:-140px;background:var(--bad)">id="login" → id="sign-in"</div>`)
+/* ── D: Grid ── */
+const GX = 4000, GY = 2200, cols = 7, rowsN = 4
+const wall = Array.from({ length: cols * rowsN }, (_, i) => ({ p: page(GX + (i % cols) * 480, GY + Math.floor(i / cols) * 350, .55), d: Math.hypot((i % cols) - 3, Math.floor(i / cols) - 1) }))
+const CC = [GX + 3 * 480 + 220, GY + 350 + 154]
+const CAM = [[0, 490, 190, 1.55], [3.9, 490, 190, 1.5], [5.1, 520, 230, 1.45], [6.1, 1740, 230, 1.4], [6.6, 1740, 230, 1.4], [7.4, 2740, 215, 1.25], [8.0, 2740, 215, 1.25], [9.4, 560, 230, 1.4], [10.1, 560, 230, 1.4], [11.4, 2780, 215, 1.25], [12.4, 2800, 212, 1.28],
+  [13.5, 960, BY + 225, .85], [19.3, 960, BY + 225, .87], [20.5, PX + 1070, 215, .81], [26.0, PX + 1070, 215, .82], [27.2, CC[0], CC[1], 1.7], [27.9, CC[0], CC[1], 1.7], [30.2, CC[0], CC[1] + 190, .6], [33.4, CC[0], CC[1] + 190, .56]]
+const CAPS = [
+  [5.0, 7.9, 0, 'WebDriver', L('Her komut bir HTTP request olur.', 'Every command becomes an HTTP request.')],
+  [8.0, 12.6, 0, 'WebDriver', L('Driver onu tarayıcıda uygular, cevabı döner.', 'The driver runs it in the browser and replies.')],
+  [13.3, 15.2, 1, 'Wait', L('Sayfa yavaşsa element henüz yoktur.', "On a slow page, the element isn't there yet.")],
+  [15.3, 19.4, 1, 'Wait', L('Hazır olana kadar yarım saniyede bir bakar.', 'Check every half second until it is ready.')],
+  [20.3, 22.6, 2, 'Page Object', L('Bir id değişti, 12 test birden düştü.', 'One id changed. Twelve tests failed.')],
+  [22.7, 26.2, 2, 'Page Object', L("Locator'ı tek yere koy, tek satır düzelt.", 'Keep the locator in one place. Fix one line.')],
+  [27.0, 33.2, 3, 'Grid', L('Testleri makinelere dağıt, birlikte koştur.', 'Spread tests across machines. Run them together.')],
+]
+const STEP = [[4.9, 12.6], [12.6, 19.4], [19.4, 26.2], [26.2, 33.2]]
+const ask = el(`<div class="big" style="bottom:110px"><div>${L('Bu satır tarayıcıya', 'How does this line')}</div><div style="color:var(--hot)">${L('nasıl ulaşır?', 'reach the browser?')}</div></div>`, $('#hook'))
+start({
+  duration: 38, poster: 7.3, music: { bpm: 100, start: 4.6, chords: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [45, 57, 60, 64, 71], [48, 55, 60, 64, 67]] },
+  cues: [['type', .3, 2.4, 34], ['whoosh', 5.2, .9], ['ding', 6.1, 69], ['whoosh', 6.6, .8], ['ding', 7.5, 72], ['whoosh', 8, 1.4], ['ding', 9.4, 76], ['whoosh', 10.1, 1.3], ['tick', 11.45, .2], ['ding', 11.6, 81], ['whoosh', 12.5, 1], ['thud', 14.2, .55], ['alarm', 14.2, .06], ['type', 15.4, 16.6, 26], ['ding', 16.9, 62, .06], ['ding', 17.5, 62, .06], ['ding', 18.1, 62, .06], ['ding', 18.7, 81], ['whoosh', 19.4, 1], ['thud', 21.3, .5], ['alarm', 21.3, .06], ['whoosh', 22.7, .9], ['type', 24.1, 24.6, 7], ['ding', 25, 76], ['ding', 25.2, 79], ['ding', 25.4, 84], ['whoosh', 26.2], ['whoosh', 28, 2], ['ding', 29.2, 72], ['ding', 29.6, 76], ['ding', 30, 79], ['ding', 30.4, 84], ['whoosh', 33.5, 1], ['chord', 34.2, [41, 57, 60, 65, 69, 72]]],
+  draw() {
+    camera(CAM, t < 4 ? 400 : lerp(400, 420, seg(4, 5))); captions(CAPS, STEP, 33.6)
+    ;[...ask.children].forEach((d, i) => { const p = out(seg(2.4 + i * .3, 2.9 + i * .3)); css(d, { opacity: p, transform: `translateY(${(1 - p) * 60}px)` }) }); vis(ask, 1 - seg(4.4, 4.8))
+    // A
+    code.set(t < 2.8 ? typed(SRC.slice(0, 2), .3, 2.4) : SRC.map((s, i) => ({ s, hl: t > 4.8 && (t < 9.6 ? i < 2 : i === 3) })))
+    const h = HOP.find(q => t >= q[0] - .15 && t < q[1] + .3)
+    if (h) { const p = inOut(seg(h[0], h[1])); put(pk, h[4]); css(pk, { background: h[5], left: lerp(h[2], h[3], p) + 'px', top: 158 - 150 * Math.sin(Math.PI * p) * (Math.abs(h[3] - h[2]) > 900 ? 1.35 : .25) + 'px', transform: `scale(${back(seg(h[0] - .15, h[0] + .1)) * (1 - seg(h[1], h[1] + .25))})` }); vis(pk, 1) } else vis(pk, 0)
+    const c = x => `<span style="color:${x}">`
+    let lg = ''
+    if (t > 6.1) lg += `POST /session/7c1/element`
+    if (t > 6.3) lg += `\n${c('#e8b76a')}{"value": "#login"}</span>`
+    if (t > 8.6) lg += `\n${c('#6fdc93')}200</span> f.1A`
+    if (t > 10.7) lg += `\nPOST …/element/f.1A/click`
+    put($('.lg', drv), lg)
+    br.set({ found: t > 7.4 && t < 11.45, press: bump(11.35, 11.6), done: out(seg(11.6, 12.2)) })
+    // B
+    const WAIT = ['new WebDriverWait(driver, ofSeconds(10))', '    .until(elementToBeClickable(', '        By.id("login")));']
+    wc.set(t < 15.3 ? [{ s: 'driver.findElement(By.id("login"));', hl: t < 14.2, del: t > 14.2 }] : typed(WAIT, 15.4, 16.6, { hl: true }))
+    const sp = out(seg(14.2, 14.4)); stamp.style.transform = `translateX(${shake(14.35)}px) rotate(-3deg) scale(${lerp(1.7, 1, sp)})`; vis(stamp, sp * (1 - seg(15.1, 15.35)))
+    vis(rail, seg(16.4, 16.8)); pts.forEach((n, i) => { n.style.transform = `scale(${back(seg(PT[i], PT[i] + .3))})`; vis(lab[i], seg(PT[i], PT[i] + .2)) })
+    wp.set({ load: t < 18.5 ? 1 : 1 - seg(18.5, 18.65), found: t > 18.7 })
+    // C
+    const red = i => 21.3 + (i % 3) * .06 + Math.floor(i / 3) * .08, mv = i => 22.8 + i * .05, grn = i => 25 + (i % 3) * .08 + Math.floor(i / 3) * .1
+    const rp = back(seg(20.6, 21)); ren.style.transform = `scale(${rp})`; vis(ren, clamp(rp))
+    const lpP = back(seg(22.7, 23.3)); lp.style.transform = `translateY(${(1 - lpP) * 90}px)`; vis(lp, clamp(lpP))
+    const fix = t > 24
+    lp.set([{ s: 'class LoginPage {' }, { s: '    By button =' }, ...(fix ? typed(['        By.id("sign-in");'], 24.05, 24.6, { hl: true }) : [{ s: '        By.id("login");', del: t > 23.6 }]), { s: '}' }])
+    tc.forEach((n, i) => {
+      const r = t > red(i), m = t > mv(i) + .3, g = t > grn(i), col = g ? 'var(--ok)' : r ? 'var(--bad)' : 'var(--line)'
+      css(n, { boxShadow: `0 0 0 ${r ? 5 : 3}px ${col}`, transform: `translateX(${shake(red(i), 8)}px) scale(${1 + .06 * bump(grn(i), grn(i) + .35)})` })
+      const sp2 = $('span', n); put(sp2, m ? 'loginPage.login()' : 'By.id("login")'); sp2.style.opacity = 1 - bump(mv(i), mv(i) + .6); sp2.style.color = m ? 'var(--hot)' : r ? 'var(--bad)' : 'var(--mute)'
+      put($('.m', n), g ? TICK : r ? CROSS : TICK)
+    })
+    // D
+    wall.forEach(({ p, d }, i) => { const a = 28.5 + d * .38 + (i % 3) * .08; p.set({ press: bump(a - .15, a + .1), done: out(seg(a, a + .5)), load: d ? 1 - seg(a - .9, a - .7) : 0 }) })
+    endCard('Selenium', 'selenium', L('Dört adımın hepsini yazarak, deneyerek öğren.', 'Learn all four steps by writing and running them.'), L('Ücretsiz. 50 mülakat sorusu dahil.', 'Free. 50 interview questions included.'), 33.6)
+    flash(t < 20 ? 14.2 : 21.3)
+  },
+})
+</script></body></html>

@@ -29,6 +29,7 @@ import DeterministicVsStochasticBlock from './DeterministicVsStochasticBlock'
 import JudgePlaygroundBlock from './JudgePlaygroundBlock'
 import RagLabBlock from './RagLabBlock'
 import VideoSceneBlock from './VideoSceneBlock'
+import LessonVideoBlock from './LessonVideoBlock'
 import PromptInjectionArenaBlock from './PromptInjectionArenaBlock'
 import DriftMeterBlock from './DriftMeterBlock'
 import ObservabilityDashboardBlock from './ObservabilityDashboardBlock'
@@ -18026,6 +18027,7 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
         case 'rag-lab':
             return <RagLabBlock key={i} block={block} darkMode={darkMode} language={language} />
 
+
         case 'video-scene':
             return <VideoSceneBlock key={i} block={block} darkMode={darkMode} language={language} />
 
@@ -20479,7 +20481,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     const [activeTab, setActiveTab] = useState(() => (
         slugTabIndex >= 0 ? slugTabIndex : (location.state?.openTab ?? 0)
     ))
-    const isInitialTabRender = useRef(true)
+    const lastScrolledTab = useRef(null)
     const tabsLayoutRef = useRef(null)
     // qa-builder-construction-theme-plan.md §Revizyon, bug fix "Konfeti tekrarı":
     // Sekme tamamlama konfetisi bir sekme başına SADECE bu sayfa görüntüleme
@@ -20565,8 +20567,11 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     }, [focusMode])
 
     useEffect(() => {
-        if (isInitialTabRender.current) {
-            isInitialTabRender.current = false
+        // "İlk çalışma mı" bayrağı yerine önceki sekme karşılaştırılır: StrictMode
+        // effect'i iki kez çalıştırır ve bayrak ikincisini sekme değişimi sanıyordu.
+        const previousTab = lastScrolledTab.current
+        lastScrolledTab.current = activeTab
+        if (previousTab === null || previousTab === activeTab) {
             window.scrollTo({ top: 0, behavior: 'auto' })
             return
         }
@@ -20958,6 +20963,13 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                     )
                 })()}
 
+                {/* Tanıtım videosu: sayfaya özgü kartlardan önce, dersin en başında */}
+                {activeTab === 0 && (
+                    <div className="mb-6">
+                        <LessonVideoBlock slug={basePath.slice(1)} darkMode={darkMode} language={language} />
+                    </div>
+                )}
+
                 {/* Extra Banner (e.g. resource link) */}
                 {extraBanner}
 
@@ -21087,6 +21099,9 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                             )}
                             {(
                                 <>
+                                    {/* Tanıtım blokları `blocks` dışında durur: quiz ilerlemesi blok sırasıyla
+                                        kaydedildiği için başa blok eklemek kayıtlı ilerlemeyi kaydırırdı. */}
+                                    {sections[activeTab]?.intro?.map((block) => renderBlock(block, block.id, darkMode, language))}
                                     {sections[activeTab]?.blocks?.map((block, i) => renderBlock(
                                         block, i, darkMode, language, handleQuizAnswered,
                                         tx(sections[activeTab]?.title, language),

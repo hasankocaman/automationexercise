@@ -195,6 +195,170 @@ const testLifecycleFilm = {
 }
 
 // 🎭 Playwright Nedir? — mimari zinciri + Selenium'un HTTP hayaleti
+// Ders özeti filmi — sayfanın EN BAŞINDA durur, dersin tamamını tek bir testin
+// hikâyesiyle anlatır ("bilgisayarımda geçiyor, CI'da düşüyor" → yeşil). Her
+// sahne öğrenilen aracı alttaki rafa kaldırır; `link` o konunun sekmesine gider.
+// Aynı film socialClipsData.js'teki `playwright-lesson-intro` klibinin kaynağıdır.
+const INTRO_SHELF = {
+  locator:   { x: 11, y: 82, scale: 0.76, opacity: 0.85 },
+  wait:      { x: 30.5, y: 82, scale: 0.76, opacity: 0.85 },
+  assertion: { x: 50, y: 82, scale: 0.76, opacity: 0.85 },
+  fixture:   { x: 69.5, y: 82, scale: 0.76, opacity: 0.85 },
+  trace:     { x: 89, y: 82, scale: 0.76, opacity: 0.85 },
+}
+
+const playwrightLessonIntroFilm = {
+  type: 'video-scene',
+  id: 'playwright-lesson-intro-film',
+  title: {
+    tr: "🎬 30 Saniyede Playwright: Bu Derste Ne Öğreneceksin?",
+    en: "🎬 Playwright in 30 Seconds: What Will You Learn Here?",
+  },
+  xpReward: 10,
+  sceneDurationMs: 4200,
+  stageHeight: 280,
+  actors: [
+    { id: 'test',      emoji: '🧪', label: { tr: "Sepet testi",     en: "Cart test" },      color: '#0ea5e9' },
+    { id: 'local',     emoji: '💻', label: { tr: "Local: PASS",     en: "Local: PASS" },    color: '#22c55e' },
+    { id: 'ciFail',    emoji: '❌', label: { tr: "CI: FAIL",        en: "CI: FAIL" },       color: '#ef4444' },
+    { id: 'button',    emoji: '🛒', label: { tr: "Sepete Ekle",     en: "Add to Cart" },    color: '#f59e0b' },
+    { id: 'badge',     emoji: '🔢', label: { tr: "Sepet: 1",        en: "Cart: 1" },        color: '#22c55e' },
+    { id: 'freshPage', emoji: '📄', label: { tr: "Temiz sayfa",     en: "Fresh page" },     color: '#38bdf8' },
+    { id: 'failStep',  emoji: '🔍', label: { tr: "Düşen adım",      en: "Failed step" },    color: '#ef4444' },
+    { id: 'chromium',  emoji: '🌐', label: { tr: "Chromium",        en: "Chromium" },       color: '#22c55e' },
+    { id: 'firefox',   emoji: '🦊', label: { tr: "Firefox",         en: "Firefox" },        color: '#22c55e' },
+    { id: 'webkit',    emoji: '🧭', label: { tr: "WebKit",          en: "WebKit" },         color: '#22c55e' },
+    { id: 'locator',   emoji: '🎯', label: { tr: "Locator",         en: "Locator" },        color: '#8b5cf6' },
+    { id: 'wait',      emoji: '⏳', label: { tr: "Auto-wait",       en: "Auto-wait" },      color: '#f59e0b' },
+    { id: 'assertion', emoji: '✅', label: { tr: "Assertion",       en: "Assertion" },      color: '#22c55e' },
+    { id: 'fixture',   emoji: '🧰', label: { tr: "Fixture",         en: "Fixture" },        color: '#38bdf8' },
+    { id: 'trace',     emoji: '🎞️', label: { tr: "Trace",           en: "Trace" },          color: '#ec4899' },
+  ],
+  scenes: [
+    {
+      caption: {
+        tr: "Tanıdık bir gün: sepet testi senin bilgisayarında geçiyor, CI'da düşüyor. Bu ders, o testi adım adım güvenilir hale getirmeyi öğretir.",
+        en: "A familiar day: the cart test passes on your machine and fails in CI. This lesson shows you how to make that test reliable, one step at a time.",
+      },
+      positions: {
+        test: { x: 20, y: 48, scale: 1.2 },
+        local: { x: 72, y: 24 },
+        ciFail: { x: 72, y: 70, scale: 1.15, pulse: true },
+      },
+      beams: [{ from: 'test', to: 'local', color: '#22c55e' }, { from: 'test', to: 'ciFail', color: '#ef4444' }],
+    },
+    {
+      caption: {
+        tr: "1. Locator: butonu kırılgan bir XPath ile değil, kullanıcının gördüğü rol ve adla bulursun. HTML yapısı değişse de test butonu bulmaya devam eder.",
+        en: "1. Locator: you find the button by the role and name a user sees, not by a brittle XPath. The markup can change and the test still finds it.",
+      },
+      code: {
+        tr: `const button = page.getByRole('button', { name: 'Sepete Ekle' });`,
+        en: `const button = page.getByRole('button', { name: 'Add to Cart' });`,
+      },
+      link: { to: '/playwright/locator-strategies', label: { tr: "Locator Stratejileri", en: "Locator Strategies" } },
+      positions: {
+        test: { x: 17, y: 36 },
+        locator: { x: 50, y: 36, scale: 1.3, pulse: true },
+        button: { x: 83, y: 36 },
+      },
+      beams: [{ from: 'test', to: 'locator' }, { from: 'locator', to: 'button', color: '#8b5cf6' }],
+    },
+    {
+      caption: {
+        tr: "2. Auto-wait: click() önce butonun görünür, sabit ve etkin olmasını bekler. Selenium'daki gibi her tıklamanın önüne WebDriverWait yazmazsın.",
+        en: "2. Auto-wait: click() first waits for the button to be visible, stable and enabled. No WebDriverWait before every click as in Selenium.",
+      },
+      code: { tr: `await button.click();`, en: `await button.click();` },
+      link: { to: '/playwright/wait-mechanisms', label: { tr: "Bekleme & Wait", en: "Wait Mechanisms" } },
+      positions: {
+        test: { x: 17, y: 36 },
+        wait: { x: 50, y: 36, scale: 1.3, pulse: true },
+        button: { x: 83, y: 36 },
+        locator: INTRO_SHELF.locator,
+      },
+      beams: [{ from: 'test', to: 'wait' }, { from: 'wait', to: 'button', color: '#f59e0b' }],
+    },
+    {
+      caption: {
+        tr: "3. Assertion: expect() sonuca bir kez bakıp düşmez. Sepet sayacı 1 olana kadar, varsayılan olarak 5 saniye boyunca yeniden dener.",
+        en: "3. Assertion: expect() does not look once and fail. It retries until the cart counter shows 1, for up to 5 seconds by default.",
+      },
+      code: {
+        tr: `await expect(page.getByTestId('cart-count')).toHaveText('1');`,
+        en: `await expect(page.getByTestId('cart-count')).toHaveText('1');`,
+      },
+      link: { to: '/playwright/writing-good-assertions-expect', label: { tr: "Assertions", en: "Assertions" } },
+      positions: {
+        test: { x: 17, y: 36 },
+        assertion: { x: 50, y: 36, scale: 1.3, pulse: true },
+        badge: { x: 83, y: 36 },
+        locator: INTRO_SHELF.locator,
+        wait: INTRO_SHELF.wait,
+      },
+      beams: [{ from: 'test', to: 'assertion' }, { from: 'assertion', to: 'badge', color: '#22c55e' }],
+    },
+    {
+      caption: {
+        tr: "4. Fixture: her test kendi temiz sayfasıyla başlar, önceki testten kalan sepet onu bozamaz. TestNG'de @BeforeMethod ve @AfterMethod ile yaptığın iş.",
+        en: "4. Fixture: every test starts with its own fresh page, so a cart left by the previous test cannot break it. In TestNG you did this with @BeforeMethod and @AfterMethod.",
+      },
+      code: {
+        tr: `test('sepete ekler', async ({ page }) => { /* page: bu teste özel */ });`,
+        en: `test('adds to cart', async ({ page }) => { /* page: only for this test */ });`,
+      },
+      link: { to: '/playwright/test-organization-and-fixtures', label: { tr: "Test Organizasyonu", en: "Test Organization" } },
+      positions: {
+        freshPage: { x: 17, y: 36 },
+        fixture: { x: 50, y: 36, scale: 1.3, pulse: true },
+        test: { x: 83, y: 36 },
+        locator: INTRO_SHELF.locator,
+        wait: INTRO_SHELF.wait,
+        assertion: INTRO_SHELF.assertion,
+      },
+      beams: [{ from: 'freshPage', to: 'fixture', color: '#38bdf8' }, { from: 'fixture', to: 'test', color: '#38bdf8' }],
+    },
+    {
+      caption: {
+        tr: "5. Trace Viewer: test CI'da yine düşerse tahmin yürütmezsin. Kaydı açar, her adımda sayfanın o anki halini, network'ü ve konsolu görürsün.",
+        en: "5. Trace Viewer: if the test still fails in CI, you do not guess. You open the recording and see the page, network and console at every step.",
+      },
+      code: { tr: `npx playwright show-trace trace.zip`, en: `npx playwright show-trace trace.zip` },
+      link: { to: '/playwright/debugging', label: { tr: "Debugging & Trace", en: "Debugging & Trace" } },
+      positions: {
+        test: { x: 17, y: 36 },
+        trace: { x: 50, y: 36, scale: 1.3, pulse: true },
+        failStep: { x: 83, y: 36 },
+        locator: INTRO_SHELF.locator,
+        wait: INTRO_SHELF.wait,
+        assertion: INTRO_SHELF.assertion,
+        fixture: INTRO_SHELF.fixture,
+      },
+      beams: [{ from: 'test', to: 'trace', color: '#ec4899' }, { from: 'trace', to: 'failStep', color: '#ec4899' }],
+    },
+    {
+      caption: {
+        tr: "Sonuç: aynı test CI'da Chromium, Firefox ve WebKit üzerinde paralel koşar ve üçünde de geçer. Ders bu beş adımı sırayla anlatır.",
+        en: "The result: the same test runs in CI on Chromium, Firefox and WebKit in parallel, and passes on all three. The lesson covers these five steps in order.",
+      },
+      code: { tr: `npx playwright test   # 3 passed`, en: `npx playwright test   # 3 passed` },
+      link: { to: '/playwright/parallel-cross-browser-ci-cd', label: { tr: "Paralel & CI/CD", en: "Parallel & CI/CD" } },
+      positions: {
+        test: { x: 17, y: 36, scale: 1.1, pulse: true },
+        chromium: { x: 45, y: 46, scale: 0.85 },
+        firefox: { x: 66, y: 46, scale: 0.85 },
+        webkit: { x: 86, y: 46, scale: 0.85 },
+        ...INTRO_SHELF,
+      },
+      beams: [
+        { from: 'test', to: 'chromium', color: '#22c55e' },
+        { from: 'chromium', to: 'firefox', color: '#22c55e' },
+        { from: 'firefox', to: 'webkit', color: '#22c55e' },
+      ],
+    },
+  ],
+}
+
 const playwrightArchitectureFilm = {
   type: 'video-scene',
   id: 'playwright-architecture-film',
@@ -846,6 +1010,7 @@ const playwrightIframeScopeFilm = {
 const s0 = {
   tr: {
     title: '🎭 Playwright Nedir? Neden Kullanılır?',
+    intro: [playwrightLessonIntroFilm],
     blocks: [
       {
         type: 'simple-box', emoji: '🎮',
@@ -969,6 +1134,7 @@ const s0 = {
   },
   en: {
     title: '🎭 What is Playwright? Why Use It?',
+    intro: [playwrightLessonIntroFilm],
     blocks: [
       {
         type: 'simple-box', emoji: '🎮',

@@ -1,0 +1,30 @@
+/* Tanıtım videolarının ortak görünümü. Her sahne :root değişkenlerini ezer. */
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; }
+.mono { font-family:'JetBrains Mono',monospace; font-variant-ligatures:none; }
+.abs { position:absolute; }
+#view { position:absolute; inset:0; overflow:hidden; background:var(--bg); }
+#world { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; }
+.win { position:absolute; border-radius:18px; overflow:hidden; background:var(--panel); box-shadow:0 0 0 1.5px var(--line), 0 36px 80px var(--shade); }
+.bar { height:56px; display:flex; align-items:center; gap:10px; padding:0 22px; border-bottom:1.5px solid var(--line); color:var(--mute); font-size:22px; }
+.bar i { width:13px; height:13px; border-radius:50%; background:var(--line); }
+.bar span { margin-left:14px; }
+.code { padding:24px 0; white-space:pre; }
+.code .row { display:flex; padding-left:34px; position:relative; }
+.code .hl { background:color-mix(in srgb, var(--ok) 13%, transparent); }
+.code .del { background:color-mix(in srgb, var(--bad) 15%, transparent); }
+em { font-style:normal; }
+.k{color:var(--k)}.s{color:var(--s)}.f{color:var(--f)}.c{color:var(--c)}.p{color:var(--mute)}
+.caret { display:inline-block; width:4px; height:1.1em; background:var(--hot); vertical-align:-.2em; margin-left:2px; }
+.cursor { position:absolute; width:52px; height:52px; z-index:9; transform-origin:0 0; filter:drop-shadow(0 6px 8px #0006); }
+#scrim { position:absolute; left:0; right:0; bottom:0; height:330px; background:linear-gradient(transparent, color-mix(in srgb, var(--bg) 96%, transparent) 42%, var(--bg)); }
+#cap { position:absolute; left:110px; right:110px; bottom:72px; height:160px; }
+#cap .key { font-size:34px; font-weight:700; color:var(--hot); height:52px; }
+#cap .txt { font-size:62px; line-height:1.16; font-weight:800; letter-spacing:-.028em; white-space:nowrap; }
+.w { display:inline-block; white-space:pre; }
+#steps { position:absolute; right:110px; bottom:206px; display:flex; gap:12px; }
+#steps i { width:58px; height:9px; border-radius:5px; background:var(--line); overflow:hidden; display:block; }
+#steps i b { display:block; height:100%; background:var(--hot); }
+.big { position:absolute; left:110px; font-size:104px; line-height:1.04; font-weight:800; letter-spacing:-.04em; }
+#end { position:absolute; inset:0; background:var(--bg); }
+#flash { position:absolute; inset:0; background:var(--bad); }

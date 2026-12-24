@@ -18,7 +18,8 @@ GSAP/Lottie ile canlı animasyon ekle". Öneri projeye karşı ölçüldü
 
 Bundan çıkan iki karar:
 
-1. **Ders sayfalarına MP4 GÖMÜLMEZ.** Mevcut film bloğu dil değiştirir, sahne
+1. **Ders anlatımının içine MP4 GÖMÜLMEZ** (tek istisna: dersin başındaki
+   tanıtım videosu, bkz. CLAUDE.md §11). Mevcut film bloğu dil değiştirir, sahne
    atlar, temaya uyar, XP verir ve medya dosyası taşımaz; MP4 bunların hepsini
    kaybeder. Sayfa içi GSAP/Lottie de çözülmüş bir problemi ikinci kez çözer.
    (CLAUDE.md §9.5 "Video = `video-scene` bloğu" tanımı ve §11 "dış görsel

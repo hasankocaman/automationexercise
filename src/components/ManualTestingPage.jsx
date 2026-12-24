@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import TopicHeader from './TopicHeader'
 import VideoSceneBlock from './VideoSceneBlock'
+import LessonVideoBlock from './LessonVideoBlock'
 import LessonFinishBadge from './LessonFinishBadge'
 import { highlightGlossaryTerms } from './TermTooltip'
 import TooltipGuideMascot from './TooltipGuideMascot'
@@ -1171,6 +1172,8 @@ function ManualTestingPage() {
                         </div>
                     </div>
                 </section>
+
+                <LessonVideoBlock slug="manual-testing" darkMode={darkMode} language={language} />
 
                 {/* Spaced Repetition Tracker when neuroMode is active */}
                 {neuroMode && (

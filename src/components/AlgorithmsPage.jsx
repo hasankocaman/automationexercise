@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import TopicHeader from './TopicHeader'
 import VideoSceneBlock from './VideoSceneBlock'
+import LessonVideoBlock from './LessonVideoBlock'
 import LessonFinishBadge from './LessonFinishBadge'
 import { highlightGlossaryTerms } from './TermTooltip'
 import TooltipGuideMascot from './TooltipGuideMascot'
@@ -1401,6 +1402,8 @@ function AlgorithmsPage() {
                         </div>
                     </div>
                 </section>
+
+                <LessonVideoBlock slug="algorithms" darkMode={darkMode} language={language} />
 
                 {/* Spaced Repetition Tracker when neuroMode is active */}
                 {neuroMode && (

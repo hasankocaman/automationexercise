@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- TypeScript tanıtım videosu: aynı yazım hatası, iki farklı saat. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --bg:#0a1433; --panel:#132150; --line:#2e4488; --ink:#f0f4ff; --mute:#93a5d8; --ok:#5fe3a1; --bad:#ff6476; --hot:#ffd34d; --shade:#0008; --k:#ff9ec4; --s:#ffd34d; --f:#7fc4ff; --c:#6ee7d8; }
+.tag { position:absolute; font-size:64px; font-weight:800; letter-spacing:-.03em; }
+.clock { position:absolute; font-size:60px; font-weight:700; text-align:right; }
+.msg { position:absolute; border-radius:16px; padding:22px 28px; font-size:30px; line-height:42px; }
+.pop { position:absolute; width:560px; border-radius:14px; background:#0d1940; box-shadow:0 0 0 2px var(--line), 0 24px 50px #0008; overflow:hidden; font-size:38px; }
+.pop div { display:flex; justify-content:space-between; padding:0 26px; height:74px; line-height:74px; }
+.piece { position:absolute; height:104px; line-height:104px; border-radius:52px; padding:0 44px; font-size:48px; font-weight:700; color:#0a1433; }
+.gate { position:absolute; width:36px; border-radius:18px; background:var(--hot); }
+.chip { display:inline-block; }
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+const scene = () => el('<div class="abs" style="left:0;top:0;width:1920px;height:1080px"></div>')
+/* ── Açılış: aynı satır iki editörde ── */
+const s0 = scene()
+const LINE = 'user.emial.toLowerCase();'
+const pane = (x, name, color, file) => { const g = el('<div class="abs" style="left:0;top:0"></div>', s0); el(`<div class="tag" style="left:${x}px;top:110px;color:${color}">${name}</div>`, g); const ck = el(`<div class="clock mono" style="left:${x + 420}px;top:114px;width:410px"></div>`, g); const box = codeBox(x, 220, 830, 200, file, 42, g); return { g, ck, box } }
+const js = pane(90, 'JavaScript', 'var(--hot)', 'login.js'), ts = pane(1000, 'TypeScript', 'var(--f)', 'login.ts')
+const tsMsg = el(`<div class="msg mono" style="left:1000px;top:450px;width:830px;background:#ff647622;box-shadow:0 0 0 2px var(--bad)">Property 'emial' does not exist on type 'User'. <b style="color:var(--hot)">Did you mean 'email'?</b></div>`, s0)
+const jsMsg = el(`<div class="msg mono" style="left:90px;top:450px;width:830px;background:var(--bad);color:#0a1433;font-weight:700">TypeError: Cannot read properties of undefined (reading 'toLowerCase')</div>`, s0)
+const RUNS = [L('kaydedildi', 'saved'), 'commit', 'deploy'], runs = el('<div class="abs" style="left:90px;top:462px;font-size:44px;font-weight:700;display:flex;gap:44px"></div>', s0)
+RUNS.forEach(r => el(`<div style="display:flex;align-items:center;gap:16px"><div style="width:42px;height:42px">${TICK}</div>${r}</div>`, runs))
+const said = el(`<div class="big" style="top:700px;font-size:92px"><div>${L('Aynı yazım hatası.', 'The same typo.')}</div><div style="color:var(--hot)">${L("Biri yazarken, biri gece 03:17'de.", 'One at your desk, one at 3:17 AM.')}</div></div>`, s0)
+/* ── 1. Interface + autocomplete ── */
+const s1 = scene(), ed = codeBox(260, 70, 1400, 660, 'user.ts', 46, s1)
+const IF = ['interface User {', '    email: string;', "    role: 'admin' | 'tester';", '}']
+const pop = el(`<div class="pop mono" style="left:${260 + 34 + 5 * 27.6}px;top:${70 + 80 + 6 * 71 + 8}px"><div class="a"><span>email</span><span style="color:var(--mute)">string</span></div><div class="b"><span>role</span><span style="color:var(--mute)">'admin' | 'tester'</span></div></div>`, s1)
+$('.b', pop).style.fontSize = '30px'
+/* ── 2. Union: kapı ── */
+const s2 = scene()
+el(`<div class="abs mono" style="left:0;width:1920px;top:70px;text-align:center;font-size:58px;font-weight:700">${paint("role: 'admin' | 'tester'")}</div>`, s2)
+const GX = 960, gates = [[215, 105], [452, 76], [660, 90]].map(g => el(`<div class="gate" style="left:${GX - 18}px;top:${g[0]}px;height:${g[1]}px"></div>`, s2))
+const holes = [[320, "'admin'"], [528, "'tester'"]].map(h => el(`<div class="abs mono" style="left:${GX + 40}px;top:${h[0]}px;height:132px;line-height:132px;font-size:34px;color:var(--mute)"></div>`, s2))
+const P = [["'admin'", 'var(--ok)', 15.2, 334], ["'tester'", 'var(--f)', 16.4, 542], ["'amdin'", 'var(--bad)', 17.7, 334]].map(p => ({ n: el(`<div class="piece mono" style="background:${p[1]}">${p[0]}</div>`, s2), at: p[2], y: p[3], bad: p[0] === "'amdin'" }))
+const uErr = el(`<div class="abs mono" style="left:0;width:1920px;top:166px;text-align:center;font-size:36px;color:var(--bad)">Type '"amdin"' is not assignable to type '"admin" | "tester"'.</div>`, s2)
+/* ── 3. Generics: tek kalıp, iki tip ── */
+const s3 = scene(), gc = codeBox(210, 80, 1500, 190, 'api.ts', 50, s3)
+const card = (x, name, rows, col) => el(`<div class="win mono" style="left:${x}px;top:370px;width:700px;height:340px"><div style="background:${col};color:#0a1433;font-size:46px;font-weight:700;padding:16px 34px">${name}</div>${rows.map(r => `<div style="display:flex;justify-content:space-between;padding:0 34px;height:78px;line-height:78px;font-size:40px;border-bottom:1.5px solid var(--line)"><span>${r[0]}</span><span style="color:var(--mute)">${r[1]}</span></div>`).join('')}</div>`, s3)
+const gCards = [card(210, 'User', [['email', 'string'], ['role', "'admin' | 'tester'"]], 'var(--ok)'), card(1010, 'Order', [['id', 'number'], ['total', 'number']], 'var(--f)')]
+gCards[0].querySelectorAll('span')[3].style.fontSize = '32px'
+/* ── 4. Tipler düşer ── */
+const s4 = scene(), box4 = el(`<div class="win" style="left:210px;top:110px;width:1500px;height:480px"><div class="bar mono"><i></i><i></i><i></i><span class="nm"></span></div></div>`, s4)
+const CW = 27.6, R4 = [[['async function login('], ['user'], [': User', 1], [')'], [': Promise<void>', 1], [' {']], [['    const url'], [': string', 1], [" = '/api/login';"]], [['    await api.post'], ['<User>', 1], ['(url, user);']], [['}']]]
+const bits = []
+R4.forEach((r, i) => { let full = 0, slim = 0; r.forEach(([s, ty]) => { bits.push({ n: el(`<div class="abs mono" style="white-space:pre;font-size:46px;line-height:76px;border-radius:12px;${ty ? 'color:var(--c);background:#6ee7d81f' : ''}">${ty ? esc(s) : paint(s)}</div>`, s4), ty, x0: 250 + full * CW, x1: 250 + slim * CW, y: 196 + i * 86, k: bits.length }); full += s.length; if (!ty) slim += s.length }) })
+const tsc = el('<div class="abs mono" style="left:210px;top:640px;font-size:44px"></div>', s4)
+const CAPS = [
+  [8.0, 10.9, 0, 'Interface', L('Verinin şeklini bir kez anlat.', 'Describe the shape of your data once.')],
+  [11.0, 13.9, 0, 'Interface', L('Gerisini editör tamamlar.', 'Your editor fills in the rest.')],
+  [14.5, 17.4, 1, 'Union', L('Yalnızca izin verilen değerler geçer.', 'Only allowed values get through.')],
+  [17.5, 20.2, 1, 'Union', L('Yazım hatası kapıda kalır.', 'A typo stops at the gate.')],
+  [20.9, 25.7, 2, 'Generics', L('Tek fonksiyon, her cevaba kendi tipi.', 'One function, the right type for each response.')],
+  [26.4, 32.0, 3, 'Compile', L('Tipler düşer, geriye JavaScript kalır.', 'Types fall away. JavaScript remains.')],
+]
+const STEP = [[7.8, 13.9], [13.9, 20.2], [20.2, 25.7], [25.7, 32.2]]
+const enter = (n, a, b) => { const p = inOut(seg(a, a + .7)), q = inOut(seg(b, b + .7)); n.style.transform = `translateX(${(1 - p) * 1920 - q * 1920}px)`; vis(n, t >= a && t <= b + .7 ? 1 : 0) }
+start({
+  duration: 37, poster: 5.9, music: { bpm: 104, start: 7.4, chords: [[45, 61, 64, 68, 73], [42, 57, 61, 64, 69], [50, 57, 61, 66, 69], [40, 56, 59, 64, 66]] },
+  cues: [['type', .4, 2.1, 26], ['ding', 2.35, 64], ['tick', 3.3, .12], ['tick', 3.7, .12], ['tick', 4.1, .12], ['whoosh', 3.2, 2], ['thud', 5.35, .6], ['alarm', 5.35], ['whoosh', 7.4], ['type', 8.3, 10.2, 30], ['type', 11.1, 11.6, 5], ['tick', 12.6, .2], ['ding', 12.8, 81], ['whoosh', 13.8], ['ding', 15.95, 76], ['ding', 17.15, 80], ['thud', 18.35, .5], ['whoosh', 20.1], ['type', 21, 21.9, 14], ['ding', 22.2, 76], ['type', 23.4, 23.9, 6], ['ding', 24.2, 81], ['whoosh', 25.6], ['type', 27, 27.4, 4], ['tick', 28, .15], ['tick', 28.15, .15], ['tick', 28.3, .15], ['tick', 28.45, .15], ['whoosh', 28, 1.2], ['ding', 30, 81, .1], ['whoosh', 32.3, 1], ['chord', 33, [45, 61, 64, 69, 73, 76]]],
+  draw() {
+    captions(CAPS, STEP, 32.4)
+    // Açılış
+    enter(s0, -1, 7.4)
+    const wt = [2.35, 2.45], r0 = typed([LINE], .4, 2.1)
+    js.box.set(r0); ts.box.set(r0.map(r => ({ ...r, wave: t > wt[0] ? [5, 10] : null })))
+    const p1 = back(seg(2.4, 2.8)); tsMsg.style.transform = `translateY(${(1 - p1) * 30}px)`; vis(tsMsg, clamp(p1))
+    // JS tarafında saat akşamdan geceye döner: 14:02 → 03:17
+    const m = Math.round(lerp(842, 842 + 795, inOut(seg(3.2, 5.3)))) % 1440, hm = x => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`
+    put(js.ck, hm(m)); put(ts.ck, '14:02'); js.ck.style.color = t > 5.35 ? 'var(--bad)' : 'var(--ink)'
+    ;[...runs.children].forEach((n, i) => { const p = back(seg(3.2 + i * .4, 3.5 + i * .4)); n.style.transform = `translateY(${(1 - p) * 24}px)`; vis(n, clamp(p) * (t < 5.35 ? 1 : 0)) })
+    const p2 = out(seg(5.3, 5.5)); jsMsg.style.transform = `translateX(${shake(5.4)}px) scale(${lerp(1.35, 1, p2)})`; vis(jsMsg, p2)
+    ;[...said.children].forEach((d, i) => { const p = out(seg([2.9, 5.6][i], [3.4, 6.1][i])); css(d, { opacity: p, transform: `translateY(${(1 - p) * 50}px)` }) })
+    flash(5.35)
+    // 1
+    enter(s1, 7.4, 13.8)
+    const rows = typed(IF, 8.3, 10.2)
+    if (t > 11) { rows.push({ s: '' }); rows.push(...(t < 12.7 ? typed(['user.'], 11.1, 11.6, { hl: true }).map(r => ({ ...r, caret: true })) : [{ s: 'user.email', hl: true, caret: true }])) }
+    ed.set(rows)
+    const pp = back(seg(11.6, 11.95)); css(pop, { transform: `scaleY(${pp})`, transformOrigin: '0 0', top: 70 + 80 + 6 * 71 - 4 + 'px' }); vis(pop, clamp(pp) * (1 - seg(12.7, 12.85)))
+    $('.a', pop).style.background = t > 12.1 ? '#2e4488' : 'transparent'
+    // 2
+    enter(s2, 13.8, 20.1)
+    P.forEach((p, i) => {
+      const w = p.n.offsetWidth, hit = p.at + .65, a = seg(p.at, hit), stop = GX - 18 - w
+      let x, y = p.y + 14, r = 0
+      if (!p.bad) x = lerp(-w - 40, GX - w / 2, a) + (GX + 180 - (GX - w / 2)) * out(seg(hit, hit + .5))
+      else { const b = seg(hit, hit + 1.1); x = lerp(-w - 40, stop, a * a) - 420 * out(b); y += -90 * Math.sin(Math.PI * b * .8) + 150 * b * b; r = -28 * out(b) }
+      css(p.n, { left: x + 'px', top: y + 'px', transform: `rotate(${r}deg)` }); vis(p.n, t > p.at - .1 ? 1 : 0)
+    })
+    // Kapı, izinli değer gelince aralanır; hatalı değere kapalı kalır
+    const op = i => bump(P[i].at + .3, P[i].at + 1.15)
+    css(gates[0], { height: 118 - 12 * op(0) + 'px', top: '215px' }); css(gates[1], { top: 466 + 'px', height: 62 + 'px' }); css(gates[2], { top: 674 + 'px', height: 60 - 0 + 'px' })
+    const shut = back(seg(17.35, 17.7)); if (!s2.g) s2.g = el(`<div class="gate" style="left:${GX - 18}px;top:333px;height:133px;background:var(--bad)"></div>`, s2)
+    s2.g.style.transform = `translateX(${shake(18.35, 10)}px) scaleY(${shut})`; vis(s2.g, shut > 0 ? 1 : 0)
+    vis(uErr, seg(18.45, 18.7)); flash(t < 10 ? 5.35 : 99)
+    if (t > 18.35 && t < 19.5) vis($('#flash'), .12 * Math.exp(-(t - 18.35) * 6))
+    // 3
+    enter(s3, 20.1, 25.6)
+    const g1 = "const user = await api.get<User>('/users/1');", g2 = "const order = await api.get<Order>('/orders/7');"
+    gc.set(t < 23.3 ? typed([g1], 21, 21.9, { hl: true }) : typed([g2], 23.4, 23.9, { hl: true }))
+    gCards.forEach((c, i) => { const p = back(seg([22.1, 24.1][i], [22.6, 24.6][i])); c.style.transform = `translateY(${(1 - p) * 120}px)`; vis(c, clamp(p)) })
+    // 4
+    enter(s4, 25.6, 40)
+    put($('.nm', box4), t < 29.3 ? 'login.ts' : 'login.js')
+    bits.forEach(b => {
+      if (b.ty) { const d = 28 + (b.k % 5) * .12, q = Math.max(0, t - d); css(b.n, { left: b.x0 + 'px', top: b.y - 110 * q + 900 * q * q + 'px', transform: `rotate(${(b.k % 2 ? 1 : -1) * 38 * q}deg)`, zIndex: 3 }); vis(b.n, q < 1.3 ? 1 : 0) }
+      else css(b.n, { left: lerp(b.x0, b.x1, inOut(seg(28.7, 29.4))) + 'px', top: b.y + 'px' })
+    })
+    put(tsc, `<span style="color:var(--mute)">$</span> ${'npx tsc'.slice(0, Math.floor(7 * seg(27, 27.4)))}${t > 30 ? `   <span style="color:var(--ok)">✓ login.js</span>` : ''}`)
+    endCard('TypeScript', 'typescript', L('Hatayı yazarken yakala. Deneyerek öğren.', 'Catch the bug while you type. Learn by doing.'), L('Ücretsiz. Mülakat soruları dahil.', 'Free. Interview questions included.'), 32.4)
+  },
+})
+</script></body></html>

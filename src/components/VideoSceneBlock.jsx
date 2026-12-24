@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getCompletedExercises, addXP, markExerciseComplete, subscribeToXpChanges } from '../lib/xp'
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -134,6 +135,7 @@ export default function VideoSceneBlock({ block, darkMode, language }) {
         : 'left 0.8s cubic-bezier(0.4, 0, 0.2, 1), top 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
 
     const beams = scene.beams || []
+    const hasLinks = scenes.some(s => s.link)
 
     if (filmLoading) {
         return (
@@ -275,6 +277,23 @@ export default function VideoSceneBlock({ block, darkMode, language }) {
                 <pre className={`mt-2 overflow-x-auto rounded-lg p-3 text-xs ${darkMode ? 'bg-black text-slate-200' : 'border border-slate-200 bg-slate-50 text-slate-800'}`}>
                     <code>{pick(scene.code, isTr)}</code>
                 </pre>
+            )}
+
+            {/* ── Sahnenin konusuna giden bağlantı (ders özeti filmleri) ──
+                Film herhangi bir sahnede bağlantı taşıyorsa satırın yeri her
+                sahnede ayrılır; yoksa oynatma düğmesi sahneler arasında zıplar. */}
+            {hasLinks && (
+                <div className="mt-2 flex min-h-9 items-center">
+                    {scene.link && (
+                        <Link
+                            to={scene.link.to}
+                            data-testid="video-scene-link"
+                            className={`text-sm font-semibold underline underline-offset-4 ${darkMode ? 'text-violet-300 hover:text-violet-200' : 'text-violet-700 hover:text-violet-900'}`}
+                        >
+                            {isTr ? 'Bu konuya git: ' : 'Go to this topic: '}{pick(scene.link.label, isTr)} →
+                        </Link>
+                    )}
+                </div>
             )}
 
             {/* ── Kontroller ── */}

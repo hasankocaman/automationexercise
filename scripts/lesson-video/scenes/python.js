@@ -1,0 +1,22 @@
+theme(215, '#ffd43b')
+setKW('def|for|in|if|not|return|import|assert|yield|with|as|class|new|String|void')
+const h = S(-1, 4.8, 'zoom')
+code(h, { x: 110, y: 70, w: 1700, title: 'Java', size: 38, out: 2.3, rows: ['List<String> failed = new ArrayList<>();', 'for (Test test : tests) {', '    if (!test.passed()) {', '        failed.add(test.name());', '    }', '}'], mv: [[1.6, 0, 0, 1], [2.5, 0, 0, .3]] })
+code(h, { x: 110, y: 230, w: 1700, title: 'Python', size: 46, in: 2.4, rows: ['failed = [t.name for t in tests if not t.passed]'] })
+const a = S(5, 11); code(a, { x: 110, y: 90, w: 970, title: 'login_test.py', size: 46, rows: ['def test_login(page):', '    page.open()', '    if page.is_ready():', '        page.login("ece")', '    assert page.title == "Shop"'] })
+N(0, 2, i => add(a, { x: 146, y: [241, 383][i], w: [110, 220][i], h: [284, 71][i], css: 'background:#ffd43b2e;border-left:6px solid #ffd43b', in: 7.2 + i * .5, from: 'left' }))
+;['{', '}', ';', '{', '}'].forEach((k, i) => add(a, { x: 1180 + (i % 3) * 180, y: 130 + Math.floor(i / 3) * 170, c: 'mono', css: 'font-size:170px;font-weight:700;color:var(--mute)', t: k, mv: [[6.4 + i * .18, 0, 0, 1, 0], [7.6 + i * .18, 60 - i * 30, 900, 1, 160 - i * 70]] }))
+add(a, { x: 1130, y: 260, w: 660, in: 8.4, c: 'h', css: 'font-size:84px;color:var(--hot)', t: L('Girinti bloğun kendisi.', 'Indentation is the block.') })
+const b = S(11.2, 17.6); const j = card(b, { x: 110, y: 80, w: 700, h: 430, ti: 'API', in: 11.7, sub: '{<br>&nbsp; "user": {<br>&nbsp;&nbsp;&nbsp; "email": "ece@shop.test",<br>&nbsp;&nbsp;&nbsp; "orders": [12, 15]<br>&nbsp; }<br>}', ss: 32 })
+code(b, { x: 900, y: 80, w: 910, title: 'test_api.py', size: 38, rows: [{ s: 'data = response.json()', ty: [12.6, 13.4] }, { s: 'user = data["user"]', ty: [14, 14.6] }, { s: 'user["email"]', ty: [15.2, 15.7] }, { s: 'user["orders"][0]', ty: [16.2, 16.7] }] })
+pkt(b, '"ece@shop.test"', [[15.8, 480, 300], [16.3, 1350, 580]], { keep: 1 }); pkt(b, '12', [[16.8, 420, 350], [17.1, 1670, 580]], { keep: 1 })
+const c = S(17.8, 25, 'up'); code(c, { x: 110, y: 60, w: 880, title: 'conftest.py', size: 40, rows: ['@pytest.fixture', 'def driver():', { s: '    d = webdriver.Chrome()', hl: [19, 20.6] }, { s: '    yield d', hl: [20.6, 22.6] }, { s: '    d.quit()', hl: [22.6, 24.6] }] })
+const steps3 = [[L('Hazırla', 'Set up'), 19], [L('Testi koştur', 'Run the test'), 20.6], [L('Temizle', 'Clean up'), 22.6]]
+steps3.forEach(([s, k], i) => add(c, { x: 1090, y: 70 + i * 150, w: 720, h: 124, c: 'panel', css: 'font-size:44px;font-weight:700;line-height:124px;padding:0 36px', t: s, in: k, from: 'right', st: [[k, { background: 'var(--hot)', color: 'var(--on)' }], [k + (i === 1 ? 2 : 1.6), { background: 'var(--panel)', color: 'var(--ink)' }]], mk: i === 1 ? [[21.6, 'bad']] : null }))
+add(c, { x: 110, y: 560, w: 1700, c: 'h', css: 'font-size:52px', in: 23, t: L('Test düşse bile tarayıcı kapanır.', 'The browser closes even when the test fails.') })
+const d = S(25.2, 32); code(d, { x: 110, y: 70, w: 1000, title: 'test_login.py', size: 40, rows: ['@pytest.mark.parametrize("user", [', '    "admin",', '    "tester",', '    "guest",', '])', 'def test_login(user):', '    assert login(user).ok'] })
+;['admin', 'tester', 'guest'].forEach((u, i) => add(d, { x: 1190, y: 90 + i * 160, w: 620, h: 130, c: 'panel mono', css: 'font-size:34px;line-height:130px;padding:0 30px', t: `test_login[${u}]`, in: 27 + i * .4, mv: [[27 + i * .4, -500, 200 - i * 80, .5], [27.6 + i * .4, 0, 0, 1]], mk: [[29 + i * .35, 'ok']] }))
+add(d, { x: 1190, y: 590, c: 'mono ok', css: 'font-size:46px;font-weight:700', in: 30.4, t: '3 passed' })
+film({ mood: 'calm', poster: 3.4, hook: [[.2, L('Java: 6 satır.', 'Java: 6 lines.')], [2.6, 'Python: 1.', 1]],
+  steps: [[5, 11, L('Söz dizimi', 'Syntax'), [5.6, L('Parantez yok, noktalı virgül yok.', 'No braces, no semicolons.')]], [11.2, 17.6, 'Dict', [11.8, L('JSON cevabı doğrudan dict olur.', 'A JSON response is just a dict.')]], [17.8, 25, 'Fixture', [18.4, L('Hazırlık ve temizlik tek yerde.', 'Setup and cleanup in one place.')]], [25.2, 32, 'Parametrize', [25.8, L('Bir test yaz, her veriyle koştur.', 'Write one test, run it with every input.')]]],
+  end: ['Python', 'python', L('İlk satırdan pytest’e, deneyerek öğren.', 'From the first line to pytest. Learn by doing.')] })

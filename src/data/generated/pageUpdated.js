@@ -45,7 +45,7 @@ export const PAGE_UPDATED = {
   "/sql": "2026-12-24T09:14:39+03:00",
   "/test-automation": "2026-08-02T21:48:34+03:00",
   "/typescript": "2026-12-24T10:05:01+03:00",
-  "/what-is-testing": "2026-12-23T14:39:49+03:00"
+  "/what-is-testing": "2026-12-24T12:10:30+03:00"
 }
 
 export function pageUpdatedFor(routePath) {

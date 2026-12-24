@@ -149,6 +149,33 @@ Kullanıcı: "test temelleri sekmelerini ekle, smoke ve regresyondan başla".
   table / state transition şimdilik kara kutu sekmesindeki grid'de birer
   kartla anlatılıyor).
 
+### 5. tur (2026-12-24) — ders tanıtım videoları (kullanıcı kararı: "her derse video ekle")
+- 37 dersin başında kodla çizilmiş ~37 sn tanıtım videosu (TR + EN = 74 MP4 +
+  74 kapak). Liste `src/data/lessonVideos.js`; TopicPage bunu route'tan bulur,
+  dört özel sayfa (`ManualTesting`, `Algorithms`, `AdvancedAlgorithms`,
+  `TestFrameworks`) `<LessonVideoBlock slug>` ile kendisi çizer.
+- Üretim: `scripts/lesson-video/` — `film.js` (bildirimsel sahne kiti),
+  `scenes/<slug>.js`, `render.mjs` (kareler → müzik/ses → ffmpeg). java,
+  typescript, selenium, playwright kendi `.html` dosyasını kullanır.
+  FFmpeg sistemde kurulu DEĞİL: `FFMPEG_PATH` ile verilir.
+- Kayıt ayarı crf 28 + `-tune animation` (crf 23'e göre ~%40 küçük, gözle fark yok).
+- Playwright'ın Chromium'u H.264 çözemez → E2E yalnızca bağlantıyı ve dosyanın
+  yayınlandığını doğrular; oynatma gerçek Chrome'da elle bakıldı.
+- Playwright'taki eski 7 sahnelik film (`intro` alanı) ilk sekmede KALIYOR
+  (kullanıcı kararı, 2026-12-24: görsel/animasyon/video ne kadar çoksa o kadar iyi).
+
+- Ana sayfada video şeridi (`HomeVideoStrip.jsx`, hero'nun hemen altı): 6 öne çıkan
+  ders, "Tüm videolar" ile 37'si. Kart → ders sayfası + video kendiliğinden başlar
+  (`src/lib/introPlayback.js`, istek bellekte; yenilemede tekrar başlamaz). Hover
+  önizlemesi ve küçük kapaklar `scripts/lesson-video/previews.mjs` ile üretilir;
+  bir video yeniden üretilince bu da koşturulmalı. Tıklama `home_video_click`
+  olayıyla ölçülür.
+- Sol kenar boşluğu yeterliyse (~1750 px+) yatay şerit yerine dikey
+  `HomeVideoRail.jsx` çizilir (kullanıcı isteği): fare üstündeyken aşağı doğru
+  kart kart kayar; yatay şerit orada yalnızca "Tümü" ile açılır.
+- E2E'yi video üretimiyle/ffmpeg ile AYNI ANDA koşturma: 2026-12-24'te makine
+  doyunca onlarca test zaman aşımına düştü.
+
 ### 1. tur (2026-12-23, commit b0c5dea)
 
 - **GitHub repo:** açıklama, Website `https://learnqa.dev`, 12 konu etiketi

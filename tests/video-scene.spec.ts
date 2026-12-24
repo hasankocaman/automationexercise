@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js';
+import { LESSON_VIDEOS } from '../src/data/lessonVideos.js';
 import { waitForAppReady } from './helpers/app-ready';
 
 // Film sahnelerinin veri şemasındaki sabit süresi (sceneDurationMs).
@@ -523,10 +525,11 @@ test.describe('Video-Scene — Dalga 7 Batch 1 (/playwright, Playwright Nedir?/L
         await waitForAppReady(page, { timeout: 30_000 });
         await page.getByRole('button', { name: /🎭 Playwright Nedir\?|🎭 What is Playwright\?/ }).first().click();
 
-        const block = page.getByTestId('video-scene-block');
+        // Bu sekmede iki film var: başta ders özeti, aşağıda mimari filmi.
+        const block = page.getByTestId('video-scene-block').filter({ hasText: 'Bir Tıklama Nereden Nereye Gider?' });
         await block.scrollIntoViewIfNeeded();
         await expect(block).toBeVisible();
-        await expect(page.getByTestId('video-scene-caption')).not.toBeEmpty();
+        await expect(block.getByTestId('video-scene-caption')).not.toBeEmpty();
 
         await context.close();
     });
@@ -1273,3 +1276,62 @@ test.describe('Video-Scene — /test-automation (yeni sayfa, varsayılan (ilk) s
     });
 });
 
+test.describe('Video-Scene — ders özeti filmi (/playwright, sayfanın başında)', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    test('film dersin en başındadır ve baştan sona oynar', async ({ page }) => {
+        await page.goto('/playwright');
+        await waitForAppReady(page);
+
+        const film = page.getByTestId('video-scene-block').first();
+        await expect(film.locator('h4')).toHaveText('🎬 30 Saniyede Playwright: Bu Derste Ne Öğreneceksin?');
+        await expect(film.getByTestId('video-scene-caption')).toContainText("CI'da düşüyor");
+        // İlk sahne bir konuya ait değildir, bağlantı taşımaz.
+        await expect(film.getByTestId('video-scene-link')).toHaveCount(0);
+
+        for (let i = 0; i < 6; i++) await film.getByTestId('video-scene-next').click();
+        await expect(film.getByTestId('video-scene-done')).toBeVisible();
+        await expect(film.getByTestId('video-scene-next')).toBeDisabled();
+    });
+
+    test('her sahnenin bağlantısı var olan bir sekmeye gider ve İngilizcede kalır', async ({ page }) => {
+        await page.goto('/en/playwright');
+        await waitForAppReady(page);
+
+        const film = page.getByTestId('video-scene-block').first();
+        const hrefs: string[] = [];
+        for (let i = 1; i <= 6; i++) {
+            await film.getByTestId(`video-scene-pip-${i}`).click();
+            hrefs.push((await film.getByTestId('video-scene-link').getAttribute('href')) ?? '');
+        }
+        const known = SECTION_SLUGS['/playwright'].map((s: { slug: string }) => `/en/playwright/${s.slug}`);
+        for (const href of hrefs) expect(known).toContain(href);
+        expect(new Set(hrefs).size).toBe(6);
+
+        await film.getByTestId('video-scene-pip-1').click();
+        await film.getByTestId('video-scene-link').click();
+        await expect(page).toHaveURL(/\/en\/playwright\/locator-strategies/);
+        await expect(page.locator('h1')).toContainText('Locator Strategies');
+    });
+});
+
+test.describe('tanıtım videosu (lesson-video)', () => {
+  // Playwright'ın Chromium'unda H.264 çözücü yok: oynatma değil, doğru dosyanın
+  // bağlandığı ve o dosyanın gerçekten yayınlandığı doğrulanır.
+  // /basit-backend kalıcı olarak test kapsamı dışında.
+  for (const slug of Object.keys(LESSON_VIDEOS).filter((s) => s !== 'basit-backend')) for (const lang of ['tr', 'en']) {
+    const path = lang === 'tr' ? `/${slug}` : `/en/${slug}`
+    test(`${path} kendi dilindeki videoyu gösterir, tıklanmadan indirmez`, async ({ page }) => {
+      await page.goto(path)
+      await waitForAppReady(page)
+      const video = page.getByTestId('lesson-video').locator('video')
+      await expect(video).toHaveAttribute('src', `/videos/${slug}-intro-${lang}.mp4`)
+      await expect(video).toHaveAttribute('preload', 'none')
+      for (const [file, type] of [['mp4', 'video/mp4'], ['jpg', 'image/jpeg']]) {
+        const res = await page.request.get(`/videos/${slug}-intro-${lang}.${file}`)
+        expect(res.status()).toBe(200)
+        expect(res.headers()['content-type']).toContain(type)
+      }
+    })
+  }
+})

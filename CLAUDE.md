@@ -526,12 +526,22 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   vitrin mevcut inline SVG'ye düşer, yani görselsiz ortamda (CI) sayfa
   bozulmaz. Ders anlatımı, diyagram ve şemalar için kural **aynen sürer**.
 - ❌ Teknik terimi Türkçeye çevirme.
-- ❌ Ders sayfasına MP4/WebM gömmek ya da sayfa içi animasyon için GSAP / Lottie /
+- ❌ Ders ANLATIMININ içine MP4/WebM gömmek ya da sayfa içi animasyon için GSAP / Lottie /
   Framer Motion / Remotion eklemek. Ölçüldü (2026-10-11): sitede sıfır animasyon
   kütüphanesi var ve açık yok (571 kod bloğuna 744 animasyon); mevcut
   `video-scene` filmleri iki dilli, etkileşimli ve 0 bayt medyadır — MP4 bunların
   hepsini kaybeder. Videonun yeri site DIŞIDIR (sosyal medya klipleri) ve o
   klipler depoya girmez (bkz. `Documents/social-preview-and-clips-plan.md`).
+  **TEK İSTİSNA — ders tanıtım videosu (kullanıcı kararı, 2026-12-24):** her
+  dersin başında, başlığın hemen altında ~37 saniyelik konuşmasız, müzikli bir
+  tanıtım videosu durur (TR ve EN ayrı dosya, `public/videos/`, dosya başı
+  ~1-2 MB, `preload="none"` ile yalnızca ▶'e basınca iner). Liste
+  `src/data/lessonVideos.js`'tedir; sahne `scripts/lesson-video/scenes/<slug>.js`,
+  üretim `node scripts/lesson-video/render.mjs --lesson <slug> --lang tr|en`
+  (önce `--stills` ile karelere BAK). Yeni ders route'u eklenince videosu da
+  eklenir. Video ders verisindeki `blocks` dizisine KONMAZ: quiz ilerlemesi blok
+  sırasıyla saklandığı için kayıtlı cevapları kaydırır. Bu istisna §9.5'teki
+  `video-scene` zorunluluğunun yerine geçmez.
 - ❌ Editör/canlı örnek olmadan kod bloğu bırakma.
 - ❌ Java karşılaştırması yapmadan Python/TS konusu anlatma.
 - ❌ W3Schools'daki bir konuyu atlama (Python/TS/SQL).

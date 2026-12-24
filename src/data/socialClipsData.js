@@ -151,6 +151,70 @@ export const socialClipsData = {
             },
         },
         {
+            // Ders özeti: sayfanın başındaki tanıtım filmi. Diğer kliplerin
+            // aksine tek bir mekanizmayı değil dersin tamamını tanıtır.
+            id: 'playwright-lesson-intro',
+            path: '/playwright/what-is-playwright-why-use',
+            filmId: 'playwright-lesson-intro-film',
+            hook: {
+                tr: "Bilgisayarında geçen test CI'da neden düşüyor?",
+                en: "Why does your test pass locally and fail in CI?",
+            },
+            beats: [
+                {
+                    tr: "Aynı sepet testi: sende geçiyor, CI'da düşüyor. Adım adım düzeltelim.",
+                    en: "The same cart test passes locally and fails in CI. Let's fix it step by step.",
+                },
+                {
+                    tr: "1. Locator: butonu XPath ile değil, rolü ve adıyla bul.",
+                    en: "1. Locator: find the button by role and name, not by XPath.",
+                },
+                {
+                    tr: "2. Auto-wait: click(), buton hazır olana kadar kendisi bekler.",
+                    en: "2. Auto-wait: click() waits until the button is ready.",
+                },
+                {
+                    tr: "3. Assertion: expect(), sayaç 1 olana kadar yeniden dener.",
+                    en: "3. Assertion: expect() retries until the counter shows 1.",
+                },
+                {
+                    tr: "4. Fixture: her test kendi temiz sayfasıyla başlar.",
+                    en: "4. Fixture: every test starts with its own fresh page.",
+                },
+                {
+                    tr: "5. Trace: düşerse tahmin etme, kaydı aç ve adımı gör.",
+                    en: "5. Trace: if it fails, don't guess. Open the recording and see the step.",
+                },
+                {
+                    tr: "Aynı test üç tarayıcıda paralel koşar ve geçer.",
+                    en: "The same test runs in three browsers in parallel, and passes.",
+                },
+            ],
+            cta: {
+                tr: "Dersin tamamı ücretsiz:",
+                en: "The full lesson is free:",
+            },
+            tags: ['Playwright', 'TestAutomation', 'QA'],
+            post: {
+                linkedin: {
+                    tr: [
+                        "Test senin bilgisayarında geçiyor, CI'da düşüyor. Çoğu zaman sebep kırılgan bir locator, eksik bir bekleme ya da önceki testten kalan veridir.",
+                        "Bu klip aynı sepet testini beş adımda güvenilir hale getiriyor: locator, auto-wait, assertion, fixture ve trace.",
+                        "Playwright dersinin tamamı sitede ücretsiz: her konuda etkileşimli film, sandbox ve mülakat soruları var.",
+                    ],
+                    en: [
+                        "The test passes on your machine and fails in CI. The cause is usually a brittle locator, a missing wait, or data left over from the previous test.",
+                        "This clip makes the same cart test reliable in five steps: locator, auto-wait, assertion, fixture and trace.",
+                        "The full Playwright lesson is free on the site, with an interactive film, a sandbox and interview questions.",
+                    ],
+                },
+                x: {
+                    tr: "Bilgisayarında geçen test CI'da neden düşer? Playwright ile beş adımda düzeltelim: locator, auto-wait, assertion, fixture, trace.",
+                    en: "Why does a test pass locally and fail in CI? Fix it with Playwright in five steps: locator, auto-wait, assertion, fixture, trace.",
+                },
+            },
+        },
+        {
             id: 'playwright-five-checks',
             path: '/playwright/basic-actions',
             filmId: 'playwright-actionability-film',

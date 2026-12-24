@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Java tanıtım videosu: tek test satırının içine kesintisiz yakınlaşma. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --bg:#180e09; --panel:#251710; --line:#543524; --ink:#fdf0e2; --mute:#b39782; --ok:#7bd88f; --bad:#ff5f4c; --hot:#ff9340; --shade:#0009; --k:#ff9340; --s:#e8c468; --f:#8fd0f0; --c:#f2a7a0; }
+.lv { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; }
+.mark { position:absolute; border-radius:12px; border:5px solid var(--hot); }
+.obj { position:absolute; width:1360px; height:640px; border-radius:36px; background:#fdf0e2; color:#23150d; transform-origin:0 0; box-shadow:0 40px 90px #0008; overflow:hidden; }
+.obj .t { position:absolute; left:56px; top:34px; font-size:50px; font-weight:800; }
+.obj .fld { position:absolute; left:56px; right:56px; height:112px; border-radius:20px; background:#f3dfc8; display:flex; align-items:center; font-size:46px; }
+.obj .ty { width:260px; height:112px; border-radius:20px 0 0 20px; line-height:112px; text-align:center; font-weight:700; color:#fff; flex:none; }
+.obj .nm { width:300px; padding-left:36px; color:#7a5c47; flex:none; }
+</style></head><body>
+<script src="lib.js"></script>
+<script>
+const C = [960, 430], S = [11, 11, 2.9, 11]
+const lv = S.concat(1).map(() => el('<div class="lv"></div>'))
+/* 0: test */
+const c0 = codeBox(260, 150, 1400, 560, 'LoginTest.java', 44, lv[0])
+const T0 = ['@ParameterizedTest', '@MethodSource("users")', 'void userCanLogin(User user) {', '    loginPage.login(user);', '    assertTrue(homePage.isOpen());', '}']
+/* 1: class */
+const c1 = codeBox(290, 84, 1340, 676, 'LoginPage.java', 42, lv[1])
+const T1 = ['public class LoginPage {', '    private WebDriver driver;', '', '    public void login(User user) {', '        type(email, user.getEmail());', '        type(password, user.getPassword());', '        button.click();', '    }', '}']
+c1.set(T1.map((s, i) => ({ s, hl: i === 3 })))
+/* 2: liste, 3: object. Aynı kart iki ölçekte: geçişte dikiş görünmez. */
+const FLD = [['String', 'email', '#b4531f'], ['Role', 'role', '#7d3f8c'], ['boolean', 'active', '#2f7a55'], ['int', 'orders', '#1f6a94']]
+const USERS = [['"ece@shop.test"', 'ADMIN', 'true', '12'], ['"can@shop.test"', 'BUYER', 'true', '3'], ['"ada@shop.test"', 'GUEST', 'false', '0']]
+const obj = (parent, x, y, z, u) => el(`<div class="obj mono" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="t">User</div>${FLD.map((f, i) => `<div class="fld" style="top:${122 + i * 124}px"><div class="ty" style="background:${f[2]}">${f[0]}</div><div class="nm">${f[1]}</div><b class="v">${USERS[u][i]}</b></div>`).join('')}</div>`, parent)
+const Z2 = 1 / S[2], W2 = 1360 * Z2, H2 = 640 * Z2, X2 = [960 - 1.5 * W2 - 60, 960 - W2 / 2, 960 + W2 / 2 + 60], Y2 = 340
+el(`<div class="abs mono" style="left:${X2[0]}px;top:170px;font-size:56px;font-weight:700">${paint('List<User> users')}</div>`, lv[2])
+const idx = X2.map((x, i) => el(`<div class="abs mono" style="left:${x}px;top:${Y2 + H2 + 22}px;width:${W2}px;text-align:center;font-size:40px;color:var(--mute)">${i}</div>`, lv[2]))
+const cards = X2.map((x, i) => obj(lv[2], x, Y2, Z2, i))
+const ring = el(`<div class="mark" style="top:${Y2 - 14}px;width:${W2 + 28}px;height:${H2 + 28}px;border-radius:24px"></div>`, lv[2])
+const one = obj(lv[3], 280, 110, 1, 0)
+const wrong = el('<div class="abs mono" style="height:92px;line-height:92px;padding:0 34px;border-radius:18px;background:var(--bad);color:#23150d;font-size:46px;font-weight:700">"12"</div>', lv[3])
+const err = el('<div class="abs mono" style="left:280px;top:22px;font-size:36px;font-weight:500;color:var(--bad)">error: incompatible types: String cannot be converted to int</div>', lv[3])
+/* 4: bytecode */
+const HEX = 'CA FE BA BE 00 00 00 41 00 2B 0A 00 02 00 03 07 00 04 0C 00 05 00 06 01 00 09 4C 6F 67 69 6E 50 61 67 65 01 00 05 6C 6F 67 69 6E 01 00 04 55 73 65 72 01 00 06 6F 72 64 65 72 73'.split(' ')
+const hexBox = el(`<div class="win mono" style="left:330px;top:90px;width:1260px;height:430px"><div class="bar"><i></i><i></i><i></i><span>LoginPage.class</span></div><div style="position:absolute;left:44px;top:84px;font-size:42px;line-height:76px">${[0, 1, 2, 3].map(r => `<div style="white-space:pre">${HEX.slice(r * 14, r * 14 + 14).map((h, i) => `<span class="h" data-i="${r * 14 + i}">${h}</span>`).join(' ')}</div>`).join('')}</div></div>`, lv[4])
+const OS = ['Windows', 'macOS', 'Linux CI'], osBox = OS.map((o, i) => el(`<div class="win" style="left:${330 + i * 430}px;top:600px;width:400px;height:130px;display:flex;align-items:center;gap:22px;padding:0 30px;font-size:42px;font-weight:700"><div class="tk" style="width:48px;height:48px">${TICK}</div>${o}</div>`, lv[4]))
+const wires = OS.map((_, i) => el(`<div class="abs" style="left:${526 + i * 430}px;top:520px;width:6px;height:80px;background:var(--hot);transform-origin:50% 0"></div>`, lv[4]))
+/* Yakınlaşılacak noktalar (üst katmanın koordinatında) */
+const at = (box, size, row, a, b) => [box[0] + 34 + (a + b) / 2 * size * .6, box[1] + 80 + (row + .5) * Math.round(size * 1.55)]
+const A = [at([260, 150], 44, 3, 4, 13), at([290, 84], 42, 3, 27, 31), [X2[0] + W2 / 2, Y2 + H2 / 2], [924, 660]]
+A[2] = [X2[0] + W2 / 2, Y2 + H2 / 2]
+const mk = (k, w, h) => el(`<div class="mark" style="left:${A[k][0] - w / 2}px;top:${A[k][1] - h / 2}px;width:${w}px;height:${h}px"></div>`, lv[k])
+const m0 = mk(0, 9 * 26.4 + 22, 66), m1 = mk(1, 4 * 25.2 + 22, 62)
+/* Derinlik: zaman → hangi katmandayız */
+const DEPTH = [[0, 0], [6.6, 0], [8.4, 1], [12.2, 1], [14, 2], [17.4, 2], [18.7, 3], [23.4, 3], [25, 4], [29, 4], [31.2, 0], [40, 0]]
+function dive() {
+  let i = 0; while (i < DEPTH.length - 2 && t >= DEPTH[i + 1][0]) i++
+  const a = DEPTH[i], b = DEPTH[i + 1], z = lerp(a[1], b[1], inOut(clamp((t - a[0]) / (b[0] - a[0]))))
+  const K = Math.min(3, Math.floor(z)), f = z - K, s = S[K], k = Math.pow(s, f), q = (1 / k - 1 / s) / (1 - 1 / s)
+  const cx = A[K][0] + (C[0] - A[K][0]) * q, cy = A[K][1] + (C[1] - A[K][1]) * q
+  const same = K === 2
+  lv.forEach((n, j) => {
+    if (j === K) { n.style.transform = `translate(${C[0]}px,${C[1]}px) scale(${k}) translate(${-cx}px,${-cy}px)`; vis(n, 1 - clamp((f - .5) / .4)) }
+    else if (j === K + 1) { n.style.transform = `translate(${C[0] + k * (A[K][0] - cx)}px,${C[1] + k * (A[K][1] - cy)}px) scale(${k / s}) translate(${-C[0]}px,${-C[1]}px)`; vis(n, same ? clamp((f - .02) / .3) : clamp((f - .35) / .35)) }
+    else vis(n, 0)
+  })
+}
+const CAPS = [
+  [8.2, 12.6, 0, 'Class', L('Adımları bir kez yaz, her testte kullan.', 'Write the steps once, use them in every test.')],
+  [13.8, 17.6, 1, 'Collections', L('Tek test, listedeki her kullanıcıyla koşar.', 'One test runs with every user in the list.')],
+  [18.6, 20.7, 2, 'Object', L('Her alanın bir tipi var.', 'Every field has a type.')],
+  [20.8, 23.8, 2, 'Object', L('Yanlış tip, test koşmadan yakalanır.', 'A wrong type is caught before the test runs.')],
+  [24.8, 29.2, 3, 'JVM', L('Tek .class dosyası her makinede çalışır.', 'One .class file runs on every machine.')],
+  [31.2, 34.6, 9, 'JUnit', L('Şimdi geri çık ve testi koştur.', 'Now step back out and run the test.')],
+]
+const STEP = [[7.2, 12.6], [12.6, 17.6], [17.6, 23.8], [23.8, 29.2]]
+const ask = el(`<div class="big" style="bottom:96px"><div>${L('Tek satır Java.', 'One line of Java.')}</div><div style="color:var(--hot)">${L('İçinde ne var?', "What's inside?")}</div></div>`, $('#hook'))
+const term = el('<div class="win mono" style="left:260px;top:560px;width:1400px;height:200px;padding:28px 36px;font-size:36px;line-height:50px;white-space:pre;background:#120a06"></div>', lv[0])
+const RUN = [32.0, 32.4, 32.8]
+start({
+  duration: 39, poster: 20.2, music: { bpm: 92, start: 3.2, chords: [[43, 58, 62, 65, 70], [39, 58, 62, 63, 67], [46, 58, 62, 65, 69], [41, 57, 60, 65, 67]] },
+  cues: [['type', .3, 2.0, 24], ['thud', 2.9, .4], ['whoosh', 6.7, 1.7], ['whoosh', 12.3, 1.7], ['whoosh', 17.4, 1.3], ['whoosh', 23.5, 1.5], ['whoosh', 29.1, 2.1], ['ding', 15, 72], ['ding', 15.7, 74], ['ding', 16.4, 77], ['thud', 21.55, .4], ['ding', 26.3, 74], ['ding', 26.7, 77], ['ding', 27.1, 81], ['ding', RUN[0], 74], ['ding', RUN[1], 77], ['ding', RUN[2], 82], ['whoosh', 34.7, 1], ['chord', 35.4, [46, 58, 62, 65, 70, 74]]],
+  draw() {
+    dive(); captions(CAPS, STEP, 34.8)
+    const run = t > 29
+    c0.set(t < 3 ? [{ s: '' }, { s: '' }, { s: '' }, ...typed([T0[3]], .3, 2.0)] : T0.map((s, i) => ({ s, hl: run ? false : i === 3 })))
+    // Açılışta yalnızca o satır büyük durur, sonra test çevresinde belirir
+    if (t < 6.6) { const p = inOut(seg(4.6, 6.2)), z = lerp(1.62, 1, p); lv[0].style.transform = `translate(960px,${lerp(400, 430, p)}px) scale(${z}) translate(${-lerp(690, 960, p)}px,${-lerp(A[0][1], 430, p)}px)` }
+    vis(m0, seg(5.9, 6.3) * (1 - seg(8, 8.4))); m0.style.transform = `scale(${1 + .05 * Math.sin(t * 9)})`
+    vis(m1, seg(11.4, 11.8) * (1 - seg(13.4, 14))); m1.style.transform = `scale(${1 + .05 * Math.sin(t * 9)})`
+    ;[...ask.children].forEach((d, i) => { const p = out(seg([1.9, 2.8][i], [2.4, 3.3][i])); css(d, { opacity: p, transform: `translateY(${(1 - p) * 60}px)` }) }); vis(ask, 1 - seg(4.7, 5.1))
+    // Liste: test sırayla üç kullanıcıyı da dolaşır
+    const st = [15, 15.7, 16.4], r = t < 15 ? 0 : lerp(0, 1, inOut(seg(15.4, 15.7))) + inOut(seg(16.1, 16.4)) - 2 * inOut(seg(16.9, 17.3))
+    ring.style.left = lerp(X2[0], X2[1], r) - 14 + 'px'; vis(ring, seg(14.6, 14.9) * (1 - seg(17.5, 17.9)))
+    cards.forEach((c, i) => { const p = back(seg(13.3 + i * .15, 14 + i * .15)); c.style.translate = `0 ${(1 - p) * 90 - 18 * bump(st[i], st[i] + .4)}px`; vis(c, i ? clamp(p) : 1) })
+    idx.forEach((n, i) => { n.style.color = Math.round(r) === i && t > 14.6 ? 'var(--hot)' : 'var(--mute)' })
+    // Yanlış tip int alanına girmeye çalışır ve seker
+    { const a = out(seg(20.8, 21.55)), b = seg(21.55, 22.5), x = lerp(1800, 960, a) + 420 * out(b), y = lerp(330, 554, a) - 260 * Math.sin(Math.PI * b * .75)
+      css(wrong, { left: x + 'px', top: y + 'px', transform: `rotate(${38 * b}deg)` }); vis(wrong, seg(20.8, 20.95) * (1 - seg(22.2, 22.5))) }
+    const f = one.querySelectorAll('.fld'); f.forEach((n, i) => { const p = seg(18.9 + i * .3, 19.2 + i * .3); n.firstChild.style.transform = `scale(${1 + .12 * Math.sin(Math.PI * p)})`; n.style.boxShadow = i === 3 && t > 21.55 && t < 23.3 ? '0 0 0 6px var(--bad)' : 'none' })
+    one.style.translate = shake(21.55, 14) + 'px 0'; vis(err, seg(21.6, 21.8) * (1 - seg(23.2, 23.6)))
+    // Bytecode
+    hexBox.querySelectorAll('.h').forEach(n => { const i = +n.dataset.i, magic = i < 4, name = i >= 26 && i < 35; const p = seg(24.4 + i * .02, 24.6 + i * .02); css(n, { opacity: p, color: magic && t > 25.6 ? 'var(--hot)' : name && t > 25.6 ? 'var(--s)' : 'var(--mute)', fontWeight: magic ? 700 : 400 }) })
+    osBox.forEach((n, i) => { const d = 26.3 + i * .4; wires[i].style.transform = `scaleY(${seg(d - .4, d - .05)})`; const p = back(seg(25.4 + i * .1, 25.9 + i * .1)); n.style.transform = `translateY(${(1 - p) * 60}px)`; vis(n, clamp(p)); $('.tk', n).style.transform = `scale(${back(seg(d, d + .3))})` })
+    // Koşum
+    vis(term, seg(31.0, 31.4))
+    let h = `<span style="color:var(--mute)">$</span> mvn test`
+    if (t > 33.2) h += `\n<span style="color:var(--ok)">Tests run: 3, Failures: 0, Errors: 0, Skipped: 0</span>\n<span style="color:var(--ok);font-weight:700">BUILD SUCCESS</span>`
+    else if (t > 31.8) h += `\n${RUN.map((x, i) => t > x ? `<span style="color:var(--ok)">✓</span> ${['ece', 'can', 'ada'][i]}   ` : '').join('')}`
+    put(term, h)
+    if (run) c0.style.transform = `translateY(-110px)`; else c0.style.transform = ''
+    vis(m0, run ? 0 : +m0.style.opacity)
+    endCard('Java', 'java', L('Test yazacak kadar Java: deneyerek öğren.', 'Enough Java to write tests. Learn by doing.'), L('Ücretsiz. 50 mülakat sorusu dahil.', 'Free. 50 interview questions included.'), 34.8)
+    vis($('#flash'), 0)
+  },
+})
+</script></body></html>
