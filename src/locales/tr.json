@@ -419,6 +419,7 @@
     },
     "pages": {
         "backButton": "← QA Learning Platform Ana Sayfasına Dön",
+        "backButtonShort": "← Ana Sayfa",
         "qaMentorButton": "🗺️ QA Mentor Haritana Git"
     },
     "jmeter": {

@@ -51,12 +51,15 @@ function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundTogg
                         <button
                             onClick={() => navigate('/')}
                             data-testid="topic-back-btn"
+                            aria-label={t('pages.backButton')}
                             className={`flex items-center gap-1.5 px-3 py-2 md:px-5 md:py-2.5 rounded-lg font-semibold text-sm md:text-base transition-all duration-300 hover:scale-105 ${darkMode
                                 ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
                                 : 'bg-white/20 text-white hover:bg-white/30 border border-white/30'
                                 }`}
                         >
-                            {t('pages.backButton')}
+                            {/* Mobilde uzun etiket (315 px) sağdaki dil/giriş/tema düğmelerini ekran dışına itiyordu */}
+                            <span className="md:hidden">{t('pages.backButtonShort')}</span>
+                            <span className="hidden md:inline">{t('pages.backButton')}</span>
                         </button>
                         {showQaMentorLink && (
                             <button
@@ -87,7 +90,7 @@ function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundTogg
                         )}
                     </div>
 
-                    <div className="flex gap-1.5 md:gap-3 items-center">
+                    <div className="flex flex-wrap justify-end gap-1.5 md:gap-3 items-center min-w-0">
                         <div className="flex bg-white rounded-lg overflow-hidden" data-testid="language-toggle">
                             <button
                                 onClick={() => language === 'tr' && toggleLanguage()}
@@ -102,7 +105,8 @@ function TopicHeader({ darkMode, setDarkMode, focusMode, setFocusMode, soundTogg
                                 TR
                             </button>
                         </div>
-                        <ZoomControls darkMode={darkMode} />
+                        {/* Telefonda iki parmakla yakınlaştırma zaten var; yer açmak için yalnız md+ */}
+                        <div className="hidden md:block"><ZoomControls darkMode={darkMode} /></div>
                         <AccountMenu darkMode={darkMode} />
                         <button
                             onClick={() => setDarkMode(!darkMode)}

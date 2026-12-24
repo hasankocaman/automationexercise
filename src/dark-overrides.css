@@ -131,6 +131,13 @@ html.light-mode-forced body {
   background-color: var(--bg-surface) !important;
 }
 
+/* Topluluk düğmesi: bg-white koyulaşıyor ama lacivert metin (#0B1F4D) aynı kalıyordu,
+   yazı koyu zeminde neredeyse görünmüyordu. */
+.dark-mode [data-testid="chat-widget-toggle"] {
+  color: var(--text-heading) !important;
+  border-color: var(--border-strong) !important;
+}
+
 .dark-mode .bg-gray-50 {
   background-color: var(--bg-subtle) !important;
 }

@@ -10,10 +10,60 @@
 
 ---
 
-## 🔧 2026-12-23 · Opus — site incelemesi, öncelik sırasıyla düzeltmeler (main'de, COMMIT EDİLMEDİ)
+## 🔧 2026-12-23/24 · Opus — site incelemesi, öncelik sırasıyla düzeltmeler (branch `improve/site-review-fixes`, PUSH YOK)
 
-Kullanıcı "siteyi incele, en öncelikliden başla düzelterek ilerle" dedi.
-Hepsi çalışma ağacında; commit/push istenmedi.
+Kullanıcı "siteyi incele, en öncelikliden başla düzelterek ilerle" dedi, sonra
+"yeni branch'te commit'le, sıradaki işlere devam et, son hâline o branch'te
+beraber bakarız". Branch: `improve/site-review-fixes` — b0c5dea (aşağıdaki
+ilk tur), 153f879 (SQL + Bruno), ardından mobil + H1 + sözlük/diyagram turu.
+**main'e merge ve push YAPILMADI — kullanıcıyla birlikte bakılacak.**
+
+### 2. tur (2026-12-24)
+- **SQL + Bruno ASCII Türkçe:** sql 125 dize, bruno 64 dize (ek uyumu sitenin
+  telaffuz çoğunluğuna göre: `runtime'ı`, `assertion'ın`, `keyword'ü`).
+  `sqlData.js`'te correlated subquery quiz'inin 8 seçeneği düz ASCII Türkçe
+  olduğu için EN modda da Türkçe görünüyordu → `{tr,en}`.
+- **Mobil başlık:** `TopicHeader` geri düğmesi mobilde kısa etiket
+  (`pages.backButtonShort`), sağ grup `flex-wrap`, zoom kontrolleri yalnız md+.
+  390 px'te TR/tema/odak düğmeleri ekran dışına itiliyordu.
+- **Yüzen düğme çakışması:** okyanus ilerleme göstergesi mobilde gizli,
+  masaüstünde yol haritası düğmesinin üstünde; kaydet düğmesi `right-[140px]`
+  (sohbet hapının altında kalıyordu). Koyu temada "Topluluk" kontrastı
+  (`dark-overrides.css`). `/qa-shop*` ikonu asma kilit gibi görünüyordu → araba.
+  Test: `floating-controls-layout.spec.ts` (390 + 1440 px, ikili kesişim) —
+  mutasyonla kırmızı görüldü.
+- **Sekme adresinde H1 = sekme adı:** statik kabuk H1'e sekme adını basıyordu,
+  uygulama dersin adını → tutarsız. `TopicPage`: `isSectionUrl` iken hero
+  başlığı `<p>`, sekme başlığı `<h1>`; sekme adı henüz yüklenmemişse (büyük
+  sayfalar boş iskeletle açılır) H1 dersin adında kalır — ilk denemede SQL
+  sayfası bir an BOŞ ve görünmez H1 taşıyıp `waitForAppReady`'yi düşürdü.
+  Test: `seo-section-routes.spec.ts` "sekme adresinde tek H1…" — mutasyonla
+  kırmızı görüldü.
+- **Sözlük tanımları (glossary):** jmeter 17, python 17, typescript 17×2 ağaç
+  tamamen ASCII'ydi → düzeltildi; python'da üç tanımın anlamı da yanlıştı
+  (Context Manager = Java try-with-resources, type hint ≠ generics,
+  `@pytest.fixture`) — EN tarafı da düzeltildi.
+- **Diyagram dil sızıntısı:** `diagram-svg` çizicisi metni dil seçmeden
+  basıyordu; `postmanData.js`'in 8 diyagramı iki ağaçta aynı nesneyle
+  kullanıldığı için Türkçe (ASCII) etiketler EN sayfada da görünüyordu —
+  karakter taraması ASCII olduğu için görmüyordu. Çizici artık
+  `tx(block.svg, language)`; postman `bilingualSvg()` yardımcısıyla `{tr,en}`
+  (kaynak metin bulunamazsa modül yüklenirken hata → build kırılır).
+  apiTesting zamanlama diyagramı da iki dilli. Kafka/Kubernetes'teki Türkçe
+  diyagramlar yalnız TR ağacında — sızıntı yok. Test:
+  `i18n-content-toggle.spec.ts` "Diyagram yazıları…" — mutasyonla kırmızı.
+- **ASCII baseline 133 → 23** (10 dosya). Kalanların hepsi meşru ASCII:
+  test verisi (`test@ornek.com`, `kullanici@example.com`), dosya adları
+  (`sonuclar.jtl`, `siparis.yaml`, `giris-akisi.spec`), yol (`/home/<kullanici>`),
+  Gauge hata çıktısındaki adım adı, `beginnerAlgorithms` anahtar kelimesi.
+  `termGlossary.js` alias'ları BİLEREK ASCII (eşleşme katlanmış metinle).
+- **Test notu:** topic-pages-ui `/jmeter` paralel tam koşumda 130 sn toplam
+  süreyi doldurup bir kez düştü; tek başına 18 sn'de geçiyor (yük, ürün değil).
+- **Sıradaki:** app-ready/TBT/JS bütçeleri (`measure-mobile-lcp.mjs`);
+  gauge/sprints Gherkin adım metinleri (düşük öncelik). Kullanıcı kararı
+  bekleyen: mülakat okuma modu, QA Shop ayrı repo, repo adı.
+
+### 1. tur (2026-12-23, commit b0c5dea)
 
 - **GitHub repo:** açıklama, Website `https://learnqa.dev`, 12 konu etiketi
   (`gh repo edit`). Repo adı DEĞİŞMEDİ (yalnız öneri, karar kullanıcının).
@@ -102,11 +152,8 @@ Hepsi çalışma ağacında; commit/push istenmedi.
   `-g git-github` ile mission-spread, video-scene, topic-pages-ui).
 - **Ortam:** `mobile-smoke.spec.ts` yerelde WebKit yok diye düşer
   (`npx playwright install webkit`); kod hatası değil.
-- **Sıradaki:** (1) kalan ASCII-Türkçe dosyalar (en büyük: sql, bruno, jmeter — `--list <dosya>.js` ile), (2) mobil: yüzen düğme
-  çakışması, "TR" düğmesi kırpılması, 🔒 yerine nötr gösterge, "Topluluk"
-  kontrastı, (3) bölüm URL'lerinde H1 = bölüm başlığı, (4) app-ready/TBT/JS
-  bütçeleri `measure-mobile-lcp.mjs`. Kullanıcı kararı bekleyen: mülakat
-  okuma modu, QA Shop ayrı repo, repo adı.
+- **(Bu turun "sıradaki" listesi 2. turda kapandı:** ASCII dosyalar, mobil
+  düğmeler, H1 — yukarıya bak.)
 
 ## 🏠 2026-12-23 · Opus — ana sayfa: skill kartı üstte, Giriş Yap üyelik kartı, tam footer (main'e alındı)
 

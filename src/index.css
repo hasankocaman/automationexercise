@@ -621,3 +621,15 @@ button, a, [role="button"] {
   .roadmap-cue-pulse { animation: none; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.8); }
   .roadmap-cue-hand { animation: none; }
 }
+
+
+/* Ders sayfalarındaki yuvarlak ilerleme göstergesi (24 sayfanın efekt paketi) sağ
+   alttaki Topluluk / kaldığın yeri kaydet düğmelerinin ÜSTÜNE biniyordu ve onları
+   tıklanamaz yapıyordu. Mobilde üstteki ince ilerleme çubuğu aynı bilgiyi verir;
+   masaüstünde sağ sütundaki düğmelerin (yol haritası 200-244 px) üstüne alınır. */
+@media (max-width: 767px) {
+  [data-testid="ocean-progress"] { display: none !important; }
+}
+@media (min-width: 768px) {
+  [data-testid="ocean-progress"] { bottom: 256px !important; right: 1rem !important; }
+}

@@ -3715,7 +3715,7 @@ function SaveProgressButton({ pageKey, tabIndex, tabLabel, routePath }) {
             : 'bg-sky-500 shadow-[0_4px_16px_rgba(14,165,233,0.5)]'
 
     return (
-        <span className="group fixed bottom-4 right-[70px] z-[999]">
+        <span className="group fixed bottom-4 right-[140px] z-[999]">
             <button
                 onClick={handleClick}
                 disabled={status === 'saving'}
@@ -17863,7 +17863,8 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
                     )}
                     <div
                         className="rounded-xl overflow-hidden w-full"
-                        dangerouslySetInnerHTML={{ __html: block.svg }}
+                        /* svg düz metin ya da {tr, en} olabilir; tx() düz metinde aynısını döndürür */
+                        dangerouslySetInnerHTML={{ __html: tx(block.svg, language) }}
                     />
                 </div>
             )
@@ -20587,6 +20588,13 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
 
     const content = data[language] || data['en']
     const { hero, tabs, sections, seoAnswer, disableTabGating = false } = content
+    // Sekme adresinde (/sql/sql-joins) ana başlık (H1) sekmenin adıdır; kök adreste
+    // dersin adıdır ve sekme başlığı onun altında H2 kalır. Büyük ders sayfaları önce
+    // boş bölümlü bir iskeletle açılır: sekme adı gelene kadar H1 dersin adında kalır,
+    // yoksa sayfa bir an BOŞ bir H1 taşır.
+    const isSectionUrl = slugTabIndex >= 0 && slugTabIndex === activeTab
+        && Boolean(tx(sections?.[activeTab]?.title, language))
+    const SectionTitleTag = isSectionUrl ? 'h1' : 'h2'
     const pageKey = (hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
     // Yalnızca hub URL'inde (ilk sekme) gösterilir: cevap SAYFANIN tanımıdır,
     // tek tek bölümlerin değil.
@@ -20866,7 +20874,12 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
             <main className="container mx-auto px-3 py-4 md:px-4 md:py-8 max-w-7xl">
                 {/* Hero */}
                 <div className={`rounded-xl md:rounded-2xl p-4 md:p-8 mb-4 md:mb-6 bg-gradient-to-r ${gradient} text-white shadow-xl`}>
-                    <h1 className="text-xl md:text-4xl font-bold mb-1 md:mb-2">{hero.title}</h1>
+                    {/* Sekme adresinde (/sql/sql-joins) ana başlık sekmenin adıdır — statik
+                        kabuk da H1'e sekme adını basıyor; burada da aynısı olmazsa açılan
+                        sayfa arama motoruna gösterilenden farklı bir H1 taşır. */}
+                    {isSectionUrl
+                        ? <p className="text-xl md:text-4xl font-bold mb-1 md:mb-2">{hero.title}</p>
+                        : <h1 className="text-xl md:text-4xl font-bold mb-1 md:mb-2">{hero.title}</h1>}
                     <p className="text-sm md:text-xl opacity-90">{hero.subtitle}</p>
                     <p className="mt-2 md:mt-3 opacity-80 max-w-3xl text-xs md:text-sm leading-relaxed hidden sm:block">{hero.intro}</p>
                 </div>
@@ -21028,9 +21041,9 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                     <div className="flex-1 min-w-0">
                         {/* Content */}
                         <div className={`rounded-2xl p-4 md:p-8 shadow-md ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
-                            <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                            <SectionTitleTag className={`text-xl md:text-2xl font-bold mb-4 md:mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                                 {tx(sections[activeTab]?.title, language)}
-                            </h2>
+                            </SectionTitleTag>
                             {isDedicatedInterviewTab(activeTab) && !interviewGateOpen && !(completedTabs[activeTab] || quizVerifiedTabs[activeTab]) ? (
                                 <div className={`mt-4 rounded-xl border-2 p-6 text-center ${darkMode ? 'bg-gray-800 border-amber-700' : 'bg-amber-50 border-amber-300'}`}>
                                     <div className="text-3xl mb-2">🔒</div>

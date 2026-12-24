@@ -89,6 +89,30 @@ test.describe('Sekme URL\'leri — gezinti', () => {
         await expect(page).toHaveURL(/\/selenium\/locators$/, { timeout: HEAVY_PAGE_TIMEOUT });
     });
 
+    // Statik kabuk sekme adresinde H1'e sekmenin adını basıyor. Uygulama açılınca
+    // da aynısı olmalı; yoksa arama motoru ham HTML'de bir H1, JavaScript
+    // çalıştıktan sonra başka bir H1 görür ve sayfada tek H1 kuralı bozulur.
+    test('sekme adresinde tek H1 vardır ve sekmenin adıdır; kök adreste dersin adıdır', async ({ page }) => {
+        await page.goto('/sql/sql-joins');
+        await waitForAppReady(page, { timeout: 30_000 });
+
+        const h1 = page.locator('h1');
+        await expect(h1).toHaveCount(1, { timeout: HEAVY_PAGE_TIMEOUT });
+        await expect(h1).toContainText(/JOIN/, { timeout: HEAVY_PAGE_TIMEOUT });
+
+        // Kök adreste H1 dersin adıdır; sekmeye tıklayınca sekmenin adına geçer
+        await page.goto('/selenium');
+        await waitForAppReady(page, { timeout: 30_000 });
+        await expect(page.locator('h1')).toHaveCount(1, { timeout: HEAVY_PAGE_TIMEOUT });
+        await expect(page.locator('h1')).toContainText(/Selenium/);
+
+        await page.locator('button[title$="Locators"]').first().click();
+        await expect(page).toHaveURL(/\/selenium\/locators$/, { timeout: HEAVY_PAGE_TIMEOUT });
+        await expect(page.locator('h1')).toHaveCount(1);
+        await expect(page.locator('h1')).toContainText(/Locator/);
+        await expect(page.locator('h1')).not.toContainText(/Selenium WebDriver/);
+    });
+
     test('ilk sekme hub adresinde kalır (aynı içerik iki URL\'de indekslenmesin)', async ({ page }) => {
         await page.goto('/selenium/locators');
         await waitForAppReady(page, { timeout: 30_000 });

@@ -3114,11 +3114,11 @@ app.post('/api/v1/bugs', (req, res) => {
       id: 'api-c3-order-01',
       question: { tr: 'Bir Express middleware zincirini DOĞRU sırada diz.', en: 'Order an Express middleware chain CORRECTLY.' },
       items: [
-        { id: '1', text: { tr: 'app.use(express.json()) — govde ayristirici en once', en: 'app.use(express.json()) — body parser goes first' }, order: 1 },
+        { id: '1', text: { tr: 'app.use(express.json()) — body parser en önce', en: 'app.use(express.json()) — body parser goes first' }, order: 1 },
         { id: '2', text: { tr: 'app.use(logger) — loglama middleware\'i ikinci', en: 'app.use(logger) — logging middleware second' }, order: 2 },
         { id: '3', text: { tr: 'app.post(\'/api/v1/bugs\', handler) — route en sonda', en: 'app.post(\'/api/v1/bugs\', handler) — route last' }, order: 3 },
-        { id: '4', text: { tr: 'handler icinde req.body okunur — artik doludur', en: 'req.body is read inside the handler — it is now filled' }, order: 4 },
-        { id: '5', text: { tr: '201 Created + gercek veriyle yanit doner', en: '201 Created + response with real data' }, order: 5 },
+        { id: '4', text: { tr: 'handler içinde req.body okunur — artık doludur', en: 'req.body is read inside the handler — it is now filled' }, order: 4 },
+        { id: '5', text: { tr: '201 Created + gerçek veriyle response döner', en: '201 Created + response with real data' }, order: 5 },
       ],
       xpReward: 12,
     },
@@ -3314,8 +3314,8 @@ app.post(
       items: [
         { id: '1', text: { tr: 'body(\'title\').isLength(...) gibi kuralları route zincirine ekle', en: 'Add rules like body(\'title\').isLength(...) to the route chain' }, order: 1 },
         { id: '2', text: { tr: 'Request gelince kurallar otomatik çalışır', en: 'Rules run automatically when the request arrives' }, order: 2 },
-        { id: '3', text: { tr: 'Handler icinde validationResult(req) cagir', en: 'Call validationResult(req) inside the handler' }, order: 3 },
-        { id: '4', text: { tr: 'errors.isEmpty() false ise 400 ile erken don', en: 'If errors.isEmpty() is false, return early with 400' }, order: 4 },
+        { id: '3', text: { tr: 'Handler içinde validationResult(req) çağır', en: 'Call validationResult(req) inside the handler' }, order: 3 },
+        { id: '4', text: { tr: 'errors.isEmpty() false ise 400 ile erken dön', en: 'If errors.isEmpty() is false, return early with 400' }, order: 4 },
         { id: '5', text: { tr: 'Hata yoksa req.body ile kaydı oluştur, 201 dön', en: 'If no errors, create the record with req.body, return 201' }, order: 5 },
       ],
       xpReward: 11,
@@ -4749,7 +4749,8 @@ const requestTabsSvg = `<svg viewBox='0 0 680 170' xmlns='http://www.w3.org/2000
   <text x='32' y='142' fill='#e5e7eb' font-size='12' font-family='monospace'>}</text>
 </svg>`
 
-const timingBarSvg = `<svg viewBox='0 0 680 150' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
+// Alttaki açıklama satırı dile göre değişir; çubuklar ve sayılar ortak.
+const timingBarSvgFor = (note) => `<svg viewBox='0 0 680 150' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
   <text x='20' y='28' fill='#94a3b8' font-size='12' font-weight='bold'>Timing — GET /api/v1/bugs/42</text>
   <rect x='20' y='44' width='60' height='28' rx='4' fill='#a78bfa'/><text x='26' y='63' fill='#1e2030' font-size='11' font-weight='bold'>TTFB</text>
   <rect x='80' y='44' width='420' height='28' fill='#f59e0b'/><text x='240' y='63' fill='#1e2030' font-size='11' font-weight='bold'>Waiting (server)</text>
@@ -4757,7 +4758,7 @@ const timingBarSvg = `<svg viewBox='0 0 680 150' xmlns='http://www.w3.org/2000/s
   <text x='20' y='100' fill='#e5e7eb' font-size='12'>TTFB: 0.1s</text>
   <text x='220' y='100' fill='#e5e7eb' font-size='12'>Waiting: 2.7s</text>
   <text x='500' y='100' fill='#e5e7eb' font-size='12'>Content Download: 0.1s</text>
-  <text x='20' y='128' fill='#f59e0b' font-size='12' font-weight='bold'>Toplam 2.9s icinde en buyuk pay Waiting -> SERVER is at fault, not the network</text>
+  <text x='20' y='128' fill='#f59e0b' font-size='12' font-weight='bold'>${note}</text>
 </svg>`
 
 const silentBugSvg = `<svg viewBox='0 0 680 170' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
@@ -5189,7 +5190,10 @@ const E4 = {
     {
       type: 'diagram-svg',
       title: { tr: 'Timing Çubuğu — TTFB / Waiting / Content Download', en: 'Timing Bar — TTFB / Waiting / Content Download' },
-      svg: timingBarSvg,
+      svg: {
+        tr: timingBarSvgFor('Toplam 2.9s içinde en büyük pay Waiting -> sorun network\'te değil, SERVER\'da'),
+        en: timingBarSvgFor('Of the 2.9s total, Waiting is the biggest share -> the SERVER is at fault, not the network'),
+      },
     },
     {
       type: 'video-scene',

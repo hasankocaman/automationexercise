@@ -116,3 +116,23 @@ test.describe('AC03 Koşul B — EN modda Türkçeye özgü karakter taraması',
         });
     }
 });
+
+// Diyagramlar (diagram-svg) iki dil ağacında AYNI nesneyle kullanılır. Çizici
+// dil seçmeden basıyorsa Türkçe etiketler İngilizce sayfada kalır. Postman
+// diyagramlarındaki yazılar Türkçe karaktersiz (ASCII) olduğu için karakter
+// taraması bunu GÖREMİYORDU; burada metnin kendisi doğrulanır.
+test.describe('Diyagram yazıları sayfanın dilinde', () => {
+    test('/postman — TR diyagramda Türkçe, EN diyagramda İngilizce etiket', async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.goto('/postman');
+        await waitForAppReady(page, { timeout: 60_000 });
+        const trDiagram = page.locator('svg text', { hasText: 'REQUEST (' }).first();
+        await expect(trDiagram).toContainText('sonucu doğrula');
+
+        await page.goto('/en/postman');
+        await waitForAppReady(page, { timeout: 60_000 });
+        const enDiagram = page.locator('svg text', { hasText: 'REQUEST (' }).first();
+        await expect(enDiagram).toContainText('verify the result');
+        await expect(enDiagram).not.toContainText('sonucu');
+    });
+});

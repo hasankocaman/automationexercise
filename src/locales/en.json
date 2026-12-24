@@ -419,6 +419,7 @@
     },
     "pages": {
         "backButton": "← Back to QA Learning Platform Main Page",
+        "backButtonShort": "← Home",
         "qaMentorButton": "🗺️ Go to Your QA Mentor Map"
     },
     "jmeter": {

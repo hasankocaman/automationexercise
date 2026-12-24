@@ -1,16 +1,12 @@
 {
-  "apiTestingData.js": 4,
   "beginnerAlgorithmsData.js": 1,
   "cypressData.js": 3,
   "gaugeData.js": 3,
-  "jmeterData.js": 12,
+  "jmeterData.js": 1,
   "kafkaData.js": 1,
   "linuxData.js": 1,
   "locatorExplorerData.js": 3,
   "maestroData.js": 3,
   "playwrightData.js": 4,
-  "postmanData.js": 8,
-  "pythonData.js": 9,
-  "seleniumData.js": 3,
-  "typescriptData.js": 8
+  "seleniumData.js": 3
 }

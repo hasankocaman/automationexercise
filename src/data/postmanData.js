@@ -1,4 +1,4 @@
-const httpFlowSvg = `<svg viewBox='0 0 680 200' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
+const httpFlowSvgRaw = `<svg viewBox='0 0 680 200' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
   <defs>
     <marker id='ag' markerWidth='8' markerHeight='6' refX='7' refY='3' orient='auto'><path d='M0,0 L0,6 L8,3 z' fill='#10b981'/></marker>
     <marker id='ar' markerWidth='8' markerHeight='6' refX='7' refY='3' orient='auto'><path d='M0,0 L0,6 L8,3 z' fill='#f59e0b'/></marker>
@@ -25,7 +25,7 @@ const httpFlowSvg = `<svg viewBox='0 0 680 200' xmlns='http://www.w3.org/2000/sv
   <text x='340' y='185' fill='#4b5563' text-anchor='middle' font-size='10'>REQUEST (test gonder) --- RESPONSE (sonucu dogrula) --- DB sorgusu sunucu tarafinda</text>
 </svg>`
 
-const uiMockupSvg = `<svg viewBox='0 0 720 430' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:monospace;'>
+const uiMockupSvgRaw = `<svg viewBox='0 0 720 430' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:monospace;'>
   <rect x='0' y='0' width='720' height='36' rx='10' fill='#0f0f23'/>
   <circle cx='20' cy='18' r='6' fill='#ef4444' opacity='0.8'/>
   <circle cx='40' cy='18' r='6' fill='#f59e0b' opacity='0.8'/>
@@ -94,7 +94,7 @@ const uiMockupSvg = `<svg viewBox='0 0 720 430' xmlns='http://www.w3.org/2000/sv
   <text x='452' y='426' fill='#34d399' text-anchor='middle' font-size='9'>④ Response — status, sure, boyut, body, headers, test sonuclari</text>
 </svg>`
 
-const varScopeSvg = `<svg viewBox='0 0 640 290' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
+const varScopeSvgRaw = `<svg viewBox='0 0 640 290' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
   <rect x='20' y='20' width='580' height='250' rx='12' fill='none' stroke='#ef4444' stroke-width='2' stroke-dasharray='6,3'/>
   <text x='38' y='44' fill='#ef4444' font-size='11' font-weight='bold'>🌐 Global Variables — tum workspace</text>
   <text x='38' y='60' fill='#9ca3af' font-size='9' font-family='monospace'>pm.globals.set("apiKey", "abc123")</text>
@@ -118,7 +118,7 @@ const varScopeSvg = `<svg viewBox='0 0 640 290' xmlns='http://www.w3.org/2000/sv
   <text x='525' y='140' fill='#6b7280' font-size='8' text-anchor='middle'>(en yuksek)</text>
 </svg>`
 
-const collectionHierarchySvg = `<svg viewBox='0 0 640 260' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:monospace;'>
+const collectionHierarchySvgRaw = `<svg viewBox='0 0 640 260' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:monospace;'>
   <text x='30' y='35' fill='#a78bfa' font-size='12' font-weight='bold'>🏢 Workspace</text>
   <line x1='45' y1='40' x2='45' y2='260' stroke='#374151' stroke-width='1' stroke-dasharray='4,3'/>
   <line x1='45' y1='65' x2='75' y2='65' stroke='#374151' stroke-width='1'/>
@@ -146,7 +146,7 @@ const collectionHierarchySvg = `<svg viewBox='0 0 640 260' xmlns='http://www.w3.
   <text x='165' y='253' fill='#f59e0b' font-size='10'>📄 POST /logout</text>
 </svg>`
 
-const microservicesSvg = `<svg viewBox='0 0 700 390' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
+const microservicesSvgRaw = `<svg viewBox='0 0 700 390' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
   <style>
     .ms-auth { animation: ms-glow 2s ease-in-out 0s infinite alternate; }
     .ms-user { animation: ms-glow 2s ease-in-out 0.5s infinite alternate; }
@@ -186,7 +186,7 @@ const microservicesSvg = `<svg viewBox='0 0 700 390' xmlns='http://www.w3.org/20
   <text x='350' y='388' fill='#374151' text-anchor='middle' font-size='9'>Her servis kendi ortam degiskenini kullanir: {{authUrl}} {{userUrl}} {{orderUrl}} {{payUrl}}</text>
 </svg>`
 
-const varCreateSvg = `<svg viewBox='0 0 700 330' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:monospace;'>
+const varCreateSvgRaw = `<svg viewBox='0 0 700 330' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:monospace;'>
   <style>
     .vc-r1 { animation: vc-in 0.4s ease-out 0.3s both; }
     .vc-r2 { animation: vc-in 0.4s ease-out 0.8s both; }
@@ -248,7 +248,7 @@ const varCreateSvg = `<svg viewBox='0 0 700 330' xmlns='http://www.w3.org/2000/s
   <rect x='667' y='128' width='6' height='22' rx='2' fill='#FF6C37' class='vc-cur'/>
 </svg>`
 
-const collectionRunnerSvg = `<svg viewBox='0 0 700 355' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:sans-serif;'>
+const collectionRunnerSvgRaw = `<svg viewBox='0 0 700 355' xmlns='http://www.w3.org/2000/svg' style='background:#1a1a2e;border-radius:12px;font-family:sans-serif;'>
   <style>
     .cr-prog { animation: cr-p 4s ease-out 0.5s both; }
     .cr-1 { animation: cr-row 0.3s ease-out 1.0s both; }
@@ -317,7 +317,7 @@ const collectionRunnerSvg = `<svg viewBox='0 0 700 355' xmlns='http://www.w3.org
   <text x='350' y='335' fill='#34d399' text-anchor='middle' font-size='11' font-weight='bold'>5 istek · 12 test · 0 basarisizlik · 847ms toplam sure</text>
 </svg>`
 
-const shareFlowSvg = `<svg viewBox='0 0 700 290' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
+const shareFlowSvgRaw = `<svg viewBox='0 0 700 290' xmlns='http://www.w3.org/2000/svg' style='background:#1e2030;border-radius:12px;font-family:sans-serif;'>
   <style>
     .sf-1 { animation: sf-up 0.4s ease-out 0.2s both; }
     .sf-2 { animation: sf-up 0.4s ease-out 0.5s both; }
@@ -1094,6 +1094,76 @@ const pmNewmanCiCdStep = {
     { id: 4, icon: '4️⃣', label: { tr: 'if: always() sayesinde rapor, testler…', en: 'Thanks to if: always(), the report…' }, detail: { tr: '`if: always()` sayesinde rapor, testler PASS olsa da FAIL olsa da HER ZAMAN yüklenir — böylece bir hata durumunda TAM olarak neyin kırıldığını görebilirsin.', en: 'Thanks to `if: always()`, the report is uploaded ALWAYS, whether tests PASS or FAIL — so on a failure you can see EXACTLY what broke.' } },
   ],
 }
+
+// Diyagramlar iki dil ağacında AYNI nesneyle kullanılıyor ve çizici metni olduğu gibi
+// basıyordu: Türkçe (üstelik Türkçe karaktersiz) etiketler İngilizce sayfada da
+// görünüyordu. SVG iskeleti tek; yalnız metin düğümleri dile göre değişir.
+// [kaynakta geçen metin, TR karşılığı, EN karşılığı] — kaynak metin bulunamazsa
+// modül yüklenirken hata verir, böylece SVG değişip eşleşme koparsa build kırılır.
+function bilingualSvg(svg, pairs) {
+  const swap = (pick) => pairs.reduce((acc, pair) => {
+    if (!acc.includes(pair[0])) throw new Error('postmanData diyagram metni bulunamadı: ' + pair[0])
+    return acc.split(pair[0]).join(pair[pick])
+  }, svg)
+  return { tr: swap(1), en: swap(2) }
+}
+
+const httpFlowSvg = bilingualSvg(httpFlowSvgRaw, [
+  ['REQUEST (test gonder) --- RESPONSE (sonucu dogrula) --- DB sorgusu sunucu tarafinda', 'REQUEST (test gönder) --- RESPONSE (sonucu doğrula) --- DB sorgusu sunucu tarafında', 'REQUEST (send the test) --- RESPONSE (verify the result) --- DB query runs on the server'],
+])
+const uiMockupSvg = bilingualSvg(uiMockupSvgRaw, [
+  ['— her istegin kalbi', "— her request'in kalbi", '— the heart of every request'],
+  ['— params, auth, headers, body, test scriptleri', "— params, auth, headers, body, test script'leri", '— params, auth, headers, body, test scripts'],
+  ['— status, sure, boyut, body, headers, test sonuclari', '— status, süre, boyut, body, headers, test sonuçları', '— status, time, size, body, headers, test results'],
+])
+const varScopeSvg = bilingualSvg(varScopeSvgRaw, [
+  ['Global Variables — tum workspace', 'Global Variables — tüm workspace', 'Global Variables — entire workspace'],
+  ['Environment Variables — secili ortam (dev / staging / prod)', 'Environment Variables — seçili environment (dev / staging / prod)', 'Environment Variables — selected environment (dev / staging / prod)'],
+  ['Collection Variables — bu koleksiyon', 'Collection Variables — bu collection', 'Collection Variables — this collection'],
+  ['Local Variables — tek istek', 'Local Variables — tek request', 'Local Variables — single request'],
+  ['// istek bittikten sonra silinir', '// request bitince silinir', '// removed when the request finishes'],
+  ['— cift suslu parantez kullan', '— çift süslü parantez kullan', '— use double curly braces'],
+  ['>Oncelik:<', '>Öncelik:<', '>Priority:<'],
+  ['(en dusuk)', '(en düşük)', '(lowest)'],
+  ['(en yuksek)', '(en yüksek)', '(highest)'],
+])
+const collectionHierarchySvg = bilingualSvg(collectionHierarchySvgRaw, [
+  ['Tum kullanicilari getir', 'Tüm kullanıcıları getir', 'Get all users'],
+  ['Yeni kullanici olustur', 'Yeni kullanıcı oluştur', 'Create a new user'],
+  ['>Kullanici sil<', '>Kullanıcı sil<', '>Delete a user<'],
+  ["Token al, env'e kaydet", "Token al, env'e kaydet", 'Get a token, save it to env'],
+])
+const microservicesSvg = bilingualSvg(microservicesSvgRaw, [
+  ['Her servis kendi ortam degiskenini kullanir:', "Her servis kendi environment variable'ını kullanır:", 'Each service uses its own environment variable:'],
+])
+const varCreateSvg = bilingualSvg(varCreateSvgRaw, [
+  ['Adim 1: Sol sidebar → Environments → + Create → Adi: microservices-dev', 'Adım 1: Sol sidebar → Environments → + Create → Adı: microservices-dev', 'Step 1: Left sidebar → Environments → + Create → Name: microservices-dev'],
+  ['(login test scripti dolduracak)', "(login test script'i dolduracak)", '(filled in by the login test script)'],
+  ['(test sonrasi)', '(test sonrası)', '(after the test)'],
+  ['(POST /users sonrasi kayit)', '(POST /users sonrası kaydedilir)', '(saved after POST /users)'],
+  ['(POST /orders sonrasi kayit)', '(POST /orders sonrası kaydedilir)', '(saved after POST /orders)'],
+  ['Adim 2: URL barinda cift suslu parantez kullan:', 'Adım 2: URL çubuğunda çift süslü parantez kullan:', 'Step 2: Use double curly braces in the URL bar:'],
+])
+const collectionRunnerSvg = bilingualSvg(collectionRunnerSvgRaw, [
+  ['Microservices E2E Akisi (5 istek, 12 test)', 'Microservices E2E Akışı (5 request, 12 test)', 'Microservices E2E Flow (5 requests, 12 tests)'],
+  ['· token kaydet →', '· token kaydet →', '· save token →'],
+  ['· userId kaydet →', '· userId kaydet →', '· save userId →'],
+  ['· orderId kaydet →', '· orderId kaydet →', '· save orderId →'],
+  ['· ad, email alanlari kontrol edildi', '· ad, email alanları kontrol edildi', '· name, email fields checked'],
+  ['· odeme tamamlandi dogrulandi', '· ödemenin tamamlandığı doğrulandı', '· payment completion verified'],
+  ['5 istek · 12 test · 0 basarisizlik · 847ms toplam sure', '5 request · 12 test · 0 başarısız · 847ms toplam süre', '5 requests · 12 tests · 0 failures · 847ms total'],
+])
+const shareFlowSvg = bilingualSvg(shareFlowSvgRaw, [
+  ['Sag tikla → Export', 'Sağ tıkla → Export', 'Right-click → Export'],
+  ['Collection v2.1 formatinda', 'Collection v2.1 formatında', 'Collection v2.1 format'],
+  ['Tek seferlik paylasim', 'Tek seferlik paylaşım', 'One-time sharing'],
+  ['tests/postman/ klasoru', 'tests/postman/ klasörü', 'tests/postman/ folder'],
+  ['Versiyon kontrollu', 'Versiyon kontrollü', 'Version controlled'],
+  ['CI/CD icin zorunlu', 'CI/CD için zorunlu', 'Required for CI/CD'],
+  ['Gercek zamanli sync', 'Gerçek zamanlı sync', 'Real-time sync'],
+  ['Takim paylasimi', 'Takım paylaşımı', 'Team sharing'],
+  ['Otomatik regresyon', 'Otomatik regresyon', 'Automated regression'],
+])
 
 export const postmanData = {
   en: {

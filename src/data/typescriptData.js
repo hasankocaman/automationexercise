@@ -6455,7 +6455,7 @@ export const typescriptData = {
               {
                 "term": "any",
                 "definition": {
-                  "tr": "TypeScript tip kontrolunu tamamen devre disi birakan tip. Kullanmaktan kacinin — unknown kullanin.",
+                  "tr": "TypeScript tip kontrolünü tamamen devre dışı bırakan tip. Kullanmaktan kaçının — unknown kullanın.",
                   "en": "A TypeScript type that completely disables type checking. Avoid — use unknown instead."
                 }
               },
@@ -6469,112 +6469,112 @@ export const typescriptData = {
               {
                 "term": "enum",
                 "definition": {
-                  "tr": "Adlandirilmis sabitler kumesi. Test otomasyonunda string enum tercih edilir (loglarda okunabilir deger uretir).",
+                  "tr": "Adlandırılmış sabitler kümesi. Test otomasyonunda string enum tercih edilir (loglarda okunabilir değer üretir).",
                   "en": "A named set of constants. In test automation, string enums are preferred (produce readable values in logs)."
                 }
               },
               {
                 "term": "fixture",
                 "definition": {
-                  "tr": "Playwright de test.extend ile tanimlanan, testlere injection edilen yeniden kullanilabilir kurulum/yikim birimi.",
+                  "tr": "Playwright'ta test.extend ile tanımlanan, testlere inject edilen yeniden kullanılabilir kurulum/temizlik (setup/teardown) birimi.",
                   "en": "A reusable setup/teardown unit defined with test.extend in Playwright and injected into tests."
                 }
               },
               {
                 "term": "generic",
                 "definition": {
-                  "tr": "<T> sozdizimi ile yazilan tip parametresi. Herhangi bir tipte calisan ve o tipin bilgisini koruyan yeniden kullanilabilir kod saglar.",
+                  "tr": "<T> söz dizimiyle yazılan tip parametresi. Herhangi bir tiple çalışan ve o tipin bilgisini koruyan yeniden kullanılabilir kod sağlar.",
                   "en": "A type parameter written as <T>. Enables reusable code that works with any type while preserving type information."
                 }
               },
               {
                 "term": "interface",
                 "definition": {
-                  "tr": "Bir nesnenin sekil sozlesmesini tanimlayan TypeScript yapisali. Java interface den farkli olarak yapisal tipleme kullanir.",
+                  "tr": "Bir nesnenin şeklini (hangi alan ve metodları taşıdığını) tanımlayan TypeScript yapısı. Java interface'inden farklı olarak yapısal tipleme (structural typing) kullanır.",
                   "en": "A TypeScript construct that defines the shape contract of an object. Unlike Java interfaces, uses structural typing."
                 }
               },
               {
                 "term": "Locator",
                 "definition": {
-                  "tr": "Playwright de bir UI elementini secen nesne. page.locator(\"CSS veya XPath\") ile olusturulur.",
+                  "tr": "Playwright'ta bir UI elementini seçen nesne. page.locator(\"CSS veya XPath\") ile oluşturulur.",
                   "en": "A Playwright object that selects a UI element. Created with page.locator(\"CSS or XPath\")."
                 }
               },
               {
                 "term": "null / undefined",
                 "definition": {
-                  "tr": "TypeScript de iki farkli bos deger turu vardir. null = kasitli bos, undefined = hic atanmamis. Java nin null tan farkli olarak ikisi de ayri turlerdir.",
+                  "tr": "TypeScript'te iki farklı boş değer türü vardır. null = kasıtlı boş, undefined = hiç atanmamış. Java'nın tek null'ından farklı olarak ikisi ayrı türlerdir.",
                   "en": "TypeScript has two empty value types. null = intentionally empty, undefined = never assigned. Unlike Java null, both are distinct types."
                 }
               },
               {
                 "term": "optional chaining (?.)",
                 "definition": {
-                  "tr": "Zincirdeki her nesnenin null/undefined olup olmadigini kontrol ederek null reference hatalarini onler. Java Optional.map() e esdegerdir.",
+                  "tr": "Zincirdeki her nesnenin null/undefined olup olmadığını kontrol ederek null reference hatalarını önler. Java'daki Optional.map() zincirine karşılık gelir.",
                   "en": "Checks each object in a chain for null/undefined, preventing null reference errors. Equivalent to Java Optional.map()."
                 }
               },
               {
                 "term": "Page Object Model (POM)",
                 "definition": {
-                  "tr": "Her sayfanin ayri bir TypeScript sinifi olarak temsil edildigi tasarim deseni. Selector lari ve aksiyonlari testlerden ayirir.",
+                  "tr": "Her sayfanın ayrı bir TypeScript sınıfı olarak temsil edildiği tasarım deseni. Selector'ları ve aksiyonları testlerden ayırır.",
                   "en": "A design pattern where each page is represented as a TypeScript class. Separates selectors and actions from tests."
                 }
               },
               {
                 "term": "Promise",
                 "definition": {
-                  "tr": "Gelecekte tamamlanacak asenkron islemleri temsil eden nesne. Java CompletableFuture e esdegerdir.",
+                  "tr": "Gelecekte tamamlanacak asenkron işlemleri temsil eden nesne. Java'daki CompletableFuture'ın karşılığıdır.",
                   "en": "An object representing an async operation that will complete in the future. Equivalent to Java CompletableFuture."
                 }
               },
               {
                 "term": "readonly",
                 "definition": {
-                  "tr": "Atandiktan sonra degistirilemeyen alan veya degiskeni isaretler. Java final a esdegerdir.",
+                  "tr": "Atandıktan sonra değiştirilemeyen alanı veya variable'ı işaretler. Java'daki final'ın karşılığıdır.",
                   "en": "Marks a field or variable that cannot be changed after assignment. Equivalent to Java final."
                 }
               },
               {
                 "term": "structural typing",
                 "definition": {
-                  "tr": "TypeScript tip sisteminin temeli: bir nesnenin tipini adi degil sekli (ozellikleri ve metodlari) belirler. Java nominal tiplemenin karsitidir.",
+                  "tr": "TypeScript tip sisteminin temeli: bir nesnenin tipini adı değil şekli (alanları ve metodları) belirler. Java'nın nominal tiplemesinin tersidir.",
                   "en": "The foundation of TypeScript's type system: an object's type is determined by its shape (properties and methods), not its name. Opposite of Java's nominal typing."
                 }
               },
               {
                 "term": "tsconfig.json",
                 "definition": {
-                  "tr": "TypeScript derleyicisine projeyi nasil derleyecegini soyleyen yapilandirma dosyasi. strict, target, module gibi ayarlari icerir.",
+                  "tr": "TypeScript derleyicisine projeyi nasıl derleyeceğini söyleyen yapılandırma dosyası. strict, target, module gibi ayarları içerir.",
                   "en": "The configuration file that tells the TypeScript compiler how to build the project. Contains settings like strict, target, module."
                 }
               },
               {
                 "term": "type alias",
                 "definition": {
-                  "tr": "type keyword u ile tanimlanan tip kisayolu. Union tipler, tuple lar ve primitive tipler icin interface den daha ifadeseldir.",
+                  "tr": "type keyword'üyle tanımlanan tip kısayolu. Union tipler, tuple'lar ve primitive tipler için interface'ten daha ifade gücü yüksektir.",
                   "en": "A type shortcut defined with the type keyword. More expressive than interface for union types, tuples, and primitive types."
                 }
               },
               {
                 "term": "type guard",
                 "definition": {
-                  "tr": "Typeof, instanceof veya in operatorleri ile bir union tipin belirli bir kolunu dogrulayan kontrol. TypeScript in o kolda ne oldugunu bilmesini saglar.",
+                  "tr": "typeof, instanceof veya in operatörleriyle bir union tipteki değerin hangi tip olduğunu doğrulayan kontrol. Böylece TypeScript o blokta değerin tipini kesin olarak bilir.",
                   "en": "A check using typeof, instanceof, or in operators to verify a specific branch of a union type. Lets TypeScript know what is in that branch."
                 }
               },
               {
                 "term": "union type (A | B)",
                 "definition": {
-                  "tr": "Bir degerin birden fazla tipten biri olabilecegini ifade eder. Java sealed classes a benzer ama cok daha kisadir.",
+                  "tr": "Bir değerin birden fazla tipten biri olabileceğini ifade eder. Java'daki sealed class'lara benzer ama çok daha kısadır.",
                   "en": "Expresses that a value can be one of multiple types. Similar to Java sealed classes but much more concise."
                 }
               },
               {
                 "term": "unknown",
                 "definition": {
-                  "tr": "any nin daha guvenli alternatifi. Kullanmadan once tip daralttirmasi (type narrowing) yapmak zorundasinizdir.",
+                  "tr": "any'nin daha güvenli alternatifi. Kullanmadan önce tip daraltması (type narrowing) yapmak zorundasınız.",
                   "en": "A safer alternative to any. You must perform type narrowing before using it."
                 }
               }
@@ -13729,7 +13729,7 @@ export const typescriptData = {
               {
                 "term": "any",
                 "definition": {
-                  "tr": "TypeScript tip kontrolunu tamamen devre disi birakan tip. Kullanmaktan kacinin — unknown kullanin.",
+                  "tr": "TypeScript tip kontrolünü tamamen devre dışı bırakan tip. Kullanmaktan kaçının — unknown kullanın.",
                   "en": "A TypeScript type that completely disables type checking. Avoid — use unknown instead."
                 }
               },
@@ -13743,112 +13743,112 @@ export const typescriptData = {
               {
                 "term": "enum",
                 "definition": {
-                  "tr": "Adlandirilmis sabitler kumesi. Test otomasyonunda string enum tercih edilir (loglarda okunabilir deger uretir).",
+                  "tr": "Adlandırılmış sabitler kümesi. Test otomasyonunda string enum tercih edilir (loglarda okunabilir değer üretir).",
                   "en": "A named set of constants. In test automation, string enums are preferred (produce readable values in logs)."
                 }
               },
               {
                 "term": "fixture",
                 "definition": {
-                  "tr": "Playwright de test.extend ile tanimlanan, testlere injection edilen yeniden kullanilabilir kurulum/yikim birimi.",
+                  "tr": "Playwright'ta test.extend ile tanımlanan, testlere inject edilen yeniden kullanılabilir kurulum/temizlik (setup/teardown) birimi.",
                   "en": "A reusable setup/teardown unit defined with test.extend in Playwright and injected into tests."
                 }
               },
               {
                 "term": "generic",
                 "definition": {
-                  "tr": "<T> sozdizimi ile yazilan tip parametresi. Herhangi bir tipte calisan ve o tipin bilgisini koruyan yeniden kullanilabilir kod saglar.",
+                  "tr": "<T> söz dizimiyle yazılan tip parametresi. Herhangi bir tiple çalışan ve o tipin bilgisini koruyan yeniden kullanılabilir kod sağlar.",
                   "en": "A type parameter written as <T>. Enables reusable code that works with any type while preserving type information."
                 }
               },
               {
                 "term": "interface",
                 "definition": {
-                  "tr": "Bir nesnenin sekil sozlesmesini tanimlayan TypeScript yapisali. Java interface den farkli olarak yapisal tipleme kullanir.",
+                  "tr": "Bir nesnenin şeklini (hangi alan ve metodları taşıdığını) tanımlayan TypeScript yapısı. Java interface'inden farklı olarak yapısal tipleme (structural typing) kullanır.",
                   "en": "A TypeScript construct that defines the shape contract of an object. Unlike Java interfaces, uses structural typing."
                 }
               },
               {
                 "term": "Locator",
                 "definition": {
-                  "tr": "Playwright de bir UI elementini secen nesne. page.locator(\"CSS veya XPath\") ile olusturulur.",
+                  "tr": "Playwright'ta bir UI elementini seçen nesne. page.locator(\"CSS veya XPath\") ile oluşturulur.",
                   "en": "A Playwright object that selects a UI element. Created with page.locator(\"CSS or XPath\")."
                 }
               },
               {
                 "term": "null / undefined",
                 "definition": {
-                  "tr": "TypeScript de iki farkli bos deger turu vardir. null = kasitli bos, undefined = hic atanmamis. Java nin null tan farkli olarak ikisi de ayri turlerdir.",
+                  "tr": "TypeScript'te iki farklı boş değer türü vardır. null = kasıtlı boş, undefined = hiç atanmamış. Java'nın tek null'ından farklı olarak ikisi ayrı türlerdir.",
                   "en": "TypeScript has two empty value types. null = intentionally empty, undefined = never assigned. Unlike Java null, both are distinct types."
                 }
               },
               {
                 "term": "optional chaining (?.)",
                 "definition": {
-                  "tr": "Zincirdeki her nesnenin null/undefined olup olmadigini kontrol ederek null reference hatalarini onler. Java Optional.map() e esdegerdir.",
+                  "tr": "Zincirdeki her nesnenin null/undefined olup olmadığını kontrol ederek null reference hatalarını önler. Java'daki Optional.map() zincirine karşılık gelir.",
                   "en": "Checks each object in a chain for null/undefined, preventing null reference errors. Equivalent to Java Optional.map()."
                 }
               },
               {
                 "term": "Page Object Model (POM)",
                 "definition": {
-                  "tr": "Her sayfanin ayri bir TypeScript sinifi olarak temsil edildigi tasarim deseni. Selector lari ve aksiyonlari testlerden ayirir.",
+                  "tr": "Her sayfanın ayrı bir TypeScript sınıfı olarak temsil edildiği tasarım deseni. Selector'ları ve aksiyonları testlerden ayırır.",
                   "en": "A design pattern where each page is represented as a TypeScript class. Separates selectors and actions from tests."
                 }
               },
               {
                 "term": "Promise",
                 "definition": {
-                  "tr": "Gelecekte tamamlanacak asenkron islemleri temsil eden nesne. Java CompletableFuture e esdegerdir.",
+                  "tr": "Gelecekte tamamlanacak asenkron işlemleri temsil eden nesne. Java'daki CompletableFuture'ın karşılığıdır.",
                   "en": "An object representing an async operation that will complete in the future. Equivalent to Java CompletableFuture."
                 }
               },
               {
                 "term": "readonly",
                 "definition": {
-                  "tr": "Atandiktan sonra degistirilemeyen alan veya degiskeni isaretler. Java final a esdegerdir.",
+                  "tr": "Atandıktan sonra değiştirilemeyen alanı veya variable'ı işaretler. Java'daki final'ın karşılığıdır.",
                   "en": "Marks a field or variable that cannot be changed after assignment. Equivalent to Java final."
                 }
               },
               {
                 "term": "structural typing",
                 "definition": {
-                  "tr": "TypeScript tip sisteminin temeli: bir nesnenin tipini adi degil sekli (ozellikleri ve metodlari) belirler. Java nominal tiplemenin karsitidir.",
+                  "tr": "TypeScript tip sisteminin temeli: bir nesnenin tipini adı değil şekli (alanları ve metodları) belirler. Java'nın nominal tiplemesinin tersidir.",
                   "en": "The foundation of TypeScript's type system: an object's type is determined by its shape (properties and methods), not its name. Opposite of Java's nominal typing."
                 }
               },
               {
                 "term": "tsconfig.json",
                 "definition": {
-                  "tr": "TypeScript derleyicisine projeyi nasil derleyecegini soyleyen yapilandirma dosyasi. strict, target, module gibi ayarlari icerir.",
+                  "tr": "TypeScript derleyicisine projeyi nasıl derleyeceğini söyleyen yapılandırma dosyası. strict, target, module gibi ayarları içerir.",
                   "en": "The configuration file that tells the TypeScript compiler how to build the project. Contains settings like strict, target, module."
                 }
               },
               {
                 "term": "type alias",
                 "definition": {
-                  "tr": "type keyword u ile tanimlanan tip kisayolu. Union tipler, tuple lar ve primitive tipler icin interface den daha ifadeseldir.",
+                  "tr": "type keyword'üyle tanımlanan tip kısayolu. Union tipler, tuple'lar ve primitive tipler için interface'ten daha ifade gücü yüksektir.",
                   "en": "A type shortcut defined with the type keyword. More expressive than interface for union types, tuples, and primitive types."
                 }
               },
               {
                 "term": "type guard",
                 "definition": {
-                  "tr": "Typeof, instanceof veya in operatorleri ile bir union tipin belirli bir kolunu dogrulayan kontrol. TypeScript in o kolda ne oldugunu bilmesini saglar.",
+                  "tr": "typeof, instanceof veya in operatörleriyle bir union tipteki değerin hangi tip olduğunu doğrulayan kontrol. Böylece TypeScript o blokta değerin tipini kesin olarak bilir.",
                   "en": "A check using typeof, instanceof, or in operators to verify a specific branch of a union type. Lets TypeScript know what is in that branch."
                 }
               },
               {
                 "term": "union type (A | B)",
                 "definition": {
-                  "tr": "Bir degerin birden fazla tipten biri olabilecegini ifade eder. Java sealed classes a benzer ama cok daha kisadir.",
+                  "tr": "Bir değerin birden fazla tipten biri olabileceğini ifade eder. Java'daki sealed class'lara benzer ama çok daha kısadır.",
                   "en": "Expresses that a value can be one of multiple types. Similar to Java sealed classes but much more concise."
                 }
               },
               {
                 "term": "unknown",
                 "definition": {
-                  "tr": "any nin daha guvenli alternatifi. Kullanmadan once tip daralttirmasi (type narrowing) yapmak zorundasinizdir.",
+                  "tr": "any'nin daha güvenli alternatifi. Kullanmadan önce tip daraltması (type narrowing) yapmak zorundasınız.",
                   "en": "A safer alternative to any. You must perform type narrowing before using it."
                 }
               }

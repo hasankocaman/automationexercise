@@ -388,10 +388,13 @@ export default function TopicIcon({ route, className = 'w-4 h-4' }) {
         case '/qa-shop-backlog':
         case '/qa-shop-setup':
             return (
+                // Alışveriş arabası: önceki çanta (gövde + üstte sap + tik) 14 px'te asma
+                // kilide benziyordu ve yol haritasında "bu ders kilitli" diye okunuyordu.
                 <svg {...common}>
-                    <path d="M5.2 8.2H18.8L17.6 19.8H6.4L5.2 8.2Z" fill="#0F766E" />
-                    <path d="M9 8.2V6.4C9 4.7 10.3 3.5 12 3.5C13.7 3.5 15 4.7 15 6.4V8.2" stroke="#0F766E" strokeWidth="1.9" strokeLinecap="round" />
-                    <path d="M9.4 13.8L11.2 15.6L14.8 11.9" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M3 4.5H5.6L7.7 15.2H17.9L20 7.6H6.3" stroke="#0F766E" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M8.6 10.6H18.4L17.6 13.6H9.2Z" fill="#0F766E" />
+                    <circle cx="9.3" cy="19.2" r="1.8" fill="#0F766E" />
+                    <circle cx="16.4" cy="19.2" r="1.8" fill="#0F766E" />
                 </svg>
             )
 
