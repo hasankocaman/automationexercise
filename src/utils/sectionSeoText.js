@@ -278,7 +278,7 @@ const DESCRIPTION_TAIL = {
  * de içerik değiştiğinde sessizce eskir. Kurallar (uzunluk, tekillik,
  * canonical) `check-dist-seo.mjs` tarafından doğrulanır.
  */
-export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale }) {
+export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale, manual = null }) {
     const cleanPage = truncateTitle(stripLeadingEmoji(pageLabel), 24)
     const pageKeyword = (cleanPage.split(/\s+/)[0] || '').toLowerCase()
 
@@ -356,6 +356,16 @@ export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale }
     description = clampDescription(description)
     // Noktalamasız uzun bir parçayla biten açıklama da düz bir cümle gibi bitsin.
     if (!SENTENCE_END.test(description)) description = `${trimDangling(description)}.`
+
+    // Bölüm verisindeki isteğe bağlı `seo: { title: {tr,en}, description: {tr,en} }`.
+    // Gerekçe: her sekme kural gereği bir benzetmeyle açılır; türetilen açıklama
+    // da o yüzden arama sonucunda "Banyonu yeniletiyorsun…" diye başlıyordu.
+    // Bir arama sorgusunu hedefleyen sekmede tanımla başlayan metin elle yazılır.
+    // Uzunluk kuralları türetilmiş metinle AYNIDIR (check-dist-seo doğrular).
+    const manualTitle = textValue(manual?.title, locale)
+    if (manualTitle) title = `${truncateTitle(manualTitle, 62 - suffix.length)}${suffix}`
+    const manualDescription = textValue(manual?.description, locale)
+    if (manualDescription) description = clampDescription(manualDescription)
 
     return { title, description }
 }

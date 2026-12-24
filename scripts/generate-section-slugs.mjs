@@ -50,12 +50,19 @@ for (const [routePath, entries] of Object.entries(catalog)) {
     // bir alt bölümün içeriğine kayar.
     const byTitle = new Map(previous.map((item) => [stripLeadingEmoji(item.title), item.slug]))
     const taken = new Set()
+    // Şu an var olan başlıklar: sıra numarası yedeği yalnızca o sıradaki ESKİ
+    // sekme artık hiçbir yerde yoksa (yani adı değiştiyse) kullanılır. Aksi
+    // hâlde araya eklenen yeni bir sekme, kendisinden sonra gelen sekmenin
+    // adresini sıra numarasından kapardı (ör. yeni sekme "site-map"i alırdı).
+    const currentTitles = new Set(entries.map((entry) => stripLeadingEmoji(entry.byLocale.en.title)))
 
     manifest[routePath] = entries.map((entry) => {
         const title = entry.byLocale.en.title
         let slug = byTitle.get(stripLeadingEmoji(title))
 
-        if (!slug && previous[entry.index]?.slug && !taken.has(previous[entry.index].slug)) {
+        const previousAtIndex = previous[entry.index]
+        if (!slug && previousAtIndex?.slug && !taken.has(previousAtIndex.slug)
+            && !currentTitles.has(stripLeadingEmoji(previousAtIndex.title))) {
             slug = previous[entry.index].slug
         }
 

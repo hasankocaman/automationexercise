@@ -179,9 +179,9 @@ export const MASTERY_MANIFEST = {
   },
   "/what-is-testing": {
     "pageKey": "yazlmtestiveqatemelleri",
-    "tabCount": 6,
-    "totalQuizBlocks": 6,
-    "totalExerciseBlocks": 14,
+    "tabCount": 12,
+    "totalQuizBlocks": 18,
+    "totalExerciseBlocks": 32,
     "hasInterview": false
   },
   "/claude-ai": {

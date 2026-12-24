@@ -106,6 +106,7 @@ export async function computeSectionCatalog() {
                     // Mülakat soru-cevapları da shell'e basılan görünür metindir
                     words: wordCount(prose) + wordCount(interviewQa.flatMap((item) => [item.q, item.a])),
                     pageLabel: pageLabelFor(perLocale[locale], routeSeo, locale),
+                    manualSeo: section?.seo ?? null,
                     section,
                 }
             }
@@ -177,8 +178,8 @@ export async function buildSectionSeoIndex(sectionSlugs) {
 
             const seo = {}
             for (const locale of LOCALES_FOR_SECTIONS) {
-                const { title, prose, pageLabel } = entry.byLocale[locale]
-                seo[locale] = deriveSectionSeo({ sectionTitle: title, pageLabel, prose, locale })
+                const { title, prose, pageLabel, manualSeo } = entry.byLocale[locale]
+                seo[locale] = deriveSectionSeo({ sectionTitle: title, pageLabel, prose, locale, manual: manualSeo })
             }
 
             return {

@@ -2825,6 +2825,54 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://learnqa.dev/what-is-testing/smoke-and-sanity-testing</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/smoke-and-sanity-testing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/smoke-and-sanity-testing" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/what-is-testing/regression-testing</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/regression-testing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/regression-testing" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/what-is-testing/black-box-and-white-box-testing</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/black-box-and-white-box-testing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/black-box-and-white-box-testing" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/what-is-testing/boundary-value-analysis-equivalence-partitioning</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/boundary-value-analysis-equivalence-partitioning" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/boundary-value-analysis-equivalence-partitioning" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/what-is-testing/bug-report-and-bug-life-cycle</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/bug-report-and-bug-life-cycle" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/bug-report-and-bug-life-cycle" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/what-is-testing/severity-vs-priority</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/severity-vs-priority" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/severity-vs-priority" />
+    <lastmod>2026-12-23T14:39:49+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://learnqa.dev/what-is-testing/site-map</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/what-is-testing/site-map" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/what-is-testing/site-map" />

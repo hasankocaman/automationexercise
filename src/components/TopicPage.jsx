@@ -20633,6 +20633,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
             pageLabel: stripLeadingEmoji(textValue(hero?.title, language)),
             prose: sectionProse(section, language),
             locale: language,
+            manual: section.seo,
         })
 
         setSeoOverride({ path: window.location.pathname, ...derived })

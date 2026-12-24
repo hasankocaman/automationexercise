@@ -1,7 +1,7 @@
 // AUTO-GENERATED — elle düzenleme yalnızca bir slug'ı BİLEREK sabitlemek için.
 // Üretici: scripts/generate-section-slugs.mjs (npm run seo:section-slugs)
 // Kural: bir slug yayına çıktıktan sonra DEĞİŞMEZ (bkz. üretici dosyasındaki not).
-// 34 ders sayfası · 458 bölüm.
+// 34 ders sayfası · 464 bölüm.
 export const SECTION_SLUGS = {
     '/selenium': [
         { slug: 'what-is-selenium', title: "What is Selenium? How Does It Work?" },
@@ -436,6 +436,12 @@ export const SECTION_SLUGS = {
         { slug: 'quality-assurance-qa-vs-qc', title: "Quality Assurance (QA) vs QC" },
         { slug: 'what-is-sdet-and-automation', title: "What is SDET & Automation?" },
         { slug: 'web-mobile-testing-and-process', title: "Web, Mobile Testing & Process" },
+        { slug: 'smoke-and-sanity-testing', title: "Smoke & Sanity Testing: Is This Build Worth Testing?" },
+        { slug: 'regression-testing', title: "Regression Testing: Did the Change Break Something Else?" },
+        { slug: 'black-box-and-white-box-testing', title: "Black-Box and White-Box Testing: What Are You Testing Against?" },
+        { slug: 'boundary-value-analysis-equivalence-partitioning', title: "Boundary Value Analysis and Equivalence Partitioning" },
+        { slug: 'bug-report-and-bug-life-cycle', title: "Bug Report and Bug Life Cycle: A Bug Nobody Can Reproduce Cannot Be Fixed" },
+        { slug: 'severity-vs-priority', title: "Severity and Priority: How Bad, How Urgent?" },
         { slug: 'site-map', title: "Site Map — What's on This Platform?" },
     ],
     '/security': [

@@ -81,6 +81,19 @@ Production deploy GitHub Pages üzerinden yapılır. GitHub Pages, Netlify tarz�
 ### 5. Static route HTML shell üretimi
 `scripts/generate-static-routes.mjs` — build sonrası her route için statik HTML üretir (`dist/<route>/index.html`). Her HTML'e route'a özel `title`, `description`, `canonical`, OG/Twitter metadata, `WebPage` + `BreadcrumbList` structured data ve `data-seo-fallback="true"` olan crawl edilebilir fallback content yazılır. Fallback content ilgili `src/data/*Data.js` dosyalarından gerçek konu başlıkları ve kısa içerik parçaları çeker.
 
+**Bölüm (sekme) sayfalarının title/description'ı TÜRETİLİR** (`src/utils/sectionSeoText.js` → `deriveSectionSeo`; hem statik shell hem çalışma anı aynı fonksiyonu çağırır). Açıklama bölümün ilk düz metninden kurulur — ve kural gereği her sekme bir benzetme (`simple-box`) ile açıldığı için türetilmiş açıklama arama sonucunda tanımla değil benzetmeyle başlar ("Banyonu yeniletiyorsun…"). Belirli bir sorguyu hedefleyen sekmede ("regresyon testi nedir") bunu ezmek için bölüm nesnesine isteğe bağlı alan yazılır:
+
+```js
+seo: {
+  title: { tr: 'Regresyon Testi Nedir? Re-test Farkı, Örnekler', en: '…' },   // " | LearnQA.dev" eki otomatik, toplam ≤ 62
+  description: { tr: 'Regresyon testi, … doğrular. …', en: '…' },          // 80–178 karakter, tanımla başlar
+}
+```
+
+Her bölüme yazılmaz — yalnızca bir arama niyetini hedefleyen sekmelere. Statik shell ile çalışma anındaki başlığın aynı kaldığını `tests/testing-fundamentals-tabs.spec.ts` doğrular.
+
+Bölüm adresi (slug) `npm run seo:section-slugs` ile bir kez üretilir ve DONDURULUR. Arama için kısa bir adres istiyorsan (`regression-testing`) üretildikten sonra `src/data/generated/sectionSlugs.js` içinde elle kısaltılır; betik kaydı başlıkla eşleştirip korur. Araya yeni sekme eklemek sonraki sekmelerin adresini DEĞİŞTİRMEZ (sıra numarası yedeği yalnızca o sıradaki eski başlık artık yoksa, yani sekme yeniden adlandırıldıysa kullanılır).
+
 Özel fallback içeriği olan route'lar:
 - `/test-frameworks` — Framework Comparison, Playwright Language Comparison, Python Frameworks içeriklerinden zengin fallback.
 - `/java-document` — `public/documents/JavaNotesForProfessionals.md` build sırasında okunur, ilk chapter başlıkları crawl edilebilir şekilde HTML shell'e yazılır.

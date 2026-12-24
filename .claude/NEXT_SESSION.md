@@ -97,6 +97,58 @@ ilk tur), 153f879 (SQL + Bruno), ardından mobil + H1 + sözlük/diyagram turu.
   bütçeleri. Kullanıcı kararı bekleyen: QA Shop ayrı repo, repo adı;
   Search Console sayıları.
 
+### 4. tur (2026-12-24) — test temelleri: Smoke & Sanity, Regresyon, Kara/Beyaz Kutu, Sınır Değer, Bug Raporu, Severity/Priority
+
+Kullanıcı: "test temelleri sekmelerini ekle, smoke ve regresyondan başla".
+- `/what-is-testing`'e Site Haritası'nın ÖNÜNE iki sekme (8 sekme oldu):
+  `/what-is-testing/smoke-and-sanity-testing`, `/what-is-testing/regression-testing`.
+  Her biri: 4 katmanlı simple-box, tanım (ISTQB: smoke = build verification;
+  sanity'nin terim olarak smoke'a yakınlığı açıkça yazıldı; regression vs
+  re-test/confirmation), karşılaştırma tablosu, grid, JUnit 5 `@Tag` kod
+  örneği ({tr,en}), step-animation + order-sort + code-playground (yeni
+  `relatedTopicId`'ler `wit-smoke-test` / `wit-regression-test`), film
+  (`wit-smoke-film`, `wit-regression-film`), 3 SSS, 2 quiz (+retryQuestion).
+  `fillMissingCodeTrios` ek blok üretmedi (runtime'da doğrulandı).
+- **Slug hatası düzeltildi:** `generate-section-slugs.mjs` araya eklenen
+  sekmede sıra numarası yedeğiyle sonraki sekmenin adresini (`site-map`)
+  kapıyordu; artık yedek yalnızca o sıradaki eski başlık hiç yoksa çalışır.
+  İki yeni slug manifestte elle kısaltıldı.
+- **Bölüm başına elle SEO:** bölüm nesnesine isteğe bağlı
+  `seo: { title, description }` (`deriveSectionSeo({..., manual})`, shell +
+  TopicPage aynı fonksiyon). Gerekçe: türetilmiş açıklama benzetmeyle
+  başlıyordu. Mekanizma `codexSeo.md` §5'te. Test:
+  `tests/testing-fundamentals-tabs.spec.ts` (2; çalışma anı başlığı
+  kaldırılınca ikisi de kırmızı görüldü).
+- **Fark edilen, dokunulmayan:** (1) Site geneli türetilmiş açıklamalar
+  benzetmeyle başlıyor — ilk `text` bloğunu tercih etmek 900+ açıklamayı
+  değiştirir, ayrı karar. (2) Sayfa etiketi uzunsa başlık "· Yazılım" gibi
+  tek kelimeye düşüyor (ör. `/what-is-testing/site-map`). (3) Bölüm
+  kabuklarında `faq` blokları FAQPage şeması üretmiyor.
+- **Aynı turda ikinci istek** ("kara kutu ve sınır değer sekmelerini de ekle"):
+  `/what-is-testing/black-box-and-white-box-testing` (spec vs kod, statement
+  vs branch coverage, "coverage ≠ doğruluk": `>`/`>=` mutasyonunu %100 branch
+  coverage yakalamaz; gri kutu sektör terimi, ISTQB'de ayrı teknik değil) ve
+  `/what-is-testing/boundary-value-analysis-equivalence-partitioning` (18–65
+  örneği, 2 ve 3 değerli BVA; 3 değerlinin üstünlüğü TEK sınırlı kuralla
+  anlatıldı — iki sınırlı aralıkta `age == 18` hatasını 2 değerli de yakalar,
+  ilk taslaktaki bu yanlış iddia düzeltildi). Film id'leri
+  `wit-black-white-box-film`, `wit-boundary-value-film`. Sayfa 10 sekme.
+  TR başlıkta "eşdeğer bölümleme" bir kez geçer (arama), gövde sitenin terimini
+  (`equivalence class`/`partition`) kullanır.
+- **Üçüncü istek** ("bug raporu ve severity/priority sekmelerini de ekle"):
+  `/what-is-testing/bug-report-and-bug-life-cycle` (ISTQB'nin rapor amaçları,
+  alan/örnek/neden tablosu BUG-1042 süresi geçmiş kupon örneğiyle, raporun
+  JUnit regression testine dönüşmesi, yaşam döngüsü: Reopened / Rejected /
+  Deferred; durum adlarının araca göre değiştiği açıkça yazıldı) ve
+  `/what-is-testing/severity-vs-priority` (2×2 tablo, kim belirler, hangisi
+  değişir; Java `Comparator.comparing(priority).thenComparing(severity)` ile
+  backlog sıralama; Jira'da varsayılan severity alanı olmadığı notu).
+  Film id'leri `wit-bug-report-film`, `wit-severity-priority-film`.
+  Sayfa 12 sekme. Testler `testing-fundamentals-tabs.spec.ts`'te 6'ya çıktı.
+- **Sıradaki test temelleri sekmeleri:** test case şablonu, STLC (decision
+  table / state transition şimdilik kara kutu sekmesindeki grid'de birer
+  kartla anlatılıyor).
+
 ### 1. tur (2026-12-23, commit b0c5dea)
 
 - **GitHub repo:** açıklama, Website `https://learnqa.dev`, 12 konu etiketi
