@@ -15,6 +15,7 @@
 // 328 KB'lık tohum veri ana sayfa paketine girmesin diye.
 import { http, HttpResponse, delay } from 'msw'
 import { apiCagir } from './api.js'
+import { startMockWorker } from '../mocks/startMockWorker.js'
 
 const ONEK = '/api/v1'
 
@@ -101,6 +102,10 @@ export async function tarayiciModunuBaslat() {
     try {
         const { worker } = await import('../mocks/browser')
         worker.use(...qaShopHandlers)
+        // Çalışan artık uygulama açılışında değil, ilk ihtiyaçta başlar
+        // (src/mocks/startMockWorker.js). Başlatma başarısız olsa da önceki
+        // davranış korunur: mod tarayıcı kalır, istekler yalnızca cevapsız düşer.
+        await startMockWorker()
         kayitli = true
         return true
     } catch (err) {

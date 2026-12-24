@@ -564,6 +564,21 @@ export default function QaShopPage() {
         ? '/api/v1'
         : `${apiBase.replace(/\/+$/, '')}/api/v1`
 
+    // Şu anki kökün kaydı. Mod belli olmadan atılan istekler eski köke (Docker
+    // adresine) gider; o istek mod tarayıcıya geçtikten SONRA düşerse, düşüş
+    // artık kullanılan arka uç hakkında hiçbir şey söylemez ve sağlık rozetini
+    // "down"a çekmemelidir. Ölçüldü (2026-12-23, Windows): kapalı bir porta
+    // bağlanma ~2 sn'de hata verir, sağlık yoklaması ise 1,2 sn'de vazgeçip
+    // tarayıcı modunu açar — yani eski istek her zaman yeninin ARDINDAN düşer.
+    const guncelApi = useRef(api)
+    useEffect(() => { guncelApi.current = api }, [api])
+
+    // Ürün listesi için sıra numarası: yalnızca EN SON istenen liste ekrana
+    // yazılır. Yukarıdaki gecikmeli düşüş, dolu vitrini "0 ürün"e çeviriyordu;
+    // aynı yarış hızlı sayfa/sıralama değişikliğinde de cevaplar ters sırayla
+    // gelirse yaşanır.
+    const urunIstekNo = useRef(0)
+
     // ── Tek giriş noktası: her istek buradan geçer ve günlüğe düşer ──────────
     const istek = useCallback(async (yol, secenekler = {}) => {
         const { method = 'GET', body, auth = false, anahtar } = secenekler
@@ -584,7 +599,7 @@ export default function QaShopPage() {
                 body: body === undefined ? undefined : JSON.stringify(body),
             })
         } catch (err) {
-            setSaglik('kapali')
+            if (guncelApi.current === api) setSaglik('kapali')
             // ⚠ Kayıt numarası güncelleyicinin İÇİNDE okunmaz, ÖNCE yakalanır.
             // Ölçüldü: içeride okununca iki eşzamanlı istek aynı id'yi alıyordu
             // (6 iki kez, 5 hiç yok) — çünkü React güncelleyiciyi sıraya alıp
@@ -647,6 +662,8 @@ export default function QaShopPage() {
     }, [apiBase])
 
     const urunleriYukle = useCallback(async () => {
+        urunIstekNo.current += 1
+        const buIstek = urunIstekNo.current
         const [alan, yon] = siralama.split(':')
         const q = new URLSearchParams({ page: String(sayfa), size: String(SAYFA_BOYU), sort: alan, order: yon })
         if (arama.trim().length >= 2) q.set('q', arama.trim())
@@ -670,6 +687,9 @@ export default function QaShopPage() {
             yol = `/categories/${kategori.id}/products?${q}`
         }
         const sonuc = await istek(yol)
+        // Bu istekten sonra yenisi atıldıysa cevap bayattır: ne başarısı ne
+        // hatası ekrana yazılır.
+        if (buIstek !== urunIstekNo.current) return
         if (sonuc.ok) {
             setUrunler(sonuc.govde?.items ?? [])
             setToplamUrun(sonuc.govde?.total ?? 0)

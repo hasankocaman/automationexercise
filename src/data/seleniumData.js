@@ -2303,16 +2303,21 @@ main();`,
 }
 
 // ─── S2: LOCATORS ─────────────────────────────────────────────────────────────
-// 🎯 Locators — By.ID O(1) lookup mekanizması
+// 🎯 Locators — By.id gerçekte nasıl çalışır?
+// ⚠ Bu animasyon eskiden "By.id tarayıcının getElementById'sini çağırır, O(1)
+// HashMap gibi çalışır" diye anlatıyordu — YANLIŞ. Selenium 4'te By.id, istemci
+// tarafında CSS selector'a çevrilir (Java: "#%s" → ByCssSelector.toJson();
+// Python: [id="..."]). W3C WebDriver'da "id" stratejisi hiç yoktur. Doğrulama:
+// selenium-api 4.39.0, By$ById / By$PreW3CLocator bytecode'u (2026-12-23).
 const seleniumByIdLookupStep = {
   type: 'step-animation',
   id: 'selenium-locators-byid-lookup-step-01',
-  title: { tr: 'Adım Adım: By.id() Bir HashMap Gibi Neden Bu Kadar Hızlı?', en: 'Step by Step: Why By.id() Is as Fast as a HashMap' },
+  title: { tr: 'Adım Adım: By.id() Aslında Nasıl Çalışır — ve Asıl Maliyet Nerede?', en: 'Step by Step: How By.id() Really Works — and Where the Real Cost Is' },
   steps: [
-    { id: 1, icon: '🌐', label: { tr: 'Tarayıcı getElementById\'ye gider', en: 'The browser calls getElementById' }, detail: { tr: '`By.id("username")` çağrıldığında Selenium, tarayıcının native `document.getElementById()` metodunu tetikler.', en: 'Calling `By.id("username")` triggers the browser\'s native `document.getElementById()` method under the hood.' } },
-    { id: 2, icon: '🗺️', label: { tr: 'Tarayıcı ID indeksini tutar', en: 'The browser maintains an ID index' }, detail: { tr: 'Modern tarayıcılar tüm ID\'leri dahili bir hash tablosunda önbelleğe alır — Java\'daki HashMap.get(key) gibi ortalama O(1) sürede sonuç döner.', en: 'Modern browsers cache all IDs in an internal hash table — just like Java\'s HashMap.get(key), it returns in average O(1) time.' } },
-    { id: 3, icon: '🔍', label: { tr: 'DOM ağacı GEZİLMEZ', en: 'The DOM tree is NOT traversed' }, detail: { tr: 'By.xpath veya By.className\'in aksine, By.id ağacı kök\'ten yaprağa dolaşmaz — doğrudan indeksten TEK adımda bulur.', en: 'Unlike By.xpath or By.className, By.id never walks the tree from root to leaf — it resolves directly from the index in ONE step.' } },
-    { id: 4, icon: '⚠️', label: { tr: 'Koşul: ID gerçekten benzersiz olmalı', en: 'Condition: the ID must truly be unique' }, detail: { tr: 'HTML standardı ID\'nin sayfada TEK olmasını şart koşar; aynı ID iki elementte varsa tarayıcı sadece İLKİNİ döner, ikinci element sessizce görünmez olur.', en: 'The HTML standard requires an ID to be UNIQUE per page; if two elements share one, the browser returns only the FIRST, silently hiding the second.' } },
+    { id: 1, icon: '🔁', label: { tr: 'Client, By.id\'yi CSS selector\'a çevirir', en: 'The client turns By.id into a CSS selector' }, detail: { tr: 'W3C WebDriver protokolünde "id" diye bir locator stratejisi YOK. Selenium 4, `By.id("username")` çağrısını göndermeden önce `#username` CSS selector\'ına çevirir (Python client\'ı `[id="username"]` yazar).', en: 'The W3C WebDriver protocol has NO "id" locator strategy. Selenium 4 rewrites `By.id("username")` into the CSS selector `#username` before sending it (the Python client writes `[id="username"]`).' } },
+    { id: 2, icon: '📡', label: { tr: 'Komut HTTP ile driver\'a gider', en: 'The command travels to the driver over HTTP' }, detail: { tr: 'Test kodun `POST /session/{id}/element` request\'i atar; gövdesi `{"using": "css selector", "value": "#username"}`. Bu gidiş-dönüş (round trip) milisaniyeler sürer — aramanın kendisinden binlerce kat uzun.', en: 'Your test sends `POST /session/{id}/element` with the body `{"using": "css selector", "value": "#username"}`. This round trip takes milliseconds — thousands of times longer than the lookup itself.' } },
+    { id: 3, icon: '🔍', label: { tr: 'Tarayıcı selector\'ı çözer', en: 'The browser resolves the selector' }, detail: { tr: 'Driver, selector\'ı sayfada `querySelector` ile çalıştırır. Tarayıcılar `#id` gibi basit selector\'ları çok hızlı çözer; ama CSS ile XPath arasındaki fark mikrosaniyelerle ölçülür. Testini yavaşlatan bu fark değil, attığın komut sayısıdır.', en: 'The driver runs the selector in the page via `querySelector`. Browsers resolve simple selectors like `#id` very fast, but the difference between CSS and XPath is measured in microseconds. What slows your test down is the number of commands you send, not this.' } },
+    { id: 4, icon: '⚠️', label: { tr: 'By.id\'yi seçme sebebi: hız değil kararlılık', en: 'The reason to choose By.id: stability, not speed' }, detail: { tr: 'HTML standardı ID\'nin sayfada TEK olmasını şart koşar; geliştiricinin bilerek koyduğu sabit bir ID, tasarım değişikliklerinden etkilenmez. Aynı ID iki elementte varsa yalnızca İLKİ döner — ikincisi sessizce görünmez olur.', en: 'The HTML standard requires an ID to be UNIQUE per page; a stable ID a developer added on purpose survives design changes. If two elements share an ID, only the FIRST is returned — the second silently disappears.' } },
   ],
 }
 
@@ -2400,7 +2405,7 @@ const s2 = {
     blocks: [
       {
         type: 'simple-box', emoji: '🔍',
-        content: 'Locator seçimi, Java\'da bir koleksiyona erişim yöntemini seçmekle birebir örtüşür: By.id bir Map\'te key ile lookup yapmak kadar hızlı (O(1)), By.xpath ise unsorted List\'te değer aramak gibi — tüm DOM ağacını gezerek çalışır. Peki her sayfada id var gibi görünüyorken neden XPath veya CSS selector kullanmak gerekiyor? Çünkü front-end framework\'leri (React, Angular) DOM\'u yeniden render ettiğinde id\'ler değişebilir ya da hiç olmayabilir; bu durumda XPath\'teki `//button[normalize-space()=\'Satın Al\']` gibi yapısal ilişki sorguları hayat kurtarır. Java\'da By.id("loginBtn") yazıyordun; Python\'da By.ID, TypeScript\'te de aynı — sözdizimi değişir, strateji değişmez. QA açısından en tehlikeli locator tipi ise `By.className("btn")`: CSS class\'lar tasarımcı tarafından refactor edildiğinde sessizce başka elementleri eşler, test yanlış PASS verir ve hiçbir exception fırlatmaz; bu, bulması en zor flaky test türüdür.',
+        content: 'Locator seçimi, Java\'da bir koleksiyondan değer okuma yöntemini seçmekle birebir örtüşür — ve fark hızda değil, KARARLILIKTADIR: By.id, Map\'te key ile okumaya benzer; sıra değişse de aynı key aynı elemanı getirir. Konuma dayalı bir XPath (`//div[3]/button`) ise list.get(3) gibidir: araya tek bir element eklenince hata vermez, sessizce BAŞKA bir elemanı getirir. Peki her sayfada id var gibi görünüyorken neden XPath veya CSS selector kullanmak gerekiyor? Çünkü front-end framework\'leri (React, Angular) DOM\'u yeniden render ettiğinde id\'ler değişebilir ya da hiç olmayabilir; bu durumda XPath\'teki `//button[normalize-space()=\'Satın Al\']` gibi yapısal ilişki sorguları hayat kurtarır. Java\'da By.id("loginBtn") yazıyordun; Python\'da By.ID, TypeScript\'te de aynı — sözdizimi değişir, strateji değişmez. QA açısından en tehlikeli locator tipi ise `By.className("btn")`: CSS class\'lar tasarımcı tarafından refactor edildiğinde sessizce başka elementleri eşler, test yanlış PASS verir ve hiçbir exception fırlatmaz; bu, bulması en zor flaky test türüdür.',
       },
       {
         type: 'css-animation',
@@ -2412,16 +2417,16 @@ const s2 = {
       { type: 'heading', text: 'Locator Türleri — Hızlı Karşılaştırma' },
       {
         type: 'table',
-        headers: ['Locator', 'Kullanım', 'Hız', 'Güvenilirlik', 'Ne Zaman Kullan?'],
+        headers: ['Locator', 'Kullanım', 'Neyle kırılır?', 'Güvenilirlik', 'Ne Zaman Kullan?'],
         rows: [
-          ['By.ID', 'By.id("loginBtn")', '⚡⚡⚡', '⭐⭐⭐⭐⭐', 'ID benzersizse — her zaman ilk tercih'],
-          ['By.NAME', 'By.name("username")', '⚡⚡⚡', '⭐⭐⭐⭐', 'Form input\'larında'],
-          ['By.CSS_SELECTOR', 'By.cssSelector(".btn")', '⚡⚡⚡', '⭐⭐⭐⭐', 'Modern projelerde, XPath\'ten hızlı'],
-          ['By.XPATH', 'By.xpath("//div[@id]")', '⚡⚡', '⭐⭐⭐', 'Diğerleri yetersiz kalınca'],
-          ['By.CLASS_NAME', 'By.className("active")', '⚡⚡', '⭐⭐', 'Tek class, birden fazla elemente dikkat'],
-          ['By.LINK_TEXT', 'By.linkText("Giriş Yap")', '⚡⚡', '⭐⭐⭐', 'Yalnızca &lt;a&gt; tagları için'],
-          ['By.PARTIAL_LINK_TEXT', 'By.partialLinkText("Giriş")', '⚡⚡', '⭐⭐', 'Link metni dinamikse'],
-          ['By.TAG_NAME', 'By.tagName("h1")', '⚡', '⭐', 'Çok nadir, genelde birden fazla eleman döner'],
+          ['By.ID', 'By.id("loginBtn")', 'id değişirse ya da her render\'da yeniden üretiliyorsa', '⭐⭐⭐⭐⭐', 'ID sabit ve benzersizse — her zaman ilk tercih'],
+          ['By.NAME', 'By.name("username")', 'Form alanı yeniden adlandırılırsa', '⭐⭐⭐⭐', 'Form input\'larında'],
+          ['By.CSS_SELECTOR', 'By.cssSelector(".btn")', 'Dayandığı class ya da yapı değişirse', '⭐⭐⭐⭐', 'Modern projelerde varsayılan: kısa ve okunur'],
+          ['By.XPATH', 'By.xpath("//div[@id]")', 'Konuma dayalıysa her yerleşim değişikliğinde', '⭐⭐⭐', 'Metne ya da üst-alt ilişkisine göre bulmak gerekince'],
+          ['By.CLASS_NAME', 'By.className("active")', 'Tasarım (CSS) değişince', '⭐⭐', 'Tek class, birden fazla elemente dikkat'],
+          ['By.LINK_TEXT', 'By.linkText("Giriş Yap")', 'Metin değişince ya da sayfa çevrilince', '⭐⭐⭐', 'Yalnızca &lt;a&gt; tagları için'],
+          ['By.PARTIAL_LINK_TEXT', 'By.partialLinkText("Giriş")', 'Benzer metinli başka bir link eklenince', '⭐⭐', 'Link metni dinamikse'],
+          ['By.TAG_NAME', 'By.tagName("h1")', 'Aynı etiketten yeni bir element eklenince', '⭐', 'Çok nadir, genelde birden fazla eleman döner'],
         ],
       },
       { type: 'heading', text: '1. By.ID — En Güvenilir Locator' },
@@ -2681,7 +2686,7 @@ for (const link of links) {
       },
       {
         type: 'quiz',
-        question: { tr: 'Aşağıdaki locator türlerinden hangisi en hızlı ve güvenilirdir?', en: 'Which locator type is the fastest and most reliable?' },
+        question: { tr: 'Sayfa değişse bile çalışmaya en uzun süre devam eden (en kararlı) locator hangisidir?', en: 'Which locator is the most stable — the one most likely to keep working when the page changes?' },
         options: [
           { id: 'a', text: 'By.XPATH — //div[contains(@class,"btn")]' },
           { id: 'b', text: 'By.ID — id="loginBtn"' },
@@ -2689,13 +2694,13 @@ for (const link of links) {
           { id: 'd', text: 'By.CLASS_NAME — className("active")' },
         ],
         correct: 'b',
-        explanation: { tr: 'By.ID en hızlı ve en güvenilir locator\'dır çünkü ID sayfa içinde benzersiz olmalıdır (HTML standardı) ve tarayıcılar ID aramasını O(1) ile yapar. XPath ise en yavaş ve kırılgandır.', en: 'By.ID is the fastest and most reliable locator because IDs should be unique within a page (HTML standard) and browsers perform ID lookups in O(1). XPath is the slowest and most brittle.' },
-      
+        explanation: { tr: 'By.ID en kararlı locator\'dır: HTML standardı ID\'nin sayfada benzersiz olmasını şart koşar ve geliştiricinin bilerek koyduğu sabit bir ID, yerleşim ya da tasarım değişikliklerinden etkilenmez. Sebep hız DEĞİLDİR — Selenium 4 By.id\'yi zaten CSS selector\'a çevirir ve locator\'lar arasındaki arama farkı, her komutun HTTP gidiş-dönüşü yanında önemsizdir. className tasarım değişince, tagName ise sayfaya yeni bir buton eklenince yanlış elementi eşler.', en: 'By.ID is the most stable locator: the HTML standard requires an ID to be unique per page, and a static ID a developer added on purpose survives layout and styling changes. The reason is NOT speed — Selenium 4 already converts By.id into a CSS selector, and lookup differences between locators are negligible next to each command\'s HTTP round trip. className breaks when the design changes, and tagName matches the wrong element as soon as another button is added.' },
+
         retryQuestion: {
       "type": "quiz",
       "question": {
-            "tr": "Test otomasyonu performansını optimize etmek için hangi locator tipi her zaman tercih edilmelidir?",
-            "en": "Which locator type should always be preferred to optimize test automation performance?"
+            "tr": "Elementin, geliştiricinin bilerek koyduğu sabit bir id'si varsa hangi locator tipi en az bakım gerektirir?",
+            "en": "If an element has a static id a developer added on purpose, which locator type needs the least maintenance?"
       },
       "options": [
             {
@@ -2717,8 +2722,8 @@ for (const link of links) {
       ],
       "correct": "b",
       "explanation": {
-            "tr": "By.ID kullanımı, tarayıcının DOM üzerinde doğrudan erişim sağlaması ve benzersiz olması nedeniyle en hızlı ve en kararlı yöntemdir. XPath veya CSS seçiciler daha karmaşık tarama süreçleri gerektirir.",
-            "en": "Using By.ID is the fastest and most stable method because it allows the browser to perform a direct lookup on the DOM and guarantees uniqueness. XPath or CSS selectors require more complex parsing processes."
+            "tr": "Sabit bir id varken By.ID en az bakım gerektirir: değer benzersizdir ve ne sayfanın yapısına (XPath) ne de tasarımına (CSS class) bağlıdır. //button[@id=\"submit-button\"] aynı id'yi kullanır ama gereksiz yere uzundur ve etiket değişirse kırılır; linkText ise metin değişince ya da sayfa çevrilince kırılır. Sebep hız değildir — Selenium 4 By.id'yi zaten #submit-button CSS selector'ına çevirir.",
+            "en": "With a static id, By.ID needs the least maintenance: the value is unique and depends neither on the page structure (XPath) nor on its styling (CSS classes). //button[@id=\"submit-button\"] uses the same id but is needlessly long and breaks if the tag changes; linkText breaks when the text changes or the page is translated. Speed is not the reason — Selenium 4 already converts By.id into the CSS selector #submit-button."
       }
 }
 },
@@ -2729,23 +2734,23 @@ for (const link of links) {
     blocks: [
       {
         type: 'simple-box', emoji: '🔍',
-        content: 'Choosing a locator directly mirrors choosing a collection access strategy in Java: By.id is a Map key lookup — O(1), the browser calls getElementById internally. By.xpath, by contrast, works like scanning an unsorted List — it may traverse the entire DOM tree. So if pages seem to always have IDs, why do you ever need XPath or CSS selectors? Because front-end frameworks (React, Angular) can regenerate the DOM on each render, making IDs unstable or absent; in those cases structural queries like `//button[normalize-space()=\'Buy\']` become the only reliable anchor. In Java you wrote By.id("loginBtn"); in Python it is By.ID, in TypeScript the same — only syntax differs, the locator strategy stays constant. The most dangerous locator for QA is By.className("btn"): when a designer refactors CSS class names, the locator silently starts matching different elements, the test returns a false PASS, and no exception is thrown — the hardest category of flaky test to diagnose.',
+        content: 'Choosing a locator directly mirrors choosing how you read from a collection in Java — and the difference is STABILITY, not speed: By.id is like a Map key lookup; reorder the entries and the same key still returns the same element. A position-based XPath (`//div[3]/button`) is like list.get(3): insert one element before it and it does not fail — it silently returns a DIFFERENT element. So if pages seem to always have IDs, why do you ever need XPath or CSS selectors? Because front-end frameworks (React, Angular) can regenerate the DOM on each render, making IDs unstable or absent; in those cases structural queries like `//button[normalize-space()=\'Buy\']` become the only reliable anchor. In Java you wrote By.id("loginBtn"); in Python it is By.ID, in TypeScript the same — only syntax differs, the locator strategy stays constant. The most dangerous locator for QA is By.className("btn"): when a designer refactors CSS class names, the locator silently starts matching different elements, the test returns a false PASS, and no exception is thrown — the hardest category of flaky test to diagnose.',
       },
       LOCATOR_EXPLORER_BLOCK,
       seleniumSilentMismatchFilm,
       { type: 'heading', text: 'Locator Types — Quick Comparison' },
       {
         type: 'table',
-        headers: ['Locator', 'Usage', 'Speed', 'Reliability', 'When to Use?'],
+        headers: ['Locator', 'Usage', 'What breaks it?', 'Reliability', 'When to Use?'],
         rows: [
-          ['By.ID', 'By.id("loginBtn")', '⚡⚡⚡', '⭐⭐⭐⭐⭐', 'If ID is unique — always first choice'],
-          ['By.NAME', 'By.name("username")', '⚡⚡⚡', '⭐⭐⭐⭐', 'For form inputs'],
-          ['By.CSS_SELECTOR', 'By.cssSelector(".btn")', '⚡⚡⚡', '⭐⭐⭐⭐', 'Modern projects, faster than XPath'],
-          ['By.XPATH', 'By.xpath("//div[@id]")', '⚡⚡', '⭐⭐⭐', 'When other strategies are insufficient'],
-          ['By.CLASS_NAME', 'By.className("active")', '⚡⚡', '⭐⭐', 'Single class; beware of multiple matches'],
-          ['By.LINK_TEXT', 'By.linkText("Login")', '⚡⚡', '⭐⭐⭐', 'Only for &lt;a&gt; tags'],
-          ['By.PARTIAL_LINK_TEXT', 'By.partialLinkText("Log")', '⚡⚡', '⭐⭐', 'When link text is dynamic'],
-          ['By.TAG_NAME', 'By.tagName("h1")', '⚡', '⭐', 'Rarely; usually returns multiple elements'],
+          ['By.ID', 'By.id("loginBtn")', 'The id changes or is regenerated on every render', '⭐⭐⭐⭐⭐', 'If the ID is static and unique — always first choice'],
+          ['By.NAME', 'By.name("username")', 'The form field is renamed', '⭐⭐⭐⭐', 'For form inputs'],
+          ['By.CSS_SELECTOR', 'By.cssSelector(".btn")', 'The class or structure it relies on changes', '⭐⭐⭐⭐', 'Default in modern projects: short and readable'],
+          ['By.XPATH', 'By.xpath("//div[@id]")', 'Any layout change, if it is position-based', '⭐⭐⭐', 'When you must match by text or ancestor/descendant relationship'],
+          ['By.CLASS_NAME', 'By.className("active")', 'The design (CSS) changes', '⭐⭐', 'Single class; beware of multiple matches'],
+          ['By.LINK_TEXT', 'By.linkText("Login")', 'The text changes or the page is translated', '⭐⭐⭐', 'Only for &lt;a&gt; tags'],
+          ['By.PARTIAL_LINK_TEXT', 'By.partialLinkText("Log")', 'Another link with similar text is added', '⭐⭐', 'When link text is dynamic'],
+          ['By.TAG_NAME', 'By.tagName("h1")', 'Another element with the same tag is added', '⭐', 'Rarely; usually returns multiple elements'],
         ],
       },
       { type: 'heading', text: '1. By.ID — Most Reliable Locator' },
@@ -2844,7 +2849,7 @@ await (await driver.findElement(By.xpath("//button[contains(text(),'Login')]")))
       seleniumXpathAxisStep,
       {
         type: 'quiz',
-        question: { en: 'Which locator type is the fastest and most reliable?', tr: 'Which locator type is the fastest and most reliable?' },
+        question: { en: 'Which locator is the most stable — the one most likely to keep working when the page changes?', tr: 'Sayfa değişse bile çalışmaya en uzun süre devam eden (en kararlı) locator hangisidir?' },
         options: [
           { id: 'a', text: 'By.XPATH — //div[contains(@class,"btn")]' },
           { id: 'b', text: 'By.ID — id="loginBtn"' },
@@ -2852,8 +2857,8 @@ await (await driver.findElement(By.xpath("//button[contains(text(),'Login')]")))
           { id: 'd', text: 'By.CLASS_NAME — className("active")' },
         ],
         correct: 'b',
-        explanation: { en: 'By.ID is the fastest and most reliable because IDs should be unique in a page and browsers perform ID lookups in O(1). XPath is the slowest and most brittle.', tr: 'By.ID en hızlı ve güvenilirdir çünkü ID benzersiz olmalı ve tarayıcı O(1) ile arar.' },
-      
+        explanation: { en: 'By.ID is the most stable locator: IDs must be unique per page, and a static ID a developer added on purpose survives layout and styling changes. The reason is NOT speed — Selenium 4 converts By.id into a CSS selector anyway, and lookup differences are negligible next to each command\'s HTTP round trip.', tr: 'By.ID en kararlı locator\'dır: ID sayfada benzersiz olmalıdır ve bilerek konmuş sabit bir ID yerleşim ve tasarım değişikliklerinden etkilenmez. Sebep hız değildir — Selenium 4 By.id\'yi zaten CSS selector\'a çevirir.' },
+
         retryQuestion: {
       "type": "quiz",
       "question": {
@@ -2873,8 +2878,8 @@ await (await driver.findElement(By.xpath("//button[contains(text(),'Login')]")))
             },
             {
                   "id": "c",
-                  "text": "It provides the most efficient lookup performance (O(1)) and enforces uniqueness.",
-                  "tr": "En verimli arama performansını (O(1)) sağlar ve benzersizliği zorunlu kılar."
+                  "text": "Its value must be unique per page, and a deliberately added static ID survives layout and styling changes.",
+                  "tr": "Değeri sayfada benzersiz olmalıdır ve bilerek eklenmiş sabit bir ID yerleşim ve tasarım değişikliklerinden etkilenmez."
             },
             {
                   "id": "d",
@@ -2884,8 +2889,8 @@ await (await driver.findElement(By.xpath("//button[contains(text(),'Login')]")))
       ],
       "correct": "c",
       "explanation": {
-            "en": "By.ID is preferred because HTML standards mandate unique IDs, allowing browsers to perform high-speed lookups with O(1) time complexity.",
-            "tr": "By.ID tercih edilir çünkü HTML standartları benzersiz ID'leri zorunlu kılar, bu da tarayıcıların O(1) zaman karmaşıklığı ile yüksek hızlı arama yapmasına olanak tanır."
+            "en": "By.ID is preferred for stability: HTML requires IDs to be unique, and a static ID depends neither on the DOM structure nor on CSS classes. Speed is not the reason — Selenium 4 sends By.id as a CSS selector anyway, and lookup differences are negligible next to each command's HTTP round trip.",
+            "tr": "By.ID kararlılığı için tercih edilir: HTML, ID'lerin benzersiz olmasını şart koşar ve sabit bir ID ne DOM yapısına ne de CSS class'larına bağlıdır. Sebep hız değildir — Selenium 4 By.id'yi zaten CSS selector olarak gönderir ve arama farkı her komutun HTTP gidiş-dönüşü yanında önemsizdir."
       }
 }
 },
@@ -3838,7 +3843,7 @@ const s4 = {
     blocks: [
       {
         type: 'simple-box', emoji: '⏰',
-        content: 'Wait stratejisi, Java\'da CompletableFuture üzerinde bloklu get(timeout, SECONDS) çağrısına benzer — ama hangi koşulu beklediğini sen belirlersin. Thread.sleep(3000) ise tarihlenmiş bir Thread.sleep() kullanmak gibi: asıl sonuç 0.5 saniyede gelse de 3 saniye bekler; ya da 3 saniyede gelmezse yine hata verir. Peki ImplicitWait var zaten, neden ExplicitWait de kullanalım? Çünkü ImplicitWait tüm findElement çağrıları için tek bir timeout uygular — ama sayfadaki farklı elementlerin farklı hazır olma süreleri vardır; bir butonu 2 saniyede, bir API tablosunu 8 saniyede beklemek zorundasın. ExplicitWait + ExpectedConditions, her beklemeyi bir koşula (elementToBeClickable, visibilityOfElementLocated, textToBePresentInElement) bağlar; hem gereksiz bekleme süresini hem de premature exception\'ı önler. QA için en tehlikeli seçenek Thread.sleep()\'in CI pipeline\'ına girmesidir: 50 test × ortalama 2 saniyelik sleep = 100 saniye saf israf, üstelik ağ gecikmesi arttığında hâlâ race condition\'a düşürsün ve flaky test alırsın.',
+        content: 'Wait stratejisi, Java\'da CompletableFuture üzerinde bloklu get(timeout, SECONDS) çağrısına benzer — ama hangi koşulu beklediğini sen belirlersin. Thread.sleep(3000) ise Future\'a hiç bakmadan 3 saniye uyuyup sonra get() çağırmak gibidir: sonuç 0.5 saniyede gelse de 3 saniye bekler; 3 saniyede gelmezse yine hata verir. Peki ImplicitWait var zaten, neden ExplicitWait de kullanalım? Çünkü ImplicitWait tüm findElement çağrıları için tek bir timeout uygular — ama sayfadaki farklı elementlerin farklı hazır olma süreleri vardır; bir butonu 2 saniyede, bir API tablosunu 8 saniyede beklemek zorundasın. ExplicitWait + ExpectedConditions, her beklemeyi bir koşula (elementToBeClickable, visibilityOfElementLocated, textToBePresentInElement) bağlar; hem gereksiz bekleme süresini hem de premature exception\'ı önler. QA için en tehlikeli seçenek Thread.sleep()\'in CI pipeline\'ına girmesidir: 50 test × ortalama 2 saniyelik sleep = 100 saniye saf israf, üstelik ağ gecikmesi arttığında hâlâ race condition\'a düşersin ve flaky test alırsın.',
       },
       { type: 'heading', text: 'Wait Türleri Karşılaştırma' },
       {
@@ -7400,19 +7405,19 @@ const s13 = {
           },
           {
             level: 'basic',
-            q: { tr: 'Java\'da By.id, By.cssSelector ve By.xpath arasındaki performans farkını açıklayın. Hangisini ne zaman tercih edersiniz?', en: 'Explain the performance difference between By.id, By.cssSelector, and By.xpath in Java. When do you prefer each?' },
-            a: { tr: 'By.id en hızlıdır çünkü tarayıcılar document.getElementById() ile O(1) lookup yapar. By.cssSelector ikinci sırada, modern tarayıcıların selector engine\'i CSS query\'leri native olarak optimize eder. By.xpath en yavaşıdır çünkü DOM\'un tamamını traverse edebilir. Tercih sırası: 1) ID varsa By.id, 2) yoksa By.cssSelector, 3) gerektiğinde By.xpath (üst-alt ilişkisi veya metin arama). Java\'da By.xpath("//button[text()=\'Login\']") gibi metin aramaları için XPath kaçınılmazdır.', en: 'By.id is fastest — O(1) via document.getElementById(). By.cssSelector is second — the browser’s selector engine natively optimizes CSS queries. By.xpath is slowest — it can traverse the entire DOM. Preference order: 1) By.id if ID exists, 2) By.cssSelector otherwise, 3) By.xpath only when necessary (parent-child relationship or text search).' },
-            analogy: { tr: 'Bu seçim Java koleksiyonlarında `Map` varken gereksiz yere tüm `List`i dolaşmaya benzer. Doğrudan anahtarla bulabiliyorsan `By.id`, biraz daha esnek filtre gerekiyorsa `cssSelector`, gerçekten ağaç ilişkisi ya da metin gerekiyorsa `xpath` seçersin.', en: 'This choice is like iterating over an entire Java `List` when a `Map` lookup is available. If a direct key exists, use `By.id`; if you need a more flexible filter, use `cssSelector`; if you truly need tree relationships or text, use `xpath`.' },
+            q: { tr: 'Ekip arkadaşın "By.id en hızlısı, tarayıcı O(1) arıyor" diyerek suite\'teki tüm XPath\'leri id\'ye çevirmeyi öneriyor. Haklı mı? By.id, By.cssSelector ve By.xpath arasında gerçekte neye göre seçim yaparsın?', en: 'A teammate proposes converting every XPath in the suite to ids because "By.id is fastest, the browser looks it up in O(1)". Are they right? What do you actually base the choice between By.id, By.cssSelector and By.xpath on?' },
+            a: { tr: 'Kısmen: id\'yi tercih etmek doğru ama gerekçe yanlış. Selenium 4\'te By.id client tarafında `#loginBtn` CSS selector\'ına çevrilir (W3C WebDriver\'da "id" stratejisi yoktur) ve her findElement bir HTTP gidiş-dönüşüdür; id, CSS ve XPath aramaları arasındaki fark bu milisaniyelik maliyetin yanında mikrosaniyelerde kalır. Asıl kriter kararlılıktır: 1) geliştiricinin bilerek koyduğu sabit bir id (ya da data-testid) varsa By.id, 2) yoksa kısa ve anlamlı bir By.cssSelector, 3) metne ya da üst-alt ilişkisine göre bulman gerekiyorsa By.xpath (`//button[normalize-space()=\'Login\']` gibi). Her render\'da değişen otomatik id\'ler (`:r1:`, `ember123`) id olsalar bile kullanılmaz. Suite yavaşsa locator tipine değil, attığın komut sayısına ve bekleme stratejine bak.', en: 'Partly: preferring ids is right, but the reason is wrong. In Selenium 4 the client converts By.id into the CSS selector `#loginBtn` (W3C WebDriver has no "id" strategy), and every findElement is an HTTP round trip; the difference between id, CSS and XPath lookups stays in microseconds next to that millisecond cost. The real criterion is stability: 1) By.id when there is a static id (or data-testid) a developer added on purpose, 2) otherwise a short, meaningful By.cssSelector, 3) By.xpath when you must match by text or by ancestor/descendant relationship (like `//button[normalize-space()=\'Login\']`). Auto-generated ids that change on every render (`:r1:`, `ember123`) are not used even though they are ids. If the suite is slow, look at the number of commands you send and at your wait strategy, not at the locator type.' },
+            analogy: { tr: 'Bu seçim, Java\'da bir elemana `map.get("loginBtn")` ile mi yoksa `list.get(3)` ile mi ulaştığına benzer: ikisi de hızlıdır, fark kararlılıktadır. Araya bir eleman eklendiğinde key aynı elemanı getirmeye devam eder; index ise hata vermeden başka bir elemanı getirir.', en: 'This choice is like reaching an element with `map.get("loginBtn")` versus `list.get(3)` in Java: both are fast, the difference is stability. When an element is inserted, the key keeps returning the same element; the index silently returns a different one.' },
             keyPoints: [
-              { tr: 'Tercih sırasını ezber değil gerekçe ile anlat.', en: 'Explain the preference order with reasoning, not memorization.' },
-              { tr: 'XPath kötü değildir; sadece daha güçlü ve daha pahalı bir araçtır.', en: 'XPath is not bad; it is simply a more powerful and more expensive tool.' },
-              { tr: 'En olgun cevap performans, okunabilirlik ve bakım maliyetini birlikte tartar.', en: 'The most mature answer weighs performance, readability, and maintenance cost together.' },
+              { tr: 'Tercih sırasını ezber değil gerekçe ile anlat — ve gerekçenin hız olmadığını bil.', en: 'Explain the preference order with reasoning, not memorization — and know that the reason is not speed.' },
+              { tr: 'XPath kötü değildir; metin ve üst-alt ilişkisi gereken yerde doğru araçtır. Kırılgan olan, konuma bağlı yollardır.', en: 'XPath is not bad; it is the right tool for text and ancestor/descendant queries. What is brittle is a position-based path.' },
+              { tr: 'En olgun cevap kararlılığı, okunabilirliği ve bakım maliyetini birlikte tartar.', en: 'The most mature answer weighs stability, readability and maintenance cost together.' },
             ],
             tip: { tr: '“Her zaman XPath kullanmam” demek yerine, hangi durumda mecburen XPath seçtiğini de söylersen cevap güçlenir.', en: 'Instead of just saying “I do not always use XPath,” strengthen the answer by giving a case where XPath is genuinely the right choice.' },
           },
           {
             level: 'basic',
-            q: { tr: 'sendKeys() ile type() arasındaki fark nedir? JavaScript inject ile sendKeys() arasında ne tercih edersiniz?', en: 'What is the difference between sendKeys() and JavaScript injection for typing? Which do you prefer?' },
+            q: { tr: 'Metin girerken sendKeys() ile JavaScript ile değer atamak (value inject) arasındaki fark nedir? Hangisini ne zaman tercih edersiniz?', en: 'What is the difference between sendKeys() and JavaScript injection for typing? Which do you prefer?' },
             a: { tr: 'sendKeys() gerçek klavye olayları (keydown, keypress, keyup) tetikler — bu daha gerçekçidir ve event listener\'lar tetiklenir. JavaScript ile değer atama (arguments[0].value=\'text\') ise event tetiklemez, sadece DOM değerini değiştirir. JavaScript tercih edilmesi gereken durumlar: element hidden veya disabled iken, React controlled input\'larda sendKeys() bazen çalışmaz (onChange tetiklenmez), date picker gibi native JS bileşenleri. Best practice: önce sendKeys() dene, çalışmazsa JS fallback kullan.', en: 'sendKeys() triggers real keyboard events (keydown, keypress, keyup) — more realistic and triggers event listeners. JavaScript value injection changes the DOM value without firing events. Use JS when: element is hidden/disabled, React controlled inputs where sendKeys() may not trigger onChange, or native date pickers. Best practice: try sendKeys() first, fall back to JS.' },
             analogy: { tr: 'Bu fark, Java\'da setter metodunu çağırmak ile reflection kullanıp alanı doğrudan değiştirmek arasındaki farka benzer. Setter iş kurallarını ve yan etkileri çalıştırır; doğrudan atama ise değeri değiştirir ama yaşam döngüsünü atlayabilir.', en: 'This is like the difference between calling a setter in Java and mutating a field directly with reflection. A setter runs business rules and side effects; direct mutation changes the value but can skip the lifecycle.' },
             keyPoints: [
@@ -8156,7 +8161,7 @@ Assert.assertEquals(violations.size(), 0, "Erişilebilirlik ihlali var!");` },
         topic: 'Selenium WebDriver',
         questions: [
           { level: 'basic', q: { en: 'Your web form test sometimes throws NoSuchElementException but the page looks fine manually. What could be the cause?' }, a: { en: 'The most common cause is a timing issue. Even if the page appears ready, DOM elements may be added later by JavaScript. Solution: use WebDriverWait + ExpectedConditions instead of Thread.sleep(). Also check for iframes — call switchTo().frame() first. Another cause: CI/CD runs slower than local, increase the timeout.' }, analogy: { en: 'This is like reading an asynchronously populated object too early in Java. The line of code may be correct, but the data has not arrived yet; in Selenium, the locator may also be correct while the element is still not accessible at that moment.' }, keyPoints: [{ en: 'First distinction: is the locator wrong, or is the element simply not ready yet?' }, { en: 'Name the readiness signal clearly: visible, clickable, or an iframe context switch.' }, { en: 'Increasing the timeout alone is not a fix; it must be paired with the right wait condition.' }], tip: { en: 'In the interview, answer in this order: classify it as a timing issue, state which wait condition you would choose, then explain how you verified the fix.' } },
-          { level: 'basic', q: { en: 'Explain the performance difference between By.id, By.cssSelector, and By.xpath. When do you prefer each?' }, a: { en: 'By.id is fastest (O(1) getElementById). By.cssSelector is second — the browser’s selector engine natively optimizes CSS queries. By.xpath is slowest — it can traverse the entire DOM. Priority: 1) By.id, 2) By.cssSelector, 3) By.xpath only when necessary.' }, analogy: { en: 'This choice is like iterating over an entire Java `List` when a `Map` lookup is available. If a direct key exists, use `By.id`; if you need a more flexible filter, use `cssSelector`; if you truly need tree relationships or text, use `xpath`.' }, keyPoints: [{ en: 'Explain the preference order with reasoning, not memorization.' }, { en: 'XPath is not bad; it is simply a more powerful and more expensive tool.' }, { en: 'The most mature answer weighs performance, readability, and maintenance cost together.' }], tip: { en: 'Instead of just saying “I do not always use XPath,” strengthen the answer by giving a case where XPath is genuinely the right choice.' } },
+          { level: 'basic', q: { en: 'A teammate proposes converting every XPath in the suite to ids because "By.id is fastest, the browser looks it up in O(1)". Are they right? What do you actually base the choice between By.id, By.cssSelector and By.xpath on?' }, a: { en: 'Partly: preferring ids is right, but the reason is wrong. In Selenium 4 the client converts By.id into the CSS selector `#loginBtn` (W3C WebDriver has no "id" strategy), and every findElement is an HTTP round trip; lookup differences between id, CSS and XPath stay in microseconds next to that millisecond cost. The real criterion is stability: 1) By.id for a static id (or data-testid) a developer added on purpose, 2) otherwise a short, meaningful By.cssSelector, 3) By.xpath when you must match by text or ancestor/descendant relationship. Auto-generated ids that change on every render are not used even though they are ids.' }, analogy: { en: 'This choice is like reaching an element with `map.get("loginBtn")` versus `list.get(3)` in Java: both are fast, the difference is stability. When an element is inserted, the key keeps returning the same element; the index silently returns a different one.' }, keyPoints: [{ en: 'Explain the preference order with reasoning, not memorization — and know that the reason is not speed.' }, { en: 'XPath is not bad; it is the right tool for text and ancestor/descendant queries. What is brittle is a position-based path.' }, { en: 'The most mature answer weighs stability, readability and maintenance cost together.' }], tip: { en: 'Instead of just saying “I do not always use XPath,” strengthen the answer by giving a case where XPath is genuinely the right choice.' } },
           { level: 'basic', q: { en: 'What is the difference between sendKeys() and JavaScript value injection?' }, a: { en: 'sendKeys() triggers real keyboard events (keydown, keypress, keyup). JavaScript value injection just changes the DOM value without firing events. Use JS when: element is hidden/disabled, React controlled inputs where onChange isn\'t triggered, or native date pickers.' }, analogy: { en: 'This is like the difference between calling a setter in Java and mutating a field directly with reflection. A setter runs business rules and side effects; direct mutation changes the value but can skip the lifecycle.' }, keyPoints: [{ en: 'Prefer the path that best mimics real user behavior first.' }, { en: 'JS injection is not automatically a hack; it is a controlled fallback for difficult components.' }, { en: 'Make sure to emphasize the event-triggering difference in your answer.' }], tip: { en: '“sendKeys first, JS fallback if needed” shows both realism and pragmatism in an interview.' } },
           { level: 'basic', q: { en: 'What is the difference between driver.close() and driver.quit()?' }, a: { en: 'driver.close() closes only the active window but keeps the WebDriver session open. driver.quit() closes all windows and terminates the entire session. Always use driver.quit() in teardown; add null check: if (driver != null) driver.quit().' }, analogy: { en: 'This is like the difference between calling `close()` on a single `Closeable` and letting `try-with-resources` close every resource in scope. `close()` shuts the active window; `quit()` cleans up the entire browser session.' }, keyPoints: [{ en: 'close ends the active window; quit ends the whole session.' }, { en: 'Put resource cleanup at the center of your teardown answer.' }, { en: 'Orphan browser processes and memory leaks are strong extra details to mention.' }], tip: { en: 'Do not leave this as a definition only; explain why skipping `quit()` causes problems to pile up on a CI agent.' } },
           { level: 'basic', q: { en: 'Can you use Implicit Wait and Explicit Wait together? What problems can this cause?' }, a: { en: 'Technically yes but strongly NOT recommended. Timeouts can compound — Implicit + Explicit can add up, causing unexpected long waits. Selenium docs say "mixing waits is not recommended." Best practice: use only Explicit Wait and set Implicit Wait to zero.' }, analogy: { en: 'This is like wrapping the same Java operation with an outer timeout while also placing another blocking wait inside. On paper the waits look simple, but at runtime the total behavior becomes unpredictable.' }, keyPoints: [{ en: 'The real problem is not whether it works, but that the wait duration becomes unpredictable.' }, { en: 'Referencing Selenium’s own recommendation makes the answer stronger.' }, { en: 'Clean approach: implicit zero, explicit deliberate choice.' }], tip: { en: 'Give a numeric example: saying “10 seconds + 15 seconds can behave like a 25-second wait” makes the problem much more concrete.' } },
@@ -9804,8 +9809,8 @@ const seleniumLoginMission = {
       brief: { tr: '1) Login butonunu en güvenilir şekilde bulacak locator’ı seç.', en: '1) Pick the locator that finds the login button most reliably.' },
       successCriterion: 'onFirstSuccess',
       miniLesson: {
-        tr: 'By.className sessiz tehlikelidir: aynı class birden fazla elemente denk gelebilir, test yanlış PASS verir ve exception fırlatmaz. By.id benzersizse O(1) hızındadır ve en güvenilirdir — tıpkı Java’da Map’te key ile lookup yapmak gibi. By.tagName ise sayfadaki tüm button’ları eşler.',
-        en: 'By.className is silently dangerous: the same class can match multiple elements, so the test passes wrongly without throwing. By.id, when unique, is O(1) and the most reliable — just like a key lookup in a Java Map. By.tagName matches every button on the page.',
+        tr: 'By.className sessiz tehlikelidir: aynı class birden fazla elemente denk gelebilir, test yanlış PASS verir ve exception fırlatmaz. By.id benzersizse en güvenilirdir — hızından değil, her seferinde AYNI elementi getirmesinden: tıpkı Java’da Map’te key ile okumak gibi, araya eleman eklense de key değişmez. By.tagName ise sayfadaki tüm button’ları eşler.',
+        en: 'By.className is silently dangerous: the same class can match multiple elements, so the test passes wrongly without throwing. By.id, when unique, is the most reliable — not because it is faster, but because it returns the SAME element every time: like a key lookup in a Java Map, the key does not change when other entries are added. By.tagName matches every button on the page.',
       },
       block: {
         type: 'prediction',
@@ -9821,8 +9826,8 @@ const seleniumLoginMission = {
           { id: 'c', label: { tr: 'By.tagName("button")', en: 'By.tagName("button")' }, why: { tr: 'Sayfadaki tüm button’ları döndürür, ilki login olmayabilir.', en: 'Returns every button on the page; the first may not be login.' } },
         ],
         reveal: {
-          tr: 'By.id("loginBtn") doğru: id benzersiz ve stabilse en hızlı ve en güvenilir locator’dır. className ve tagName birden çok elemente denk gelip sessiz yanlış PASS üretebilir — QA açısından bulması en zor flaky test türü.',
-          en: 'By.id("loginBtn") is correct: when the id is unique and stable it is the fastest, most reliable locator. className and tagName can match multiple elements and produce a silent false PASS — the hardest kind of flaky test to find.',
+          tr: 'By.id("loginBtn") doğru: id benzersiz ve stabilse en güvenilir locator’dır. className ve tagName birden çok elemente denk gelip sessiz yanlış PASS üretebilir — QA açısından bulması en zor flaky test türü.',
+          en: 'By.id("loginBtn") is correct: when the id is unique and stable it is the most reliable locator. className and tagName can match multiple elements and produce a silent false PASS — the hardest kind of flaky test to find.',
         },
       },
     },

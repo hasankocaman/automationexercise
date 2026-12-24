@@ -41,6 +41,11 @@ qa-shop/urunler/
 # her uretimde gecmisi kirletirdi. Uretim: npm run qa-shop:indirmeler
 public/qa-shop/indirilebilir/
 
+# Ana sayfa arama dizini — TUREVDIR, her build ve `npm run dev` oncesi yeniden
+# uretilir (scripts/build-search-index.mjs). Dil basina ~3 MB ve her icerik
+# degisikliginde degisir; depoya girseydi gecmisi her commit'te sisirirdi.
+public/search-index/
+
 # Paylasim onizleme gorselleri (og:image) — TUREVDIR, her build yeniden uretir
 # (scripts/build-og-images.mjs). Kart metni src/data/socialCardsData.js icinde.
 public/og/

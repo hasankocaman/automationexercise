@@ -18,8 +18,8 @@ const algoIntroDecisionFilm = {
     ],
     scenes: [
         { caption: { tr: '"Checkout\'u test et" talimatı verilir — kulağa net gelir ama DEĞİLDİR.', en: 'The instruction "test checkout" is given — it sounds clear but ISN\'T.' }, positions: { vague: { x: 50, y: 30, scale: 1.1, pulse: true } } },
-        { caption: { tr: 'Tester A bunu okur ve sadece mutlu yolu test eder: geçerli kart, stokta ürün, indirim yok.', en: 'Tester A reads this and only tests the happy path: valid card, item in stock, no discount.' }, code: { tr: `test: gecerli kart + stok var + indirim yok`, en: `test: valid card + in stock + no discount` }, positions: { vague: { x: 44, y: 30, scale: 1.0 }, tester1: { x: 72, y: 18, scale: 1.15, pulse: true } }, beams: [{ from: 'vague', to: 'tester1', color: '#f59e0b' }] },
-        { caption: { tr: 'Tester B ise AYNI talimatı okur ama süresi dolmuş kupon senaryosunu test eder — TAMAMEN farklı bir yorumlama.', en: 'Tester B reads the SAME instruction but tests an expired-coupon scenario — a COMPLETELY different interpretation.' }, code: { tr: `test: suresi dolmus kupon + son stok`, en: `test: expired coupon + last stock item` }, positions: { tester1: { x: 60, y: 18, opacity: 0.5, scale: 0.9 }, tester2: { x: 30, y: 50, scale: 1.15, pulse: true } }, beams: [{ from: 'tester1', to: 'tester2', color: '#0ea5e9' }] },
+        { caption: { tr: 'Tester A bunu okur ve sadece mutlu yolu test eder: geçerli kart, stokta ürün, indirim yok.', en: 'Tester A reads this and only tests the happy path: valid card, item in stock, no discount.' }, code: { tr: `test: geçerli kart + stok var + indirim yok`, en: `test: valid card + in stock + no discount` }, positions: { vague: { x: 44, y: 30, scale: 1.0 }, tester1: { x: 72, y: 18, scale: 1.15, pulse: true } }, beams: [{ from: 'vague', to: 'tester1', color: '#f59e0b' }] },
+        { caption: { tr: 'Tester B ise AYNI talimatı okur ama süresi dolmuş kupon senaryosunu test eder — TAMAMEN farklı bir yorumlama.', en: 'Tester B reads the SAME instruction but tests an expired-coupon scenario — a COMPLETELY different interpretation.' }, code: { tr: `test: süresi dolmuş kupon + son stok`, en: `test: expired coupon + last stock item` }, positions: { tester1: { x: 60, y: 18, opacity: 0.5, scale: 0.9 }, tester2: { x: 30, y: 50, scale: 1.15, pulse: true } }, beams: [{ from: 'tester1', to: 'tester2', color: '#0ea5e9' }] },
         { caption: { tr: 'Algoritmik düşünme burada devreye girer: "giriş yapmamış kullanıcı, süresi dolmuş kuponu olan ürünle ödeme denemeli; sistem 400 hatası döndürmeli" gibi NET, sıralı adımlar yazılır.', en: 'Algorithmic thinking kicks in here: EXPLICIT, ordered steps get written like "a logged-out user with an expired coupon attempts payment; the system should return a 400 error".' }, code: { tr: `1) logout 2) expiredCoupon 3) pay() 4) assert 400`, en: `1) logout 2) expiredCoupon 3) pay() 4) assert 400` }, positions: { tester2: { x: 36, y: 50, opacity: 0.6, scale: 0.9 }, algo: { x: 64, y: 55, scale: 1.2, pulse: true } }, beams: [{ from: 'tester2', to: 'algo', color: '#22c55e' }] },
         { caption: { tr: 'Final — NET adımlarla, iki farklı tester AYNI testi çalıştırıp AYNI sonucu üretir. Algoritmik düşünme, "tarif yoksa aynı test iki farklı sonuç üretir" riskini ortadan kaldırır.', en: 'Final — with EXPLICIT steps, two different testers run the SAME test and get the SAME result. Algorithmic thinking eliminates the risk that "without a recipe, the same test produces two different outcomes".' }, positions: { algo: { x: 40, y: 55, scale: 1.0, opacity: 0.6 }, same: { x: 66, y: 40, scale: 1.25, pulse: true } }, beams: [{ from: 'algo', to: 'same', color: '#a855f7' }] },
     ],
@@ -64,9 +64,9 @@ const algoBinarySearchFilm = {
     ],
     scenes: [
         { caption: { tr: 'Bir test 3 hafta önce bir yerde kırılmaya başladı — 50 commit\'lik bir aralıkta arama yapılacak.', en: 'A test started breaking somewhere 3 weeks ago — the search spans a range of 50 commits.' }, positions: { range: { x: 16, y: 40, scale: 1.1, pulse: true } } },
-        { caption: { tr: 'Sırayla 50 build koşturmak yerine, TAM ORTADAKİ commit test edilir — 25. commit.', en: 'Instead of running all 50 builds sequentially, the MIDDLE commit gets tested — commit #25.' }, code: { tr: `test(commit_25) -> gecti mi, kaldi mi?`, en: `test(commit_25) -> passed or failed?` }, positions: { range: { x: 14, y: 40, opacity: 0.6, scale: 0.9 }, mid: { x: 40, y: 40, scale: 1.15, pulse: true } }, beams: [{ from: 'range', to: 'mid', color: '#f97316' }] },
+        { caption: { tr: 'Sırayla 50 build koşturmak yerine, TAM ORTADAKİ commit test edilir — 25. commit.', en: 'Instead of running all 50 builds sequentially, the MIDDLE commit gets tested — commit #25.' }, code: { tr: `test(commit_25) -> geçti mi, kaldı mı?`, en: `test(commit_25) -> passed or failed?` }, positions: { range: { x: 14, y: 40, opacity: 0.6, scale: 0.9 }, mid: { x: 40, y: 40, scale: 1.15, pulse: true } }, beams: [{ from: 'range', to: 'mid', color: '#f97316' }] },
         { caption: { tr: 'Commit 25 GEÇERSE, sorun ondan SONRA bir yerde — 1-25 arası TAMAMEN elenir, tek adımda 25 commit atlanır.', en: 'If commit 25 PASSES, the issue is somewhere AFTER it — commits 1-25 are ENTIRELY eliminated, 25 commits skipped in one step.' }, code: { tr: `commit_25: PASS -> 1..25 elendi`, en: `commit_25: PASS -> 1..25 eliminated` }, positions: { mid: { x: 26, y: 40, opacity: 0.6, scale: 0.9 }, half: { x: 52, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'mid', to: 'half', color: '#a855f7' }] },
-        { caption: { tr: 'Bu işlem tekrarlanır: 26-50 aralığının ortası (38.) test edilir, sonra onun yarısı — aralık HER adımda yarıya iner.', en: 'This repeats: the middle of the 26-50 range (#38) gets tested, then its half — the range HALVES every step.' }, code: { tr: `test(commit_38) -> aralik: 12 -> 6 -> 3 -> 1`, en: `test(commit_38) -> range: 12 -> 6 -> 3 -> 1` }, positions: { half: { x: 30, y: 40, opacity: 0.6, scale: 0.9 }, narrow: { x: 58, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'half', to: 'narrow', color: '#22c55e' }] },
+        { caption: { tr: 'Bu işlem tekrarlanır: 26-50 aralığının ortası (38.) test edilir, sonra onun yarısı — aralık HER adımda yarıya iner.', en: 'This repeats: the middle of the 26-50 range (#38) gets tested, then its half — the range HALVES every step.' }, code: { tr: `test(commit_38) -> aralık: 12 -> 6 -> 3 -> 1`, en: `test(commit_38) -> range: 12 -> 6 -> 3 -> 1` }, positions: { half: { x: 30, y: 40, opacity: 0.6, scale: 0.9 }, narrow: { x: 58, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'half', to: 'narrow', color: '#22c55e' }] },
         { caption: { tr: 'Final — 50 commit\'lik aralık, YAKLAŞIK 6 adımda TEK bir commit\'e daralır. 50 ayrı build koşturmak yerine 6 test — ciddi zaman ve kaynak tasarrufu.', en: 'Final — a range of 50 commits narrows to a SINGLE commit in ABOUT 6 steps. 6 tests instead of running 50 separate builds — serious time and resource savings.' }, positions: { narrow: { x: 34, y: 40, opacity: 0.6, scale: 0.9 }, found: { x: 62, y: 40, scale: 1.25, pulse: true } }, beams: [{ from: 'narrow', to: 'found', color: '#ef4444' }] },
     ],
 }
@@ -134,8 +134,8 @@ const algoComplexityFilm = {
     scenes: [
         { caption: { tr: 'Lokal makinede test verisi küçüktür: sadece 200 kayıt.', en: 'On the local machine, test data is small: only 200 records.' }, positions: { local: { x: 16, y: 40, scale: 1.1, pulse: true } } },
         { caption: { tr: 'Kod, 100 API kaydını 100 DB kaydıyla karşılaştıran nested bir loop kullanır — bu O(n²) demektir.', en: 'The code uses a nested loop comparing 100 API records against 100 DB records — this is O(n²).' }, code: { tr: `for (api in apiRecords) { for (db in dbRecords) { compare(api, db) } }`, en: `for (api in apiRecords) { for (db in dbRecords) { compare(api, db) } }` }, positions: { local: { x: 14, y: 40, opacity: 0.6, scale: 0.9 }, nested: { x: 42, y: 40, scale: 1.15, pulse: true } }, beams: [{ from: 'local', to: 'nested', color: '#f97316' }] },
-        { caption: { tr: '200 kayıtla bu 40.000 karşılaştırma demektir — modern bir makinede bu 3 saniyede biter, kimse sorun görmez.', en: 'With 200 records this means 40,000 comparisons — on a modern machine this finishes in 3 seconds, nobody notices a problem.' }, code: { tr: `200 x 200 = 40.000 karsilastirma -> 3sn`, en: `200 x 200 = 40,000 comparisons -> 3s` }, positions: { nested: { x: 26, y: 40, opacity: 0.6, scale: 0.9 }, fast: { x: 52, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'nested', to: 'fast', color: '#22c55e' }] },
-        { caption: { tr: 'Ama CI, production-benzeri 50.000 kayıtla çalışır — AYNI nested loop artık 2,5 MİLYAR karşılaştırma yapar.', en: 'But CI runs with production-like 50,000 records — the SAME nested loop now does 2.5 BILLION comparisons.' }, code: { tr: `50.000 x 50.000 = 2.5 milyar karsilastirma`, en: `50,000 x 50,000 = 2.5 billion comparisons` }, positions: { fast: { x: 30, y: 40, opacity: 0.6, scale: 0.9 }, ci: { x: 58, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'fast', to: 'ci', color: '#0ea5e9' }] },
+        { caption: { tr: '200 kayıtla bu 40.000 karşılaştırma demektir — modern bir makinede bu 3 saniyede biter, kimse sorun görmez.', en: 'With 200 records this means 40,000 comparisons — on a modern machine this finishes in 3 seconds, nobody notices a problem.' }, code: { tr: `200 x 200 = 40.000 karşılaştırma -> 3sn`, en: `200 x 200 = 40,000 comparisons -> 3s` }, positions: { nested: { x: 26, y: 40, opacity: 0.6, scale: 0.9 }, fast: { x: 52, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'nested', to: 'fast', color: '#22c55e' }] },
+        { caption: { tr: 'Ama CI, production-benzeri 50.000 kayıtla çalışır — AYNI nested loop artık 2,5 MİLYAR karşılaştırma yapar.', en: 'But CI runs with production-like 50,000 records — the SAME nested loop now does 2.5 BILLION comparisons.' }, code: { tr: `50.000 x 50.000 = 2.5 milyar karşılaştırma`, en: `50,000 x 50,000 = 2.5 billion comparisons` }, positions: { fast: { x: 30, y: 40, opacity: 0.6, scale: 0.9 }, ci: { x: 58, y: 40, scale: 1.2, pulse: true } }, beams: [{ from: 'fast', to: 'ci', color: '#0ea5e9' }] },
         { caption: { tr: 'Final — O(n²), veri boyutuyla KARESEL büyür: 250 kat daha fazla veri, 62.500 kat daha fazla işlem demektir. Test suite CI\'da timeout\'a düşer. Çözüm: HashSet ile O(1) lookup\'a geçmek.', en: 'Final — O(n²) grows QUADRATICALLY with data size: 250x more data means 62,500x more work. The test suite times out in CI. The fix: switch to O(1) lookup with a HashSet.' }, positions: { ci: { x: 34, y: 40, opacity: 0.6, scale: 0.9 }, timeout: { x: 62, y: 40, scale: 1.25, pulse: true } }, beams: [{ from: 'ci', to: 'timeout', color: '#ef4444' }] },
     ],
 }
@@ -143,73 +143,73 @@ const algoComplexityFilm = {
 export const algorithmsData = {
     tr: {
         hero: {
-            eyebrow: "Gor, Anla, Dene",
-            title: "Algoritmalar: QA Muhendisinin Gorsel Problem Cozme Atolyesi",
-            subtitle: "Sorting, binary search, graph traversal, state machine ve complexity kavramlarini test otomasyonu senaryolariyla ogren.",
-            intro: "Algoritma, bir isi yaparken izledigin net tarif gibidir. QA'da bu tarif; flaky test bulmak, hata onceliklendirmek, checkout akislarini gezmek ve test suite'i hizlandirmak icin kullanilir.",
+            eyebrow: "Gör, Anla, Dene",
+            title: "Algoritmalar: QA Mühendisinin Görsel Problem Çözme Atölyesi",
+            subtitle: "Sorting, binary search, graph traversal, state machine ve complexity kavramlarını test otomasyonu senaryolarıyla öğren.",
+            intro: "Algoritma, bir işi yaparken izlediğin net tarif gibidir. QA'da bu tarif; flaky test bulmak, hata önceliklendirmek, checkout akışlarını gezmek ve test suite'i hızlandırmak için kullanılır.",
             // Bu sayfa opsiyoneldir — kullanici karari 2026-07-21
             optionalNote: {
                 badge: "Opsiyonel ders",
-                title: "Bu sayfa oncelikli degil — bitirmek zorunda degilsin",
-                body: "Ileri seviye algoritma bilmeden de Python, Java, JavaScript veya herhangi bir programlama dilini ogrenebilir, Selenium/Playwright ile test otomasyonu yazabilir ve QA muhendisi olarak calisabilirsin. Buradaki konular (sorting, binary search, graph traversal, complexity) gunluk QA isinin on kosulu DEGILDIR; problem cozme refleksini guclendiren ve mulakatlarda ise yarayan bir bonustur. Sirali bir yol ariyorsan once dil sayfalarindan ve test framework'lerinden basla; bu sayfaya canin istedigi zaman don. Buradaki hicbir bolum baska bir dersi kilitlemez.",
+                title: "Bu sayfa öncelikli değil — bitirmek zorunda değilsin",
+                body: "İleri seviye algoritma bilmeden de Python, Java, JavaScript veya herhangi bir programlama dilini öğrenebilir, Selenium/Playwright ile test otomasyonu yazabilir ve QA mühendisi olarak çalışabilirsin. Buradaki konular (sorting, binary search, graph traversal, complexity) günlük QA işinin ön koşulu DEĞİLDİR; problem çözme refleksini güçlendiren ve mülakatlarda ise yarayan bir bonustur. Sıralı bir yol arıyorsan önce dil sayfalarından ve test framework'lerinden başla; bu sayfaya canın istediği zaman dön. Buradaki hiçbir bölüm başka bir dersi kilitlemez.",
             },
         },
-        tabs: ["Baslangic", "Sorting", "Binary Search", "Graph Traversal", "State Machine", "Complexity"],
+        tabs: ["Başlangıç", "Sorting", "Binary Search", "Graph Traversal", "State Machine", "Complexity"],
         page: {
-            navTitle: "Algoritma Haritasi",
-            markDone: "Tamamlandi olarak isaretle",
-            done: "Tamamlandi",
-            reset: "Sifirla",
-            run: "Calistir",
-            again: "Tekrar calistir",
+            navTitle: "Algoritma Haritası",
+            markDone: "Tamamlandı olarak işaretle",
+            done: "Tamamlandı",
+            reset: "Sıfırla",
+            run: "Çalıştır",
+            again: "Tekrar çalıştır",
             check: "Kontrol et",
-            correct: "Dogru",
-            moveUp: "Yukari",
-            moveDown: "Asagi",
-            selected: "Secildi",
-            javaCompare: "Java baglantisi",
-            qaUse: "QA'da nerede kullanilir?",
+            correct: "Doğru",
+            moveUp: "Yukarı",
+            moveDown: "Aşağı",
+            selected: "Seçildi",
+            javaCompare: "Java bağlantısı",
+            qaUse: "QA'da nerede kullanılır?",
             algorithmIdea: "Algoritma fikri",
             complexity: "Complexity",
             quizTitle: "Mini kontrol",
             answer: "Cevapla",
-            quizHint: "Bu quizi dogru cevaplayinca bolum otomatik tamamlanir (zorunlu degil).",
-            quizWrong: "Neredeyse! Bir daha dusun.",
-            quizRetry: "Baska bir soru dene",
+            quizHint: "Bu quiz\'i doğru cevaplayınca bölüm otomatik tamamlanır (zorunlu değil).",
+            quizWrong: "Neredeyse! Bir daha düşün.",
+            quizRetry: "Başka bir soru dene",
             quizTryAgain: "Tekrar dene",
-            glossaryTitle: "Algoritma sozlugu",
-            visualTitle: "Gorsel lab",
+            glossaryTitle: "Algoritma sözlüğü",
+            visualTitle: "Görsel lab",
         },
         principles: [
             {
                 label: "Input",
-                text: "Test datasi, hata listesi, commit araligi veya kullanici akisi.",
+                text: "Test datası, hata listesi, commit aralığı veya kullanıcı akışı.",
             },
             {
                 label: "Steps",
-                text: "Ayni sonucu uretecek kadar net sirali adimlar.",
+                text: "Aynı sonucu üretecek kadar net sıralı adımlar.",
             },
             {
                 label: "Output",
-                text: "Oncelikli bug listesi, bulunan kok neden, gezilen flow veya performans karari.",
+                text: "Öncelikli bug listesi, bulunan kök neden, gezilen flow veya performans kararı.",
             },
         ],
         sections: [
             {
                 id: "intro",
-                shortTitle: "Baslangic",
+                shortTitle: "Başlangıç",
                 film: algoIntroDecisionFilm,
-                title: "1. Algoritmik dusunme: once problemi parcalara ayir",
+                title: "1. Algoritmik düşünme: önce problemi parçalara ayır",
                 difficulty: "beginner",
                 accent: "violet",
                 tag: "Problem solving",
-                analogy: "Bir yemek tarifi gibi dusun — ama mekanizma detayi kritik: tarif 'malzemeleri karıstır ve pisir' diyemez, 'yumurtayi sekeriyle 3 dakika kup kup cirp, ardından 180°C firinda 35 dakika pisir' demek zorundadir; aksi hâlde her seferinde farkli bir kek cikar. QA'da da 'checkout'u test et' demek bu kadar belirsizdir — 'giris yapmamis kullanici, suresi dolmus kuponu olan urunle odeme denemeli; sistem 400 hatasi dondurmeli ve kullanici bilgilendirilmeli' gibi net, sirali, edge case'leri belli adimlar olmalidir. Peki deneyimli bir QA muhendisi adimlari zaten biliyor — neden bu kadar detayli yazmak zorunda? Cünkü yarin o olmayacak ve tarif yoksa ayni test iki kisinin elinde iki farkli sonuc üretir ya da flaky görünür.",
-                definition: "Algorithm, belirli bir problemi cozmek icin sonlu ve sirali adimlardan olusan plandir. Iyi algorithm; tekrar edilebilir, gozlemlenebilir ve edge case'leri dusunulmus plandir.",
-                qaUse: "Test case tasarlarken path'leri ayirirsin, bug triage yaparken kriterlere gore siralarsin, flaky test ararken ihtimal alanini daraltirsin.",
-                javaCompare: "Java'da bir method nasil input alip sonuc donduruyorsa, algorithm de ayni zihinsel modeldir. Method body'si adimlarin kod hali, unit test'ler de bu adimlarin dogrulamasidir.",
+                analogy: "Bir yemek tarifi gibi düşün — ama mekanizma detayı kritik: tarif 'malzemeleri karıştır ve pişir' diyemez, 'yumurtayı şekeriyle 3 dakika küp küp çırp, ardından 180°C fırında 35 dakika pişir' demek zorundadır; aksi hâlde her seferinde farklı bir kek çıkar. QA'da da 'checkout'u test et' demek bu kadar belirsizdir — 'giriş yapmamış kullanıcı, süresi dolmuş kuponu olan ürünle ödeme denemeli; sistem 400 hatası döndürmeli ve kullanıcı bilgilendirilmeli' gibi net, sıralı, edge case'leri belli adımlar olmalıdır. Peki deneyimli bir QA mühendisi adımları zaten biliyor — neden bu kadar detaylı yazmak zorunda? Çünkü yarın o olmayacak ve tarif yoksa aynı test iki kişinin elinde iki farklı sonuç üretir ya da flaky görünür.",
+                definition: "Algorithm, belirli bir problemi çözmek için sonlu ve sıralı adımlardan oluşan plandır. İyi algorithm; tekrar edilebilir, gözlemlenebilir ve edge case'leri düşünülmüş plandır.",
+                qaUse: "Test case tasarlarken path'leri ayırırsın, bug triage yaparken kriterlere göre sıralarsın, flaky test ararken ihtimal alanını daraltırsın.",
+                javaCompare: "Java'da bir method nasıl input alıp sonuç döndürüyorsa, algorithm de aynı zihinsel modeldir. Method body'si adımların kod hali, unit test'ler de bu adımların doğrulamasıdır.",
                 visualKind: "flow",
                 feynman: {
-                    keywords: ['parca', 'problem', 'adim', 'tarif', 'cozum'],
+                    keywords: ['parça', 'problem', 'adım', 'tarif', 'çözüm'],
                     forbiddenWords: ['recursive', 'function', 'class', 'object', 'data'],
                     modelAnswer: 'Algoritmik düşünme, büyük ve karmaşık bir problemi daha küçük, çözülebilir parçalara bölerek adım adım bir tarif oluşturmaktır.'
                 },
@@ -217,44 +217,44 @@ export const algorithmsData = {
                     question: 'Algoritmik düşünmede "tarif" (adım adım yaklaşım) neden önemlidir?',
                     answer: 'Çünkü bilgisayar tahmin etmez. Karmaşık bir problemi çözmek için sıralı, net ve edge case\'leri düşünülmüş adımlar tasarlamak zorundayız.'
                 },
-                complexity: ["Net adim", "Tekrar edilebilir sonuc", "Edge case farkindaligi"],
+                complexity: ["Net adım", "Tekrar edilebilir sonuç", "Edge case farkındalığı"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "Algoritma, bir isi kaybolmadan yapmak icin izlenen tarif gibidir. QA'da bu tarif sayesinde ayni hatayi tekrar bulabilir, ayni testi guvenle calistirabilir ve nerede yavasladigini gorebilirsin.",
+                        content: "Algoritma, bir işi kaybolmadan yapmak için izlenen tarif gibidir. QA'da bu tarif sayesinde aynı hatayı tekrar bulabilir, aynı testi güvenle çalıştırabilir ve nerede yavaşladığını görebilirsin.",
                     },
                     {
                         type: "text",
-                        content: "Algoritmik dusunme QA muhendisinin gunluk kararlarini netlestirir: once veriyi gor, sonra kurali sec, sonra sonucu test et.",
+                        content: "Algoritmik düşünme QA mühendisinin günlük kararlarını netleştirir: önce veriyi gör, sonra kuralı seç, sonra sonucu test et.",
                     },
                 ],
                 code: `public BugDecision classifyBug(BugReport bug) {          // Bug raporunu tek bir karar fonksiyonuna veririz
-    if (bug.isBlockingPayment()) {                     // Odeme akisi duruyorsa en yuksek risk kabul edilir
-        return BugDecision.STOP_RELEASE;               // Release durdurma karari dondurulur
-    }                                                  // Kritik kosul bitti
-    if (bug.hasWorkaround()) {                         // Kullanici icin gecici cozum var mi kontrol edilir
-        return BugDecision.FIX_AFTER_RELEASE;          // Release sonrasi fix edilebilir
-    }                                                  // Workaround kontrolu bitti
+    if (bug.isBlockingPayment()) {                     // Ödeme akışı duruyorsa en yüksek risk kabul edilir
+        return BugDecision.STOP_RELEASE;               // Release durdurma kararı döndürülür
+    }                                                  // Kritik koşul bitti
+    if (bug.hasWorkaround()) {                         // Kullanıcı için geçici çözüm var mı kontrol edilir
+        return BugDecision.FIX_AFTER_RELEASE;          // Release sonrası fix edilebilir
+    }                                                  // Workaround kontrolü bitti
     return BugDecision.ADD_TO_BACKLOG;                 // Geri kalanlar backlog'a eklenir
 }`,
                 quiz: {
-                    question: "Bir QA algoritmasinda output ne olabilir?",
+                    question: "Bir QA algoritmasında output ne olabilir?",
                     options: [
-                        { id: "a", text: "Sadece kod satiri sayisi" },
-                        { id: "b", text: "Oncelikli bug listesi veya bulunan kok neden" },
-                        { id: "c", text: "Sadece browser adi" },
+                        { id: "a", text: "Sadece kod satırı sayısı" },
+                        { id: "b", text: "Öncelikli bug listesi veya bulunan kök neden" },
+                        { id: "c", text: "Sadece browser adı" },
                     ],
                     correct: "b",
-                    explanation: "QA'da algorithm sonucu genellikle karar veya kanittir: hangi bug once cozulmeli, hangi commit sorunlu, hangi flow eksik gezildi gibi.",
+                    explanation: "QA'da algorithm sonucu genellikle karar veya kanıttır: hangi bug önce çözülmeli, hangi commit sorunlu, hangi flow eksik gezildi gibi.",
                     retry: {
-                        question: "Algoritmik dusunmenin QA'daki ilk adimi hangisidir?",
+                        question: "Algoritmik düşünmenin QA'daki ilk adımı hangisidir?",
                         options: [
-                            { id: 'a', text: 'Hemen kod yazmaya baslamak' },
-                            { id: 'b', text: 'Problemi girdi, adimlar ve beklenen cikti olarak parcalara ayirmak' },
-                            { id: 'c', text: 'Daha hizli bir bilgisayar istemek' },
+                            { id: 'a', text: 'Hemen kod yazmaya başlamak' },
+                            { id: 'b', text: 'Problemi girdi, adımlar ve beklenen çıktı olarak parçalara ayırmak' },
+                            { id: 'c', text: 'Daha hızlı bir bilgisayar istemek' },
                         ],
                         correct: 'b',
-                        explanation: 'Once problem parcalara ayrilir: elimde ne var (girdi), ne yapacagim (adimlar), neyi kanit sayacagim (cikti). Cozum bundan sonra gelir.',
+                        explanation: 'Önce problem parçalara ayrılır: elimde ne var (girdi), ne yapacağım (adımlar), neyi kanıt sayacağım (çıktı). Çözüm bundan sonra gelir.',
                     },
                 },
             },
@@ -262,17 +262,17 @@ export const algorithmsData = {
                 id: "sorting",
                 shortTitle: "Sorting",
                 film: algoSortingTriageFilm,
-                title: "2. Sorting: bug'lari riske gore sirala",
+                title: "2. Sorting: bug'ları riske göre sırala",
                 difficulty: "beginner",
                 accent: "emerald",
                 tag: "Priority queue",
-                analogy: "Hastanede acil servis triaji gibi dusun — ama mekanizma su: hemsire siray yönetirken kronometreye degil, hayati tehlike göstergelerine bakar; solunum problemi olan hasta bekletilmez, bas agrisi olan bekletilir. Bu 'hissiyat' karari degil, onceden tanimlı kriter listesidir. Bug triage'da da 'kimin bildirdigi' veya 'kimin daha sesli bagrdiginin' degil, 'kullanici ne kaybeder, alternatif var mi, ne siklikla olur' sorularinin kriterleri belirlemesi gerekir. Neden hepsine ASAP demek yetmez? Çünkü gelistiricinin dikkati tek bir noktaya yönelebilir; hepsi 'kritik' ise hiçbiri gercekten ilk sirada bitmez ve release riske girer.",
-                definition: "Sorting, elemanlari bir kurala gore yeniden duzenleme isidir. Kural sayisal olabilir, tarih olabilir, risk skoru olabilir.",
-                qaUse: "Release oncesi hata listesini impact, frequency ve workaround durumuna gore siralamak icin kullanilir.",
-                javaCompare: "Java'da `Collections.sort(list, comparator)` ile yaptigin sey budur. Comparator QA dunyasinda `payment > auth > cosmetic` gibi is kurali tasir.",
+                analogy: "Hastanede acil servis triajı gibi düşün — ama mekanizma şu: hemşire sırayı yönetirken kronometreye değil, hayati tehlike göstergelerine bakar; solunum problemi olan hasta bekletilmez, baş ağrısı olan bekletilir. Bu 'hissiyat' kararı değil, önceden tanımlı kriter listesidir. Bug triage'da da 'kimin bildirdigi' veya 'kimin daha sesli bagrdiginin' değil, 'kullanıcı ne kaybeder, alternatif var mı, ne sıklıkla olur' sorularının kriterleri belirlemesi gerekir. Neden hepsine ASAP demek yetmez? Çünkü geliştiricinin dikkati tek bir noktaya yönelebilir; hepsi 'kritik' ise hiçbiri gerçekten ilk sırada bitmez ve release riske girer.",
+                definition: "Sorting, elemanları bir kurala göre yeniden düzenleme işidir. Kural sayısal olabilir, tarih olabilir, risk skoru olabilir.",
+                qaUse: "Release öncesi hata listesini impact, frequency ve workaround durumuna göre sıralamak için kullanılır.",
+                javaCompare: "Java'da `Collections.sort(list, comparator)` ile yaptığın şey budur. Comparator QA dünyasında `payment > auth > cosmetic` gibi iş kuralı taşır.",
                 visualKind: "sort",
                 feynman: {
-                    keywords: ['siralamak', 'kural', 'karsilastirmak', 'oncelik', 'buyuk'],
+                    keywords: ['sıralamak', 'kural', 'karşılaştırmak', 'öncelik', 'büyük'],
                     forbiddenWords: ['sort', 'collections', 'comparator', 'complexity', 'array'],
                     modelAnswer: 'Sıralama, elimizdeki elemanları belirli bir kurala (büyüklük, risk, önem derecesi vb.) göre yan yana dizip karşılaştırarak düzene sokma işidir.'
                 },
@@ -280,86 +280,86 @@ export const algorithmsData = {
                     question: 'QA mülakatlarında ve triage işlemlerinde sıralama (sorting) nasıl kullanılır?',
                     answer: 'Hataları (bug) risk puanı, frekans ve etki durumlarına göre karşılaştırıp en kritik olandan en hafife doğru sıralamak için kullanılır.'
                 },
-                complexity: ["Comparison sort: O(n log n)", "Tek tek arama: O(n)", "Yanlis kriter: dogru siralama degil"],
+                complexity: ["Comparison sort: O(n log n)", "Tek tek arama: O(n)", "Yanlış kriter: doğru sıralama değil"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "Bir oyuncak kutusunu boy sirasina dizmek gibi dusun. QA'da oyuncaklar bug'lardir; en tehlikeli olanlar kutunun en ustune gelmelidir.",
+                        content: "Bir oyuncak kutusunu boy sırasına dizmek gibi düşün. QA'da oyuncaklar bug'lardır; en tehlikeli olanlar kutunun en üstüne gelmelidir.",
                     },
                     {
                         type: "text",
-                        content: "Sorting, ekip dikkatini dogru yere tasir. QA icin onceliklendirme sadece 'kim once yazdi' degil, 'kullaniciya en cok ne zarar verir' sorusudur.",
+                        content: "Sorting, ekip dikkatini doğru yere taşır. QA için önceliklendirme sadece 'kim önce yazdı' değil, 'kullanıcıya en çok ne zarar verir' sorusudur.",
                     },
                 ],
                 lab: {
-                    title: "Bug triage siralama oyunu",
-                    prompt: "Kartlari en kritik bug en ustte olacak sekilde sirala.",
-                    success: "Release risk sirasi dogru. Bu liste artik stand-up'ta savunulabilir.",
-                    hint: "Kullanici parasini, login'i ve veri kaybini cosmetic problemlerden once dusun.",
+                    title: "Bug triage sıralama oyunu",
+                    prompt: "Kartları en kritik bug en üstte olacak şekilde sırala.",
+                    success: "Release risk sırası doğru. Bu liste artık stand-up'ta savunulabilir.",
+                    hint: "Kullanıcı parasını, login'i ve veri kaybını cosmetic problemlerden önce düşün.",
                     expectedOrder: ["payment-500", "auth-lock", "data-loss", "checkout-timeout", "visual-badge"],
                     items: [
                         {
                             id: "visual-badge",
-                            title: "Badge rengi yanlis",
+                            title: "Badge rengi yanlış",
                             meta: "Cosmetic / workaround var",
                             score: 18,
                             color: "slate",
                         },
                         {
                             id: "checkout-timeout",
-                            title: "Checkout 12 sn suruyor",
+                            title: "Checkout 12 sn sürüyor",
                             meta: "Performance / sepet etkileniyor",
                             score: 72,
                             color: "amber",
                         },
                         {
                             id: "payment-500",
-                            title: "Odeme 500 donuyor",
+                            title: "Ödeme 500 dönüyor",
                             meta: "Revenue blocker / workaround yok",
                             score: 99,
                             color: "red",
                         },
                         {
                             id: "data-loss",
-                            title: "Adres kaydi siliniyor",
-                            meta: "Data integrity / siklik dusuk",
+                            title: "Adres kaydı siliniyor",
+                            meta: "Data integrity / sıklık düşük",
                             score: 84,
                             color: "orange",
                         },
                         {
                             id: "auth-lock",
-                            title: "Login denemesi hesabi kilitliyor",
-                            meta: "Access blocker / cok kullanici",
+                            title: "Login denemesi hesabı kilitliyor",
+                            meta: "Access blocker / çok kullanıcı",
                             score: 91,
                             color: "rose",
                         },
                     ],
                 },
-                code: `List<BugReport> bugs = loadReleaseBugs();              // Release oncesi acik bug listesini al
-bugs.sort((left, right) -> {                            // Iki bug'i karsilastiran comparator yaz
-    int byRisk = right.riskScore() - left.riskScore();   // Yuksek risk en uste gelsin
-    if (byRisk != 0) return byRisk;                      // Risk farkliysa siralama tamam
-    return left.createdAt().compareTo(right.createdAt()); // Risk esitse eski bug once gelsin
-});                                                      // Sorting algoritmasi listeyi yeniden dizer
-assert bugs.get(0).isReleaseBlocker();                   // Ilk siradaki bug release blocker olmali`,
+                code: `List<BugReport> bugs = loadReleaseBugs();              // Release öncesi açık bug listesini al
+bugs.sort((left, right) -> {                            // İki bug'ı karşılaştıran comparator yaz
+    int byRisk = right.riskScore() - left.riskScore();   // Yüksek risk en üste gelsin
+    if (byRisk != 0) return byRisk;                      // Risk farklıysa sıralama tamam
+    return left.createdAt().compareTo(right.createdAt()); // Risk eşitse eski bug önce gelsin
+});                                                      // Sorting algoritması listeyi yeniden dizer
+assert bugs.get(0).isReleaseBlocker();                   // İlk sıradaki bug release blocker olmalı`,
                 quiz: {
-                    question: "Bug triage icin en saglam sorting kriteri hangisidir?",
+                    question: "Bug triage için en sağlam sorting kriteri hangisidir?",
                     options: [
-                        { id: "a", text: "Bug'i kimin actigi" },
-                        { id: "b", text: "Impact + frequency + workaround varligi" },
-                        { id: "c", text: "Basligin uzunlugu" },
+                        { id: "a", text: "Bug'ı kimin açtığı" },
+                        { id: "b", text: "Impact + frequency + workaround varlığı" },
+                        { id: "c", text: "Başlığın uzunluğu" },
                     ],
                     correct: "b",
-                    explanation: "QA onceligi kullanici etkisi, siklik ve alternatif cozum olup olmadigina gore savunulur.",
+                    explanation: "QA önceliği kullanıcı etkisi, sıklık ve alternatif çözüm olup olmadığına göre savunulur.",
                     retry: {
-                        question: 'Iki bug ayni etkiye sahip; biri her kullanicida, digeri sadece Safari 14 kullanicilarinda goruluyor. Hangisi once cozulmeli?',
+                        question: 'İki bug aynı etkiye sahip; biri her kullanıcıda, diğeri sadece Safari 14 kullanıcılarında görülüyor. Hangisi önce çözülmeli?',
                         options: [
-                            { id: 'a', text: 'Her kullanicida gorulen — frequency oncelige dogrudan etki eder' },
-                            { id: 'b', text: 'Safari 14 olan — daha nadir oldugu icin daha zordur' },
-                            { id: 'c', text: 'Once acilan bug' },
+                            { id: 'a', text: 'Her kullanıcıda görülen — frequency önceliğe doğrudan etki eder' },
+                            { id: 'b', text: 'Safari 14 olan — daha nadir olduğu için daha zordur' },
+                            { id: 'c', text: 'Önce açılan bug' },
                         ],
                         correct: 'a',
-                        explanation: 'Impact esitse frequency belirleyici olur. Onceligi "kim actigi" veya "ne zaman acildigi" degil, kullaniciya toplam maliyeti belirler.',
+                        explanation: 'Impact eşitse frequency belirleyici olur. Önceliği "kim açtığı" veya "ne zaman açıldığı" değil, kullanıcıya toplam maliyeti belirler.',
                     },
                 },
             },
@@ -367,17 +367,17 @@ assert bugs.get(0).isReleaseBlocker();                   // Ilk siradaki bug rel
                 id: "binary-search",
                 shortTitle: "Binary Search",
                 film: algoBinarySearchFilm,
-                title: "3. Binary Search: flaky test'in kok nedenini hizli bul",
+                title: "3. Binary Search: flaky test'in kök nedenini hızlı bul",
                 difficulty: "intermediate",
                 accent: "cyan",
                 tag: "Search space",
-                analogy: "Sicak-soguk oyununda her tahminden sonra alanin yarisini elemek gibi dusun — ama bu sadece 'soguk' veya 'sicak' demek degil; her adimda hangi YARI'yi atabileceginize karar vermek. Bu karar ancak arama alaninin SIRALI olmasi durumunda dogru calisir: odalar rastgele dagilmis olsa 'saga bak' sana yanlis yari attirir. QA'da da commit'ler zaman sirasinda, test data degerleri artarak sirali olmalidir — aksi hâlde binary search yanlis tarafi eler ve arama yanlis sonuca varir. Peki son 5 commit'e bakip bulmak yeterli degil mi? Çünkü bug 3 hafta önce girilmis olabilir; 50 commit araliginda yaklasik 6 adimda bulabilirken 50 ayri build kosturmak ciddi zaman ve kaynak israfıdır.",
-                definition: "Binary search, sirali bir arama alanini her adimda ikiye bolerek hedefe ulasma algoritmasidir.",
-                qaUse: "Regression hangi commit'te basladi, hangi test data araligi patliyor, hangi config degeri timeout uretir gibi durumlarda kullanilir.",
-                javaCompare: "Java'daki `Collections.binarySearch` sadece sirali listede calisir. QA'daki karsiligi da ayni: commit'ler zaman sirasinda, test datalari artan degerde olmalidir.",
+                analogy: "Sıcak-soğuk oyununda her tahminden sonra alanın yarısını elemek gibi düşün — ama bu sadece 'soğuk' veya 'sıcak' demek değil; her adımda hangi YARI'yı atabileceğinize karar vermek. Bu karar ancak arama alanının SIRALI olması durumunda doğru çalışır: odalar rastgele dağılmış olsa 'sağa bak' sana yanlış yarı attirir. QA'da da commit'ler zaman sırasında, test data değerleri artarak sıralı olmalıdır — aksi hâlde binary search yanlış tarafı eler ve arama yanlış sonuca varir. Peki son 5 commit'e bakıp bulmak yeterli değil mi? Çünkü bug 3 hafta önce girilmiş olabilir; 50 commit aralığında yaklaşık 6 adımda bulabilirken 50 ayrı build koşturmak ciddi zaman ve kaynak israfıdır.",
+                definition: "Binary search, sıralı bir arama alanını her adımda ikiye bölerek hedefe ulaşma algoritmasıdır.",
+                qaUse: "Regression hangi commit'te başladı, hangi test data aralığı patlıyor, hangi config değeri timeout üretir gibi durumlarda kullanılır.",
+                javaCompare: "Java'daki `Collections.binarySearch` sadece sıralı listede çalışır. QA'daki karşılığı da aynı: commit'ler zaman sırasında, test dataları artan değerde olmalıdır.",
                 visualKind: "binary",
                 feynman: {
-                    keywords: ['arama', 'ikiye', 'orta', 'sirali', 'eleman'],
+                    keywords: ['arama', 'ikiye', 'orta', 'sıralı', 'eleman'],
                     forbiddenWords: ['binary', 'index', 'pointer', 'search', 'recursion'],
                     modelAnswer: 'İkili arama (binary search), sıralı bir listenin ortasındaki elemana bakıp, aradığımız şeyden büyükse sol yarısını, küçükse sağ yarısını seçerek arama alanını her adımda yarı yarıya daraltma yöntemidir.'
                 },
@@ -385,55 +385,55 @@ assert bugs.get(0).isReleaseBlocker();                   // Ilk siradaki bug rel
                     question: 'Binary search yapmak için arama yapacağımız listenin en önemli şartı nedir?',
                     answer: 'Listenin mutlaka sıralı (sorted) olması gerekir. Aksi takdirde sağa mı sola mı gideceğimizi belirleyemeyiz.'
                 },
-                complexity: ["Linear search: O(n)", "Binary search: O(log n)", "On kosul: sirali alan"],
+                complexity: ["Linear search: O(n)", "Binary search: O(log n)", "Ön koşul: sıralı alan"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "Bir kitapta kelime ararken her sayfaya bakmak yerine ortadan acarsin. Kelime daha ilerideyse sol yarinin hepsini elersin.",
+                        content: "Bir kitapta kelime ararken her sayfaya bakmak yerine ortadan açarsın. Kelime daha ilerideyse sol yarının hepsini elersin.",
                     },
                     {
                         type: "text",
-                        content: "Binary search QA'da 'her seyi dene' panigini azaltir. Sorunlu alan her adimda yarilanir ve ekip daha az build calistirarak kok nedene yaklasir.",
+                        content: "Binary search QA'da 'her şeyi dene' paniğini azaltır. Sorunlu alan her adımda yarılanır ve ekip daha az build çalıştırarak kök nedene yaklaşır.",
                     },
                 ],
                 lab: {
-                    title: "Regression commit avcisi",
-                    prompt: "12 commit icinde checkout testini bozan commit'i yarilayarak bul.",
-                    success: "Kok neden bulundu: commit C07 timeout davranisini degistirmis.",
+                    title: "Regression commit avcısı",
+                    prompt: "12 commit içinde checkout testini bozan commit'i yarılayarak bul.",
+                    success: "Kök neden bulundu: commit C07 timeout davranışını değiştirmiş.",
                     targetIndex: 6,
                     targetLabel: "C07",
                     items: ["C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11", "C12"],
                 },
-                code: `int low = 0;                                            // Arama araliginin baslangici
-int high = commits.size() - 1;                          // Arama araliginin sonu
-while (low < high) {                                    // Aralik tek commit'e dusene kadar devam et
-    int mid = (low + high) / 2;                         // Ortadaki commit'i sec
+                code: `int low = 0;                                            // Arama aralığının başlangıcı
+int high = commits.size() - 1;                          // Arama aralığının sonu
+while (low < high) {                                    // Aralık tek commit'e düşene kadar devam et
+    int mid = (low + high) / 2;                         // Ortadaki commit'i seç
     boolean fails = runCheckoutTest(commits.get(mid));  // Test bu commit'te fail oluyor mu bak
     if (fails) {                                        // Fail varsa sorun bu commit veya solundadir
-        high = mid;                                     // Sag yarinin tamamini ele
+        high = mid;                                     // Sağ yarının tamamını ele
     } else {                                            // Pass varsa sorun daha yeni commit'lerdedir
-        low = mid + 1;                                  // Sol yarinin tamamini ele
-    }                                                   // Bir adimda alan yariya indi
-}                                                       // Dongu bitti
-Commit firstBadCommit = commits.get(low);               // Ilk bozan commit bulundu`,
+        low = mid + 1;                                  // Sol yarının tamamını ele
+    }                                                   // Bir adımda alan yarıya indi
+}                                                       // Döngü bitti
+Commit firstBadCommit = commits.get(low);               // İlk bozan commit bulundu`,
                 quiz: {
-                    question: "Binary search QA'da ne zaman guvenle kullanilir?",
+                    question: "Binary search QA'da ne zaman güvenle kullanılır?",
                     options: [
-                        { id: "a", text: "Arama alani sirali ve sonuc monotonic ise" },
-                        { id: "b", text: "Bug raporlari rastgele siradaysa" },
-                        { id: "c", text: "Hedef her adimda yer degistiriyorsa" },
+                        { id: "a", text: "Arama alanı sıralı ve sonuç monotonic ise" },
+                        { id: "b", text: "Bug raporları rastgele sıradaysa" },
+                        { id: "c", text: "Hedef her adımda yer değiştiriyorsa" },
                     ],
                     correct: "a",
-                    explanation: "Pass -> fail gecisi gibi sirali ve monotonic bir davranis yoksa binary search yanlis tarafi eleyebilir.",
+                    explanation: "Pass -> fail geçişi gibi sıralı ve monotonic bir davranış yoksa binary search yanlış tarafı eleyebilir.",
                     retry: {
-                        question: 'Testi bozan commit\'i 100 commit arasinda ariyorsun. Binary search yaklasimi kac denemede sonuca ulasir?',
+                        question: 'Testi bozan commit\'i 100 commit arasında arıyorsun. Binary search yaklaşımı kaç denemede sonuca ulaşır?',
                         options: [
-                            { id: 'a', text: 'Yaklasik 100 — hepsini tek tek denemek gerekir' },
-                            { id: 'b', text: 'Yaklasik 7 — her adimda arama alani yariya iner' },
+                            { id: 'a', text: 'Yaklaşık 100 — hepsini tek tek denemek gerekir' },
+                            { id: 'b', text: 'Yaklaşık 7 — her adımda arama alanı yarıya iner' },
                             { id: 'c', text: 'Tek denemede' },
                         ],
                         correct: 'b',
-                        explanation: 'log2(100) ≈ 7. `git bisect` tam olarak bunu yapar: her adimda kalan aralik yariya iner, bu yuzden 100 commit 7 denemeye duser.',
+                        explanation: 'log2(100) ≈ 7. `git bisect` tam olarak bunu yapar: her adımda kalan aralık yarıya iner, bu yüzden 100 commit 7 denemeye düşer.',
                     },
                 },
             },
@@ -441,17 +441,17 @@ Commit firstBadCommit = commits.get(low);               // Ilk bozan commit bulu
                 id: "graph",
                 shortTitle: "Graph",
                 film: algoGraphTraversalFilm,
-                title: "4. Graph Traversal: kullanici akislarini kapsa",
+                title: "4. Graph Traversal: kullanıcı akışlarını kapsa",
                 difficulty: "intermediate",
                 accent: "blue",
                 tag: "BFS / DFS",
-                analogy: "Metro haritasinda istasyon istasyon gezmek gibi dusun — ama mekanizma kritik: harita olmadan hangi hattan nereye gecilebilecegini bilemezsin; bazi istasyonlara sadece aktarma istasyonundan gidilir, dogrudan hat yoktur. QA'da da checkout flow'unda 'Home -> Cart -> Payment' dogrudan gidilebilir ama 'Login -> Cart' alternatif bir yoldur; bu ikinci yolu test etmezsen oturumu kapanmis kullanicinin sepet davranisi kapsamsiz kalir. Happy path'i test ettim, bu yetmez mi? Çünkü production incident'lerinin büyük kismi istisnai yollarda — payment retry, coupon error, session timeout — ortaya cikar; bu kenarlari coverage haritasinda görmeden test tamamlanmis sayilamaz.",
-                definition: "Graph, node ve edge'lerden olusan baglanti modelidir. Traversal ise bu baglantilari BFS veya DFS gibi stratejilerle gezmektir.",
-                qaUse: "E-commerce checkout, onboarding wizard, role-based menu ve microservice dependency akislari graph gibi modellenebilir.",
-                javaCompare: "Java'da `Map<Page, List<Page>>` adjacency list yazarsin. BFS icin `Queue`, DFS icin `Stack` veya recursion kullanirsin.",
+                analogy: "Metro haritasında istasyon istasyon gezmek gibi düşün — ama mekanizma kritik: harita olmadan hangi hattan nereye geçilebileceğini bilemezsin; bazı istasyonlara sadece aktarma istasyonundan gidilir, doğrudan hat yoktur. QA'da da checkout flow'unda 'Home -> Cart -> Payment' doğrudan gidilebilir ama 'Login -> Cart' alternatif bir yoldur; bu ikinci yolu test etmezsen oturumu kapanmış kullanıcının sepet davranışı kapsamsiz kalır. Happy path'i test ettim, bu yetmez mi? Çünkü production incident'lerinin büyük kısmi istisnai yollarda — payment retry, coupon error, session timeout — ortaya çıkar; bu kenarları coverage haritasında görmeden test tamamlanmış sayılamaz.",
+                definition: "Graph, node ve edge'lerden oluşan bağlantı modelidir. Traversal ise bu bağlantıları BFS veya DFS gibi stratejilerle gezmektir.",
+                qaUse: "E-commerce checkout, onboarding wizard, role-based menü ve microservice dependency akışları graph gibi modellenebilir.",
+                javaCompare: "Java'da `Map<Page, List<Page>>` adjacency list yazarsın. BFS için `Queue`, DFS için `Stack` veya recursion kullanırsın.",
                 visualKind: "graph",
                 feynman: {
-                    keywords: ['agac', 'akis', 'gezmek', 'derinlik', 'genislik'],
+                    keywords: ['ağaç', 'akış', 'gezmek', 'derinlik', 'genişlik'],
                     forbiddenWords: ['dfs', 'bfs', 'node', 'graph', 'tree', 'queue', 'stack'],
                     modelAnswer: 'Graf veya ağaç gezme, birbirine oklarla/bağlarla bağlı noktalar (sayfalar, adımlar) arasında kaybolmadan tüm yolları adım adım tarama işidir.'
                 },
@@ -459,21 +459,21 @@ Commit firstBadCommit = commits.get(low);               // Ilk bozan commit bulu
                     question: 'Test otomasyonunda web sayfalarındaki checkout akışlarını veya linkleri gezerken DFS ve BFS nasıl kullanılır?',
                     answer: 'Derinlemesine arama (DFS) bir yolu sonuna kadar gidip test etmek için, enlemesine arama (BFS) ise önce tüm yakın sayfaları (ana menü elemanlarını) test etmek için kullanılır.'
                 },
-                complexity: ["BFS/DFS: O(V + E)", "V: sayfa/state sayisi", "E: gecis sayisi"],
+                complexity: ["BFS/DFS: O(V + E)", "V: sayfa/state sayısı", "E: geçiş sayısı"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "Bir oyun haritasinda odalar ve kapilar vardir. Her odaya ugramak istiyorsan hangi kapidan nereye gidildigini takip etmen gerekir.",
+                        content: "Bir oyun haritasında odalar ve kapılar vardır. Her odaya uğramak istiyorsan hangi kapıdan nereye gidildiğini takip etmen gerekir.",
                     },
                     {
                         type: "text",
-                        content: "Graph traversal, test coverage'i gozle gorulur hale getirir. Sadece happy path degil, login failure, coupon error, payment retry gibi yan yollar da haritada gorunur.",
+                        content: "Graph traversal, test coverage'ı gözle görülür hale getirir. Sadece happy path değil, login failure, coupon error, payment retry gibi yan yollar da haritada görünür.",
                     },
                 ],
                 lab: {
                     title: "Checkout flow BFS animasyonu",
-                    prompt: "BFS calistirildiginda kuyruk ve ziyaret edilen sayfalar nasil degisir izle.",
-                    success: "Tum ulasilabilir checkout flow'lari gezildi.",
+                    prompt: "BFS çalıştırıldığında kuyruk ve ziyaret edilen sayfalar nasıl değişir izle.",
+                    success: "Tüm ulaşılabilir checkout flow'ları gezildi.",
                     start: "Home",
                     nodes: [
                         { id: "Home", x: 56, y: 46 },
@@ -498,37 +498,37 @@ Commit firstBadCommit = commits.get(low);               // Ilk bozan commit bulu
                     ],
                     order: ["Home", "Search", "Login", "Product", "Cart", "Payment", "Success", "Retry"],
                 },
-                code: `Queue<Page> queue = new ArrayDeque<>();                // BFS icin kuyruk olustur
-Set<Page> visited = new HashSet<>();                    // Gezilen sayfalari tekrar etmemek icin sakla
-queue.add(Page.HOME);                                   // Baslangic sayfasini kuyruga ekle
-visited.add(Page.HOME);                                 // Home artik ziyaret edildi
+                code: `Queue<Page> queue = new ArrayDeque<>();                // BFS için kuyruk oluştur
+Set<Page> visited = new HashSet<>();                    // Gezilen sayfaları tekrar etmemek için sakla
+queue.add(Page.HOME);                                   // Başlangıç sayfasını kuyruğa ekle
+visited.add(Page.HOME);                                 // Home artık ziyaret edildi
 while (!queue.isEmpty()) {                              // Kuyruk bosalana kadar devam et
-    Page current = queue.remove();                      // Siradaki sayfayi al
-    assertPageLoads(current);                           // Sayfanin yuklendigini test et
-    for (Page next : graph.get(current)) {              // Bu sayfadan gidilebilen sayfalari gez
-        if (visited.add(next)) {                        // Daha once gezilmediyse isaretle
-            queue.add(next);                            // Sonra test etmek icin kuyruga ekle
+    Page current = queue.remove();                      // Sıradaki sayfayı al
+    assertPageLoads(current);                           // Sayfanın yüklendiğini test et
+    for (Page next : graph.get(current)) {              // Bu sayfadan gidilebilen sayfaları gez
+        if (visited.add(next)) {                        // Daha önce gezilmediyse işaretle
+            queue.add(next);                            // Sonra test etmek için kuyruğa ekle
         }                                               // Tekrar ziyaret engellendi
     }                                                   // Komşu sayfalar bitti
-}                                                       // Tum ulasilabilir flow'lar gezildi`,
+}                                                       // Tüm ulaşılabilir flow'lar gezildi`,
                 quiz: {
-                    question: "Checkout flow'u graph olarak modellemek neyi kolaylastirir?",
+                    question: "Checkout flow'u graph olarak modellemek neyi kolaylaştırır?",
                     options: [
-                        { id: "a", text: "Sadece CSS renklerini degistirmeyi" },
-                        { id: "b", text: "Hangi sayfa/state gecislerinin test edildigini gormeyi" },
-                        { id: "c", text: "Tarayiciyi tamamen kaldirmayi" },
+                        { id: "a", text: "Sadece CSS renklerini değiştirmeyi" },
+                        { id: "b", text: "Hangi sayfa/state geçişlerinin test edildiğini görmeyi" },
+                        { id: "c", text: "Tarayıcıyı tamamen kaldırmayı" },
                     ],
                     correct: "b",
-                    explanation: "Graph modeli coverage'i node ve edge olarak gosterir; eksik path'ler kolay fark edilir.",
+                    explanation: "Graph modeli coverage'ı node ve edge olarak gösterir; eksik path'ler kolay fark edilir.",
                     retry: {
-                        question: 'Checkout akisini graph olarak cizdin. Test coverage acisindan "edge" neye karsilik gelir?',
+                        question: 'Checkout akışını graph olarak çizdin. Test coverage açısından "edge" neye karşılık gelir?',
                         options: [
-                            { id: 'a', text: 'Sayfanin kendisi' },
-                            { id: 'b', text: 'Iki sayfa/state arasindaki gecis — yani kullanicinin attigi adim' },
-                            { id: 'c', text: 'Sayfadaki buton sayisi' },
+                            { id: 'a', text: 'Sayfanın kendisi' },
+                            { id: 'b', text: 'İki sayfa/state arasındaki geçiş — yani kullanıcının attığı adım' },
+                            { id: 'c', text: 'Sayfadaki buton sayısı' },
                         ],
                         correct: 'b',
-                        explanation: 'Node = state (sepet, adres, odeme), edge = gecis. Cogu bug sayfanin kendisinde degil, GECISTE saklanir — bu yuzden edge coverage node coverage\'dan degerlidir.',
+                        explanation: 'Node = state (sepet, adres, ödeme), edge = geçiş. Çoğu bug sayfanın kendisinde değil, GEÇİŞTE saklanır — bu yüzden edge coverage node coverage\'dan değerlidir.',
                     },
                 },
             },
@@ -536,17 +536,17 @@ while (!queue.isEmpty()) {                              // Kuyruk bosalana kadar
                 id: "state-machine",
                 shortTitle: "State Machine",
                 film: algoStateMachineFilm,
-                title: "5. State Machine: UI testlerinde bekleme stratejisini netlestir",
+                title: "5. State Machine: UI testlerinde bekleme stratejisini netleştir",
                 difficulty: "advanced",
                 accent: "amber",
                 tag: "Deterministic UI",
-                analogy: "Trafik lambasi gibi dusun — ama mekanizma su: 'kirmizi -> sari -> yesil' sirali ve gecisler kurala baglidir; 'kirmizidan direkt yesil'e gecmek fiziksel olarak mumkun degil. Butonda da ayni kural gecerli: 'disabled -> ready -> loading -> submitted' sirasi vardir; 'disabled' iken tiklamak olur gibi görünse de ElementNotInteractableException veya sessiz no-op ile sonuclanir. Zaten 'wait.until(visible)' yaziyorum, ne farki var? Çünkü buton gorünür olmak, tıklanabilir olmak anlamina gelmez; test 'ready' state'ini beklemeden click atarsa %30 oraninda flaky olur ve bu hata sadece yavas CI makinelerinde görünür.",
-                definition: "State machine, sistemin hangi state'lerde bulunabilecegini ve hangi event ile hangi state'e gececegini tanimlar.",
-                qaUse: "Button disabled -> loading -> enabled -> submitted akisini modelleyerek flaky click ve premature assertion problemlerini azaltir.",
-                javaCompare: "Java'da enum tabanli state machine yazarsin: `DISABLED`, `LOADING`, `READY`, `SUBMITTED`. Testte her transition icin assertion koyarsin.",
+                analogy: "Trafik lambası gibi düşün — ama mekanizma şu: 'kırmızı -> sarı -> yeşil' sıralı ve geçişler kurala bağlıdır; 'kırmızıdan direkt yeşil'e geçmek fiziksel olarak mümkün değil. Butonda da aynı kural geçerli: 'disabled -> ready -> loading -> submitted' sırası vardır; 'disabled' iken tıklamak olur gibi görünse de ElementNotInteractableException veya sessiz no-op ile sonuçlanır. Zaten 'wait.until(visible)' yazıyorum, ne farkı var? Çünkü buton görünür olmak, tıklanabilir olmak anlamına gelmez; test 'ready' state'ini beklemeden click atarsa %30 oranında flaky olur ve bu hata sadece yavaş CI makinelerinde görünür.",
+                definition: "State machine, sistemin hangi state'lerde bulunabileceğini ve hangi event ile hangi state'e geçeceğini tanımlar.",
+                qaUse: "Button disabled -> loading -> enabled -> submitted akışını modelleyerek flaky click ve premature assertion problemlerini azaltır.",
+                javaCompare: "Java'da enum tabanlı state machine yazarsın: `DISABLED`, `LOADING`, `READY`, `SUBMITTED`. Testte her transition için assertion koyarsın.",
                 visualKind: "state",
                 feynman: {
-                    keywords: ['durum', 'gecis', 'kural', 'tetikleyici', 'makine'],
+                    keywords: ['durum', 'geçiş', 'kural', 'tetikleyici', 'makine'],
                     forbiddenWords: ['state', 'machine', 'transition', 'automata', 'enum'],
                     modelAnswer: 'Durum makinesi, bir sistemin o an hangi konumda (durumda) olduğunu ve hangi eylemlerle (tetikleyicilerle) hangi yeni duruma geçebileceğini belirleyen kurallar bütünüdür.'
                 },
@@ -554,59 +554,59 @@ while (!queue.isEmpty()) {                              // Kuyruk bosalana kadar
                     question: 'Bir e-ticaret sepet otomasyonunda durum makinesi (state machine) neden kullanılır?',
                     answer: 'Sipariş durumlarının (Ödeme Bekliyor -> Hazırlanıyor -> Kargoda -> Teslim Edildi) geçersiz geçişler yapmasını (örn: ödenmeden kargoya verilme) engellemek ve testi bu kurallara göre koordine etmek için.'
                 },
-                complexity: ["State sayisi: kontrollu", "Yanlis transition: bug sinyali", "Flaky test azalir"],
+                complexity: ["State sayısı: kontrollü", "Yanlış transition: bug sinyali", "Flaky test azalır"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "Bir asansor once kapisini kapatir, sonra hareket eder, sonra tekrar kapisini acar. Sirayi bozarsan yolculuk guvenli olmaz.",
+                        content: "Bir asansör önce kapısını kapatır, sonra hareket eder, sonra tekrar kapısını açar. Sırayı bozarsan yolculuk güvenli olmaz.",
                     },
                     {
                         type: "text",
-                        content: "State machine UI otomasyonunda beklemeyi rastgele sleep olmaktan cikarir. Test, kullanicinin gorecegi state degisimlerini dogrular.",
+                        content: "State machine UI otomasyonunda beklemeyi rastgele sleep olmaktan çıkarır. Test, kullanıcının göreceği state değişimlerini doğrular.",
                     },
                 ],
                 lab: {
                     title: "Login button state machine",
-                    prompt: "Dogru event sirasi ile login butonunu submitted state'ine gotur.",
-                    success: "State gecisleri temiz. Bu test sleep yerine state bekliyor.",
+                    prompt: "Doğru event sırası ile login butonunu submitted state'ine götür.",
+                    success: "State geçişleri temiz. Bu test sleep yerine state bekliyor.",
                     states: ["disabled", "ready", "loading", "submitted"],
                     events: [
                         { id: "type-email", label: "Email yaz", from: "disabled", to: "disabled" },
                         { id: "type-password", label: "Password yaz", from: "disabled", to: "ready" },
-                        { id: "click-login", label: "Login'e tikla", from: "ready", to: "loading" },
-                        { id: "api-200", label: "API 200 dondu", from: "loading", to: "submitted" },
+                        { id: "click-login", label: "Login'e tıkla", from: "ready", to: "loading" },
+                        { id: "api-200", label: "API 200 döndü", from: "loading", to: "submitted" },
                     ],
                     traps: [
-                        { id: "early-click", label: "Disabled iken tikla", message: "ElementNotInteractableException riski" },
+                        { id: "early-click", label: "Disabled iken tıkla", message: "ElementNotInteractableException riski" },
                         { id: "assert-too-soon", label: "Loading bitmeden assert", message: "Flaky assertion riski" },
                     ],
                 },
-                code: `LoginState state = LoginState.DISABLED;                // Baslangic state'i form eksik
-state = form.typeEmail("qa@learnqa.dev");               // Email yazilir ama password yoksa disabled kalabilir
-state = form.typePassword("Secret123");                 // Password yazilinca buton ready olur
+                code: `LoginState state = LoginState.DISABLED;                // Başlangıç state'i form eksik
+state = form.typeEmail("qa@learnqa.dev");               // Email yazılır ama password yoksa disabled kalabilir
+state = form.typePassword("Secret123");                 // Password yazılınca buton ready olur
 wait.until(buttonIsEnabled());                          // Sleep yerine state beklenir
-state = form.clickLogin();                              // Click loading state'ini baslatir
+state = form.clickLogin();                              // Click loading state'ini başlatır
 wait.until(responseStatusIs(200));                      // API sonucu beklenir
-state = LoginState.SUBMITTED;                           // Basarili gecis submitted state'idir
-assertEquals(LoginState.SUBMITTED, state);              // Beklenen son state dogrulanir`,
+state = LoginState.SUBMITTED;                           // Başarılı geçiş submitted state'idir
+assertEquals(LoginState.SUBMITTED, state);              // Beklenen son state doğrulanır`,
                 quiz: {
-                    question: "State machine neden flaky testleri azaltir?",
+                    question: "State machine neden flaky testleri azaltır?",
                     options: [
-                        { id: "a", text: "Her adimi rastgele geciktirdigi icin" },
-                        { id: "b", text: "Beklenen UI state'lerini ve gecisleri acikca tanimladigi icin" },
-                        { id: "c", text: "Assertion kullanmayi gereksiz yaptigi icin" },
+                        { id: "a", text: "Her adımı rastgele geciktirdiği için" },
+                        { id: "b", text: "Beklenen UI state'lerini ve geçişleri açıkça tanımladığı için" },
+                        { id: "c", text: "Assertion kullanmayı gereksiz yaptığı için" },
                     ],
                     correct: "b",
-                    explanation: "Test artik '2 saniye bekle' demez; 'button enabled olana kadar bekle' der. Bu daha deterministiktir.",
+                    explanation: "Test artık '2 saniye bekle' demez; 'button enabled olana kadar bekle' der. Bu daha deterministiktir.",
                     retry: {
-                        question: 'CI\'da rastgele kirilan bir testte `Thread.sleep(2000)` var. State machine bakis acisiyla asil sorun nedir?',
+                        question: 'CI\'da rastgele kırılan bir testte `Thread.sleep(2000)` var. State machine bakış açısıyla asıl sorun nedir?',
                         options: [
-                            { id: 'a', text: 'Bekleme suresi kisa; 5 saniye yapilmali' },
-                            { id: 'b', text: 'Test SUREYE bagli; oysa beklenen STATE\'e (button enabled) baglanmali' },
-                            { id: 'c', text: 'Sorun yok, CI makinesi yavas' },
+                            { id: 'a', text: 'Bekleme süresi kısa; 5 saniye yapılmalı' },
+                            { id: 'b', text: 'Test SÜREYE bağlı; oysa beklenen STATE\'e (button enabled) bağlanmalı' },
+                            { id: 'c', text: 'Sorun yok, CI makinesi yavaş' },
                         ],
                         correct: 'b',
-                        explanation: 'Sabit bekleme, hizli makinede zaman kaybi yavas makinede flaky demektir. Dogru cozum sureyi uzatmak degil, kosulu state\'e baglamaktir.',
+                        explanation: 'Sabit bekleme, hızlı makinede zaman kaybı yavaş makinede flaky demektir. Doğru çözüm süreyi uzatmak değil, koşulu state\'e bağlamaktır.',
                     },
                 },
             },
@@ -614,17 +614,17 @@ assertEquals(LoginState.SUBMITTED, state);              // Beklenen son state do
                 id: "complexity",
                 shortTitle: "Complexity",
                 film: algoComplexityFilm,
-                title: "6. Complexity: test suite yavaslamadan once kok nedeni gor",
+                title: "6. Complexity: test suite yavaşlamadan önce kök nedeni gör",
                 difficulty: "advanced",
                 accent: "rose",
                 tag: "Big O",
-                analogy: "Süpermarket kasasinda tek sira gibi dusun — ama mekanizma: 10 musteri varken 1 kasa yeterlidir; 10.000 musteride tek kasa collapsar çünkü her yeni musteri için bekleme suresi DOGRUSAL artar. Nested loop da ayni: 100 API kaydina karsi 100 DB kaydini karsilastirmak 10.000 islem demektir, 1.000'e çikinca 1.000.000 isleme calisir. Peki lokal 3 saniyede gecen test neden CI'da 8 dakikaya cikiyor? Çünkü lokal 200 kayitla, CI production-benzeri 50.000 kayitla çalistiriliyor; O(n^2) bu ölcek farkinda katlanarak büyür ve test suite timeout'a düser.",
-                definition: "Complexity, input buyudukce algoritmanin zaman veya bellek ihtiyacinin nasil buyudugunu anlatir.",
-                qaUse: "Test data temizleme, locator arama, API response validation ve rapor parsing buyudukce test suite suresini kontrol etmek icin kullanilir.",
-                javaCompare: "Java Collections secimi burada belirleyicidir. `HashSet.contains` ortalama O(1), `ArrayList.contains` O(n) davranir; test datasi buyuyunce fark buyur.",
+                analogy: "Süpermarket kasasında tek sıra gibi düşün — ama mekanizma: 10 müşteri varken 1 kasa yeterlidir; 10.000 müşteride tek kasa çöker çünkü her yeni müşteri için bekleme süresi DOĞRUSAL artar. Nested loop da aynı: 100 API kaydına karşı 100 DB kaydını karşılaştırmak 10.000 işlem demektir, 1.000'e çıkınca 1.000.000 işleme çalışır. Peki lokal 3 saniyede geçen test neden CI'da 8 dakikaya çıkıyor? Çünkü lokal 200 kayıtla, CI production-benzeri 50.000 kayıtla çalıştırılıyor; O(n^2) bu ölçek farkında katlanarak büyür ve test suite timeout'a düşer.",
+                definition: "Complexity, input büyüdükçe algoritmanın zaman veya bellek ihtiyacının nasıl büyüdüğünü anlatır.",
+                qaUse: "Test data temizleme, locator arama, API response validation ve rapor parsing büyüdükçe test suite süresini kontrol etmek için kullanılır.",
+                javaCompare: "Java Collections seçimi burada belirleyicidir. `HashSet.contains` ortalama O(1), `ArrayList.contains` O(n) davranır; test datası büyüyünce fark büyür.",
                 visualKind: "complexity",
                 feynman: {
-                    keywords: ['zaman', 'buyume', 'hiz', 'hafiza', 'olcek'],
+                    keywords: ['zaman', 'büyüme', 'hız', 'hafıza', 'ölçek'],
                     forbiddenWords: ['big o', 'notation', 'complexity', 'polynomial', 'logarithmic'],
                     modelAnswer: 'Karmaşıklık, veri miktarı arttıkça yazdığımız tarifin (algoritmanın) çalışma süresinin ve harcadığı hafıza miktarının nasıl büyüdüğünü gösteren ölçüdür.'
                 },
@@ -632,65 +632,65 @@ assertEquals(LoginState.SUBMITTED, state);              // Beklenen son state do
                     question: 'O(1), O(N) ve O(N^2) arasındaki farkı zihinsel bir analojiyle açıklayın.',
                     answer: 'O(1) sabit hızdır, veri ne kadar büyük olursa olsun tek adımda çalışır (örn: kutudan eleman alma). O(N) linear hızdır, veri kadar adım gerektirir (örn: tek tek arama). O(N^2) ise veri arttıkça adımların karesiyle artan yavaş hızdır (örn: nested loop).'
                 },
-                complexity: ["O(1): sabit", "O(log n): cok yavas buyur", "O(n): input kadar", "O(n^2): hizla pahalanir"],
+                complexity: ["O(1): sabit", "O(log n): çok yavaş büyür", "O(n): input kadar", "O(n^2): hızla pahalanır"],
                 blocks: [
                     {
                         type: "simple-box",
-                        content: "10 karti tek tek kontrol etmek kolaydir. Ama 10.000 kartta ayni yontem cok uzar; daha akilli bir duzen gerekir.",
+                        content: "10 kartı tek tek kontrol etmek kolaydır. Ama 10.000 kartta aynı yöntem çok uzar; daha akıllı bir düzen gerekir.",
                     },
                     {
                         type: "text",
-                        content: "Complexity, QA otomasyonunda 'neden lokal test 20 saniye, CI test 12 dakika' sorusunu teknik olarak aciklar.",
+                        content: "Complexity, QA otomasyonunda 'neden lokal test 20 saniye, CI test 12 dakika' sorusunu teknik olarak açıklar.",
                     },
                 ],
                 lab: {
-                    title: "Test data buyuyunce ne olur?",
-                    prompt: "Input sayisini degistir ve farkli complexity egilimlerini karsilastir.",
-                    success: "Hash tabanli lookup, buyuk test datasinda nested loop'tan cok daha saglamdir.",
+                    title: "Test data büyüyünce ne olur?",
+                    prompt: "Input sayısını değiştir ve farklı complexity eğilimlerini karşılaştır.",
+                    success: "Hash tabanlı lookup, büyük test datasında nested loop'tan çok daha sağlamdır.",
                     min: 10,
                     max: 1000,
                     defaultValue: 120,
                 },
                 code: `Set<String> expectedIds = new HashSet<>(apiIds);       // Beklenen ID'leri HashSet'e koy
-for (String dbId : databaseIds) {                         // DB'deki her ID icin tek tur gez
-    assertTrue(expectedIds.contains(dbId));                // HashSet contains ortalama O(1) calisir
-}                                                         // Toplam davranis yaklasik O(n)
+for (String dbId : databaseIds) {                         // DB'deki her ID için tek tur gez
+    assertTrue(expectedIds.contains(dbId));                // HashSet contains ortalama O(1) çalışır
+}                                                         // Toplam davranış yaklaşık O(n)
 
-for (String dbId : databaseIds) {                         // Ilk liste tekrar gezilir
-    for (String apiId : apiIds) {                          // Her eleman icin ikinci liste tekrar gezilir
-        compare(dbId, apiId);                              // Nested loop O(n^2) pahali hale gelir
-    }                                                      // Ikinci dongu bitti
-}                                                          // Buyuk datada CI suresi patlayabilir`,
+for (String dbId : databaseIds) {                         // İlk liste tekrar gezilir
+    for (String apiId : apiIds) {                          // Her eleman için ikinci liste tekrar gezilir
+        compare(dbId, apiId);                              // Nested loop O(n^2) pahalı hale gelir
+    }                                                      // İkinci döngü bitti
+}                                                          // Büyük datada CI süresi patlayabilir`,
                 quiz: {
-                    question: "1000 kayitlik API ve DB listesini karsilastirirken hangi yaklasim daha saglamdir?",
+                    question: "1000 kayıtlık API ve DB listesini karşılaştırırken hangi yaklaşım daha sağlamdır?",
                     options: [
-                        { id: "a", text: "Her DB kaydi icin tum API listesini tekrar gezmek" },
-                        { id: "b", text: "API ID'lerini HashSet'e alip contains ile kontrol etmek" },
-                        { id: "c", text: "Assertion'lari tamamen kaldirmak" },
+                        { id: "a", text: "Her DB kaydı için tüm API listesini tekrar gezmek" },
+                        { id: "b", text: "API ID'lerini HashSet'e alıp contains ile kontrol etmek" },
+                        { id: "c", text: "Assertion'ları tamamen kaldırmak" },
                     ],
                     correct: "b",
-                    explanation: "HashSet lookup buyuk veri setlerinde nested loop'a gore cok daha iyi olceklenir.",
+                    explanation: "HashSet lookup büyük veri setlerinde nested loop'a göre çok daha iyi ölçeklenir.",
                     retry: {
-                        question: 'Nested loop ile yazilmis bir dogrulama 100 kayitta 1 saniye suruyor. Veri 10 kat artarsa (1000 kayit) yaklasik ne olur?',
+                        question: 'Nested loop ile yazılmış bir doğrulama 100 kayıtta 1 saniye sürüyor. Veri 10 kat artarsa (1000 kayıt) yaklaşık ne olur?',
                         options: [
-                            { id: 'a', text: 'Yaklasik 10 saniye — sure veriyle dogru orantili artar' },
-                            { id: 'b', text: 'Yaklasik 100 saniye — O(n²) oldugu icin sure karesiyle artar' },
+                            { id: 'a', text: 'Yaklaşık 10 saniye — süre veriyle doğru orantılı artar' },
+                            { id: 'b', text: 'Yaklaşık 100 saniye — O(n²) olduğu için süre karesiyle artar' },
                             { id: 'c', text: 'Yine 1 saniye' },
                         ],
                         correct: 'b',
-                        explanation: 'Nested loop O(n²)\'dir: veri 10 kat artinca sure 100 kat artar. Test suite\'lerin "bir anda" yavaslamasinin en yaygin sebebi budur.',
+                        explanation: 'Nested loop O(n²)\'dir: veri 10 kat artınca süre 100 kat artar. Test suite\'lerin "bir anda" yavaşlamasının en yaygın sebebi budur.',
                     },
                 },
             },
         ],
         glossary: [
-            { term: "Algorithm", definition: "Bir problemi cozmek icin izlenen sonlu ve sirali adimlar." },
-            { term: "Sorting", definition: "Elemanlari belirli bir kurala gore yeniden siralama." },
-            { term: "Binary Search", definition: "Sirali alani her adimda ikiye bolerek arama yapma." },
-            { term: "Graph", definition: "Node ve edge'lerle baglantilari modelleyen yapi." },
+            { term: "Algorithm", definition: "Bir problemi çözmek için izlenen sonlu ve sıralı adımlar." },
+            { term: "Sorting", definition: "Elemanları belirli bir kurala göre yeniden sıralama." },
+            { term: "Binary Search", definition: "Sıralı alanı her adımda ikiye bölerek arama yapma." },
+            { term: "Graph", definition: "Node ve edge'lerle bağlantıları modelleyen yapı." },
             { term: "BFS", definition: "Graph'i seviye seviye, queue kullanarak gezme stratejisi." },
-            { term: "State Machine", definition: "Sistemin izin verilen state ve transition'larini tanimlama modeli." },
-            { term: "Big O", definition: "Input buyudukce zaman veya bellek ihtiyacinin nasil arttigini anlatan notasyon." },
+            { term: "State Machine", definition: "Sistemin izin verilen state ve transition'larını tanımlama modeli." },
+            { term: "Big O", definition: "Input büyüdükçe zaman veya bellek ihtiyacının nasıl arttığını anlatan notasyon." },
         ],
     },
     en: {

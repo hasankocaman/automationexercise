@@ -153,7 +153,7 @@ test.describe('Ders bitirme rozeti — bölüm ilerlemesi + bitirme kutlaması',
 
         const note = page.getByTestId('optional-lesson-note');
         await expect(note).toBeVisible();
-        await expect(note).toContainText('zorunda degilsin');
+        await expect(note).toContainText('zorunda değilsin');
 
         // İlk bölümün quizini doğru cevapla → tamamlandı checkbox'ı otomatik işaretlenir
         const section = page.locator('#intro');

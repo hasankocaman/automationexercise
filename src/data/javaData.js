@@ -13120,8 +13120,8 @@ driver.switchTo().window(mainWin); // Ana pencereye dön`,
         type: 'simple-box',
         emoji: '🔍',
         content: {
-          tr: 'Locator, Selenium\'un DOM ağacında bir elementi hangi kritere göre bulacağını tarif eden bir sorgudur (`By.id`, `By.cssSelector`, `By.xpath`) — tıpkı bir kütüphanede kitabı bulmak gibi: raf numarasıyla (id) gitmek benzersiz ve en hızlıdır, "kırmızı kapaklı" (class) demek risklidir çünkü onlarca kırmızı kapak olabilir ve yanlış kitabı alırsın. Peki her elementi XPath ile de bulabiliyorken neden id/CSS gibi farklı locator türlerini bilmek gerekiyor? Çünkü locator seçimi doğrudan testin stabilitesini belirler; kırılgan bir uzun XPath, sayfa yapısı azıcık değişince kopar ama sağlam bir id yıllarca yaşar. Bu, Playwright\'ın `getByRole` gibi kullanıcı-odaklı locator felsefesiyle karşılaştırılabilir; Selenium daha düşük seviyeli ama daha esnektir. QA mühendisi için doğru locator seçimi flaky test\'in kaderini belirler: geliştirici bir div ekleyince kopan `/html/body/div[3]/span` tarzı locator\'lar CI\'da rastgele kırmızılar üretir, oysa `data-testid` tabanlı locator\'lar yapı değişse bile ayakta kalır.',
-          en: 'A locator is a query describing by what criterion Selenium should find an element in the DOM tree (`By.id`, `By.cssSelector`, `By.xpath`) — like finding a book in a library: going by shelf number (id) is unique and fastest, while saying "red cover" (class) is risky because there may be dozens of red covers and you grab the wrong book. But if you could find every element with XPath, why bother knowing different locator types like id/CSS? Because the locator choice directly determines the test\'s stability; a brittle long XPath breaks when the page structure changes slightly, but a solid id lives for years. This can be compared to Playwright\'s user-centric locator philosophy such as `getByRole`; Selenium is lower level but more flexible. For a QA engineer the right locator choice decides the fate of flaky tests: locators like `/html/body/div[3]/span` that break when a developer adds a div produce random reds in CI, whereas `data-testid`-based locators stay standing even when the structure changes.',
+          tr: 'Locator, Selenium\'un DOM ağacında bir elementi hangi kritere göre bulacağını tarif eden bir sorgudur (`By.id`, `By.cssSelector`, `By.xpath`) — tıpkı bir kütüphanede kitabı bulmak gibi: raf numarasıyla (id) gitmek benzersiz ve kesindir, "kırmızı kapaklı" (class) demek risklidir çünkü onlarca kırmızı kapak olabilir ve yanlış kitabı alırsın. Peki her elementi XPath ile de bulabiliyorken neden id/CSS gibi farklı locator türlerini bilmek gerekiyor? Çünkü locator seçimi doğrudan testin stabilitesini belirler; kırılgan bir uzun XPath, sayfa yapısı azıcık değişince kopar ama sağlam bir id yıllarca yaşar. Bu, Playwright\'ın `getByRole` gibi kullanıcı-odaklı locator felsefesiyle karşılaştırılabilir; Selenium daha düşük seviyeli ama daha esnektir. QA mühendisi için doğru locator seçimi flaky test\'in kaderini belirler: geliştirici bir div ekleyince kopan `/html/body/div[3]/span` tarzı locator\'lar CI\'da rastgele kırmızılar üretir, oysa `data-testid` tabanlı locator\'lar yapı değişse bile ayakta kalır.',
+          en: 'A locator is a query describing by what criterion Selenium should find an element in the DOM tree (`By.id`, `By.cssSelector`, `By.xpath`) — like finding a book in a library: going by shelf number (id) is unique and exact, while saying "red cover" (class) is risky because there may be dozens of red covers and you grab the wrong book. But if you could find every element with XPath, why bother knowing different locator types like id/CSS? Because the locator choice directly determines the test\'s stability; a brittle long XPath breaks when the page structure changes slightly, but a solid id lives for years. This can be compared to Playwright\'s user-centric locator philosophy such as `getByRole`; Selenium is lower level but more flexible. For a QA engineer the right locator choice decides the fate of flaky tests: locators like `/html/body/div[3]/span` that break when a developer adds a div produce random reds in CI, whereas `data-testid`-based locators stay standing even when the structure changes.',
         },
       },
       {
@@ -13154,11 +13154,11 @@ driver.switchTo().window(mainWin); // Ana pencereye dön`,
             id: 'by-id', label: 'By.id()', priority: 1, starRating: '⭐⭐⭐', color: '#10b981',
             highlights: ['id="username"'],
             code: `WebElement el = driver.findElement(By.id("username"));
-// En hızlı: tarayıcılar id aramasını optimize eder`,
-            title: 'En Hızlı & En Güvenilir',
-            titleEn: 'Fastest & Most Reliable',
-            explanation: 'HTML\'deki id attribute\'ünü direkt hedefler. Tarayıcılar id aramasını optimize ettiği için en hızlı locator\'dır. Her sayfada id benzersiz olmalıdır — tıpkı Java\'da final bir sabit gibi.',
-            explanationEn: 'Directly targets the id attribute. Browsers optimize id lookups, making this the fastest locator. id must be unique per page — like a final constant in Java.',
+// En kararlı: sabit bir id yerleşim değişikliklerinden etkilenmez`,
+            title: 'En Kararlı & En Güvenilir',
+            titleEn: 'Most Stable & Most Reliable',
+            explanation: 'HTML\'deki id attribute\'ünü direkt hedefler. Geliştiricinin bilerek koyduğu sabit bir id, yerleşim ve tasarım değişikliklerinden etkilenmez; bu yüzden en kararlı locator\'dır. Her sayfada id benzersiz olmalıdır — tıpkı Java\'da final bir sabit gibi.',
+            explanationEn: 'Directly targets the id attribute. A static id a developer added on purpose survives layout and styling changes, which makes it the most stable locator. id must be unique per page — like a final constant in Java.',
             tip: '✅ Her zaman ilk tercih. id yoksa geliştiriciden eklemesini iste. QA test otomasyonunda "by id" kuralı standarttır.',
             tipEn: '✅ Always first choice. If no id, request the dev team to add one. "By id" is QA automation standard.',
             when: 'Element\'in id attribute\'ü varsa — HER ZAMAN kullan',
@@ -14360,8 +14360,8 @@ driver.quit(); // always in finally!`,
         type: 'simple-box',
         emoji: '🔍',
         content: {
-          en: 'A locator is a query describing by what criterion Selenium should find an element in the DOM tree (`By.id`, `By.cssSelector`, `By.xpath`) — like finding a book in a library: going by shelf number (id) is unique and fastest, while saying "red cover" (class) is risky because there may be dozens of red covers and you grab the wrong book. But if you could find every element with XPath, why bother knowing different locator types like id/CSS? Because the locator choice directly determines the test\'s stability; a brittle long XPath breaks when the page structure changes slightly, but a solid id lives for years. This can be compared to Playwright\'s user-centric locator philosophy such as `getByRole`; Selenium is lower level but more flexible. For a QA engineer the right locator choice decides the fate of flaky tests: locators like `/html/body/div[3]/span` that break when a developer adds a div produce random reds in CI, whereas `data-testid`-based locators stay standing even when the structure changes.',
-          tr: 'Locator, Selenium\'un DOM ağacında bir elementi hangi kritere göre bulacağını tarif eden bir sorgudur (`By.id`, `By.cssSelector`, `By.xpath`) — tıpkı bir kütüphanede kitabı bulmak gibi: raf numarasıyla (id) gitmek benzersiz ve en hızlıdır, "kırmızı kapaklı" (class) demek risklidir çünkü onlarca kırmızı kapak olabilir ve yanlış kitabı alırsın. Peki her elementi XPath ile de bulabiliyorken neden id/CSS gibi farklı locator türlerini bilmek gerekiyor? Çünkü locator seçimi doğrudan testin stabilitesini belirler; kırılgan bir uzun XPath, sayfa yapısı azıcık değişince kopar ama sağlam bir id yıllarca yaşar. Bu, Playwright\'ın `getByRole` gibi kullanıcı-odaklı locator felsefesiyle karşılaştırılabilir; Selenium daha düşük seviyeli ama daha esnektir. QA mühendisi için doğru locator seçimi flaky test\'in kaderini belirler: geliştirici bir div ekleyince kopan `/html/body/div[3]/span` tarzı locator\'lar CI\'da rastgele kırmızılar üretir, oysa `data-testid` tabanlı locator\'lar yapı değişse bile ayakta kalır.',
+          en: 'A locator is a query describing by what criterion Selenium should find an element in the DOM tree (`By.id`, `By.cssSelector`, `By.xpath`) — like finding a book in a library: going by shelf number (id) is unique and exact, while saying "red cover" (class) is risky because there may be dozens of red covers and you grab the wrong book. But if you could find every element with XPath, why bother knowing different locator types like id/CSS? Because the locator choice directly determines the test\'s stability; a brittle long XPath breaks when the page structure changes slightly, but a solid id lives for years. This can be compared to Playwright\'s user-centric locator philosophy such as `getByRole`; Selenium is lower level but more flexible. For a QA engineer the right locator choice decides the fate of flaky tests: locators like `/html/body/div[3]/span` that break when a developer adds a div produce random reds in CI, whereas `data-testid`-based locators stay standing even when the structure changes.',
+          tr: 'Locator, Selenium\'un DOM ağacında bir elementi hangi kritere göre bulacağını tarif eden bir sorgudur (`By.id`, `By.cssSelector`, `By.xpath`) — tıpkı bir kütüphanede kitabı bulmak gibi: raf numarasıyla (id) gitmek benzersiz ve kesindir, "kırmızı kapaklı" (class) demek risklidir çünkü onlarca kırmızı kapak olabilir ve yanlış kitabı alırsın. Peki her elementi XPath ile de bulabiliyorken neden id/CSS gibi farklı locator türlerini bilmek gerekiyor? Çünkü locator seçimi doğrudan testin stabilitesini belirler; kırılgan bir uzun XPath, sayfa yapısı azıcık değişince kopar ama sağlam bir id yıllarca yaşar. Bu, Playwright\'ın `getByRole` gibi kullanıcı-odaklı locator felsefesiyle karşılaştırılabilir; Selenium daha düşük seviyeli ama daha esnektir. QA mühendisi için doğru locator seçimi flaky test\'in kaderini belirler: geliştirici bir div ekleyince kopan `/html/body/div[3]/span` tarzı locator\'lar CI\'da rastgele kırmızılar üretir, oysa `data-testid` tabanlı locator\'lar yapı değişse bile ayakta kalır.',
         },
       },
       {
@@ -14394,11 +14394,11 @@ driver.quit(); // always in finally!`,
             id: 'by-id', label: 'By.id()', priority: 1, starRating: '⭐⭐⭐', color: '#10b981',
             highlights: ['id="username"'],
             code: `WebElement el = driver.findElement(By.id("username"));
-// Fastest: browsers optimize id lookups`,
-            title: 'Fastest & Most Reliable',
-            titleEn: 'Fastest & Most Reliable',
-            explanation: 'Directly targets the id attribute. Browsers optimize id lookups, making this the fastest locator. id must be unique per page — like a final constant in Java.',
-            explanationEn: 'Directly targets the id attribute. Browsers optimize id lookups, making this the fastest locator. id must be unique per page — like a final constant in Java.',
+// Most stable: a static id survives layout changes`,
+            title: 'Most Stable & Most Reliable',
+            titleEn: 'Most Stable & Most Reliable',
+            explanation: 'Directly targets the id attribute. A static id a developer added on purpose survives layout and styling changes, which makes it the most stable locator. id must be unique per page — like a final constant in Java.',
+            explanationEn: 'Directly targets the id attribute. A static id a developer added on purpose survives layout and styling changes, which makes it the most stable locator. id must be unique per page — like a final constant in Java.',
             tip: '✅ Always first choice. If no id, request the dev team to add one. "By id" is QA automation standard.',
             tipEn: '✅ Always first choice. If no id, request the dev team to add one. "By id" is QA automation standard.',
             when: 'When element has an id attribute — ALWAYS use it first',
@@ -14674,7 +14674,7 @@ public class EcommerceE2ETest {
           { id: 'd', text: 'linkText > partialLinkText > id > cssSelector' },
         ],
         correct: 'b',
-        explanation: { en: 'id is the fastest and most reliable locator — unique in the DOM. cssSelector is second fastest and supports attribute selectors (data-testid). xpath is the most powerful but slowest — use only when nothing else works. Avoid tagName and className as primary locators since they often return multiple elements.' },
+        explanation: { en: 'id is the most reliable locator — unique in the DOM and independent of layout. cssSelector comes next: short, readable and supports attribute selectors (data-testid). xpath is the most powerful (text, ancestor/descendant) but position-based paths are the most brittle — use it only when nothing else works. The order is about stability, not speed: Selenium 4 sends By.id as a CSS selector anyway. Avoid tagName and className as primary locators since they often return multiple elements.' },
       
         retryQuestion: {
       "question": {
@@ -14691,7 +14691,7 @@ public class EcommerceE2ETest {
             },
             {
                   "id": "c",
-                  "text": "It is guaranteed to be unique within a valid HTML document and provides the fastest element resolution"
+                  "text": "It must be unique within a valid HTML document and does not depend on layout or styling"
             },
             {
                   "id": "d",
@@ -14700,7 +14700,7 @@ public class EcommerceE2ETest {
       ],
       "correct": "c",
       "explanation": {
-            "en": "According to HTML standards, an 'id' attribute should be unique on a page. Locating by ID is the most efficient and stable method because the browser engine can resolve it directly without traversing the DOM tree extensively, unlike complex XPath expressions."
+            "en": "According to HTML standards, an 'id' attribute should be unique on a page. A static id survives layout and styling changes, so locating by ID is the most stable method — unlike a position-based XPath, which breaks as soon as an element is added or moved. Speed is not the reason: Selenium 4 sends By.id as a CSS selector anyway."
       }
 }
 },

@@ -3,6 +3,7 @@ import { algorithmsData } from '../data/algorithmsData'
 import { useLanguage } from '../context/LanguageContext'
 import TopicHeader from './TopicHeader'
 import VideoSceneBlock from './VideoSceneBlock'
+import { foldTurkish } from '../utils/foldTurkish'
 
 const neuroLabels = {
     tr: {
@@ -168,24 +169,13 @@ function FeynmanWorkspace({ lesson, labels, darkMode }) {
     const [checked, setChecked] = useState(false)
     const [foundForbidden, setFoundForbidden] = useState([])
 
-    const normalize = (str) => {
-        return str
-            .toLowerCase()
-            .replace(/ı/g, 'i')
-            .replace(/ğ/g, 'g')
-            .replace(/ü/g, 'u')
-            .replace(/ş/g, 's')
-            .replace(/ö/g, 'o')
-            .replace(/ç/g, 'c')
-    }
-
     const keywords = lesson.feynman?.keywords || []
     const forbiddenWords = lesson.feynman?.forbiddenWords || []
 
     const keywordMatches = useMemo(() => {
-        const normText = normalize(text)
+        const normText = foldTurkish(text)
         return keywords.map(kw => {
-            const normKw = normalize(kw)
+            const normKw = foldTurkish(kw)
             return {
                 word: kw,
                 matched: normText.includes(normKw)
@@ -197,8 +187,8 @@ function FeynmanWorkspace({ lesson, labels, darkMode }) {
     const scorePercentage = keywords.length > 0 ? (matchCount / keywords.length) * 100 : 0
 
     const checkText = () => {
-        const normText = normalize(text)
-        const forbidden = forbiddenWords.filter(fw => normText.includes(normalize(fw)))
+        const normText = foldTurkish(text)
+        const forbidden = forbiddenWords.filter(fw => normText.includes(foldTurkish(fw)))
         setFoundForbidden(forbidden)
         setChecked(true)
     }

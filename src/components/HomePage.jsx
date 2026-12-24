@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Menu, X, ArrowRight, BookOpen, FlaskConical, HelpCircle, CheckCircle2, Compass, Code2, Check } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
-import { search as searchContent } from '../utils/searchIndex'
+import { loadSearchIndex, searchIndex } from '../utils/searchIndex'
 import { readMentorProfile, getLocalCompletedRoutes } from '../utils/careerMapProfile'
 import InterviewWarmup from './InterviewWarmup'
 import AccountMenu from './AccountMenu'
@@ -145,6 +145,17 @@ const FOOTER_EXTRA_LINKS = {
     ],
 }
 
+// Arama sonucundaki kısa sayfa adı — menü ve footer'daki adlarla AYNI kaynak,
+// ikinci bir ad listesi tutulmaz.
+const TOPIC_LABELS = Object.fromEntries(
+    [...ALL_TOPIC_CATEGORIES, FOOTER_EXTRA_LINKS].flatMap((cat) => cat.items.map((item) => [item.to, item])),
+)
+
+function topicLabel(route, language) {
+    const item = TOPIC_LABELS[route]
+    return (item && (item[language] || item.tr)) || String(route || '').replace(/^\//, '')
+}
+
 function HomePage() {
     const { language, t, toggleLanguage } = useLanguage()
     const { session, displayName, getResumePoint } = useAuth()
@@ -174,7 +185,11 @@ function HomePage() {
     const [activeSection, setActiveSection] = useState('basic')
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
-    const [searchResults, setSearchResults] = useState([])
+    // Sonuçlar ait oldukları sorguyla birlikte tutulur: yazarken eski sonuçların
+    // altında bir an "sonuç bulunamadı" yanıp sönmesin.
+    const [searchResults, setSearchResults] = useState({ query: '', items: [] })
+    const [searchIndexState, setSearchIndexState] = useState({ status: 'idle', locale: null, entries: null })
+    const [searchAttempt, setSearchAttempt] = useState(0)
     const [resumePoint, setResumePoint] = useState(null)
     const [rulesOpen, setRulesOpen] = useState(false)
     // Odak Modu — dekoratif efektleri (parçacık, gece gökyüzü, glitch, 3D tilt, ambiyans sesi)
@@ -312,11 +327,39 @@ function HomePage() {
         }
     }, [darkMode])
 
+    // Arama dizini ana sayfayla birlikte İNMEZ (dil başına ~3 MB metin); arama
+    // açılınca bir kez indirilir. Arama açıkken dil değişirse o dilin dizini gelir.
     useEffect(() => {
-        if (searchQuery.trim().length < 2) { setSearchResults([]); return }
-        const timer = setTimeout(() => setSearchResults(searchContent(searchQuery, language)), 200)
+        if (!searchOpen) return undefined
+        let alive = true
+        setSearchIndexState((prev) => (prev.status === 'ready' && prev.locale === language
+            ? prev
+            : { status: 'loading', locale: language, entries: null }))
+        loadSearchIndex(language)
+            .then((entries) => {
+                if (!alive) return
+                setSearchIndexState((prev) => (prev.entries === entries ? prev : { status: 'ready', locale: language, entries }))
+            })
+            .catch(() => {
+                if (alive) setSearchIndexState({ status: 'error', locale: language, entries: null })
+            })
+        return () => { alive = false }
+    }, [searchOpen, language, searchAttempt])
+
+    useEffect(() => {
+        const query = searchQuery.trim()
+        if (query.length < 2 || searchIndexState.status !== 'ready') {
+            setSearchResults((prev) => (prev.query === '' && prev.items.length === 0 ? prev : { query: '', items: [] }))
+            return undefined
+        }
+        const timer = setTimeout(() => {
+            setSearchResults({
+                query,
+                items: searchIndex(searchIndexState.entries, query, { pageLabel: (route) => topicLabel(route, language) }),
+            })
+        }, 150)
         return () => clearTimeout(timer)
-    }, [searchQuery, language])
+    }, [searchQuery, searchIndexState, language])
 
     useEffect(() => {
         const onKey = (e) => {
@@ -348,13 +391,22 @@ function HomePage() {
             setTimeout(() => searchInputRef.current?.focus(), 40)
         } else if (!searchOpen) {
             setSearchQuery('')
-            setSearchResults([])
+            setSearchResults({ query: '', items: [] })
         }
     }, [searchOpen])
 
-    const handleSearchNavigate = (route, tabIndex) => {
+    // Sonuç sekmenin KENDİ adresine gider (/selenium/wait-strategies); sekme
+    // adresi olmayan sayfalar için openTab durumu yedek olarak taşınır.
+    const handleSearchNavigate = (result) => {
         setSearchOpen(false)
-        navigate(route, { state: { openTab: tabIndex } })
+        navigate(result.path, { state: { openTab: result.tabIndex } })
+    }
+
+    // Kullanıcı arama düğmesine yöneldiğinde dizini indirmeye başla: tıklamaya
+    // kadar geçen süre indirme süresinden düşer. Hata burada yutulur; arama
+    // açılınca aynı yükleme yeniden denenir ve hata orada gösterilir.
+    const prefetchSearchIndex = () => {
+        loadSearchIndex(language).catch(() => {})
     }
 
     const scrollToEl = (id) => {
@@ -579,7 +631,10 @@ function HomePage() {
                     <div className="flex items-center gap-1.5 sm:gap-2">
                         <button
                             type="button"
+                            data-testid="home-search-button"
                             onClick={() => setSearchOpen(true)}
+                            onPointerEnter={prefetchSearchIndex}
+                            onFocus={prefetchSearchIndex}
                             aria-label={t('search.tooltip')}
                             title={t('search.tooltip')}
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors lqa-focus-ring ${
@@ -728,6 +783,8 @@ function HomePage() {
                             <span className="text-lg">🔍</span>
                             <input
                                 ref={searchInputRef}
+                                data-testid="home-search-input"
+                                aria-label={t('search.tooltip')}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={t('search.placeholder')}
@@ -741,30 +798,53 @@ function HomePage() {
                                 ✕
                             </button>
                         </div>
-                        {searchResults.length > 0 && (
+                        {searchResults.items.length > 0 && (
                             <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                                {searchResults.map((r, i) => (
+                                {searchResults.items.map((r) => (
                                     <button
-                                        key={i}
+                                        key={`${r.path}#${r.tabIndex}`}
                                         type="button"
-                                        onClick={() => handleSearchNavigate(r.route, r.tabIndex)}
+                                        data-testid="home-search-result"
+                                        onClick={() => handleSearchNavigate(r)}
                                         className={`w-full text-left px-4 py-3 transition-colors ${darkMode ? 'hover:bg-slate-800' : 'hover:bg-[#EFF6FF]'}`}
                                     >
                                         <div className="flex items-center gap-2 mb-0.5">
                                             <TopicIcon route={r.route} className="w-4 h-4" />
-                                            <span className={`font-semibold text-sm ${primaryLink}`}>{r.pageName}</span>
+                                            <span className={`font-semibold text-sm ${primaryLink}`}>{topicLabel(r.route, language)}</span>
                                             <span className={mutedText}>›</span>
                                             <span className={`text-xs truncate ${secondaryText}`}>{r.tabName}</span>
                                         </div>
-                                        <p className={`text-xs line-clamp-2 ${mutedText}`}>{r.snippet}</p>
+                                        <p className={`text-xs line-clamp-2 ${mutedText}`}>
+                                            {r.snippet.slice(0, r.highlight[0])}
+                                            <mark className={`rounded px-0.5 ${darkMode ? 'bg-amber-400/25 text-amber-100' : 'bg-amber-200 text-slate-900'}`}>
+                                                {r.snippet.slice(r.highlight[0], r.highlight[1])}
+                                            </mark>
+                                            {r.snippet.slice(r.highlight[1])}
+                                        </p>
                                     </button>
                                 ))}
                             </div>
                         )}
-                        {searchQuery.trim().length >= 2 && searchResults.length === 0 && (
-                            <div className={`p-8 text-center text-sm ${mutedText}`}>{t('search.noResults')}</div>
+                        {searchIndexState.status === 'error' && (
+                            <div data-testid="home-search-status" className={`p-6 text-center text-sm ${mutedText}`}>
+                                <p>{t('search.loadError')}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchAttempt((n) => n + 1)}
+                                    className={`mt-3 px-3 py-2 rounded-lg border text-xs font-semibold lqa-focus-ring ${darkMode ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-200 hover:bg-[#EFF6FF]'}`}
+                                >
+                                    {t('search.retry')}
+                                </button>
+                            </div>
                         )}
-                        {searchQuery.trim().length < 2 && (
+                        {searchIndexState.status !== 'error' && searchQuery.trim().length >= 2 && searchIndexState.status !== 'ready' && (
+                            <div data-testid="home-search-status" className={`p-8 text-center text-sm ${mutedText}`}>{t('search.loading')}</div>
+                        )}
+                        {searchIndexState.status === 'ready' && searchQuery.trim().length >= 2
+                            && searchResults.query === searchQuery.trim() && searchResults.items.length === 0 && (
+                            <div data-testid="home-search-status" className={`p-8 text-center text-sm ${mutedText}`}>{t('search.noResults')}</div>
+                        )}
+                        {searchIndexState.status !== 'error' && searchQuery.trim().length < 2 && (
                             <div className={`p-4 text-xs ${mutedText}`}>{t('search.hint')}</div>
                         )}
                     </div>

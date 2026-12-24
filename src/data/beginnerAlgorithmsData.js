@@ -352,7 +352,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Yazılım dili Python da olsa, Java da olsa, Türkçe komutlar da olsa bilgisayar her seferinde aynı tarifin aynı adımlarını izler. Bu, yazılım test ederken de kritiktir: "Login test et" demek yetmez — hangi adımla giriş yapılacak, hangi butona basılacak, hangi sonuç bekleniyor diye adımları sıralamak gerekir. İşte bu yüzden yazılım testlerinde test case yazmak ile algoritma yazmak aynı zihinsel yapıdır.',
                 visual: 'recipe',
                 feynman: {
-                    keywords: ['tarif', 'sira', 'adim', 'tost', 'sonuc'],
+                    keywords: ['tarif', 'sıra', 'adım', 'tost', 'sonuç'],
                     forbiddenWords: ['kod', 'programlama', 'syntax', 'compiler', 'degisken'],
                     modelAnswer: 'Algoritma, kaybolmadan veya hata yapmadan bir işi bitirmek için takip ettiğimiz sıralı adımlardır. Tıpkı tost yaparken önce ekmeği alıp sonra ısıtmamız gibi, adımların sırası sonucu doğrudan belirler.'
                 },
@@ -387,7 +387,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: 'Sabah kalkıp okula veya işe çıkma rutinini 4 adımlık bir algoritma gibi yaz.',
-                    keywords: ['adim', 'sira', 'once', 'sonra'],
+                    keywords: ['adım', 'sıra', 'önce', 'sonra'],
                     modelAnswer: 'Örnek: 1) Uyan, 2) Kahvaltı yap, 3) Giyin, 4) Evden çık. Sırayı değiştirirsen (önce çık, sonra giyin gibi) algoritma anlamsız hale gelir — tıpkı yazılımda adımların sırası bozulunca sonucun bozulması gibi.',
                 },
             },
@@ -422,7 +422,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Her program bir input-process-output makinesidir. Arama kutusu (input: kelime, process: veritabanı arama, output: sonuç listesi), ödeme formu (input: kart bilgisi, process: banka doğrulama, output: onay/red), hepsi bu 3 aşamadan geçer. Bir yazılım testerı olarak asıl görevin bu makinenin doğru input ile doğru output verip vermediğini ve özellikle yanlış input ile ne yapacağını test etmektir.',
                 visual: 'machine',
                 feynman: {
-                    keywords: ['girdi', 'islem', 'cikti', 'makine', 'sonuc'],
+                    keywords: ['girdi', 'işlem', 'çıktı', 'makine', 'sonuç'],
                     forbiddenWords: ['parameter', 'argument', 'function', 'return', 'data'],
                     modelAnswer: 'Bir sisteme dışarıdan verdiğimiz malzemeye girdi (input), sistemin bu malzemeyle yaptığı işe işlem (process), en son çıkan ürüne ise çıktı (output) denir.'
                 },
@@ -455,7 +455,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: 'Bir "yaş hesaplama" makinesi tasarla: girdi, işlem ve çıktı ne olur, yaz.',
-                    keywords: ['girdi', 'islem', 'cikti'],
+                    keywords: ['girdi', 'işlem', 'çıktı'],
                     modelAnswer: 'Girdi: doğum yılı. İşlem: mevcut yıldan doğum yılını çıkar. Çıktı: kullanıcının yaşı. Eğer girdi olarak gelecek bir yıl girilirse (örneğin 2099), işlem negatif bir sonuç üretir — bu da makinenin geçersiz girdiyi kontrol etmesi gerektiğini gösterir.',
                 },
             },
@@ -490,7 +490,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Yazılımda karar yapısına "condition" denir. Login başarılıysa ana sayfaya git, değilse hata mesajı göster; sepette ürün varsa ödeme butonunu göster, yoksa gizle; kullanıcı admin ise yönetim panelini aç, değilse engelle — bunların hepsi "eğer böyleyse şunu yap, değilse bunu yap" kuralıdır. Bir QA mühendisi olarak bu karar noktalarının her dalını test etmek en kritik görevlerinden biridir: hem "evet" durumunu hem "hayır" durumunu ayrı ayrı kanıtlamak gerekir.',
                 visual: 'decision',
                 feynman: {
-                    keywords: ['eger', 'hava', 'semsiye', 'karar', 'durum'],
+                    keywords: ['eğer', 'hava', 'şemsiye', 'karar', 'durum'],
                     forbiddenWords: ['if', 'else', 'condition', 'boolean', 'statement'],
                     modelAnswer: 'Karar yapısı, belirli bir şarta göre farklı yollar seçmektir. Örneğin hava yağmurluysa şemsiye alırız, değilse almayız. Bu durum sonucumuzu değiştirir.'
                 },
@@ -522,7 +522,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: '"Sepette 3\'ten fazla ürün varsa kargo bedava" kuralını if/else mantığıyla adım adım anlat.',
-                    keywords: ['eger', 'degilse', 'kosul'],
+                    keywords: ['eğer', 'değilse', 'koşul'],
                     modelAnswer: 'Koşul: sepetteki ürün sayısı 3\'ten büyük mü? Eğer (if) evetse: kargo ücreti 0 olarak göster. Değilse (else): normal kargo ücretini göster. Bu iki dalın da ayrı ayrı test edilmesi gerekir — sadece "evet" durumunu test edip "hayır" durumunu atlamak, production\'da yanlış ücretlendirme hatasına yol açabilir.',
                 },
             },
@@ -557,7 +557,7 @@ export const beginnerAlgorithmsData = {
                 visual: 'loop',
                 film: linearSearchFilm,
                 feynman: {
-                    keywords: ['tekrar', 'yildiz', 'dongu', 'limit', 'durmak'],
+                    keywords: ['tekrar', 'yıldız', 'döngü', 'limit', 'durmak'],
                     forbiddenWords: ['for', 'while', 'loop', 'iteration', 'increment'],
                     modelAnswer: 'Döngü, aynı işi belirli bir sınıra ulaşana kadar tekrar tekrar yapmaktır. Sınıra ulaşıldığında işlem kendiliğinden durur.'
                 },
@@ -586,7 +586,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: '"1\'den 10\'a kadar sayıları yazdır" işini bir döngü gibi adım adım anlat.',
-                    keywords: ['bas', 'tekrar', 'dur'],
+                    keywords: ['baş', 'tekrar', 'dur'],
                     modelAnswer: 'Sayaç 1\'den başlar. Döngü: sayacı yazdır, sonra sayacı 1 artır; sayaç 10\'u geçene kadar bunu tekrarla. Sayaç 10\'u geçince döngü durur. Durma koşulu unutulursa (örneğin sayaç hiç artırılmazsa), döngü sonsuza kadar çalışır — bu, yazılımda en sık rastlanan hatalardan biridir.',
                 },
             },
@@ -621,7 +621,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Yazılımda kullanıcı adı, sepet toplamı, kalan girişim hakkı, ödeme durumu gibi her bilgi ayrı bir değişkende saklanır. Bir e-ticaret sitesinde “kullanıcı sepetine ürün ekledi” dediğimizde, arka planda sepet toplamı değişkeninin değeri güncelleniyor demektir. QA açısından bu çok önemli: bir değişkenin doğru zamanda doğru değeri taşıyıp taşımadığını test etmek, en temel test görevlerinden biridir.',
                 visual: 'memory',
                 feynman: {
-                    keywords: ['hafiza', 'kutu', 'bilgi', 'saklamak', 'degismek'],
+                    keywords: ['hafıza', 'kutu', 'bilgi', 'saklamak', 'değişmek'],
                     forbiddenWords: ['variable', 'integer', 'string', 'pointer', 'reference'],
                     modelAnswer: 'Hafıza kutusu, bir bilgiyi daha sonra kullanmak üzere sakladığımız yerdir. Bu kutunun içindeki değer yeni bir bilgi geldiğinde güncellenebilir.'
                 },
@@ -650,7 +650,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: 'Bir alışveriş sepeti toplamını (hafıza kutusu) 3 ürün eklerken nasıl güncellersin, adım adım yaz.',
-                    keywords: ['kutu', 'guncelle', 'toplam'],
+                    keywords: ['kutu', 'güncelle', 'toplam'],
                     modelAnswer: 'sepetToplami kutusu 0 ile başlar. İlk ürün eklenince kutunun değeri ürün fiyatı kadar artar, ikinci üründe tekrar artar, üçüncüde tekrar artar. Her ekleme adımında kutunun ESKİ değeri okunur, üstüne yeni fiyat eklenir ve kutu bu YENİ değerle güncellenir — kutu hiçbir zaman iki değeri aynı anda tutmaz.',
                 },
             },
@@ -685,7 +685,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Yazılımda bir şey yanlış gittiğinde “hata var” demek yetmez; hangi adımda, hangi inputla, hangi koşulda olduğunu bulmak gerekir. Bu, yazılım testçisinin tam anlamıyla yaptığı şeydir: hata raporunda sadece “çalışmıyor” yazmak değil, tam olarak hangi adımda, hangi veriyle, hangi ortamda ortaya çıktığını kanıtlamak. Bu bilgi olmadan geliştirici hatayı bulamaz — tıpkı tost makinesinde hangi adımın yanlış olduğunu söylemezsen tamircinin makineyi tamir edememesi gibi.',
                 visual: 'debug',
                 feynman: {
-                    keywords: ['hata', 'adim', 'bozuk', 'bulmak', 'duzeltmek'],
+                    keywords: ['hata', 'adım', 'bozuk', 'bulmak', 'düzeltmek'],
                     forbiddenWords: ['debugger', 'breakpoint', 'stacktrace', 'exception', 'compiler'],
                     modelAnswer: 'Hata bulma (debug), bir işin neden yanlış gittiğini anlamak için adımları en baştan tek tek kontrol edip sorunlu adımı tespit etmektir.'
                 },
@@ -719,7 +719,7 @@ export const beginnerAlgorithmsData = {
                 },
                 practice: {
                     prompt: '"Sepete ürün eklendi ama toplam değişmedi" hatasını debug etmek için hangi adımları izlersin, yaz.',
-                    keywords: ['adim', 'kontrol', 'neden'],
+                    keywords: ['adım', 'kontrol', 'neden'],
                     modelAnswer: 'Önce beklenen davranışı yaz: ürün eklenince toplam artmalı. Sonra adım adım kontrol et: ürün gerçekten sepete eklendi mi? Sepetteki ürün listesi güncellendi mi? Toplam hesaplama fonksiyonu tekrar çalıştı mı? Her adımı tek tek elemine ederek, sorunun tam olarak nerede olduğunu (örneğin toplam hesaplama fonksiyonu çağrılmıyor) bulursun.',
                 },
             },
@@ -754,7 +754,7 @@ export const beginnerAlgorithmsData = {
                 why: 'Yazılımcılar büyük bir sistemi kodlamadan önce flowchart veya diyagramla tasarımı belgeler. Aynı şekilde bir yazılım testerı, hangi yolları test edeceğini planlarken flowchart kullanır: "kullanıcı hangi kararı alırsa hangi akış devreye giriyor, bu akışı test ettim mi?" sorusuna flowchart ile görsel olarak cevap verir. Bir sayfanın karar dallarını haritalamanı iyi yapabilmek, neyi test ettiğini ve neyi atladığını görmeyi sağlar.',
                 visual: 'flowchart',
                 feynman: {
-                    keywords: ['cizim', 'ok', 'harita', 'kutu', 'akis'],
+                    keywords: ['çizim', 'ok', 'harita', 'kutu', 'akış'],
                     forbiddenWords: ['diagram', 'uml', 'schema', 'modeling', 'canvas'],
                     modelAnswer: 'Akış şeması, yapacağımız işin adımlarını ve kararlarını kutular ve yön gösteren oklar kullanarak resimle çizmektir.'
                 },

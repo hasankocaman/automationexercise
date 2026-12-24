@@ -8,6 +8,7 @@ import TooltipGuideMascot from './TooltipGuideMascot'
 import { useLanguage } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
 import { manualTestingData } from '../data/manualTestingData'
+import { foldTurkish } from '../utils/foldTurkish'
 
 function ScrollProgressBar() {
     const [progress, setProgress] = useState(0)
@@ -488,21 +489,10 @@ function PracticeWorkspace({ lesson, labels, darkMode }) {
     const [text, setText] = useState('')
     const [checked, setChecked] = useState(false)
 
-    const normalize = (str) => {
-        return str
-            .toLowerCase()
-            .replace(/ı/g, 'i')
-            .replace(/ğ/g, 'g')
-            .replace(/ü/g, 'u')
-            .replace(/ş/g, 's')
-            .replace(/ö/g, 'o')
-            .replace(/ç/g, 'c')
-    }
-
     const keywordMatches = useMemo(() => {
-        const normText = normalize(text)
+        const normText = foldTurkish(text)
         return lesson.practice.keywords.map(kw => {
-            const normKw = normalize(kw)
+            const normKw = foldTurkish(kw)
             return {
                 word: kw,
                 matched: normText.includes(normKw)
@@ -702,21 +692,10 @@ function FeynmanWorkspace({ lesson, labels, darkMode }) {
     const [text, setText] = useState('')
     const [checked, setChecked] = useState(false)
     
-    const normalize = (str) => {
-        return str
-            .toLowerCase()
-            .replace(/ı/g, 'i')
-            .replace(/ğ/g, 'g')
-            .replace(/ü/g, 'u')
-            .replace(/ş/g, 's')
-            .replace(/ö/g, 'o')
-            .replace(/ç/g, 'c')
-    }
-
     const keywordMatches = useMemo(() => {
-        const normText = normalize(text)
+        const normText = foldTurkish(text)
         return lesson.feynman.keywords.map(kw => {
-            const normKw = normalize(kw)
+            const normKw = foldTurkish(kw)
             return {
                 word: kw,
                 matched: normText.includes(normKw)

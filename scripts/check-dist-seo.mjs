@@ -353,6 +353,21 @@ for (const routePath of Object.keys(DATA_MODULES)) {
 const { index: sectionIndex, problems: sectionProblems } = await buildSectionSeoIndex(SECTION_SLUGS)
 errors.push(...sectionProblems)
 
+// Türetilmiş metadata'nın BİÇİMİ: arama sonucunda ham markdown, işaretsiz
+// yarım cümle ya da parantezi açık kalmış başlık görünmemeli. Ölçüm
+// (2026-12-23): eski türetme indekslenen 734 açıklamanın 569'unu cümle
+// ortasında bitiriyor, 143'ünde `**`/ters tırnak bırakıyordu; "Error Handling
+// Middleware: (err, req" gibi başlıklar üretiyordu. Kural sectionSeoText.js'te.
+// Yalnızca EŞLİ işaretler markdown sayılır: `**kwargs` gerçek sözdizimidir.
+function sectionMetaFormatProblem(title, description) {
+    if (/\*\*[^*\s][^*]*\*\*|`[^`]+`/.test(description)) return 'Markdown left in meta description'
+    if (!/[.!?…]["'’”)»]?$/u.test(description)) return 'Meta description ends mid-sentence (no punctuation or "…")'
+    const bare = title.replace(/ \| LearnQA\.dev$/, '')
+    if ((bare.match(/\(/g) || []).length !== (bare.match(/\)/g) || []).length) return 'Unbalanced parenthesis in title'
+    if (/[,:;(\-—–]\s*(·|$)/.test(bare)) return 'Title ends with dangling punctuation'
+    return null
+}
+
 const seenTitles = new Map()
 const seenDescriptions = new Map()
 let sectionShells = 0
@@ -477,6 +492,9 @@ for (const locale of LOCALES) {
                 errors.push(`Duplicate meta description in ${urlPath} (same as ${seenDescriptions.get(descKey)})`)
             }
             seenDescriptions.set(descKey, urlPath)
+
+            const formatProblem = sectionMetaFormatProblem(title, description)
+            if (formatProblem) errors.push(`${formatProblem}: ${urlPath}`)
         }
     }
 }

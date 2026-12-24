@@ -22,7 +22,10 @@
         "tooltip": "Search topics (Ctrl+K)",
         "placeholder": "Search all topics... (e.g. token, assertion, dockerfile)",
         "noResults": "🔍 No results found",
-        "hint": "Type at least 2 characters · ESC to close"
+        "hint": "Type at least 2 characters · ESC to close",
+        "loading": "Preparing search…",
+        "loadError": "Search couldn't load. Check your connection and try again.",
+        "retry": "Try again"
     },
     "nav": {
         "basic": "📝 Basic Elements",

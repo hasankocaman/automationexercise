@@ -51,8 +51,14 @@
     </script>
     <!-- Çerezsiz analytics (Documents/seo-phase-2-plan.md §7.3) — Plausible, rıza
          banner'ı gerektirmez. Hesap kurulmadan bu script sessizce hiçbir şey
-         göndermez; src/lib/analytics.js window.plausible yoksa no-op kalır. -->
-    <script defer data-domain="learnqa.dev" src="https://plausible.io/js/script.js"></script>
+         göndermez; src/lib/analytics.js window.plausible yoksa no-op kalır.
+         `async`, `defer` DEĞİL: defer betikleri ve uygulamanın modül betiği
+         belge sırasıyla çalışır, yani defer'li bir sayaç uygulamayı kendisi
+         inene kadar bekletir. Ölçüldü (2026-12-23): plausible.io yavaş
+         yanıt verdiğinde sayfanın açılışı tam o kadar gecikiyordu. Uygulama
+         sayaca bağımlı değil: sayfa görüntülemesi sayaç inince yine gider,
+         yalnızca sayaç inmeden tetiklenen bir olay (adblock'taki gibi) düşer. -->
+    <script async data-domain="learnqa.dev" src="https://plausible.io/js/script.js"></script>
     <!-- Google Fonts: Inter (UI) + JetBrains Mono (code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

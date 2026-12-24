@@ -33,47 +33,20 @@ initAnalytics()
 const routerLocale = localeFromPathname(window.location.pathname)
 const routerBasename = routerLocale === 'en' ? EN_PREFIX : '/'
 
-// import { worker } from './mocks/browser' // Removed to avoid duplicate import warning
-
-
-async function enableMocking() {
-    // In this specific project (QA Learning Platform), we WANT the mock simulation
-    // to work in production (GitHub Pages) as well.
-    // So we remove the !import.meta.env.DEV check.
-
-    // if (!import.meta.env.DEV) {
-    //    return
-    // }
-
-    const { worker } = await import('./mocks/browser')
-
-
-    // Start MSW but catch errors to prevent app crash
-    return worker.start({
-        onUnhandledRequest: 'bypass',
-        serviceWorker: {
-            url: import.meta.env.BASE_URL + 'mockServiceWorker.js',
-            options: {
-                scope: import.meta.env.BASE_URL,
-            },
-        },
-    }).catch(err => {
-        console.error('Failed to start MSW:', err)
-    })
-}
-
-enableMocking().catch(console.error).finally(() => {
-    createRoot(document.getElementById('root')).render(
-        <StrictMode>
-            <BrowserRouter basename={routerBasename}>
-                <ZoomProvider>
-                    <LanguageProvider initialLanguage={routerLocale}>
-                        <AuthProvider>
-                            <App />
-                        </AuthProvider>
-                    </LanguageProvider>
-                </ZoomProvider>
-            </BrowserRouter>
-        </StrictMode>,
-    )
-})
+// Sahte API (MSW) burada BAŞLATILMAZ: eskiden render'dan önce, her sayfada
+// başlatılıyordu ve sayfa açılışını servis çalışanının kaydına bağlıyordu.
+// Artık yalnızca onu kullanan bileşenler ilk ihtiyaçta başlatır
+// (src/mocks/startMockWorker.js).
+createRoot(document.getElementById('root')).render(
+    <StrictMode>
+        <BrowserRouter basename={routerBasename}>
+            <ZoomProvider>
+                <LanguageProvider initialLanguage={routerLocale}>
+                    <AuthProvider>
+                        <App />
+                    </AuthProvider>
+                </LanguageProvider>
+            </ZoomProvider>
+        </BrowserRouter>
+    </StrictMode>,
+)

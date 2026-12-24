@@ -73,9 +73,12 @@ taranabilir göstermesi.
 Bunlar Search Console'dan bağımsız ama etkisi daha büyük — sitenin dışarıda
 tek bir referansı yok ve indekslenmemesinin asıl nedeni bu.
 
-- [ ] **GitHub repo ayarları** (Settings → General → About kutusu):
+- [x] **GitHub repo ayarları** (Settings → General → About kutusu):
       açıklama + **Website alanına `https://learnqa.dev`** + konu etiketleri.
       Hazır metinler: `Documents/outreach/github-repo-about.md`.
+      ✅ 2026-12-23 yapıldı (`gh repo edit`): açıklama, Website ve 12 konu
+      etiketi. Repo adı (`automationexercise`) değişmedi — markayla uyumlu
+      bir ad yalnızca öneri olarak duruyor, karar kullanıcının.
       Neden önemli: sitenin yapılandırılmış verisi "beni şu GitHub reposu
       doğruluyor" diyor, ama repo şu an siteye geri link vermiyor — tek
       yönlü, karşılıksız bir iddia. Bu alan o zincirin en zayıf halkası ve

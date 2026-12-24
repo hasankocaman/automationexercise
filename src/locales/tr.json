@@ -22,7 +22,10 @@
         "tooltip": "Konularda ara (Ctrl+K)",
         "placeholder": "Tüm konularda ara... (ör: token, assertion, dockerfile)",
         "noResults": "🔍 Sonuç bulunamadı",
-        "hint": "En az 2 karakter gir · ESC ile kapat"
+        "hint": "En az 2 karakter gir · ESC ile kapat",
+        "loading": "Arama hazırlanıyor…",
+        "loadError": "Arama yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+        "retry": "Tekrar dene"
     },
     "nav": {
         "basic": "📝 Temel Elementler",

@@ -154,6 +154,119 @@ export function truncateAtWord(value, max) {
     return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.\-—–]+$/, '')
 }
 
+/**
+ * Kırpılmış bir başlığın sonunda kalan artıkları temizler: noktalama, ayraç,
+ * kapanmamış parantez, tek başına kalmış bağlaç. Ölçülen gerçek bozulmalar:
+ * "Error Handling Middleware: (err, req" ve "Framework Architecture (SOLID".
+ */
+function trimDangling(value) {
+    let out = String(value || '').trim()
+    for (let i = 0; i < 4; i += 1) {
+        const before = out
+        out = out.replace(/[\s,;:.\-—–·/&+]+$/u, '')
+        const opens = (out.match(/\(/g) || []).length
+        const closes = (out.match(/\)/g) || []).length
+        if (opens > closes) out = out.slice(0, out.lastIndexOf('(')).trimEnd()
+        out = out.replace(/\s+(ve|ile|veya|için|and|or|with|for|the|a|an|of|to)$/iu, '')
+        if (out === before) break
+    }
+    return out
+}
+
+const TITLE_SEPARATORS = [' — ', ' – ', ': ', ' (', ' · ', ', ', ' - ']
+
+/**
+ * Başlık/etiket kırpma. Önce DOĞAL bir ayraçta keser ("Playwright — Modern
+ * Tarayıcı Otomasyonu" → "Playwright"); yoksa kelime sınırında. Böylece
+ * başlık hiçbir zaman parantezin ya da bir ifadenin ortasında bitmez.
+ */
+export function truncateTitle(value, max) {
+    const text = String(value || '').replace(/\s+/g, ' ').trim()
+    if (text.length <= max) return text
+    const window = text.slice(0, max + 1)
+    let cut = -1
+    for (const separator of TITLE_SEPARATORS) {
+        const at = window.lastIndexOf(separator)
+        if (at >= max * 0.4 && at > cut) cut = at
+    }
+    const out = trimDangling(cut !== -1 ? text.slice(0, cut) : truncateAtWord(text, max))
+    return out || truncateAtWord(text, max)
+}
+
+// Açıklamada markdown işareti görünmesin: veri dosyalarında `**vurgu**` ve
+// `kod` yazımı yaygın; arama sonucunda ham yıldız ve ters tırnak olarak çıkıyordu.
+function cleanForDescription(value) {
+    return String(value || '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+        .replace(/(^|\s)#{1,6}\s+/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim()
+}
+
+const SENTENCE_END = /[.!?…]["'’”)»]?$/u
+
+/**
+ * Metni cümlelere böler. Nokta yalnızca ardından boşluk VE büyük harf/rakam
+ * geliyorsa cümle sonu sayılır ("Selenium 4.x", "e.g. the" bölünmez).
+ * Lookbehind KULLANILMAZ: bu dosya tarayıcıda da çalışır ve eski Safari
+ * lookbehind içeren bir modülü hiç yükleyemez.
+ */
+function splitSentences(text) {
+    const out = []
+    const boundary = /[.!?…]+["'’”)»]*\s+/gu
+    let start = 0
+    let match
+    while ((match = boundary.exec(text)) !== null) {
+        const end = match.index + match[0].length
+        if (/[\p{Lu}\d"'“(]/u.test(text.charAt(end))) {
+            out.push(text.slice(start, end).trim())
+            start = end
+        }
+    }
+    const rest = text.slice(start).trim()
+    if (rest) out.push(rest)
+    return out
+}
+
+const DESCRIPTION_MAX = 178
+
+/**
+ * Açıklamayı üst sınıra sığdırır: önce bütün cümlelerle; tek bir cümle bile
+ * sığmıyorsa kelime sınırında keser ve kesildiğini "…" ile belli eder.
+ * Ölçüm (2026-12-23): eski kural indekslenen 734 açıklamanın 569'unu cümle
+ * ortasında, hiçbir işaret olmadan bitiriyordu.
+ */
+export function clampDescription(value, max = DESCRIPTION_MAX) {
+    const text = String(value || '').trim()
+    if (text.length <= max) return text
+    let out = ''
+    for (const sentence of splitSentences(text)) {
+        const next = out ? `${out} ${sentence}` : sentence
+        if (next.length > max) break
+        out = next
+    }
+    if (out.length >= 95 && SENTENCE_END.test(out)) return out
+
+    // Tek cümle bile sığmıyor: kelime yerine bir CÜMLECİK sınırında kes ki
+    // kalan parça kendi başına okunabilsin ("…çağrısına benzer…", değil
+    // "…beklediğini sen…"). Güçlü ayraçlar önce denenir; parantez içindeki
+    // virgül sınır sayılmaz ("get(timeout, SECONDS)" ortadan bölünmez).
+    const window = text.slice(0, max - 1)
+    const balanced = (head) => (head.match(/\(/g) || []).length === (head.match(/\)/g) || []).length
+    for (const group of [[' — ', ' – ', '; '], [': ', ', ']]) {
+        let cut = -1
+        for (const separator of group) {
+            let at = window.lastIndexOf(separator)
+            while (at >= 100 && !balanced(window.slice(0, at))) at = window.lastIndexOf(separator, at - 1)
+            if (at >= 100 && at > cut) cut = at
+        }
+        if (cut !== -1) return `${trimDangling(window.slice(0, cut))}…`
+    }
+    return `${trimDangling(truncateAtWord(text, max - 1))}…`
+}
+
 const DESCRIPTION_TAIL = {
     tr: 'Örnekler, alıştırmalar ve gerçek QA senaryolarıyla adım adım anlatım.',
     en: 'Step-by-step explanation with examples, exercises and real QA scenarios.',
@@ -166,7 +279,7 @@ const DESCRIPTION_TAIL = {
  * canonical) `check-dist-seo.mjs` tarafından doğrulanır.
  */
 export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale }) {
-    const cleanPage = truncateAtWord(stripLeadingEmoji(pageLabel), 24)
+    const cleanPage = truncateTitle(stripLeadingEmoji(pageLabel), 24)
     const pageKeyword = (cleanPage.split(/\s+/)[0] || '').toLowerCase()
 
     // ── title ────────────────────────────────────────────────────────────────
@@ -174,7 +287,7 @@ export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale }
     // başlık tıklanma oranını düşürür. Bölüm başlığı zaten sayfanın adını
     // içeriyorsa ("Selenium Nedir?") sayfa etiketi TEKRAR EDİLMEZ.
     const suffix = ' | LearnQA.dev'
-    let section = truncateAtWord(stripLeadingEmoji(sectionTitle), 46) || cleanPage
+    let section = truncateTitle(stripLeadingEmoji(sectionTitle), 46) || cleanPage
     const repeatsPage = pageKeyword.length > 2 && section.toLowerCase().includes(pageKeyword)
 
     // Bölüm başlığı kendi içinde " — " kullanabiliyor; sayfa etiketi aynı
@@ -186,31 +299,63 @@ export function deriveSectionSeo({ sectionTitle, pageLabel, prose = [], locale }
     let title = build(section, cleanPage)
     if (title.length > 62) title = build(section, shortPage)
     while (title.length > 62 && section.length > 24) {
-        section = truncateAtWord(section, section.length - 6)
+        section = truncateTitle(section, section.length - 6)
         title = build(section, shortPage)
     }
 
     // ── description ──────────────────────────────────────────────────────────
     // Bölüm başlığıyla AÇILIR: aranan terim description'ın başında geçsin
-    // (SERP'te kalın yazılır, sorguyla eşleşme sinyali güçlenir).
-    const lead = truncateAtWord(stripLeadingEmoji(sectionTitle), 40)
-    let body = ''
+    // (SERP'te kalın yazılır, sorguyla eşleşme sinyali güçlenir). Gövde BÜTÜN
+    // cümlelerden kurulur ve en az ~120 karaktere ulaşınca durur.
+    const lead = truncateTitle(stripLeadingEmoji(sectionTitle), 40)
+    const joiner = /[.!?:]$/.test(lead) ? ' ' : ': '
+    const sentences = []
     for (const part of prose) {
-        if (body.length >= 150) break
-        body = body ? `${body} ${part}` : part
+        const cleaned = cleanForDescription(part)
+        // Noktalamasız kısa parçalar başlık/etikettir ("Adım 1: Python 3
+        // İndirme"); ardından gelen cümleyle noktasız birleşip okunmaz bir
+        // dizi oluşturuyorlardı.
+        if (!SENTENCE_END.test(cleaned) && cleaned.length < 60) continue
+        sentences.push(...splitSentences(cleaned))
+        if (sentences.length >= 6) break
     }
 
-    let description = cleanProse(`${lead}: ${body}`)
-    if (description.length < 80) {
-        description = cleanProse(`${description} ${DESCRIPTION_TAIL[locale] || DESCRIPTION_TAIL.en}`)
+    // Tam cümleyi korumak için üç kurgu sırayla denenir: tam bölüm başlığı +
+    // cümle, başlığın " — " öncesi kısmı + cümle, cümle tek başına (bölüm adı
+    // zaten <title>'da). Hiçbiri sığmazsa kesilir ve "…" ile belli edilir.
+    const fill = (prefix) => {
+        let out = ''
+        for (const sentence of sentences) {
+            const candidate = out ? `${out} ${sentence}` : `${prefix}${sentence}`
+            if (candidate.length > DESCRIPTION_MAX) break
+            out = candidate
+            if (out.length >= 120) break
+        }
+        return out
     }
+    const leadHead = trimDangling(lead.split(/\s[—–]\s/)[0])
+    const prefixes = [`${lead}${joiner}`]
+    if (leadHead && leadHead !== lead) prefixes.push(`${leadHead}${/[.!?:]$/.test(leadHead) ? ' ' : ': '}`)
+    prefixes.push('')
 
-    // Cümle sonunda bitir; olmuyorsa kelime sınırında kes (yarım kelime yok).
-    if (description.length > 178) {
-        const cut = description.slice(0, 178)
-        const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
-        description = lastStop >= 95 ? cut.slice(0, lastStop + 1) : truncateAtWord(cut, 178)
+    let description = ''
+    for (const prefix of prefixes) {
+        const candidate = fill(prefix)
+        if (candidate.length >= 80) {
+            description = candidate
+            break
+        }
     }
+    if (!description) {
+        description = sentences.length ? `${lead}${joiner}${sentences.join(' ')}` : lead
+        if (description.length < 80) {
+            const separator = SENTENCE_END.test(description) ? ' ' : '. '
+            description = `${description}${separator}${DESCRIPTION_TAIL[locale] || DESCRIPTION_TAIL.en}`
+        }
+    }
+    description = clampDescription(description)
+    // Noktalamasız uzun bir parçayla biten açıklama da düz bir cümle gibi bitsin.
+    if (!SENTENCE_END.test(description)) description = `${trimDangling(description)}.`
 
     return { title, description }
 }

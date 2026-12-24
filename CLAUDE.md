@@ -1802,3 +1802,18 @@ diskinde olması gereken bir akış varsa indirme bağlantısı zorunludur.
   dokümantasyonuyla karşılaştırılmadan doğru sayılmaz; bir yerde yanlış
   bulunursa aynı sayfada aynı iddia ARANIR (`grep`), çünkü genellikle tek
   değildir.
+
+### 23.32. `'İ'.toLowerCase()` "i" DEĞİLDİR — Türkçe karşılaştırma tek yardımcıdan
+
+- **Belirti:** Kullanıcı cevabını "İş akışı…" diye büyük harfle başlatınca
+  "iş akışı" anahtar kelimesinden puan alamıyor; küçük harfle yazınca alıyor.
+- **Kök Neden (ölçüldü, 2026-12-23):** JavaScript'te `'İ'.toLowerCase()`
+  tek bir "i" değil, "i + birleşik nokta" (U+0307) döndürür; katlanmış metin
+  "i̇s akisi" olur ve "is akisi"yi içermez. Hatalı `normalize()` beş sayfa
+  bileşenine KOPYALANMIŞTI (§23.24 ile aynı aile), TopicPage ise hiç katlamıyordu.
+- **Çözüm/Önleme:** Kullanıcı metnini anahtar kelimeyle ya da aramayla
+  karşılaştıran her yer `src/utils/foldTurkish.js`'i kullanır (önce "İ"yi
+  indirir, sonra küçültür, sonra ç/ğ/ı/ö/ş/ü'yü katlar; uzunluğu korur).
+  Yerel kopya yazılmaz. `src/utils` altındaki dosyalar Node script'lerinden
+  de import edildiği için içe aktarma UZANTILI yazılır (`./foldTurkish.js`).
+  Koruyan test: `tests/practice-answer-matching.spec.ts`.

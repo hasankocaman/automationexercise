@@ -76,8 +76,8 @@ export const LOCATOR_EXPLORER_BLOCK = {
   },
   locatorMap: {
     id: {
-      noteTr: "HTML'deki id attribute'ünü hedefler. Tarayıcılar id aramasını optimize eder — sayfanın en hızlı locator'ıdır. Her id yalnızca bir element'te olmalıdır; tıpkı Java'da final sabit gibi benzersizdir.",
-      noteEn: "Targets the id attribute in the HTML. Browsers optimize id lookups — the fastest locator on the page. Each id must exist on only one element; unique like a final constant in Java.",
+      noteTr: "HTML'deki id attribute'ünü hedefler. Her id yalnızca bir element'te olmalıdır; tıpkı Java'da final sabit gibi benzersizdir. Geliştiricinin bilerek koyduğu sabit bir id, yerleşim ve tasarım değişikliklerinden etkilenmez — sayfanın en kararlı locator'ıdır.",
+      noteEn: "Targets the id attribute in the HTML. Each id must exist on only one element; unique like a final constant in Java. A static id a developer added on purpose survives layout and styling changes — the most stable locator on the page.",
       tipTr: '✅ HER ZAMAN ilk tercih. id yoksa geliştirici ekibinden eklemesini iste.',
       tipEn: '✅ ALWAYS your first choice. If no id, ask the dev team to add one.',
       selenium: {

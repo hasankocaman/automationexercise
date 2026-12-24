@@ -10,6 +10,104 @@
 
 ---
 
+## 🔧 2026-12-23 · Opus — site incelemesi, öncelik sırasıyla düzeltmeler (main'de, COMMIT EDİLMEDİ)
+
+Kullanıcı "siteyi incele, en öncelikliden başla düzelterek ilerle" dedi.
+Hepsi çalışma ağacında; commit/push istenmedi.
+
+- **GitHub repo:** açıklama, Website `https://learnqa.dev`, 12 konu etiketi
+  (`gh repo edit`). Repo adı DEĞİŞMEDİ (yalnız öneri, karar kullanıcının).
+- **Ana sayfa araması:** dizin build'de üretilir
+  (`scripts/build-search-index.mjs` → `public/search-index/{tr,en}.json`,
+  gitignore'da), ana sayfa ilk kullanımda tembel yükler
+  (`src/utils/searchIndex.js` yeniden yazıldı). Eskiden her ziyaretçi ~12 MB
+  veri modülü indiriyordu. Test: `home-search.spec.ts` (5).
+- **MSW tembel:** `src/mocks/startMockWorker.js`; `main.jsx`'teki
+  `enableMocking` kalktı, yalnız APISimulation ve QA Shop tarayıcı modu
+  başlatır. Test: `home-mock-api.spec.ts`. Plausible `async`.
+- **Bölüm SEO metni:** `sectionSeoText.js` (`truncateTitle`,
+  `clampDescription`, cümle bazlı açıklama) + `check-dist-seo.mjs` biçim kapısı.
+- **İçerik doğruluğu:** "By.id en hızlı / O(1)" yanlıştı (Selenium 4 By.id'yi
+  CSS `#id` olarak gönderir) → kararlılık çerçevesi (selenium, java,
+  locatorExplorer, fillers). "BrowserMob şart" → Selenium 3/4 ayrımı
+  (playwright, cypress). `describe.parallel` → `describe.configure({ mode })`.
+  Thread.sleep benzetmesi düzeltildi.
+- **QA Shop yarışı:** Windows'ta kapalı porta bağlantı ~2 sn'de reddediliyor,
+  sağlık kontrolü 1,2 sn'de tarayıcı moduna geçiyor; geç düşen ESKİ ürün
+  isteği dolu vitrini boşaltıp rozeti "down" yapıyordu. `QaShopPage.jsx`:
+  `guncelApi` ref + `urunIstekNo` sayacı. Test qa-shop-pages "geç düşen eski
+  istek…" — mutasyonla kırmızıya döndüğü görüldü.
+- **ASCII Türkçe (ı/ş/ğ/ç/ö/ü'süz TR metin) — sistemik bulgu.** Düzeltilen:
+  `interactiveTrioFillers.js` (557 dize; 28 sayfaya üretilen alıştırmalar —
+  python ~380→12, cypress ~322→14 şüpheli dize), `manualTestingData.js`
+  (/manual-testing TR arayüzünün tamamı; hero "Bir Kullanıcı **Like** Düşün"
+  → "Gibi"), `algorithmsData.js` (/advanced-algorithms), üç sayfanın görünen
+  anahtar kelime çipleri (+ `beginnerAlgorithmsData.js`). Kalan (runtime
+  dedektör, bir kısmı Gherkin/JSON yanlış-pozitifi): gitGithub 185, gauge 134,
+  apiTesting 93, sql 50, bruno 45, sprints 36, typescript 34, playwright 22,
+  linux 19, restAssured 15 … Yöntem ve tuzaklar: korpus tabanlı eşleme (site
+  içindeki doğru yazımlardan) + elle sözlük + bağlam ifadeleri, değişen HER
+  satır okundu. Yakalanan araç hataları: `Object.prototype` anahtarı
+  ("constructor"), CRLF dosyada kod-yorumu satır regex'i (yalnız son satır
+  düzeliyordu), açılış tırnağından sonraki kelimenin ek sanılması, büyük ASCII
+  "I"→"İ", su/şu, is/iş, on/ön koşul, `$1`'in genişlememesi. Araç depoda DEĞİL.
+- **Yeni kapı `scripts/check-ascii-turkish.mjs`** (build + pre-commit,
+  `npm run tr:ascii-check` / `tr:ascii-baseline`): TR bağlamında hiç Türkçe
+  harf taşımayan ama doğru yazımda mutlaka taşıyan kelime içeren dizeyi sayar
+  (kod alanları ve `keywords` hariç; veri modülleri import edildiği için
+  üretilen alıştırma metni de sayılır). Borç `scripts/ascii-turkish-baseline.json`'da
+  (23 dosya, 249 dize — bilerek DAR kelime listesi; gerçek borç daha büyük).
+  manualTesting/algorithms baseline 0. Mutasyonla kırmızı görüldü. Bir
+  dosyayı düzelttikçe baseline'ı düşür.
+- **`interactiveTrioFillers.js` eşleşme hatası:** Cypress `includes('ag')`
+  "Dr**ag** & Drop" bölümüne ağ-intercept alıştırması veriyordu → kelime
+  sınırı; `compact()` artık Türkçe harfleri katlar (başlık "doğrulama" da
+  "dogrulama" da eşleşir; aksi hâlde başlıkları düzeltmek profil seçimini
+  sessizce değiştirirdi). Ölçüldü: 914 üretilen bloktan yalnız 3'ü değişti.
+- **Cevap puanlama "İ" hatası:** 5 kopya `normalize()` (ManualTesting ×2,
+  Algorithms ×2, AdvancedAlgorithms) `'İ'.toLowerCase()` = i + birleşik nokta
+  yüzünden "İş akışı" diye başlayan cevaba "iş akışı" puanı vermiyordu;
+  TopicPage Feynman eşlemesi hiç katlamıyordu. Tek yardımcı:
+  `src/utils/foldTurkish.js` (searchIndex de onu kullanır). Test:
+  `practice-answer-matching.spec.ts` — mutasyonla kırmızı görüldü.
+- **`gitGithubData.js` (/git-github) düzeltildi:** 343 dize, ~1065 kelime;
+  kapı sayımı 89 → 0. Bu dosyada ayrıca: git-practice alıştırmalarının
+  `starterCommands` / `example` alanları kullanıcının yazdığı komutu `pattern`
+  ile eşleştirir ("Pages menu") — bunlar DÜZYAZI DEĞİLDİR, dokunulmadı.
+  Bağlama özgü: "ekran turu" (tur = gezinti, tür değil), "SNAPSHOT olarak
+  DONDURULUR" (dondurmak), "gerçek işte de", söyle/şöyle, "şu an",
+  `commit'i`, `push'lamış`, `marker'ları`, ALL-CAPS `EKSİK`/`KENDİ`/`DAHİL`/
+  `KİRLENMEDEN`; tek "çatışma" → `conflict` (sitede conflict 229 / çatışma 0).
+- **Araçta bulunan iki hata daha (uygulanmış dosyalar kontrol edildi):**
+  (a) zaten DOĞRU bir kelimeyi korpusta daha sık geçen ikizine çeviriyordu
+  (`şöyle`→`söyle`) — kelime korpusta ≥5 kez geçiyorsa artık dokunulmaz;
+  uygulanmış üç dosyada bu yoldan gelen değişikliklerin hepsi gerçek
+  yarı-düzeltilmiş kelimeydi (`satiridır`→`satırıdır`), hasar yok.
+  (b) İngilizce terimden sonraki soru ekini yazımdan türetiyordu
+  (`ignore mu`→`mi`, `branch mi`→`mı`); site telaffuzu izler. Fillers'ta iki
+  tane geri alındı: "URL mi? attribute mu?" (sitede `URL'i` 24 / `URL'yi` 7,
+  `attribute'u` 9 / `attribute'i` 0).
+- **Kapı yanlış alarmı:** `sonuc\w*` "sonucu/sonuca"yı (ç ünlüden önce c'ye
+  yumuşar — DOĞRU yazım) bozuk sayıyordu → yalnız `sonuc`, `sonuclar`,
+  `sonucta`. Baseline 249 → **133 dize, 16 dosya** (sql 38, bruno 32, jmeter 12,
+  python 9, postman 8, typescript 8 …).
+- **Test:** tam paket (546) bu değişikliklerden ÖNCEKİ build'e karşı: 535
+  geçti, 2 atlandı; düşen 9'un 8'i `mobile-smoke` (WebKit kurulu değil:
+  `Executable doesn't exist … webkit-2227`), 1'i `lesson-completion` — ASCII
+  "zorunda degilsin" metnini arıyordu, metin düzeltildiği için beklenti
+  "değilsin" yapıldı. Ardından gitGithub uygulanmış hâliyle tam `npm run build`
+  (yeni kapı zincirde) EXIT 0; hedefli koşum 103/103 geçti (lesson-completion,
+  practice-answer-matching, portfolio-mission-tabs, git-sandbox,
+  i18n-content-toggle, no-internal-jargon, code-playground-completion +
+  `-g git-github` ile mission-spread, video-scene, topic-pages-ui).
+- **Ortam:** `mobile-smoke.spec.ts` yerelde WebKit yok diye düşer
+  (`npx playwright install webkit`); kod hatası değil.
+- **Sıradaki:** (1) kalan ASCII-Türkçe dosyalar (en büyük: sql, bruno, jmeter — `--list <dosya>.js` ile), (2) mobil: yüzen düğme
+  çakışması, "TR" düğmesi kırpılması, 🔒 yerine nötr gösterge, "Topluluk"
+  kontrastı, (3) bölüm URL'lerinde H1 = bölüm başlığı, (4) app-ready/TBT/JS
+  bütçeleri `measure-mobile-lcp.mjs`. Kullanıcı kararı bekleyen: mülakat
+  okuma modu, QA Shop ayrı repo, repo adı.
+
 ## 🏠 2026-12-23 · Opus — ana sayfa: skill kartı üstte, Giriş Yap üyelik kartı, tam footer (main'e alındı)
 
 - "Bu Hafta En Çok Aranan Skill'ler" kartı sayfanın dibinden en üst bandın

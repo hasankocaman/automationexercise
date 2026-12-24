@@ -2216,7 +2216,7 @@ const s5 = {
     blocks: [
       {
         type: 'text',
-        content: 'cy.intercept() (eski adıyla cy.route(), v6\'dan beri kullanılmıyor), Cypress\'in network katmanını yakalama API\'sidir. Üç moda göre kullanılabilir: gerçek isteği "stub" ederek sahte veriyle değiştirmek, isteği değiştirmeden sadece "spy" olarak izlemek, ya da gecikme/hata simüle etmek. Bu, Selenium dünyasında ayrı bir proxy sunucusu (BrowserMob Proxy gibi) kurmadan asla yapamayacağın bir şeydir.',
+        content: 'cy.intercept() (eski adıyla cy.route(), v6\'dan beri kullanılmıyor), Cypress\'in network katmanını yakalama API\'sidir. Üç moda göre kullanılabilir: gerçek isteği "stub" ederek sahte veriyle değiştirmek, isteği değiştirmeden sadece "spy" olarak izlemek, ya da gecikme/hata simüle etmek. Selenium 3 dünyasında bunu ayrı bir proxy sunucusu (BrowserMob Proxy gibi) kurmadan yapamazdın; Selenium 4\'ün CDP tabanlı NetworkInterceptor\'ı ise yalnızca Chromium tabanlı tarayıcılarda çalışır.',
       },
       {
         type: 'code', label: 'Stub ve Spy Kullanımı',
@@ -2330,7 +2330,7 @@ wireMockServer.stubFor(get(urlEqualTo("/api/products"))
     blocks: [
       {
         type: 'text',
-        content: "cy.intercept() (formerly cy.route(), deprecated since v6) is Cypress's API for capturing the network layer. It can be used in three ways: \"stub\" the real request by replacing it with fake data, \"spy\" on the request without modifying it, or simulate delay/errors. This is something you could never do in the Selenium world without standing up a separate proxy server (like BrowserMob Proxy).",
+        content: "cy.intercept() (formerly cy.route(), deprecated since v6) is Cypress's API for capturing the network layer. It can be used in three ways: \"stub\" the real request by replacing it with fake data, \"spy\" on the request without modifying it, or simulate delay/errors. In the Selenium 3 world you could not do this without standing up a separate proxy server (like BrowserMob Proxy); Selenium 4's CDP-based NetworkInterceptor works only in Chromium-based browsers.",
       },
       {
         type: 'code', label: 'Stub and Spy Usage',

@@ -3,9 +3,17 @@ import { useState, useEffect, useRef } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 // import { mockFetch } from '../utils/api-simulation' // Removed: Replaced by MSW
 import SwaggerDocs from './SwaggerDocs'
+import { startMockWorker } from '../mocks/startMockWorker'
 
 function APISimulation({ darkMode }) {
     const { t } = useLanguage()
+
+    // Bu bölümün istekleri sahte API'ye (MSW) gider. Çalışan uygulama
+    // açılışında değil burada başlar; bölüm açılır açılmaz başlatmak, ilk
+    // isteğin servis çalışanının kaydını beklemesini önler.
+    useEffect(() => {
+        startMockWorker()
+    }, [])
 
     // State
     const [loginData, setLoginData] = useState({ email: 'test@example.com', password: 'password123' })
@@ -65,7 +73,9 @@ function APISimulation({ darkMode }) {
                 body: body ? JSON.stringify(body) : null
             }
 
-            // Replaced mockFetch with real window.fetch (intercepted by MSW)
+            // Gerçek window.fetch; isteği sahte API (MSW) yakalar — çalışan
+            // henüz hazır değilse istek ondan ÖNCE atılmamalı.
+            await startMockWorker()
             const res = await fetch(fetchUrl, options)
             const json = await res.json()
 

@@ -40,6 +40,7 @@ import HeapStackBlock from './HeapStackBlock'
 import MissionBlock from './MissionBlock'
 import { highlightGlossaryTerms } from './TermTooltip'
 import { sanitizeAiText } from '../lib/sanitizeAiText'
+import { foldTurkish } from '../utils/foldTurkish'
 import { addWrongAnswer } from '../lib/reviewQueue'
 import { logActivity } from '../lib/activityLog'
 import { saveLastPosition, recordInterviewMastery } from '../lib/progressStore'
@@ -18438,10 +18439,11 @@ function FeynmanCheckpointBlock({ block, darkMode, language }) {
     const minScore = block.minScore || Math.ceil(keywords.length * 0.5)
 
     const evaluate = () => {
-        const lower = text.toLowerCase()
+        // Türkçe harf farkı yok sayılır: "İş akışı" yazan "is akisi" anahtarını da karşılar
+        const lower = foldTurkish(text)
         const covered = keywords.filter(k => {
             const variants = Array.isArray(k) ? k : [k]
-            return variants.some(v => lower.includes(v.toLowerCase()))
+            return variants.some(v => lower.includes(foldTurkish(v)))
         })
         const score = covered.length
         const total = keywords.length
@@ -20103,10 +20105,11 @@ function TSMiniHeroBlock({ block, darkMode, language }) {
     const minScore = block.minScore != null ? block.minScore : Math.ceil(keywords.length * 0.5)
 
     const evaluate = () => {
-        const lower = text.toLowerCase()
+        // Türkçe harf farkı yok sayılır: "İş akışı" yazan "is akisi" anahtarını da karşılar
+        const lower = foldTurkish(text)
         const covered = keywords.filter(k => {
             const variants = Array.isArray(k) ? k : [k]
-            return variants.some(v => lower.includes(v.toLowerCase()))
+            return variants.some(v => lower.includes(foldTurkish(v)))
         })
         const pass = covered.length >= minScore
         setResult({ covered, missed: keywords.filter(k => !covered.includes(k)), score: covered.length, total: keywords.length, pass })

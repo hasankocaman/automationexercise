@@ -1833,6 +1833,50 @@ test('/qa-shop — sayfalama çalışıyor ve sayfa numarası adreste taşınıy
     await expect(page.getByTestId('sayfa-durum')).toContainText('2', { timeout: 60_000 });
 });
 
+// Sayfa açılırken ürün isteği, mod henüz belli olmadığı için Docker adresine
+// gider. Windows'ta kapalı bir porta bağlanma ~2 sn'de düşer; sağlık yoklaması
+// ise 1,2 sn'de vazgeçip tarayıcı modunu açar. Yani o eski istek, tarayıcı
+// modundan gelen dolu listenin ARDINDAN düşüyordu ve vitrini "0 ürün"e
+// çeviriyordu (bu dosyadaki sayfalama testi bu yüzden ara ara kırmızıydı).
+// Burada yarış zamanlamaya bırakılmaz: eski istek ancak liste ekrana geldikten
+// SONRA düşürülür.
+test('/qa-shop — geç düşen eski istek dolu vitrini boşaltmaz, rozeti düşürmez', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.addInitScript((adres) => {
+        localStorage.setItem('qaShopApiBase', adres);
+    }, KAPALI_API);
+
+    let birak!: () => void;
+    const izin = new Promise<void>((r) => { birak = r; });
+    let yakalanan = 0;
+    // Glob yerine yüklem: glob deseni burada sessizce eşleşmeyebiliyor.
+    await page.route((url) => url.href.startsWith(`${KAPALI_API}/api/v1/products`), async (route) => {
+        yakalanan += 1;
+        await izin;
+        await route.abort('connectionrefused');
+    });
+
+    await page.goto('/qa-shop');
+    await waitForAppReady(page, { timeout: 60_000 });
+    const kartlar = page.locator('ul[data-testid="urun-listesi"] > li');
+    await expect(kartlar.first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('saglik-durumu')).toContainText('up');
+    expect(yakalanan, 'kurulum: Docker adresine giden ilk ürün isteği yakalanmalıydı').toBeGreaterThan(0);
+
+    const sayac = page.getByTestId('gunluk-sayaci');
+    const once = Number((await sayac.innerText()).match(/\d+/)?.[0] ?? 0);
+    birak();
+    // Eski isteğin düşüşü günlüğe yazıldıysa uygulama onu İŞLEMİŞ demektir.
+    await expect.poll(async () => Number((await sayac.innerText()).match(/\d+/)?.[0] ?? 0), {
+        timeout: 20_000,
+        message: 'eski isteğin düşüşü günlüğe hiç yansımadı',
+    }).toBeGreaterThan(once);
+
+    await expect(kartlar.first()).toBeVisible();
+    await expect(page.getByTestId('urun-sayisi')).not.toHaveText('0');
+    await expect(page.getByTestId('saglik-durumu')).toContainText('up');
+});
+
 // Sıfırlama artık TEK tıkla oturumları iptal etmiyor: önce niyet sorulur.
 // Ayrıca vitrin araç çubuğundan (sıralama select'inin yanından) alındı.
 test('/qa-shop — alanı sıfırlama iki adımlı ve vazgeçilebiliyor', async ({ page }) => {

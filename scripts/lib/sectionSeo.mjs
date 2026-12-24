@@ -17,7 +17,7 @@ import {
     sectionProse,
     stripLeadingEmoji,
     textValue,
-    truncateAtWord,
+    clampDescription,
     wordCount,
 } from '../../src/utils/sectionSeoText.js'
 import { DATA_MODULES, contentForLocale, loadDataModule } from './topicDataModules.mjs'
@@ -211,7 +211,7 @@ function dedupeSectionSeo(index) {
                 seenTitle.set(`${locale}|${seo.title}`, entry.path)
 
                 if (seenDescription.has(`${locale}|${seo.description}`)) {
-                    seo.description = truncateAtWord(`${label} — ${seo.description}`, 178)
+                    seo.description = clampDescription(`${label} — ${seo.description}`)
                 }
                 seenDescription.set(`${locale}|${seo.description}`, entry.path)
             }
