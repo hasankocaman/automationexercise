@@ -882,8 +882,31 @@ ${seo.sectionLinks.map((item) => `          <li><a href="${escapeHtml(localizedP
 // metni basılır (8 başlıklık özet değil), altında da aynı dersin diğer
 // sekmelerine bağlantı listesi olur — crawler sayfayı bulduğunda kardeş
 // sekmeleri de keşfedebilsin diye.
+// Mülakat sekmesinin soruları ve model cevapları. Sekme okuma modunda herkese
+// açık; kullanıcı her soruyu açıp model cevabı görebilir, yani bu metin
+// arama motoruna gösterilen "gizli" içerik değil, sayfanın kendisidir.
+function interviewQaHtml(items, locale) {
+    if (!Array.isArray(items) || items.length === 0) return ''
+    const heading = locale === 'tr' ? 'Sorular ve model cevaplar' : 'Questions and model answers'
+    const list = items
+        .map((item) => `          <h3>${escapeHtml(item.q)}</h3>\n          <p>${escapeHtml(item.a)}</p>`)
+        .join('\n')
+    return `<section>
+        <h2>${escapeHtml(heading)}</h2>
+${list}
+        </section>`
+}
+
 function sectionFallbackContent(seo, locale) {
     const ui = UI_TEXT[locale]
+    // Açıklama, sekme metninin ilk cümlelerinden türetilir; o metin aşağıda
+    // paragraf olarak zaten basılıyorsa açıklamayı ikinci kez basma (aynı
+    // cümleler sayfada iki kez geçiyordu).
+    // Açıklama çoğu zaman "Sekme adı: ilk cümleler" biçimindedir; basılacak bir
+    // paragrafın başı açıklamanın içinde geçiyorsa ikisi aynı metni taşır.
+    const description = String(seo.description || '')
+    const descriptionRepeated = description.length > 0
+        && seo.prose.slice(0, 14).some((part) => description.includes(part.slice(0, Math.min(60, part.length))))
     const paragraphs = seo.prose
         .slice(0, 14)
         .map((part) => `        <p>${escapeHtml(part)}</p>`)
@@ -898,9 +921,9 @@ function sectionFallbackContent(seo, locale) {
         <a href="${escapeHtml(localizedPath('/', locale))}">LearnQA.dev</a> › <a href="${escapeHtml(localizedPath(seo.hubPath, locale))}">${escapeHtml(seo.hubLabel)}</a>
         </nav>
         <h1>${escapeHtml(seo.sectionLabel)}</h1>
-        <p>${escapeHtml(seo.description)}</p>
-${paragraphs}
+${descriptionRepeated ? '' : `        <p>${escapeHtml(seo.description)}</p>\n`}${paragraphs}
         ${howToHtml(seo.howTo, locale)}
+        ${interviewQaHtml(seo.interviewQa, locale)}
         <nav aria-label="${escapeHtml(ui.navLabel)}">
         <h2>${escapeHtml(seo.siblingsHeading)}</h2>
         <ul>
@@ -1221,12 +1244,13 @@ for (const locale of LOCALES) {
                 // (sekmeler ayrı dosyalarda değil, hub'ın veri dosyasında).
                 updatedIso: lastModFor(hubPath),
                 howTo: entry.howTo?.[locale] || null,
+                interviewQa: entry.interviewQa?.[locale] || [],
                 // İlk sekme: canonical HUB'a gider (aynı sorguyu hedefliyorlar,
                 // ikisi birden indekslenirse birbirini yerler). Canonical tek
                 // başına birleştirme sinyalidir; üstüne noindex EKLENMEZ —
                 // ikisi birlikte çelişkili sinyal olur.
                 canonicalPath: entry.isHubDuplicate ? hubPath : undefined,
-                // Kilitli (mülakat) ve ince bölümler indekslenmez.
+                // İnce bölümler indekslenmez (mülakat sekmeleri okuma modunda açık).
                 noindex: !entry.indexable && !entry.isHubDuplicate,
             }
 

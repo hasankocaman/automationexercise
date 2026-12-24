@@ -3805,7 +3805,7 @@ function QuizFillBlock({ block, darkMode, onAnswered }) {
 
 // ─── InterviewQuestionsBlock ──────────────────────────────────────────────────
 
-function InterviewQuestionsBlock({ block, darkMode, hideHeading = false, onMasteryAchieved, alreadyMastered, onHardReset }) {
+function InterviewQuestionsBlock({ block, darkMode, hideHeading = false, onMasteryAchieved, alreadyMastered, onHardReset, readOnly = false }) {
     const { language } = useLanguage()
     const isTr = language === 'tr'
     const levelConfig = {
@@ -3826,13 +3826,18 @@ function InterviewQuestionsBlock({ block, darkMode, hideHeading = false, onMaste
 
             {/* Pratik (gate) en üstte — aşağıdaki 50 soruluk çalışma listesine gömülüp
                 kaybolmasın, sekmeyi açan kullanıcı önce bunu görsün. */}
-            <InterviewPracticeBlock
-                allQuestions={block.questions || []}
-                darkMode={darkMode}
-                onMasteryAchieved={onMasteryAchieved}
-                alreadyMastered={alreadyMastered}
-                onHardReset={onHardReset}
-            />
+            {/* Okuma modunda (quiz eşiği henüz geçilmedi) pratik bölümü çizilmez:
+                sorular ve model cevaplar herkese açık, cevap yazma + AI
+                değerlendirmesi + sekmeyi tamamlama eşikten sonra açılır. */}
+            {!readOnly && (
+                <InterviewPracticeBlock
+                    allQuestions={block.questions || []}
+                    darkMode={darkMode}
+                    onMasteryAchieved={onMasteryAchieved}
+                    alreadyMastered={alreadyMastered}
+                    onHardReset={onHardReset}
+                />
+            )}
 
             <div className={`flex items-center gap-2 mt-8 mb-4 pb-2 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
                 <span className="text-xl">📚</span>
@@ -3860,6 +3865,7 @@ function InterviewQuestionsBlock({ block, darkMode, hideHeading = false, onMaste
                                     keyPoints={enhancements.keyPoints}
                                     tip={enhancements.tip}
                                     darkMode={darkMode}
+                                    readOnly={readOnly}
                                 />
                             )
                         })}
@@ -4329,7 +4335,7 @@ function ErrorDictionaryBlock({ block, darkMode, hideHeading = false }) {
 
 // ─── QAItem ───────────────────────────────────────────────────────────────────
 
-function QAItem({ question, answer, code, codeLanguage, analogy, keyPoints, tip, darkMode }) {
+function QAItem({ question, answer, code, codeLanguage, analogy, keyPoints, tip, darkMode, readOnly = false }) {
     const [open, setOpen] = useState(false)
     const [showModel, setShowModel] = useState(false)
     const [userAnswer, setUserAnswer] = useState('')
@@ -4393,6 +4399,13 @@ function QAItem({ question, answer, code, codeLanguage, analogy, keyPoints, tip,
             </button>
             {open && (
                 <div className={`p-4 border-t text-sm ${darkMode ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-white border-gray-100 text-gray-600'}`}>
+                    {readOnly ? (
+                        <p data-testid="interview-answer-locked" className={`rounded-lg border px-3 py-2 text-xs ${darkMode ? 'border-gray-700 bg-gray-900 text-gray-400' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>
+                            {isTr
+                                ? '✍️ Kendi cevabını yazıp yapay zekâya değerlendirtmek, diğer sekmelerdeki quizlerin %60\'ını doğru cevaplayınca açılır.'
+                                : '✍️ Writing your own answer and getting it graded by AI unlocks once you answer 60% of the quizzes in the other tabs correctly.'}
+                        </p>
+                    ) : (
                     <div className={`rounded-xl border p-4 ${darkMode ? 'bg-gray-900 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
                         <div className={`text-xs font-bold uppercase tracking-wide mb-2 ${darkMode ? 'text-purple-300' : 'text-purple-700'}`}>
                             {isTr ? 'Kendi Cevabın' : 'Your Answer'}
@@ -4450,6 +4463,7 @@ function QAItem({ question, answer, code, codeLanguage, analogy, keyPoints, tip,
                             </div>
                         )}
                     </div>
+                    )}
 
                     <button
                         onClick={() => setShowModel((value) => !value)}
@@ -17481,7 +17495,7 @@ updated_at: now()` : 'No saved progress yet.'}</pre>
 // AYNI makineden geçirir. Kendi renderer'ını yazmak, challenge-first'in "YENİ
 // SANDBOX YAZMA" ilkesinin doğrudan ihlali olurdu. İmza DEĞİŞMEDİ — TopicPage'in
 // kendi çağrıları etkilenmez.
-export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, sectionTitle = '', onInterviewMastery, isTabComplete = false, onHardReset, onExerciseCompleted) {
+export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, sectionTitle = '', onInterviewMastery, isTabComplete = false, onHardReset, onExerciseCompleted, interviewReadOnly = false) {
     const textCls = `text-sm leading-relaxed mt-3 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`
     const h3Cls = `text-xl font-bold mt-8 mb-3 pb-2 border-b ${darkMode ? 'text-white border-gray-700' : 'text-gray-800 border-gray-200'}`
     const h4Cls = `text-base font-semibold mt-5 mb-2 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`
@@ -17643,6 +17657,7 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
                     keyPoints={block.keyPoints}
                     tip={tx(block.tip, language)}
                     darkMode={darkMode}
+                    readOnly={interviewReadOnly}
                 />
             )
         case 'exercise':
@@ -17796,6 +17811,7 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
                     onMasteryAchieved={(avg) => onInterviewMastery?.(i, avg)}
                     alreadyMastered={isTabComplete}
                     onHardReset={onHardReset}
+                    readOnly={interviewReadOnly}
                 />
             )
         }
@@ -20702,6 +20718,10 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     const correctQuizOnPage = Object.values(quizCorrectBlocks).reduce((sum, tabSet) => sum + Object.keys(tabSet || {}).length, 0)
     const globalQuizPercent = totalQuizOnPage > 0 ? (correctQuizOnPage / totalQuizOnPage) * 100 : 100
     const interviewGateOpen = globalQuizPercent >= 60
+    // Eşik geçilmediyse mülakat sekmesi KİLİTLİ DEĞİL, okuma modundadır: sorular ve
+    // cevaplar görünür, cevap yazma + AI değerlendirmesi + tamamlama kapalı.
+    const interviewReadOnly = isDedicatedInterviewTab(activeTab) && !interviewGateOpen
+        && !(completedTabs[activeTab] || quizVerifiedTabs[activeTab])
 
     function markTabAsVerifiedComplete(tabIndex) {
         if (completedTabs[tabIndex] || quizVerifiedTabs[tabIndex]) return
@@ -21007,7 +21027,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                                                 aria-disabled={isGated}
                                                 onClick={isGated ? undefined : (e) => toggleTabComplete(i, e)}
                                                 title={isInterviewLocked
-                                                    ? (language === 'tr' ? `Mülakat sorularına geçmek için diğer sekmelerde %60 quiz başarısı gerekir (şu an %${Math.round(globalQuizPercent)})` : `Reach 60% quiz score on other tabs to unlock Interview Questions (currently ${Math.round(globalQuizPercent)}%)`)
+                                                    ? (language === 'tr' ? `Sorular okunabilir; cevap yazıp AI ile değerlendirmek için diğer sekmelerde %60 quiz başarısı gerekir (şu an %${Math.round(globalQuizPercent)})` : `Questions are readable; reach 60% quiz score on other tabs to write and AI-grade answers (currently ${Math.round(globalQuizPercent)}%)`)
                                                     : isFailedAttempt
                                                         ? (language === 'tr' ? 'Denendi ama %60\'a ulaşamadı — tekrar dene' : 'Attempted but below 60% — try again')
                                                         : isGated
@@ -21044,13 +21064,18 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                             <SectionTitleTag className={`text-xl md:text-2xl font-bold mb-4 md:mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                                 {tx(sections[activeTab]?.title, language)}
                             </SectionTitleTag>
-                            {isDedicatedInterviewTab(activeTab) && !interviewGateOpen && !(completedTabs[activeTab] || quizVerifiedTabs[activeTab]) ? (
-                                <div className={`mt-4 rounded-xl border-2 p-6 text-center ${darkMode ? 'bg-gray-800 border-amber-700' : 'bg-amber-50 border-amber-300'}`}>
-                                    <div className="text-3xl mb-2">🔒</div>
-                                    <p className={`text-sm font-bold ${darkMode ? 'text-amber-300' : 'text-amber-700'}`}>
+                            {/* Mülakat sekmesi OKUMA MODU: sorular ve model cevaplar herkese açık
+                                (arama motoru da aynı metni görür). Quiz eşiğine bağlı kalan yalnızca
+                                kendi cevabını yazma, AI değerlendirmesi ve sekmeyi tamamlama. */}
+                            {interviewReadOnly && (
+                                <div data-testid="interview-read-mode" className={`mb-5 rounded-xl border-2 p-4 ${darkMode ? 'bg-gray-800 border-amber-700' : 'bg-amber-50 border-amber-300'}`}>
+                                    <p className={`text-sm font-bold ${darkMode ? 'text-amber-300' : 'text-amber-800'}`}>
+                                        {language === 'tr' ? '📖 Okuma modu — sorular ve model cevaplar açık' : '📖 Reading mode — questions and model answers are open'}
+                                    </p>
+                                    <p className={`mt-1 text-sm ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                                         {language === 'tr'
-                                            ? 'Mülakat sorularına geçmeden önce diğer sekmelerdeki quizlerin en az %60\'ını doğru cevaplamalısın.'
-                                            : 'You need to answer at least 60% of the quizzes in the other tabs correctly before unlocking Interview Questions.'}
+                                            ? 'Kendi cevabını yazıp yapay zekâya değerlendirtmek için diğer sekmelerdeki quizlerin en az %60\'ını doğru cevaplamalısın.'
+                                            : 'To write your own answers and have them graded by AI, answer at least 60% of the quizzes in the other tabs correctly.'}
                                     </p>
                                     <p className={`mt-2 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                                         {language === 'tr'
@@ -21058,7 +21083,8 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                                             : `Current progress: ${Math.round(globalQuizPercent)}% (${correctQuizOnPage}/${totalQuizOnPage} correct)`}
                                     </p>
                                 </div>
-                            ) : (
+                            )}
+                            {(
                                 <>
                                     {sections[activeTab]?.blocks?.map((block, i) => renderBlock(
                                         block, i, darkMode, language, handleQuizAnswered,
@@ -21066,7 +21092,8 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                                         handleInterviewMastery,
                                         !!completedTabs[activeTab] || !!quizVerifiedTabs[activeTab],
                                         handleHardResetPage,
-                                        handleExerciseCompleted
+                                        handleExerciseCompleted,
+                                        interviewReadOnly
                                     ))}
                                     {/* Kullanıcı bildirimi (2026-07-22): önceki "VerticalBrickPlacementCard"
                                         (ikon + rozet + "...hakkında bilgi sahibi oldun!" metni) kart olarak

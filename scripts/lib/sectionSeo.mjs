@@ -27,6 +27,31 @@ import { howToFromSection, isInstallationTitle } from './howTo.mjs'
 // Buradan yeniden dışa aktarılır ki slug üreticisi tek bir modül import etsin.
 export { slugifySectionTitle, stripLeadingEmoji } from '../../src/utils/sectionSeoText.js'
 
+/**
+ * Sekmedeki mülakat soruları ve model cevapları (interview-questions + eski 'qa'
+ * biçimi). Mülakat sekmesi okuma modunda herkese açık olduğu için bu metin
+ * kullanıcının gördüğü içeriktir ve shell'e basılır. HTML/fazla boşluk
+ * temizlenir; kod örnekleri alınmaz.
+ */
+export function interviewQaForSection(section, locale) {
+    const clean = (value) => String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    const out = []
+    for (const block of section?.blocks ?? []) {
+        if (block?.type === 'interview-questions') {
+            for (const item of block.questions ?? []) {
+                const q = clean(textValue(item?.q, locale))
+                const a = clean(textValue(item?.a, locale))
+                if (q && a) out.push({ q, a })
+            }
+        } else if (block?.type === 'qa') {
+            const q = clean(textValue(block.question, locale))
+            const a = clean(textValue(block.answer, locale))
+            if (q && a) out.push({ q, a })
+        }
+    }
+    return out
+}
+
 /** Bir sekme shell'inin indekslenebilmesi için gereken minimum kelime sayısı. */
 export const MIN_INDEXABLE_WORDS = 180
 
@@ -73,10 +98,13 @@ export async function computeSectionCatalog() {
                     || textValue(perLocale[locale]?.tabs?.[index], locale)
                     || `Section ${index + 1}`
                 const prose = sectionProse(section, locale)
+                const interviewQa = interviewQaForSection(section, locale)
                 byLocale[locale] = {
                     title,
                     prose,
-                    words: wordCount(prose),
+                    interviewQa,
+                    // Mülakat soru-cevapları da shell'e basılan görünür metindir
+                    words: wordCount(prose) + wordCount(interviewQa.flatMap((item) => [item.q, item.a])),
                     pageLabel: pageLabelFor(perLocale[locale], routeSeo, locale),
                     section,
                 }
@@ -121,8 +149,10 @@ export async function computeSectionCatalog() {
  *    sorguyu ("selenium nedir") yanıtlıyor; ayrı URL kanibalizasyon olurdu.
  *    Shell yine üretilir (derin bağlantı çalışsın diye) ama canonical HUB'a
  *    işaret eder.
- *  - mülakat bloğu içeren bölümler (%60 quiz kilidi arkasında) indekslenmez —
- *    kullanıcının göremediği içeriği arama motoruna sunmak politika ihlalidir.
+ *  - mülakat bloğu içeren bölümler ARTIK indekslenir: mülakat sekmesi okuma
+ *    modunda herkese açık (sorular + model cevaplar görünür; quiz eşiğine
+ *    bağlı olan yalnızca cevap yazma, AI değerlendirmesi ve tamamlama).
+ *    `gated` alanı bu ayrımı bilgi olarak taşımaya devam eder.
  *  - İKİ dilde de en az MIN_INDEXABLE_WORDS kelime çıkmıyorsa indekslenmez.
  */
 export async function buildSectionSeoIndex(sectionSlugs) {
@@ -143,7 +173,7 @@ export async function buildSectionSeoIndex(sectionSlugs) {
 
             const thin = LOCALES_FOR_SECTIONS.some((locale) => entry.byLocale[locale].words < MIN_INDEXABLE_WORDS)
             const isHubDuplicate = entry.index === 0
-            const indexable = !thin && !entry.gated && !isHubDuplicate
+            const indexable = !thin && !isHubDuplicate
 
             const seo = {}
             for (const locale of LOCALES_FOR_SECTIONS) {
@@ -163,6 +193,7 @@ export async function buildSectionSeoIndex(sectionSlugs) {
                 words: Object.fromEntries(LOCALES_FOR_SECTIONS.map((l) => [l, entry.byLocale[l].words])),
                 titles: Object.fromEntries(LOCALES_FOR_SECTIONS.map((l) => [l, entry.byLocale[l].title])),
                 prose: Object.fromEntries(LOCALES_FOR_SECTIONS.map((l) => [l, entry.byLocale[l].prose])),
+                interviewQa: Object.fromEntries(LOCALES_FOR_SECTIONS.map((l) => [l, entry.byLocale[l].interviewQa])),
                 pageLabels: Object.fromEntries(LOCALES_FOR_SECTIONS.map((l) => [l, entry.byLocale[l].pageLabel])),
                 // Kurulum sekmelerinde sıralı prosedür (bkz. ./howTo.mjs); diğer
                 // sekmelerde iki dilde de null.

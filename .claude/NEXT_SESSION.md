@@ -59,9 +59,43 @@ ilk tur), 153f879 (SQL + Bruno), ardından mobil + H1 + sözlük/diyagram turu.
   `termGlossary.js` alias'ları BİLEREK ASCII (eşleşme katlanmış metinle).
 - **Test notu:** topic-pages-ui `/jmeter` paralel tam koşumda 130 sn toplam
   süreyi doldurup bir kez düştü; tek başına 18 sn'de geçiyor (yük, ürün değil).
-- **Sıradaki:** app-ready/TBT/JS bütçeleri (`measure-mobile-lcp.mjs`);
-  gauge/sprints Gherkin adım metinleri (düşük öncelik). Kullanıcı kararı
-  bekleyen: mülakat okuma modu, QA Shop ayrı repo, repo adı.
+### 3. tur (2026-12-24) — mülakat okuma modu (kullanıcı kararı)
+- **Arama analizi:** kullanılabilen arama aracında site hiçbir sorguda (marka
+  adı dahil) çıkmıyor — dizinde değil. Google durumu ancak Search Console'dan
+  görülür; kullanıcıdan Sayfalar raporu + ilk 20 sorgu istendi. Türkçe
+  sonuçlarda rakipler çeviri içerik (guru99/tr, thectoclub/tr, clickup/tr,
+  apidog/tr) ve kısa listeler (techcareer) → ana dilde derin içerik açığı.
+  Eksik Türkçe kümeler: smoke/regresyon/kara kutu/sınır değer/bug raporu/
+  bug yaşam döngüsü/severity-priority/STLC (sekme adresi YOK), ISTQB (tek
+  sekme), manuel test kabuğu ince (3.447 karakter, sekme adresi yok).
+  Dış bağlantı fırsatı: QA Shop'u `BMayhew/awesome-sites-to-test-on` ve
+  `JapneetSachdeva1/free-sites-to-practice-testing` listelerine PR.
+  Not: Google 2023'ten beri FAQ zengin sonucunu yalnız resmî/sağlık
+  sitelerine gösteriyor, HowTo'yu kaldırdı — yeni şema yatırımı yapılmaz.
+- **Okuma modu:** eşik (%60) altında mülakat sekmesi KİLİTLİ DEĞİL; bloklar
+  çizilir, "📖 Okuma modu" bandı (`interview-read-mode`) + quiz ilerlemesi.
+  Kapalı kalan: pratik turu (`InterviewPracticeBlock`), soru kartındaki
+  "Kendi Cevabın" + AI değerlendirme (`QAItem readOnly`,
+  `interview-answer-locked`), sekmeyi tamamlama. `renderBlock`'a 11.
+  parametre `interviewReadOnly`. Eski 'qa' biçimi (Python/SQL/TS) de salt-okunur.
+- **SEO:** `sectionSeo.mjs` mülakat sekmelerini artık indeksler
+  (`gated` yalnız bilgi alanı), `interviewQaForSection()` soru-cevapları
+  toplar, shell'e "Sorular ve model cevaplar" bölümü basılır
+  (`/selenium/interview-questions` 34 bin karakter, 50 soru). Site haritası
+  794 → 912 URL. Shell'de açıklama + ilk paragrafın aynı metni iki kez
+  basması düzeltildi (41 → 14; kalan 14 kurulum sekmesinde paragraf + adım
+  listesi, kabul edilebilir). `record-social-clip.mjs` artık mülakat
+  sekmesindeki filmleri reddetmiyor.
+- **AC 04** (`acceptancecriterias.md`) ve CLAUDE.md §22 madde 2-3 + §9.5
+  notu yeni davranışa göre yeniden yazıldı. Testler: yeni
+  `interview-reading-mode.spec.ts` (4; mutasyonla kırmızı görüldü),
+  LOCK_TEXT güncellendi (docker-interview-mastery-flow,
+  interview-grading-and-reset — ikisi de test Supabase'ine karşı geçti),
+  typescript-page. Geniş koşum 211 test geçti.
+- **Sıradaki:** test temelleri sekmeleri (smoke, regresyon, kara kutu,
+  sınır değer, bug raporu…), manuel test kabuğu, ISTQB; app-ready/TBT/JS
+  bütçeleri. Kullanıcı kararı bekleyen: QA Shop ayrı repo, repo adı;
+  Search Console sayıları.
 
 ### 1. tur (2026-12-23, commit b0c5dea)
 

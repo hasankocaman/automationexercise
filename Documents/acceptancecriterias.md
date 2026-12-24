@@ -41,10 +41,16 @@ Kullanıcı, ana sayfada yer alan tüm butonlara ve tıklanabilir ögelere sorun
 
 ---
 
-#### AC 04 — Mülakat Sorularına Erişim Bariyeri (Gatekeeping)
-- Quiz sorularının **en az %60'ı** doğru cevaplanmadan mülakat soruları kilitli kalmalıdır
-- Başarı oranı **≥ %60** olduğunda mülakat soruları görünür ve erişilebilir hale gelmelidir
-- Kilitli durum görsel olarak açıkça belirtilmelidir (kilit ikonu, açıklama metni vb.)
+#### AC 04 — Mülakat Pratiğine Erişim Bariyeri (Gatekeeping) + Okuma Modu
+> Kullanıcı kararı, 2026-12-24: mülakat soruları ve model cevapları herkese
+> açık okuma modundadır. Gerekçe: sitenin en çok aranan içeriği ("X mülakat
+> soruları") kilit yüzünden ne ziyaretçiye ne arama motoruna görünüyordu.
+
+- Quiz sorularının %60'ı doğru cevaplanmadan da mülakat sekmesi açılır ve **okuma modunda** çalışır: tüm sorular ve model cevaplar okunabilir
+- Okuma modunda kilitli kalanlar: kendi cevabını yazma alanı, AI değerlendirmesi, mülakat pratiği (5 soruluk tur) ve sekmeyi tamamlama
+- Başarı oranı **≥ %60** olduğunda bu pratik özellikler açılır
+- Okuma modu görsel olarak açıkça belirtilmelidir (bant + mevcut quiz ilerlemesi); soru kartında cevap alanının neden kapalı olduğu yazmalıdır
+- Arama motoruna giden statik sayfa aynı soru ve model cevapları taşır; mülakat sekmeleri dizine açıktır
 
 ---
 
@@ -401,8 +407,8 @@ Sayfanın console/page hata taraması `tests/other-pages-ui.spec.ts`'tedir.
 - Quiz tamamlanma ve başarı oranını hesaplayan `src/lib/progress.js` oluşturulacak
   - `getQuizSuccessRate(pageKey)` → 0–100 arası yüzde döner
   - `isInterviewUnlocked(pageKey)` → boolean
-- Mülakat sekmesi kilitliyken: kilit ikonu + "Quiz'lerin %60'ını tamamla" açıklama metni
-- Başarı oranı %60'a ulaşınca kilit kalkar, sekme erişilebilir olur
+- Eşik geçilmemişken mülakat sekmesi okuma modunda: "📖 Okuma modu" bandı + quiz ilerlemesi; sorular ve model cevaplar açık, cevap yazma/AI değerlendirmesi kapalı
+- Başarı oranı %60'a ulaşınca pratik (cevap yazma, AI değerlendirmesi, tamamlama) açılır
 
 **localStorage key:** `learnqa_progress_python` — `{quizResults: {questionId: boolean}}`
 

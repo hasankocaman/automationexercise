@@ -191,7 +191,8 @@ async function validateClips() {
         if (expectedSlug !== segments[1]) {
             errors.push(`${tag}: film "${expectedSlug}" sekmesinde, path "${segments[1]}" diyor. Doğrusu: ${hubPath}/${expectedSlug}`)
         }
-        if (found.gated) errors.push(`${tag}: film mülakat sekmesinde (quiz barajının arkasında); klip yapılamaz.`)
+        // Mülakat sekmesi artık okuma modunda herkese açık: oradaki filmler de
+        // ziyaretçiye görünür, klip yapılabilir (eskiden quiz barajı engeldi).
 
         const scenes = found.film.scenes || []
         if (!Array.isArray(clip.beats) || clip.beats.length !== scenes.length) {

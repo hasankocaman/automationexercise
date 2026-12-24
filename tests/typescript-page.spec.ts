@@ -65,8 +65,8 @@ test('TypeScript tabs load and render without crash', async ({ page }) => {
 
         // Verify that non-interview tabs do not show the interview locked warning page
         if (i !== interviewTabIndex) {
-            const hasLockWarning = bodyContent.includes('Mülakat sorularına geçmeden önce') ||
-                                   bodyContent.includes('unlock Interview Questions');
+            const hasLockWarning = bodyContent.includes('Okuma modu — sorular ve model cevaplar açık') ||
+                                   bodyContent.includes('Reading mode — questions and model answers are open');
             expect(hasLockWarning).toBe(false);
 
             // Specific content assertion for the Installation / Kurulum tab
@@ -79,9 +79,9 @@ test('TypeScript tabs load and render without crash', async ({ page }) => {
                 }
             }
         } else {
-            // The dedicated interview tab should show the lock warning initially since we haven't completed 60% of quizzes
-            const hasLockWarning = bodyContent.includes('Mülakat sorularına geçmeden önce') ||
-                                   bodyContent.includes('unlock Interview Questions');
+            // The dedicated interview tab opens in reading mode (questions readable, own-answer + AI grading locked) until 60% of quizzes are correct
+            const hasLockWarning = bodyContent.includes('Okuma modu — sorular ve model cevaplar açık') ||
+                                   bodyContent.includes('Reading mode — questions and model answers are open');
             expect(hasLockWarning).toBe(true);
         }
     }

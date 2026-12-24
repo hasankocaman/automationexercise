@@ -91,7 +91,7 @@ Görev büyükse (birden fazla dosya/blok), tek seferde hepsini bitirmeye çalı
 
 Uygulama temiz URL yapısı kullanır. Hash URL (`/#/...`) kullanılmaz.
 
-- `/` — Home / automation playground. Ayrıca **Mülakat Isınma Turu**: 12 konudan karışık, herkese açık (gate'siz) gerçek mülakat soruları — ders sayfalarındaki mülakat sekmesi %60 quiz barajının arkasında olduğu için yapılandırılmış veriye giren metin orada kullanıcıya görünmüyordu. Sorular build sırasında ders verisinden türetilir (`scripts/generate-interview-showcase.mjs`), ana sayfanın FAQPage şeması YALNIZCA bu görünür metinden üretilir. Şemaya görünmeyen soru eklenmesi build'i kırar
+- `/` — Home / automation playground. Ayrıca **Mülakat Isınma Turu**: 12 konudan karışık, herkese açık (gate'siz) gerçek mülakat soruları (ilk gerekçe: ders sayfalarındaki mülakat sekmesi %60 quiz barajının arkasındaydı; 2026-12-24'ten beri o sekmeler de okuma modunda açık, bkz. §22 madde 2). Sorular build sırasında ders verisinden türetilir (`scripts/generate-interview-showcase.mjs`), ana sayfanın FAQPage şeması YALNIZCA bu görünür metinden üretilir. Şemaya görünmeyen soru eklenmesi build'i kırar
 - `/selenium` — Selenium WebDriver
 - `/playwright` — Playwright
 - `/cypress` — Cypress E2E testing
@@ -448,7 +448,7 @@ tamamlanır.
 
 **Animasyon/sandbox tamamlama kuralları:**
 - `fillMissingCodeTrios` (interactiveTrioFillers.js) yalnızca `type: 'code'` bloğu olan ve dili bash/shell/text OLMAYAN yerlere otomatik üretim yapar; kodsuz sekmelere (hata sözlüğü, mülakat vb.) blok ELLE yazılır ve elle yazılan her `code-playground`'a `relatedTopicId` ZORUNLUDUR (Bölüm 9.4).
-- Mülakat sekmesine eklenen bloklar quiz-gating (%60) kilidi arkasında kalır — bu beklenen davranıştır, hata değildir.
+- Mülakat sekmesi quiz eşiği (%60) geçilmeden **okuma modunda** açılır (kullanıcı kararı, 2026-12-24): bloklar çizilir, sorular ve model cevaplar okunur; kilitli kalan yalnızca kendi cevabını yazma, AI değerlendirmesi, mülakat pratiği ve sekmeyi tamamlama. Sekmeye eklenen etkileşimli bloklar da okuma modunda görünür.
 
 **Doğrulama:** Her sayfa yükseltmesinden sonra Bölüm 1.1 checklist'ine ek
 olarak `tests/video-scene.spec.ts`'e o sayfa için en az 1 temsili render
@@ -731,12 +731,16 @@ kontrol varsa ilgili Playwright test dosyasına eklenmelidir:
 
 1. **Buton tıklanabilirliği:** Ana sayfada ve her ders/test sayfasında her butonun
    görünür VE tıklanabilir (disabled/overlay ile bloklanmamış) olduğu doğrulanmalı.
-2. **Mülakat gating — kapalı durum:** Bir derste konu quizlerinin **%60'ı doğru
-   cevaplanmadıysa**, mülakat sorularının sekmede **gözükmediği** (kilitli/gizli
-   olduğu) doğrulanmalı.
-3. **Mülakat gating — açık durum:** **Her ders için** (tek bir örnek sayfa değil,
+2. **Mülakat okuma modu — eşik altı:** Bir derste konu quizlerinin **%60'ı doğru
+   cevaplanmadıysa** mülakat sekmesi **okuma modunda** açılır: sorular ve model
+   cevaplar görünür, ama kendi cevabını yazma alanı, AI değerlendirmesi ve
+   mülakat pratiği **gözükmez**. (Kullanıcı kararı, 2026-12-24 — önceki
+   "sorular tamamen gizli" kuralının yerine geçti; gerekçe: sitenin en çok
+   aranan içeriği arama motoruna hiç görünmüyordu. Test:
+   `tests/interview-reading-mode.spec.ts`.)
+3. **Mülakat pratiği — eşik üstü:** **Her ders için** (tek bir örnek sayfa değil,
    `interview-questions` formatı kullanan tüm sayfalar) quizlerin %60'ı doğru
-   cevaplanırsa mülakat sorularının sekmede **gözüktüğü** doğrulanmalı.
+   cevaplanırsa pratik bölümünün ve cevap alanlarının **açıldığı** doğrulanmalı.
 4. **Cevap input alanı:** Mülakat sorularında kullanıcının kendi cevabını
    yazabileceği bir input/textarea alanının var olduğu doğrulanmalı.
 5. **AI değerlendirme:** Kullanıcının mülakat sorusuna girdiği cevabın yapay zeka

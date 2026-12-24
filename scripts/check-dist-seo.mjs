@@ -548,7 +548,7 @@ if (errors.length) {
 
 console.log(`Dist SEO check passed for ${checked} generated pages (${checkedRoutes.length} routes x ${LOCALES.length} locales).`)
 console.log(`İç bağlantı grafiği: ${linkableRoutes.length} route x ${LOCALES.length} dil — öksüz sayfa yok.`)
-console.log(`Section shells: ${sectionShells} checked, ${sectionIndexable} indexable, ${sectionNoindex} noindex (ince/kilitli).`)
+console.log(`Section shells: ${sectionShells} checked, ${sectionIndexable} indexable, ${sectionNoindex} noindex (ince içerik).`)
 console.log(`Answer-first paragraphs: ${answerPages} sayfa (görünür gövdede doğrulandı).`)
 console.log(`Rich results: ${coursePages} pages with Course, ${faqPages} with FAQPage, ${howToPages} with HowTo (her biri görünür içerikle doğrulandı).`)
 console.log(`Authorship: ${AUTHOR.name} / ${ORGANIZATION.name} — her sayfada şema + görünür künye doğrulandı.`)

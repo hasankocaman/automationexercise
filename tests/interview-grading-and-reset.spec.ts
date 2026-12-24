@@ -31,7 +31,9 @@ const configured = Boolean(
     !SUPABASE_URL.includes('YOUR_PROJECT_REF') && !SUPABASE_ANON_KEY.includes('xxxx')
 );
 
-const LOCK_TEXT = 'Mülakat sorularına geçmeden önce diğer sekmelerdeki quizlerin en az %60\'ını doğru cevaplamalısın.';
+// Mülakat sekmesi eşik geçilmeden KİLİTLİ değil, okuma modundadır; kilitli kalan
+// yalnızca cevap yazma + AI değerlendirmesi. Bu metin okuma modu bandındadır.
+const LOCK_TEXT = 'Kendi cevabını yazıp yapay zekâya değerlendirtmek için diğer sekmelerdeki quizlerin en az %60\'ını doğru cevaplamalısın.';
 const SIDEBAR_TAB_BUTTONS = 'div[class*="flex-shrink-0"][class*="sticky"] button';
 // CP3 sekme atomikleştirmesi sonrası 14 sekme, sayfa toplamı 7 quiz: sekme 0'da 2,
 // sekme 1/6/8/11/12'de 1'er. Gating sayfa geneli >=%60 ister → bu 4 sekme
