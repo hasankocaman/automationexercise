@@ -30,6 +30,8 @@ import JudgePlaygroundBlock from './JudgePlaygroundBlock'
 import RagLabBlock from './RagLabBlock'
 import VideoSceneBlock from './VideoSceneBlock'
 import LessonVideoBlock from './LessonVideoBlock'
+import TopicFilm, { LessonFilmList } from './TopicFilm'
+import FoldedText from './FoldedText'
 import PromptInjectionArenaBlock from './PromptInjectionArenaBlock'
 import DriftMeterBlock from './DriftMeterBlock'
 import ObservabilityDashboardBlock from './ObservabilityDashboardBlock'
@@ -17511,7 +17513,7 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
             }
             // Kavram Tooltip'i (§3.6): prose içindeki bilinen yazılım terimleri
             // günlük-hayat benzetmesi baloncuğuyla sarılır. Kod blokları etkilenmez.
-            return <p key={i} className={textCls}>{highlightGlossaryTerms(textContent, language, darkMode)}</p>
+            return <p key={i} className={textCls}><FoldedText key={textContent.slice(0, 40)} text={textContent} language={language} darkMode={darkMode} /></p>
         case 'heading':
             const headingDiff = block.difficulty ? tx(block.difficulty, language) : ''
             return (
@@ -17718,7 +17720,7 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
                         className={`text-sm leading-relaxed ${darkMode ? 'text-[#FDE68A]' : ''}`}
                         style={darkMode ? undefined : { color: '#78350f' }}
                     >
-                        {highlightGlossaryTerms(tx(block.content, language), language, darkMode)}
+                        <FoldedText key={tx(block.content, language).slice(0, 40)} text={tx(block.content, language)} language={language} darkMode={darkMode} />
                     </p>
                 </div>
             )
@@ -20967,6 +20969,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                 {activeTab === 0 && (
                     <div className="mb-6">
                         <LessonVideoBlock slug={basePath.slice(1)} darkMode={darkMode} language={language} />
+                        <LessonFilmList basePath={basePath} darkMode={darkMode} language={language} />
                     </div>
                 )}
 
@@ -21077,6 +21080,9 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                             <SectionTitleTag className={`text-xl md:text-2xl font-bold mb-4 md:mb-6 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                                 {tx(sections[activeTab]?.title, language)}
                             </SectionTitleTag>
+                            {/* Konu filmi: önce izle, sonra oku. LessonVideoBlock gibi `blocks` dışında
+                                durur, kayıtlı quiz ilerlemesini kaydırmaz. */}
+                            <TopicFilm basePath={basePath} section={sectionSlugForIndex(basePath, activeTab)} darkMode={darkMode} language={language} />
                             {/* Mülakat sekmesi OKUMA MODU: sorular ve model cevaplar herkese açık
                                 (arama motoru da aynı metni görür). Quiz eşiğine bağlı kalan yalnızca
                                 kendi cevabını yazma, AI değerlendirmesi ve sekmeyi tamamlama. */}

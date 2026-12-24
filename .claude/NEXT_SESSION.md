@@ -10,13 +10,115 @@
 
 ---
 
-## 🔧 2026-12-23/24 · Opus — site incelemesi, öncelik sırasıyla düzeltmeler (branch `improve/site-review-fixes`, PUSH YOK)
+## 🚩 OTURUM DEVİR NOTU (2026-12-24 · Opus) — BURADAN BAŞLA
+
+> Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
+> geçmiştir; ilgili konuya girince bak.
+
+### EN SON: konu filmleri ve kısaltılmış anlatım (branch `feature/topic-films`, COMMIT'LENMEDİ)
+Kullanıcı isteği: videoları artır, ders görsel ve eğlenceli olsun, okuyan yazıda boğulmasın.
+- **42 konu filmi** (TR + EN): ilgili sekmenin başında, 25-30 sn, müzikli, ortasında
+  bir soruyla durur. MP4 değil, tarayıcıda çizilir; git'i ve indirmeyi büyütmez.
+  Dersin girişindeki tanıtım videosunun altında o dersin filmlerine giden düğmeler var.
+- **Uzun metinler katlandı:** 60 kelimeyi geçen açıklamaların başı görünür, kalanı
+  "Devamını oku" ile açılır (ölçüm: 691 açılış kutusunun 608'i 60 kelimeyi aşıyordu).
+- **Yeni film eklemek:** `public/films/scenes/<ders>--<sekme>.js` yaz (örnek:
+  `sql--sql-joins.js`), `src/data/topicFilms.js`'e başlığı ekle, sonra
+  `node scripts/lesson-video/render.mjs --lesson <ders>--<sekme> --lang tr --stills
+  --at 2,6,9,14,19,24 --cols 3 --tmp <klasör>` ile iki dilde karelere BAK.
+  Test her filmi kendiliğinden kapsar (`tests/topic-films.spec.ts`).
+- **Seçim ölçütü:** her film yanıldığını fark ettiren bir olayla açılır (-2 adet mouse,
+  eşit görünüp eşit olmayan iki OK, çökmüş backend'de yeşil test). Tanım filmi yazma.
+- **Henüz filmi olmayan dersler:** rest-assured, appium, maestro, bruno, gauge, jira,
+  qa-frontend, test-automation, claude-ai, browserstack, aws, azure, basit-backend.
+  Güçlü adaylar: selenium grid (paylaşılan driver), playwright network mock, SSRF,
+  RAG testi, qa-frontend locator kırılması, Appium locator, group by/having.
+- Müzik kulakla dinlenmedi. Tanıtım MP4'leri yeniden üretilmedi; ses kodu
+  `public/films/audio.js`'e taşındı, ilk MP4 üretiminde sesi kontrol et.
+
+### Önceki durum
+- **Her şey canlıda.** `main` = `origin/main` = 5719e48; GitHub'da test + build +
+  deploy yeşil (test işi 25 dk). `improve/site-review-fixes` aynı commit'te, işi bitti.
+- Canlıda doğrulandı: 37 dersin TR/EN sayfası ve video/kapak/önizleme dosyaları
+  (370 adres), ana sayfa dikey şeridi ve karttan derse geçiş (gerçek Chrome).
+- Commit'lenmemiş kalanlar: bu dosya ve yerel build'in yeniden yazdığı
+  `public/sitemap*.xml` + `pageUpdated.js` (yalnız tarih). `bash.exe.stackdump` ve `supabase/.temp/*`
+  ASLA commit'lenmez.
+- Localhost: `npx vite --port 5173 --strictPort` (oturum kapanınca durur).
+
+### Bu oturumda yapılanlar (ayrıntı aşağıdaki 1–5. turlarda)
+1. Site incelemesi düzeltmeleri: ana sayfa araması ve MSW tembel yükleniyor,
+   Türkçe karakter onarımı + build kapısı, içerik doğruluğu, mobil düğme düzeni,
+   sekme adresinde H1, iki dilli diyagramlar, cevap puanlamada "İ" hatası.
+2. Mülakat sekmeleri herkese açık okuma modunda; site haritası 794 → 912 adres.
+3. `/what-is-testing`'e 6 sekme: smoke, regresyon, kara/beyaz kutu, sınır değer,
+   bug raporu, severity/priority.
+4. 37 derse TR + EN tanıtım videosu (kodla çizildi, müzikli, konuşmasız).
+5. Ana sayfada video şeridi: geniş ekranda solda dikey, dar ekranda yatay.
+6. Ders açılınca sayfanın videoyu atlayıp aşağı kayması düzeltildi (yalnızca
+   geliştirme modunda, StrictMode'un effect'i iki kez çalıştırmasından).
+
+### Öğrenilen dersler
+- **Makineyi doyurma.** Test paketi, video üretimi/ffmpeg ve ikinci bir tarayıcı
+  aynı anda koşunca onlarca test zaman aşımına düştü; hiçbiri ürün hatası değildi.
+  Sıra: üretim → build → test (`--workers=3`, ~52 dk). Testler `dist/`e bakar;
+  koşarken build alma.
+- **Durdurulan test koşusu arkada yaşayabilir.** Görev durdurulduktan sonra node
+  ve chrome-headless-shell süreçleri kaldı ve CPU'yu yedi. Komut satırından KENDİ
+  koşunu bul ve onu kapat; kullanıcının başka projeleri ve VS Code'un kendi
+  Playwright sunucusu da node olarak çalışıyor, onlara dokunma.
+- **Davranış değişince eski metni arayan testleri de tara.** Mülakat okuma modu
+  commit'lendiğinde JavaScript ve SQL sayfa testleri eski kilit yazısını arıyordu;
+  hedefli koşularda görünmedi, tam pakette çıktı. Yayından önce tam paket şart.
+- **Mobil 8 test burada koşamaz** (WebKit kurulu değil), GitHub'da koşar. Yerelde
+  `mobile-smoke.spec.ts`'in geçici Chromium kopyasıyla sınandı, kopya silindi.
+- **Büyük push 408 ile kesilebilir.** 110 MB'lık gönderimde işe yarayan:
+  `git -c http.postBuffer=268435456 -c http.version=HTTP/1.1 push origin main`.
+  Çıktıdaki "Everything up-to-date" yanıltıcıydı; `git rev-parse origin/main` ile doğrula.
+- **Test yeşili görünümü kanıtlamaz.** Video konumu, okunurluk ve önizleme kusurları
+  (kapağı örten ▶, aşağıda kalan video, boş kart) ancak ekran görüntüsüne bakınca görüldü.
+- **Kullanıcı tercihi:** görsel, animasyon ve video ne kadar çoksa o kadar iyi;
+  benzer içerik diye mevcut görseli kaldırmayı önerme.
+
+### Video değiştirmek / eklemek
+FFmpeg kurulu değil: geçici bir klasörde `npm i ffmpeg-static`, yolunu
+`FFMPEG_PATH` ile ver. Sonra sırayla:
+1. `node scripts/lesson-video/render.mjs --lesson <slug> --lang tr --stills` → karelere BAK
+2. Aynı komut `--stills` olmadan, tr ve en (boşta ~3 dk/video)
+3. `node scripts/lesson-video/previews.mjs <slug>` (ana sayfa kapağı + önizleme)
+4. Yeni dersse `src/data/lessonVideos.js`'e satır ekle.
+Videolar git geçmişini kalıcı büyütür (şu an ~120 MB); topluca yeniden üretme.
+
+### Sonraki oturumda yapılacaklar (öncelik sırasıyla)
+1. **Search Console verisi — kullanıcıdan bekleniyor.** Site haritasını yeniden
+   gönderecek, birkaç ana sayfa için dizine ekleme isteyecek ve şunları iletecek:
+   dizine eklenen/eklenmeyen sayfa sayısı, nedenleri, ilk 20 sorgu. İçerik önceliği
+   buna göre seçilir; veri yoksa 2'den başla.
+2. **Test temellerinin eksik sekmeleri:** test case şablonu, STLC, ardından ISTQB
+   ve manuel test sayfasının arama motoruna görünen metni (ince kalıyor).
+3. **Şeridin işe yarayıp yaramadığı:** Plausible'da `home_video_click`
+   (hangi ders, hangi dil). Önce hesabın veri aldığı doğrulanmalı — bu hâlâ belirsiz.
+   Öne çıkan 6 ders sıralaması bu veriye göre değiştirilebilir (`FEATURED`).
+4. **Hız:** `TopicPage`'in bölünmesi, JS bütçesi, ilk açılış süresi.
+5. **Dış bağlantı:** QA Shop'un İngilizce pratik sitesi listelerine önerilmesi
+   (aşağıda 3. turda iki depo adı var) — göndermeden önce kullanıcı onayı.
+6. **Bu dosyanın kısaltılması:** ~5.900 satır; eski turları arşive taşımak
+   önerildi, kullanıcı henüz karar vermedi.
+
+### Kullanıcı kararı bekleyenler
+- QA Shop ayrı repo olsun mu, ana reponun adı değişsin mi.
+- Kullanıcı videoların müziğini ve temposunu dinleyip izleyecek; düzeltme isterse
+  ders adı + saniye verecek. Müzik kulakla hiç değerlendirilmedi.
+
+---
+
+## 🔧 2026-12-23/24 · Opus — site incelemesi, öncelik sırasıyla düzeltmeler (main'de, CANLIDA)
 
 Kullanıcı "siteyi incele, en öncelikliden başla düzelterek ilerle" dedi, sonra
 "yeni branch'te commit'le, sıradaki işlere devam et, son hâline o branch'te
 beraber bakarız". Branch: `improve/site-review-fixes` — b0c5dea (aşağıdaki
 ilk tur), 153f879 (SQL + Bruno), ardından mobil + H1 + sözlük/diyagram turu.
-**main'e merge ve push YAPILMADI — kullanıcıyla birlikte bakılacak.**
+**2026-12-24'te main'e alındı ve yayınlandı (5719e48).**
 
 ### 2. tur (2026-12-24)
 - **SQL + Bruno ASCII Türkçe:** sql 125 dize, bruno 64 dize (ek uyumu sitenin
@@ -417,9 +519,9 @@ olduğu için yerinde.
 
 ---
 
-## 🚩 OTURUM DEVİR NOTU (2026-10-11 · Opus) — BURADAN BAŞLA
+## 🚩 OTURUM DEVİR NOTU (2026-10-11 · Opus) (önceki tur)
 
-> Çelişki olursa BU bölüm günceldir.
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.)
 
 ### 🧭 Giriş: "siteye video/animasyon kütüphanesi ekleyelim" önerisi ölçüldü
 
@@ -1013,7 +1115,7 @@ ettiği için burada da "çalışıyor" gösteriyordu.
 
 ## 🚩 OTURUM DEVİR NOTU (2026-09-01 · Opus · üçüncü tur) (önceki tur)
 
-> Çelişki olursa BU bölüm günceldir.
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.)
 
 ### 🧭 Kullanıcı teşhisi: "kullanıcı için kafa karıştırıcı çok şey var"
 
@@ -1091,7 +1193,7 @@ Commit edilmedi, push edilmedi. Bir önceki turun "SIRADAKİ İŞ" listesi
 
 ## 📌 Önceki Durum (2026-09-01 · Opus · ikinci tur — düğme düzeltmesi)
 
-> Çelişki olursa BU bölüm günceldir.
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.)
 
 ### 🐞 Yayındaki gerçek arıza bulundu ve düzeltildi — "Kendi alanımı aç"
 
@@ -1215,7 +1317,7 @@ Shop API'sinde e-postaya bağlanmaz.
 > ⚠ Bağlayıcı DEĞİL; en üstteki nota bak. Bu bölüm dal henüz birleştirilmemişken
 > yazıldı — "main hâlâ f4ef66b" gibi ifadeleri artık geçerli değildir.
 
-> Çelişki olursa BU bölüm günceldir. Alttaki bölümler tarih sırasıyla duruyor
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.) Alttaki bölümler tarih sırasıyla duruyor
 > ama artık bağlayıcı değil.
 
 ### ⚠️ ÖNCE BUNU OKU
@@ -1359,7 +1461,7 @@ değil. Tekrar görülürse rapor `--reporter=list` ile alınmalı.
 
 > ⚠ Bağlayıcı DEĞİL; en üstteki nota bak.
 
-> Çelişki olursa BU bölüm günceldir. Alttaki "Önceki Durum" bölümleri tarih
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.) Alttaki "Önceki Durum" bölümleri tarih
 > sırasıyla duruyor ama artık bağlayıcı değil.
 
 ### ⚠️ ÖNCE BUNU OKU
@@ -1609,7 +1711,7 @@ kavrama genel terim girmez · SQL eşlemesi herkese açılmaz). Buna ek olarak:
 
 > ⚠ Bağlayıcı DEĞİL; en üstteki nota bak.
 
-> Çelişki olursa BU bölüm günceldir. Alttaki "Önceki Durum" bölümleri tarih
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.) Alttaki "Önceki Durum" bölümleri tarih
 > sırasıyla duruyor ama artık bağlayıcı değil.
 
 ### ⚠️ ÖNCE BUNU OKU
@@ -2436,7 +2538,7 @@ qa-shop'un kendi auth uçları üzerinden kur.
 
 > ⚠️ Bağlayıcı DEĞİL; en üstteki nota bak.
 
-> Çelişki olursa BU bölüm günceldir.
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.)
 
 ### ⚠️ ÖNCE BUNU OKU: çalışma ağacı hâlâ KİRLİ, commit ATILMADI
 
@@ -2676,7 +2778,7 @@ Commit/push konusunda bana sormadan bir şey yapma.
 > ⚠️ Bu bölüm artık bağlayıcı DEĞİLDİR; en üstteki nota bak. "Sıradaki iş"
 > listesinin 1. ve 3. maddesi tamamlandı, kalanlar üstteki listeye taşındı.
 
-> Çelişki olursa BU bölüm günceldir. Alttaki "Önceki Durum" bölümleri tarih
+> (Eski devir notu; güncel olan dosyanın en başındaki bölümdür.) Alttaki "Önceki Durum" bölümleri tarih
 > sırasıyla korunuyor ama artık bağlayıcı değil.
 
 ### ⚠️ ÖNCE BUNU OKU: çalışma ağacı KİRLİ, commit ATILMADI

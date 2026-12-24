@@ -2,7 +2,7 @@
 <!-- Selenium tanıtım videosu: bir satır kodun tarayıcıya yolculuğu. -->
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=block" rel="stylesheet">
-<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="../../public/films/base.css">
 <style>
 :root { --bg:#ece9dc; --panel:#fffdf5; --line:#cbc5b1; --ink:#14251b; --mute:#6b7469; --ok:#1c9447; --bad:#d63a2b; --hot:#157a39; --shade:#4a45301f; --k:#a03a78; --s:#a85a10; --f:#1b62a8; --c:#157a39; }
 #world::before { content:''; position:absolute; left:-2000px; top:-1500px; width:11000px; height:6000px; background-image:linear-gradient(#ddd8c6 2px,transparent 2px),linear-gradient(90deg,#ddd8c6 2px,transparent 2px); background-size:80px 80px; }
@@ -22,7 +22,7 @@
 .tc .m { position:absolute; right:22px; top:22px; width:40px; height:40px; }
 .stamp { position:absolute; background:var(--bad); color:#fff; font-size:46px; font-weight:700; padding:22px 36px; border-radius:16px; white-space:nowrap; }
 </style></head><body>
-<script src="lib.js"></script>
+<script src="../../public/films/lib.js"></script>
 <script>
 function page(x, y, z = 1) {
   const n = el(`<div class="pg" style="left:${x}px;top:${y}px;transform:scale(${z})"><div class="ch"><i></i><i></i><i></i><div class="mono">shop.test/login</div></div><h4>${L('Giriş yap', 'Sign in')}</h4><div class="in" style="top:190px">ece@shop.test</div><div class="in" style="top:290px">••••••••</div><div class="bt">${L('Giriş', 'Log in')}</div>

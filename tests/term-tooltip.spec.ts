@@ -76,7 +76,11 @@ test.describe('Kavram Tooltip\'i (term-tooltip) — /selenium', () => {
         const page = await context.newPage();
         await gotoSeleniumTab(page, tabIndex);
 
-        const triggers = page.getByTestId('term-tooltip-trigger');
+        // Bu sekmenin terimleri uzun metnin katlanan kısmında: kullanıcı gibi önce açılır.
+        const folds = page.getByTestId('fold-toggle');
+        await expect(folds.first()).toBeVisible();
+        for (const more of await folds.all()) await more.click();
+        const triggers = page.getByTestId('term-tooltip-trigger').filter({ visible: true });
         await expect(triggers.first()).toBeVisible();
         const triggerCount = await triggers.count();
         expect(triggerCount, 'sayfada en az 1 tooltip tetikleyici olmalı').toBeGreaterThan(0);

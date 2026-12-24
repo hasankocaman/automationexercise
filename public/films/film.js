@@ -87,7 +87,13 @@ const MOODS = {
  * hook: [[t, metin, vurgulu?]...]  steps: [[baş, son, ad, [t, altyazı], [t, altyazı]?]...]
  * end: [ad, slug, slogan, not?], mood: MOODS anahtarı
  */
-function film({ hook, hookOut, steps, end, mood = 'calm', poster, cues = [], dur }) {
+/** Konu filminin kapanışı: akılda kalması gereken tek cümle. */
+function keepCard(line, at) {
+  if (!$('#end').children.length) $('#end').innerHTML = `<div class="abs e hot" style="left:110px;top:300px;font-size:44px;font-weight:700">${L('Aklında kalsın', 'Remember this')}</div><div class="abs e" style="left:110px;top:390px;width:1660px;font-size:100px;line-height:1.12;font-weight:800;letter-spacing:-.035em">${line}</div>`
+  const p = inOut(seg(at, at + .6)); $('#end').style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`; vis($('#end'), t > at ? 1 : 0)
+  document.querySelectorAll('#end .e').forEach((n, i) => { const q = out(seg(at + .4 + i * .15, at + .9 + i * .15)); css(n, { opacity: q, transform: `translateY(${(1 - q) * 50}px)` }) })
+}
+function film({ hook, hookOut, steps, end, keep, mood = 'calm', poster, cues = [], dur }) {
   const E = steps.at(-1)[1], h = el(`<div class="big" style="bottom:96px">${hook.map(([, s, k]) => `<div style="${k ? 'color:var(--hot)' : ''}">${s}</div>`).join('')}</div>`, $('#hook'))
   const caps = steps.flatMap(([, b, name, ...c], i) => c.map(([a, txt], j) => [a, c[j + 1]?.[0] - .02 || b, i, name, txt])), bar = steps.map(s => [s[0], s[1]]), hb = hookOut ?? steps[0][0] - .5
   start({
@@ -96,7 +102,8 @@ function film({ hook, hookOut, steps, end, mood = 'calm', poster, cues = [], dur
     draw() {
       OBJ.forEach(drawObj); captions(caps, bar, E + .1)
       ;[...h.children].forEach((d, i) => { const p = out(seg(hook[i][0], hook[i][0] + .5)); css(d, { opacity: p, transform: `translateY(${(1 - p) * 60}px)` }) }); vis(h, 1 - seg(hb, hb + .3)); vis($('#flash'), 0)
-      endCard(end[0], end[1], end[2], end[3] ?? L('Ücretsiz. 50 mülakat sorusu dahil.', 'Free. 50 interview questions included.'), E + .1)
+      if (keep) keepCard(keep, E + .1)
+      else endCard(end[0], end[1], end[2], end[3] ?? L('Ücretsiz. 50 mülakat sorusu dahil.', 'Free. 50 interview questions included.'), E + .1)
     },
   })
 }

@@ -542,6 +542,17 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   eklenir. Video ders verisindeki `blocks` dizisine KONMAZ: quiz ilerlemesi blok
   sırasıyla saklandığı için kayıtlı cevapları kaydırır. Bu istisna §9.5'teki
   `video-scene` zorunluluğunun yerine geçmez.
+  **Sekme başına film gerekiyorsa MP4 değil KONU FİLMİ yazılır:** 25-30 sn,
+  sesli, tarayıcıda canlı çizilen ve ortasında durup soru soran film (indirme
+  yükü birkaç KB). Sahne `public/films/scenes/<ders>--<sekme>.js`, başlık
+  `src/data/topicFilms.js`; oynatıcı `public/films/player.html` hazırdır,
+  bileşen yazılmaz, `blocks` dizisine dokunulmaz. `ask` (soru) ve `keep`
+  (akılda kalacak cümle) zorunludur; `scripts/check-topic-films.mjs` denetler.
+  Sahneyi bitirmeden `--stills` ile iki dilde karelerine BAK. §9.5 için
+  `video-scene` yine gerekir.
+- ❌ Uzun anlatımı ekrana olduğu gibi yığmak — `text` ve `simple-box` 60 kelimeyi
+  geçince `FoldedText` ilk cümleleri gösterir, kalanı "Devamını oku" arkasına
+  alır (metin DOM'da durur). Bu yüzden asıl fikir İLK cümlede olmalıdır.
 - ❌ Editör/canlı örnek olmadan kod bloğu bırakma.
 - ❌ Java karşılaştırması yapmadan Python/TS konusu anlatma.
 - ❌ W3Schools'daki bir konuyu atlama (Python/TS/SQL).

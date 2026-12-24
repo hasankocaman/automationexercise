@@ -116,7 +116,7 @@
     <loc>https://learnqa.dev/playwright/installation</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/installation" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/installation" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -124,7 +124,7 @@
     <loc>https://learnqa.dev/playwright/basic-actions</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/basic-actions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/basic-actions" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -132,7 +132,7 @@
     <loc>https://learnqa.dev/playwright/locator-strategies</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/locator-strategies" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/locator-strategies" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -140,7 +140,7 @@
     <loc>https://learnqa.dev/playwright/wait-mechanisms</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/wait-mechanisms" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/wait-mechanisms" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -148,7 +148,7 @@
     <loc>https://learnqa.dev/playwright/writing-good-assertions-expect</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/writing-good-assertions-expect" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/writing-good-assertions-expect" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -156,7 +156,7 @@
     <loc>https://learnqa.dev/playwright/test-organization-and-fixtures</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/test-organization-and-fixtures" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/test-organization-and-fixtures" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -164,7 +164,7 @@
     <loc>https://learnqa.dev/playwright/page-object-model-done-right</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/page-object-model-done-right" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/page-object-model-done-right" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -172,7 +172,7 @@
     <loc>https://learnqa.dev/playwright/framework-architecture-solid-pom</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/framework-architecture-solid-pom" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/framework-architecture-solid-pom" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -180,7 +180,7 @@
     <loc>https://learnqa.dev/playwright/iframe-alert-popup-multiple-tabs</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/iframe-alert-popup-multiple-tabs" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/iframe-alert-popup-multiple-tabs" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -188,7 +188,7 @@
     <loc>https://learnqa.dev/playwright/file-network-api-mock</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/file-network-api-mock" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/file-network-api-mock" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -196,7 +196,7 @@
     <loc>https://learnqa.dev/playwright/debugging</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/debugging" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/debugging" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -204,7 +204,7 @@
     <loc>https://learnqa.dev/playwright/codegen</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/codegen" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/codegen" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -212,7 +212,7 @@
     <loc>https://learnqa.dev/playwright/playwright-mcp</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/playwright-mcp" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/playwright-mcp" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -220,7 +220,7 @@
     <loc>https://learnqa.dev/playwright/parallel-cross-browser-ci-cd</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/parallel-cross-browser-ci-cd" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/parallel-cross-browser-ci-cd" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -228,7 +228,7 @@
     <loc>https://learnqa.dev/playwright/handling-auth-and-sessions</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/handling-auth-and-sessions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/handling-auth-and-sessions" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -236,7 +236,7 @@
     <loc>https://learnqa.dev/playwright/real-world</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/real-world" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/real-world" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -244,7 +244,7 @@
     <loc>https://learnqa.dev/playwright/common-errors</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/common-errors" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/common-errors" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -252,7 +252,7 @@
     <loc>https://learnqa.dev/playwright/50-interview-questions</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/playwright/50-interview-questions" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/playwright/50-interview-questions" />
-    <lastmod>2026-12-24T09:09:05+03:00</lastmod>
+    <lastmod>2026-12-24T19:51:07+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

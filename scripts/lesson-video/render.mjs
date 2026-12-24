@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
+import { synth } from '../../public/films/audio.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1] }
@@ -33,7 +34,10 @@ async function open() {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
     page.on('pageerror', (e) => { console.error('sahne hatası:', e.message); process.exitCode = 1 })
     const own = join(HERE, `${lesson}.html`) // kendi sayfası yoksa scenes/<ders>.js, film.html içinde oynar
-    await page.goto(existsSync(own) ? `${pathToFileURL(own)}?lang=${lang}` : `${pathToFileURL(join(HERE, 'film.html'))}?s=${lesson}&lang=${lang}`)
+    // Konu filmleri (<ders>--<sekme>) public/films/ altında durur; çıplak oynatıcıyla açılır.
+    if (lesson.includes('--')) await page.goto(`${pathToFileURL(join(HERE, '../../public/films/player.html'))}?s=${lesson}&lang=${lang}&bare=1`)
+    else await page.goto(existsSync(own) ? `${pathToFileURL(own)}?lang=${lang}` : `${pathToFileURL(join(HERE, 'film.html'))}?s=${lesson}&lang=${lang}`)
+    await page.waitForFunction(() => window.ready)
     await page.evaluate(() => window.ready.then(() => {}))
     return page
 }
@@ -78,40 +82,7 @@ await browser.close()
 console.log(`${total} kare, ${Math.round((Date.now() - started) / 1000)} sn`)
 
 // ── Ses: örnek dosyası yok, her şey hesaplanır ──
-const SR = 44100, N = Math.round(duration * SR)
-const L = new Float32Array(N), R = new Float32Array(N)
-const hz = (m) => 440 * 2 ** ((m - 69) / 12)
-function add(at, len, fn, gain = 1, pan = 0) {
-    const s = Math.floor(at * SR), n = Math.floor(len * SR)
-    for (let i = 0; i < n && s + i < N; i++) { const v = fn(i / SR, i / n) * gain; L[s + i] += v * (1 - Math.max(0, pan)); R[s + i] += v * (1 + Math.min(0, pan)) }
-}
-let seed = 7
-const noise = () => { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1 }
-const sin = (f, x) => Math.sin(2 * Math.PI * f * x)
-const BEAT = 60 / music.bpm, BAR = BEAT * 4
-const CH = music.chords, START = music.start
-for (let b = 0; START + b * BAR < duration - 3; b++) {
-    const c = CH[b % CH.length], at = START + b * BAR
-    c.slice(1).forEach((m, k) => add(at, BAR * 1.15, (x, p) => (sin(hz(m), x) + .35 * sin(hz(m) * 2.003, x)) * Math.min(1, x / .35) * (1 - p) ** .7, .03, (k - 1.5) * .3))
-    for (let q = 0; q < 4; q++) {
-        if (at > 5) add(at + q * BEAT, .24, (x) => Math.sin(2 * Math.PI * (46 * x + 9 * (1 - Math.exp(-x * 28)))) * Math.exp(-x * 13), .2)
-        if (at > 11) add(at + (q + .5) * BEAT, .05, (x) => noise() * Math.exp(-x * 90), .035, .25)
-    }
-    for (const q of [0, 1.5, 2.5]) add(at + q * BEAT, .5, (x) => (sin(hz(c[0]), x) + .3 * sin(hz(c[0]) * 2, x)) * Math.exp(-x * 5) * Math.min(1, x * 200), .11)
-    for (let e = 0; e < 8; e++) { const m = c[1 + [0, 2, 1, 3, 2, 1, 3, 2][e]] + 12; add(at + e * BEAT / 2, .5, (x) => (sin(hz(m), x) + .25 * sin(hz(m) * 3, x)) * Math.exp(-x * 9), .032, e % 2 ? .4 : -.4) }
-}
-const ding = (at, m = 84, g = .09) => { add(at, .8, (x) => (sin(hz(m), x) + .4 * sin(hz(m) * 2.76, x) * Math.exp(-x * 14)) * Math.exp(-x * 6), g); }
-const thud = (at, g = .5) => add(at, .7, (x) => Math.sin(2 * Math.PI * (38 * x + 7 * (1 - Math.exp(-x * 18)))) * Math.exp(-x * 6) + .25 * noise() * Math.exp(-x * 26), g)
-const whoosh = (at, len = .9, g = .05) => { let y = 0; add(at, len, (x, p) => { y += (.04 + .22 * Math.sin(Math.PI * p)) * (noise() - y); return y * Math.sin(Math.PI * p) }, g * 3) }
-const type = (a, b, n) => { for (let i = 0; i < n; i++) add(a + (b - a) * (i + .3 * Math.abs(noise())) / n, .03, (x) => noise() * Math.exp(-x * 190), .05, noise() * .3) }
-const tick = (at, g = .07) => add(at, .08, (x) => noise() * Math.exp(-x * 100), g)
-const alarm = (at, g = .09) => add(at, 1.5, (x) => (sin(hz(45), x) + sin(hz(46), x) + .5 * sin(hz(51), x)) * Math.exp(-x * 2.4), g)
-const chord = (at, notes) => notes.forEach((m, i) => add(at + i * .03, 3.5, (x) => (sin(hz(m), x) + .25 * sin(hz(m) * 2, x)) * Math.exp(-x * 1.1) * Math.min(1, x * 60), .06, (i - 2.5) * .15))
-// Ses olayları sahnenin kendisinde yazılı: görüntü ile aynı zamanları paylaşır.
-const SFX = { ding, thud, whoosh, type, tick, alarm, chord }
-for (const [name, ...args] of cues) SFX[name](...args)
-let peak = 0
-for (let i = 0; i < N; i++) { const f = Math.min(1, (duration - i / SR) / 1.5); L[i] = Math.tanh(L[i] * f * 1.2); R[i] = Math.tanh(R[i] * f * 1.2); peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])) }
+const SR = 44100, { L, R, peak } = synth({ duration, music, cues }, SR), N = L.length
 const wav = Buffer.alloc(44 + N * 4), k = .7 / peak * 32767
 wav.write('RIFF', 0); wav.writeUInt32LE(36 + N * 4, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(2, 22)
 wav.writeUInt32LE(SR, 24); wav.writeUInt32LE(SR * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(N * 4, 40)
