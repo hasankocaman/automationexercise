@@ -267,19 +267,19 @@ const brunoWhatIsPractice = {
     en: 'You changed an assertion line in get.bru. Complete the TODO line with the command that shows this change as a red/green diff the reviewer can read.',
   },
   explanation: {
-    tr: 'Bu gercek bir terminal degil; amac .bru dosyasinin diger kod dosyalari gibi Git ile diff\'lenebildigini komutu kendin yazarak pekistirmek.',
+    tr: 'Bu gerçek bir terminal değil; amaç .bru dosyasının diğer kod dosyaları gibi Git ile diff\'lenebildiğini komutu kendin yazarak pekiştirmek.',
     en: 'This is not a real terminal; the goal is to reinforce that a .bru file is diffable with Git just like any other code file, by writing the command yourself.',
   },
   code: {
-    tr: `# get.bru icinde assertion satiri degisti\n# TODO: degisikligi kirmizi/yesil olarak goster\ngit diff collections/users/get.bru`,
+    tr: `# get.bru içinde assertion satırı değişti\n# TODO: değişikliği kırmızı/yeşil olarak göster\ngit diff collections/users/get.bru`,
     en: `# the assertion line in get.bru changed\n# TODO: show the change as red/green\ngit diff collections/users/get.bru`,
   },
   starterCode: {
-    tr: `# get.bru icinde assertion satiri degisti\n# TODO: degisikligi kirmizi/yesil olarak goster\n`,
+    tr: `# get.bru içinde assertion satırı değişti\n# TODO: değişikliği kırmızı/yeşil olarak göster\n`,
     en: `# the assertion line in get.bru changed\n# TODO: show the change as red/green\n`,
   },
   solutionCode: {
-    tr: `# get.bru icinde assertion satiri degisti\n# TODO: degisikligi kirmizi/yesil olarak goster\ngit diff collections/users/get.bru`,
+    tr: `# get.bru içinde assertion satırı değişti\n# TODO: değişikliği kırmızı/yeşil olarak göster\ngit diff collections/users/get.bru`,
     en: `# the assertion line in get.bru changed\n# TODO: show the change as red/green\ngit diff collections/users/get.bru`,
   },
   expected: 'git diff collections/users/get.bru',
@@ -380,11 +380,11 @@ const brunoInstallJourneySteps = {
   id: 'bruno-install-journey-steps',
   title: { tr: 'Adım Adım: Sıfırdan İlk Response\'a', en: 'Step by Step: From Zero to the First Response' },
   steps: [
-    { id: 1, icon: '⬇️', label: { tr: 'Doğru yükleyiciyi seç', en: 'Pick the right installer' }, detail: { tr: 'Windows için .exe/winget, macOS için .dmg/brew, Linux için .deb/.AppImage/snap — hepsi ayni usebruno.com/downloads kaynagindan gelir.', en: 'exe/winget for Windows, .dmg/brew for macOS, .deb/.AppImage/snap for Linux — all come from the same usebruno.com/downloads source.' } },
-    { id: 2, icon: '✅', label: { tr: 'Sürümü doğrula', en: 'Verify the version' }, detail: { tr: 'Help → About (veya `bru --version`) bir versiyon numarasi gostermeli. Hicbir login veya hesap adimi YOKTUR.', en: 'Help → About (or `bru --version`) should print a version number. There is NO login or account step.' } },
-    { id: 3, icon: '🗂️', label: { tr: 'Collection oluştur', en: 'Create a collection' }, detail: { tr: 'Bu tik diskte gercek bir klasor acar — sonra o klasoru Finder/Explorer\'da acip duz dosyalari gorebilirsin.', en: 'This click opens a real folder on disk — you can later open that same folder in Finder/Explorer and see plain files.' } },
-    { id: 4, icon: '📇', label: { tr: 'İlk isteği kur', en: 'Set up the first request' }, detail: { tr: 'Method GET, URL girilir. Auth veya API key GEREKMEZ cunku jsonplaceholder herkese acik bir test API\'sidir.', en: 'Method GET, URL entered. No auth or API key is NEEDED because jsonplaceholder is a public test API.' } },
-    { id: 5, icon: '📊', label: { tr: 'Send + oku', en: 'Send + read' }, detail: { tr: 'Status 200 ve JSON body bir saniyede doner. ENOTFOUND gorursen ilk supheli URL yaziminda arama yap, uygulamada degil.', en: 'Status 200 and the JSON body arrive within a second. If you see ENOTFOUND, suspect a URL typo first, not the app itself.' } },
+    { id: 1, icon: '⬇️', label: { tr: 'Doğru yükleyiciyi seç', en: 'Pick the right installer' }, detail: { tr: 'Windows için .exe/winget, macOS için .dmg/brew, Linux için .deb/.AppImage/snap — hepsi aynı usebruno.com/downloads kaynağından gelir.', en: 'exe/winget for Windows, .dmg/brew for macOS, .deb/.AppImage/snap for Linux — all come from the same usebruno.com/downloads source.' } },
+    { id: 2, icon: '✅', label: { tr: 'Sürümü doğrula', en: 'Verify the version' }, detail: { tr: 'Help → About (veya `bru --version`) bir versiyon numarası göstermeli. Hiçbir login veya hesap adımı YOKTUR.', en: 'Help → About (or `bru --version`) should print a version number. There is NO login or account step.' } },
+    { id: 3, icon: '🗂️', label: { tr: 'Collection oluştur', en: 'Create a collection' }, detail: { tr: 'Bu tık diskte gerçek bir klasör açar — sonra o klasörü Finder/Explorer\'da açıp düz dosyaları görebilirsin.', en: 'This click opens a real folder on disk — you can later open that same folder in Finder/Explorer and see plain files.' } },
+    { id: 4, icon: '📇', label: { tr: 'İlk isteği kur', en: 'Set up the first request' }, detail: { tr: 'Method GET, URL girilir. Auth veya API key GEREKMEZ çünkü jsonplaceholder herkese açık bir test API\'sidir.', en: 'Method GET, URL entered. No auth or API key is NEEDED because jsonplaceholder is a public test API.' } },
+    { id: 5, icon: '📊', label: { tr: 'Send + oku', en: 'Send + read' }, detail: { tr: 'Status 200 ve JSON body bir saniyede döner. ENOTFOUND görürsen ilk şüpheli URL yazımında arama yap, uygulamada değil.', en: 'Status 200 and the JSON body arrive within a second. If you see ENOTFOUND, suspect a URL typo first, not the app itself.' } },
   ],
 }
 
@@ -402,19 +402,19 @@ const brunoInstallationPractice = {
     en: 'The `bru` command gives "command not found" in the terminal. Complete the TODO line with the two commands that install the CLI globally and verify its version.',
   },
   explanation: {
-    tr: 'Bu gercek bir terminal degil; amac CLI kurulum + dogrulama refleksini (npm install -g, sonra --version) elle yazarak pekistirmek.',
+    tr: 'Bu gerçek bir terminal değil; amaç CLI kurulum + doğrulama refleksini (npm install -g, sonra --version) elle yazarak pekiştirmek.',
     en: 'This is not a real terminal; the goal is to reinforce the install + verify reflex for the CLI (npm install -g, then --version) by writing it yourself.',
   },
   code: {
-    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu dogrula\nnpm install -g @usebruno/cli\nbru --version`,
+    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu doğrula\nnpm install -g @usebruno/cli\nbru --version`,
     en: `$ bru --version\nzsh: command not found: bru\n\n# TODO: install the CLI globally, then verify the version\nnpm install -g @usebruno/cli\nbru --version`,
   },
   starterCode: {
-    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu dogrula\n`,
+    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu doğrula\n`,
     en: `$ bru --version\nzsh: command not found: bru\n\n# TODO: install the CLI globally, then verify the version\n`,
   },
   solutionCode: {
-    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu dogrula\nnpm install -g @usebruno/cli\nbru --version`,
+    tr: `$ bru --version\nzsh: command not found: bru\n\n# TODO: CLI'yi global kur, sonra versiyonu doğrula\nnpm install -g @usebruno/cli\nbru --version`,
     en: `$ bru --version\nzsh: command not found: bru\n\n# TODO: install the CLI globally, then verify the version\nnpm install -g @usebruno/cli\nbru --version`,
   },
   expected: '1.x.x',
@@ -531,11 +531,11 @@ const brunoEnvVarResolutionSteps = {
   id: 'bruno-env-var-resolution-steps',
   title: { tr: 'Adım Adım: Değişken Öncelik Sırası', en: 'Step by Step: Variable Priority Order' },
   steps: [
-    { id: 1, icon: '⚡', label: { tr: 'Runtime (bru.setVar)', en: 'Runtime (bru.setVar)' }, detail: { tr: 'Bir script icinde calisma zamaninda set edilen deger en yuksek onceliklidir — diger tum katmanlari GECERSIZ kilar.', en: 'A value set at runtime inside a script has the HIGHEST priority — it overrides every other layer.' } },
-    { id: 2, icon: '🌱', label: { tr: 'Environment (dev/staging/prod)', en: 'Environment (dev/staging/prod)' }, detail: { tr: 'Sag ustten secilen environment dosyasindaki deger, runtime\'da bir override yoksa kullanilir.', en: 'The value in the environment file selected at the top-right is used if no runtime override exists.' } },
-    { id: 3, icon: '🗂️', label: { tr: 'Collection değişkeni', en: 'Collection variable' }, detail: { tr: 'Environment\'ta o degisken tanimli degilse, koleksiyon seviyesindeki varsayilan deger devreye girer.', en: 'If the environment doesn\'t define that variable, the collection-level default kicks in.' } },
-    { id: 4, icon: '🌐', label: { tr: 'Global değişken', en: 'Global variable' }, detail: { tr: 'Son care olarak process/global seviyesindeki deger kullanilir — en genis, en dusuk oncelikli katman.', en: 'As a last resort, the process/global-level value is used — the broadest, lowest-priority layer.' } },
-    { id: 5, icon: '👻', label: { tr: 'Hiçbiri yoksa?', en: 'If none exist?' }, detail: { tr: 'Hicbir katmanda deger yoksa {{baseUrl}} LITERAL metin olarak kalir ve istek yanlis/eksik bir URL\'e gider.', en: 'If no layer defines it, {{baseUrl}} stays LITERAL text and the request goes to a wrong/incomplete URL.' } },
+    { id: 1, icon: '⚡', label: { tr: 'Runtime (bru.setVar)', en: 'Runtime (bru.setVar)' }, detail: { tr: 'Bir script içinde çalışma zamanında set edilen değer en yüksek önceliklidir — diğer tüm katmanları GEÇERSİZ kılar.', en: 'A value set at runtime inside a script has the HIGHEST priority — it overrides every other layer.' } },
+    { id: 2, icon: '🌱', label: { tr: 'Environment (dev/staging/prod)', en: 'Environment (dev/staging/prod)' }, detail: { tr: 'Sağ üstten seçilen environment dosyasındaki değer, runtime\'da bir override yoksa kullanılır.', en: 'The value in the environment file selected at the top-right is used if no runtime override exists.' } },
+    { id: 3, icon: '🗂️', label: { tr: 'Collection değişkeni', en: 'Collection variable' }, detail: { tr: 'Environment\'ta o değişken tanımlı değilse, koleksiyon seviyesindeki varsayılan değer devreye girer.', en: 'If the environment doesn\'t define that variable, the collection-level default kicks in.' } },
+    { id: 4, icon: '🌐', label: { tr: 'Global değişken', en: 'Global variable' }, detail: { tr: 'Son çare olarak process/global seviyesindeki değer kullanılır — en geniş, en düşük öncelikli katman.', en: 'As a last resort, the process/global-level value is used — the broadest, lowest-priority layer.' } },
+    { id: 5, icon: '👻', label: { tr: 'Hiçbiri yoksa?', en: 'If none exist?' }, detail: { tr: 'Hiçbir katmanda değer yoksa {{baseUrl}} LITERAL metin olarak kalır ve istek yanlış/eksik bir URL\'e gider.', en: 'If no layer defines it, {{baseUrl}} stays LITERAL text and the request goes to a wrong/incomplete URL.' } },
   ],
 }
 
@@ -553,19 +553,19 @@ const brunoCoreConceptsPractice = {
     en: 'The get.bru file has meta, get and headers sections ready, but the assert section is missing. Complete the TODO line with an assert block that checks the response status is 200.',
   },
   explanation: {
-    tr: 'Bu gercek bir Bruno runtime\'i degil; amac .bru dosyasinin assert sozdizimini (res.status: eq 200) elle yazarak pekistirmek.',
+    tr: 'Bu gerçek bir Bruno runtime\'ı değil; amaç .bru dosyasının assert sözdizimini (res.status: eq 200) elle yazarak pekiştirmek.',
     en: 'This is not a real Bruno runtime; the goal is to reinforce the .bru assert syntax (res.status: eq 200) by writing it yourself.',
   },
   code: {
-    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmali\nassert {\n  res.status: eq 200\n}`,
+    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmalı\nassert {\n  res.status: eq 200\n}`,
     en: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status should be 200\nassert {\n  res.status: eq 200\n}`,
   },
   starterCode: {
-    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmali\n`,
+    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmalı\n`,
     en: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status should be 200\n`,
   },
   solutionCode: {
-    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmali\nassert {\n  res.status: eq 200\n}`,
+    tr: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status 200 olmalı\nassert {\n  res.status: eq 200\n}`,
     en: `meta {\n  name: Get Users\n  type: http\n}\n\nget {\n  url: {{baseUrl}}/users\n}\n\n# TODO: response status should be 200\nassert {\n  res.status: eq 200\n}`,
   },
   expected: 'res.status: eq 200',
@@ -665,11 +665,11 @@ const brunoCiExitCodeSteps = {
   id: 'bruno-ci-exit-code-steps',
   title: { tr: 'Adım Adım: Exit Code CI\'a Nasıl Karar Aldırır?', en: 'Step by Step: How Exit Code Drives CI\'s Decision' },
   steps: [
-    { id: 1, icon: '🧪', label: { tr: 'Tüm test()\'ler çalışır', en: 'Every test() runs' }, detail: { tr: '`bru run`, koleksiyondaki her istegi sirayla calistirir ve her assert/script test\'ini degerlendirir.', en: '`bru run` executes every request in the collection in order and evaluates every assert/script test.' } },
-    { id: 2, icon: '✅', label: { tr: 'Hepsi geçerse', en: 'If all pass' }, detail: { tr: 'Process exit code 0 doner — "hicbir sey kirilmadi" anlamina gelir.', en: 'The process returns exit code 0 — meaning "nothing broke".' } },
-    { id: 3, icon: '❌', label: { tr: 'Biri bile fail ederse', en: 'If even one fails' }, detail: { tr: 'Exit code 1 (veya sifirdan farkli) doner — TEK bir basarisiz assertion bile tum run\'i "fail" isaretler.', en: 'Exit code 1 (or any non-zero) is returned — even ONE failing assertion marks the whole run as "fail".' } },
-    { id: 4, icon: '🚦', label: { tr: 'CI bu sayıyı okur', en: 'CI reads that number' }, detail: { tr: 'GitHub Actions/Jenkins insan log\'u okumaz — sadece shell adiminin exit code\'una bakar.', en: 'GitHub Actions/Jenkins doesn\'t read logs like a human — it just checks the shell step\'s exit code.' } },
-    { id: 5, icon: '🚫', label: { tr: 'Deploy gate tetiklenir', en: 'The deploy gate triggers' }, detail: { tr: 'Sifirdan farkli exit code, sonraki deploy job\'inin ATLANMASINA veya PR\'in merge edilememesine sebep olur.', en: 'A non-zero exit code causes the next deploy job to be SKIPPED, or the PR to be blocked from merging.' } },
+    { id: 1, icon: '🧪', label: { tr: 'Tüm test()\'ler çalışır', en: 'Every test() runs' }, detail: { tr: '`bru run`, koleksiyondaki her isteği sırayla çalıştırır ve her assert/script test\'ini değerlendirir.', en: '`bru run` executes every request in the collection in order and evaluates every assert/script test.' } },
+    { id: 2, icon: '✅', label: { tr: 'Hepsi geçerse', en: 'If all pass' }, detail: { tr: 'Process exit code 0 döner — "hiçbir şey kırılmadı" anlamına gelir.', en: 'The process returns exit code 0 — meaning "nothing broke".' } },
+    { id: 3, icon: '❌', label: { tr: 'Biri bile fail ederse', en: 'If even one fails' }, detail: { tr: 'Exit code 1 (veya sıfırdan farklı) döner — TEK bir başarısız assertion bile tüm run\'ı "fail" işaretler.', en: 'Exit code 1 (or any non-zero) is returned — even ONE failing assertion marks the whole run as "fail".' } },
+    { id: 4, icon: '🚦', label: { tr: 'CI bu sayıyı okur', en: 'CI reads that number' }, detail: { tr: 'GitHub Actions/Jenkins insan log\'u okumaz — sadece shell adımının exit code\'una bakar.', en: 'GitHub Actions/Jenkins doesn\'t read logs like a human — it just checks the shell step\'s exit code.' } },
+    { id: 5, icon: '🚫', label: { tr: 'Deploy gate tetiklenir', en: 'The deploy gate triggers' }, detail: { tr: 'Sıfırdan farklı exit code, sonraki deploy job\'ının ATLANMASINA veya PR\'in merge edilememesine sebep olur.', en: 'A non-zero exit code causes the next deploy job to be SKIPPED, or the PR to be blocked from merging.' } },
   ],
 }
 
@@ -726,19 +726,19 @@ const brunoTestAutomationPractice = {
     en: 'You need to write a test verifying the returned user list is not empty. Complete the TODO line with an expect() that checks users.length is greater than 0.',
   },
   explanation: {
-    tr: 'Bu gercek bir JS runtime\'i degil; amac Bruno\'nun test()/expect() sozdizimini (Postman\'in pm.test()\'ine denk) elle yazarak pekistirmek.',
+    tr: 'Bu gerçek bir JS runtime\'ı değil; amaç Bruno\'nun test()/expect() sözdizimini (Postman\'ın pm.test()\'ine denk) elle yazarak pekiştirmek.',
     en: 'This is not a real JS runtime; the goal is to reinforce Bruno\'s test()/expect() syntax (the counterpart of Postman\'s pm.test()) by writing it yourself.',
   },
   code: {
-    tr: `const users = res.getBody();\n\n// TODO: kullanici listesi bos olmamali\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
+    tr: `const users = res.getBody();\n\n// TODO: kullanıcı listesi boş olmamalı\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
     en: `const users = res.getBody();\n\n// TODO: the user list must not be empty\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
   },
   starterCode: {
-    tr: `const users = res.getBody();\n\n// TODO: kullanici listesi bos olmamali\n`,
+    tr: `const users = res.getBody();\n\n// TODO: kullanıcı listesi boş olmamalı\n`,
     en: `const users = res.getBody();\n\n// TODO: the user list must not be empty\n`,
   },
   solutionCode: {
-    tr: `const users = res.getBody();\n\n// TODO: kullanici listesi bos olmamali\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
+    tr: `const users = res.getBody();\n\n// TODO: kullanıcı listesi boş olmamalı\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
     en: `const users = res.getBody();\n\n// TODO: the user list must not be empty\ntest("user list is not empty", function() {\n  expect(users.length).to.be.above(0);\n});`,
   },
   expected: 'expect(users.length).to.be.above(0)',
@@ -842,11 +842,11 @@ const brunoPrReviewSteps = {
   id: 'bruno-pr-review-steps',
   title: { tr: 'Adım Adım: Bir Breaking Change Merge\'den Önce Nasıl Yakalanır?', en: 'Step by Step: How a Breaking Change Is Caught Before Merge' },
   steps: [
-    { id: 1, icon: '✏️', label: { tr: 'Backend değişir', en: 'Backend changes' }, detail: { tr: 'Bir gelistirici response field\'ini "userName"den "user_name"e cevirir, QA\'ya haber vermeden.', en: 'A developer renames a response field from "userName" to "user_name", without telling QA.' } },
-    { id: 2, icon: '🧾', label: { tr: 'Aynı PR\'de görünür', en: 'It shows up in the same PR' }, detail: { tr: '.bru assertion dosyasi ayni repo\'da oldugu icin, PR diff\'i API degisikligini VE eski assertion\'in guncellenmedigini birlikte gosterir.', en: 'Because the .bru assertion file lives in the same repo, the PR diff shows the API change AND that the old assertion was never updated.' } },
-    { id: 3, icon: '👀', label: { tr: 'Reviewer boşluğu görür', en: 'The reviewer spots the gap' }, detail: { tr: 'Insan reviewer, "assertion hala eski field adini bekliyor" seklinde bir yorum birakabilir.', en: 'The human reviewer can leave a comment like "the assertion still expects the old field name".' } },
-    { id: 4, icon: '🤖', label: { tr: 'CI fiziksel olarak fail eder', en: 'CI physically fails' }, detail: { tr: 'Insan yorum birakmasa bile bru run, eski assertion\'in yeni field ile eslesmedigini gorup exit code 1 doner.', en: 'Even if no human comments, bru run sees the old assertion doesn\'t match the new field and returns exit code 1.' } },
-    { id: 5, icon: '🔧', label: { tr: 'Doğru düzeltme', en: 'The right fix' }, detail: { tr: 'Assertion\'i SILMEK yerine yeni field adiyla GUNCELLEMEK ve baska tuketen servis olup olmadigini sormak dogru refleks.', en: 'The right reflex is UPDATING the assertion to the new field name — not deleting it — and asking whether any other consumer depends on the old name.' } },
+    { id: 1, icon: '✏️', label: { tr: 'Backend değişir', en: 'Backend changes' }, detail: { tr: 'Bir geliştirici response field\'ini "userName"den "user_name"e çevirir, QA\'ya haber vermeden.', en: 'A developer renames a response field from "userName" to "user_name", without telling QA.' } },
+    { id: 2, icon: '🧾', label: { tr: 'Aynı PR\'de görünür', en: 'It shows up in the same PR' }, detail: { tr: '.bru assertion dosyası aynı repo\'da olduğu için, PR diff\'i API değişikliğini VE eski assertion\'ın güncellenmediğini birlikte gösterir.', en: 'Because the .bru assertion file lives in the same repo, the PR diff shows the API change AND that the old assertion was never updated.' } },
+    { id: 3, icon: '👀', label: { tr: 'Reviewer boşluğu görür', en: 'The reviewer spots the gap' }, detail: { tr: 'İnsan reviewer, "assertion hâlâ eski field adını bekliyor" şeklinde bir yorum bırakabilir.', en: 'The human reviewer can leave a comment like "the assertion still expects the old field name".' } },
+    { id: 4, icon: '🤖', label: { tr: 'CI fiziksel olarak fail eder', en: 'CI physically fails' }, detail: { tr: 'İnsan yorum bırakmasa bile bru run, eski assertion\'ın yeni field ile eşleşmediğini görüp exit code 1 döner.', en: 'Even if no human comments, bru run sees the old assertion doesn\'t match the new field and returns exit code 1.' } },
+    { id: 5, icon: '🔧', label: { tr: 'Doğru düzeltme', en: 'The right fix' }, detail: { tr: 'Assertion\'ı SİLMEK yerine yeni field adıyla GÜNCELLEMEK ve başka tüketen servis olup olmadığını sormak doğru refleks.', en: 'The right reflex is UPDATING the assertion to the new field name — not deleting it — and asking whether any other consumer depends on the old name.' } },
   ],
 }
 
@@ -864,19 +864,19 @@ const brunoRealWorldPractice = {
     en: 'The GitHub Actions job has the CLI installed but the run step is missing. Complete the TODO line with the bru run command that produces a JUnit report against the staging environment.',
   },
   explanation: {
-    tr: 'Bu gercek bir CI calistirmasi degil; amac CI\'da bru run\'i dogru flag\'lerle (--env, --reporter-junit) yazma refleksini pekistirmek.',
+    tr: 'Bu gerçek bir CI çalıştırması değil; amaç CI\'da bru run\'ı doğru flag\'lerle (--env, --reporter-junit) yazma refleksini pekiştirmek.',
     en: 'This is not a real CI run; the goal is to reinforce writing bru run in CI with the correct flags (--env, --reporter-junit) yourself.',
   },
   code: {
-    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortaminda calistir, JUnit raporu uret\n- run: bru run --env staging --reporter-junit results.xml`,
+    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortamında çalıştır, JUnit raporu üret\n- run: bru run --env staging --reporter-junit results.xml`,
     en: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: run against staging, produce a JUnit report\n- run: bru run --env staging --reporter-junit results.xml`,
   },
   starterCode: {
-    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortaminda calistir, JUnit raporu uret\n`,
+    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortamında çalıştır, JUnit raporu üret\n`,
     en: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: run against staging, produce a JUnit report\n`,
   },
   solutionCode: {
-    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortaminda calistir, JUnit raporu uret\n- run: bru run --env staging --reporter-junit results.xml`,
+    tr: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: staging ortamında çalıştır, JUnit raporu üret\n- run: bru run --env staging --reporter-junit results.xml`,
     en: `- uses: actions/checkout@v4\n- run: npm install -g @usebruno/cli\n# TODO: run against staging, produce a JUnit report\n- run: bru run --env staging --reporter-junit results.xml`,
   },
   expected: 'bru run --env staging --reporter-junit results.xml',
@@ -963,11 +963,11 @@ const brunoEcosystemPluginSteps = {
   id: 'bruno-ecosystem-plugin-steps',
   title: { tr: 'Adım Adım: Ekosistem Neye Bağlanır?', en: 'Step by Step: What Plugs Into the Ecosystem' },
   steps: [
-    { id: 1, icon: '📮', label: { tr: 'Postman koleksiyonu import', en: 'Import a Postman collection' }, detail: { tr: 'Export edilmis Collection v2.1 JSON dosyasi, Bruno\'nun Import ozelligiyle .bru dosyalarina cevrilir.', en: 'An exported Collection v2.1 JSON file gets converted into .bru files via Bruno\'s Import feature.' } },
-    { id: 2, icon: '📑', label: { tr: 'OpenAPI/Swagger import', en: 'Import OpenAPI/Swagger' }, detail: { tr: 'Bir API spec dosyasindan, hicbir istegi elle yazmadan tam bir koleksiyon uretilir.', en: 'A full collection is generated straight from an API spec file, without typing any request by hand.' } },
-    { id: 3, icon: '🧩', label: { tr: 'VS Code Extension', en: 'VS Code Extension' }, detail: { tr: '.bru dosyalarini syntax highlight ile editorde gormeni saglar — Bruno app\'ini acmadan hizli bir bakis.', en: 'Lets you view .bru files with syntax highlighting right in the editor — a quick peek without opening the Bruno app.' } },
-    { id: 4, icon: '🔗', label: { tr: 'GraphQL / gRPC / WebSocket', en: 'GraphQL / gRPC / WebSocket' }, detail: { tr: 'REST disina cikan protokoller icin de ayni .bru dosya modeli kullanilir — tek bir mental model her yerde gecerli.', en: 'The same .bru file model is used for protocols beyond REST — one mental model applies everywhere.' } },
-    { id: 5, icon: '☁️', label: { tr: 'Bruno Cloud (opsiyonel)', en: 'Bruno Cloud (optional)' }, detail: { tr: 'Ekip senkronu isteyenler icin opsiyonel ucretli katman — ayni .bru dosyalarinin UZERINE eklenir, onlari degistirmez.', en: 'An optional paid layer for teams wanting sync — it sits ON TOP of the same .bru files, it doesn\'t replace them.' } },
+    { id: 1, icon: '📮', label: { tr: 'Postman koleksiyonu import', en: 'Import a Postman collection' }, detail: { tr: 'Export edilmiş Collection v2.1 JSON dosyası, Bruno\'nun Import özelliğiyle .bru dosyalarına çevrilir.', en: 'An exported Collection v2.1 JSON file gets converted into .bru files via Bruno\'s Import feature.' } },
+    { id: 2, icon: '📑', label: { tr: 'OpenAPI/Swagger import', en: 'Import OpenAPI/Swagger' }, detail: { tr: 'Bir API spec dosyasından, hiçbir isteği elle yazmadan tam bir koleksiyon üretilir.', en: 'A full collection is generated straight from an API spec file, without typing any request by hand.' } },
+    { id: 3, icon: '🧩', label: { tr: 'VS Code Extension', en: 'VS Code Extension' }, detail: { tr: '.bru dosyalarını syntax highlight ile editörde görmeni sağlar — Bruno app\'ini açmadan hızlı bir bakış.', en: 'Lets you view .bru files with syntax highlighting right in the editor — a quick peek without opening the Bruno app.' } },
+    { id: 4, icon: '🔗', label: { tr: 'GraphQL / gRPC / WebSocket', en: 'GraphQL / gRPC / WebSocket' }, detail: { tr: 'REST dışına çıkan protokoller için de aynı .bru dosya modeli kullanılır — tek bir mental model her yerde geçerli.', en: 'The same .bru file model is used for protocols beyond REST — one mental model applies everywhere.' } },
+    { id: 5, icon: '☁️', label: { tr: 'Bruno Cloud (opsiyonel)', en: 'Bruno Cloud (optional)' }, detail: { tr: 'Ekip senkronu isteyenler için opsiyonel ücretli katman — aynı .bru dosyalarının ÜZERİNE eklenir, onları değiştirmez.', en: 'An optional paid layer for teams wanting sync — it sits ON TOP of the same .bru files, it doesn\'t replace them.' } },
   ],
 }
 
@@ -985,19 +985,19 @@ const brunoEcosystemPractice = {
     en: 'You need to migrate an 80-request Postman collection without retyping it by hand. Complete the TODO line with the two steps of the correct migration order.',
   },
   explanation: {
-    tr: 'Bu gercek bir import islemi degil; amac Postman -> Bruno gocunde dogru sirayi (export sonra import) elle yazarak pekistirmek.',
+    tr: 'Bu gerçek bir import işlemi değil; amaç Postman -> Bruno göçünde doğru sırayı (export sonra import) elle yazarak pekiştirmek.',
     en: 'This is not a real import operation; the goal is to reinforce the correct order for a Postman -> Bruno migration (export, then import) by writing it yourself.',
   },
   code: {
-    tr: `# TODO: 80 istegi elle yeniden yazmadan tasi\n# 1) Postman: collection menu -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> JSON dosyasini sec`,
+    tr: `# TODO: 80 isteği elle yeniden yazmadan taşı\n# 1) Postman: collection menü -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> JSON dosyasını seç`,
     en: `# TODO: migrate 80 requests without retyping them by hand\n# 1) Postman: collection menu -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> select the JSON file`,
   },
   starterCode: {
-    tr: `# TODO: 80 istegi elle yeniden yazmadan tasi\n`,
+    tr: `# TODO: 80 isteği elle yeniden yazmadan taşı\n`,
     en: `# TODO: migrate 80 requests without retyping them by hand\n`,
   },
   solutionCode: {
-    tr: `# TODO: 80 istegi elle yeniden yazmadan tasi\n# 1) Postman: collection menu -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> JSON dosyasini sec`,
+    tr: `# TODO: 80 isteği elle yeniden yazmadan taşı\n# 1) Postman: collection menü -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> JSON dosyasını seç`,
     en: `# TODO: migrate 80 requests without retyping them by hand\n# 1) Postman: collection menu -> Export -> Collection v2.1 (JSON)\n# 2) Bruno: Import Collection -> "Postman Collection" -> select the JSON file`,
   },
   expected: 'Export -> Collection v2.1 (JSON) -> Bruno Import Collection',
@@ -1088,11 +1088,11 @@ const brunoErrorDiagnosisSteps = {
   id: 'bruno-error-diagnosis-steps',
   title: { tr: 'Adım Adım: Bruno Hata Teşhis Refleksi', en: 'Step by Step: The Bruno Error Diagnosis Reflex' },
   steps: [
-    { id: 1, icon: '📖', label: { tr: 'Mesajı tam oku', en: 'Read the full message' }, detail: { tr: '"Could not resolve" bir degisken sorunudur, "ECONNREFUSED" bir sunucu sorunudur, "Unexpected token" bir syntax sorunudur — ilk kelime kok nedeni zaten soyler.', en: '"Could not resolve" is a variable problem, "ECONNREFUSED" is a server problem, "Unexpected token" is a syntax problem — the first phrase already states the root cause.' } },
-    { id: 2, icon: '🔽', label: { tr: 'Environment\'ı kontrol et', en: 'Check the environment' }, detail: { tr: 'Degisken hatalarinin cogu, sag ustteki dropdown\'da yanlis/hic environment secili olmasindan kaynaklanir.', en: 'Most variable errors come from the wrong (or no) environment being selected in the top-right dropdown.' } },
-    { id: 3, icon: '📄', label: { tr: 'Dosyayı aç, tanımı doğrula', en: 'Open the file, confirm the definition' }, detail: { tr: 'Environment dogruysa, o degiskenin gercekten o dosyada tanimli oldugunu ve yazim/case hatasi olmadigini kontrol et.', en: 'If the environment is right, confirm the variable is actually defined in that file, with no typo/casing mismatch.' } },
-    { id: 4, icon: '🔧', label: { tr: 'En küçük düzeltmeyi yap', en: 'Apply the smallest fix' }, detail: { tr: 'Dogru environment\'i sec ya da eksik degiskeni ekle — dosyayi silip yeniden olusturmak gibi asiri hamlelere gerek yok.', en: 'Select the right environment, or add the missing variable — no need for drastic moves like deleting and recreating the file.' } },
-    { id: 5, icon: '✅', label: { tr: 'Aynı isteği tekrar gönder', en: 'Resend the same request' }, detail: { tr: '"Send"i tekrar tikla ve hatanin gercekten gittigini gor — hala ayni hata varsa teshis yanlisti, 1. adima don.', en: 'Click "Send" again and confirm the error is truly gone — if the same error persists, the diagnosis was wrong, go back to step 1.' } },
+    { id: 1, icon: '📖', label: { tr: 'Mesajı tam oku', en: 'Read the full message' }, detail: { tr: '"Could not resolve" bir değişken sorunudur, "ECONNREFUSED" bir sunucu sorunudur, "Unexpected token" bir syntax sorunudur — ilk kelime kök nedeni zaten söyler.', en: '"Could not resolve" is a variable problem, "ECONNREFUSED" is a server problem, "Unexpected token" is a syntax problem — the first phrase already states the root cause.' } },
+    { id: 2, icon: '🔽', label: { tr: 'Environment\'ı kontrol et', en: 'Check the environment' }, detail: { tr: 'Değişken hatalarının çoğu, sağ üstteki dropdown\'da yanlış/hiç environment seçili olmasından kaynaklanır.', en: 'Most variable errors come from the wrong (or no) environment being selected in the top-right dropdown.' } },
+    { id: 3, icon: '📄', label: { tr: 'Dosyayı aç, tanımı doğrula', en: 'Open the file, confirm the definition' }, detail: { tr: 'Environment doğruysa, o değişkenin gerçekten o dosyada tanımlı olduğunu ve yazım/case hatası olmadığını kontrol et.', en: 'If the environment is right, confirm the variable is actually defined in that file, with no typo/casing mismatch.' } },
+    { id: 4, icon: '🔧', label: { tr: 'En küçük düzeltmeyi yap', en: 'Apply the smallest fix' }, detail: { tr: 'Doğru environment\'ı seç ya da eksik değişkeni ekle — dosyayı silip yeniden oluşturmak gibi aşırı hamlelere gerek yok.', en: 'Select the right environment, or add the missing variable — no need for drastic moves like deleting and recreating the file.' } },
+    { id: 5, icon: '✅', label: { tr: 'Aynı isteği tekrar gönder', en: 'Resend the same request' }, detail: { tr: '"Send"i tekrar tıkla ve hatanın gerçekten gittiğini gör — hâlâ aynı hata varsa teşhis yanlıştı, 1. adıma dön.', en: 'Click "Send" again and confirm the error is truly gone — if the same error persists, the diagnosis was wrong, go back to step 1.' } },
   ],
 }
 
@@ -1110,19 +1110,19 @@ const brunoErrorsPractice = {
     en: 'The assert block\'s closing brace was accidentally deleted during manual editing and the file fails to parse with "Unexpected token". Complete the TODO line by adding the missing closing brace.',
   },
   explanation: {
-    tr: 'Bu gercek bir parser degil; amac .bru dosyasinin duz metin oldugunu ve tek bir kapanmamis parantezin bile parse\'i kirdigini elle duzelterek pekistirmek.',
+    tr: 'Bu gerçek bir parser değil; amaç .bru dosyasının düz metin olduğunu ve tek bir kapanmamış parantezin bile parse\'ı kırdığını elle düzelterek pekiştirmek.',
     en: 'This is not a real parser; the goal is to reinforce that a .bru file is plain text and even one unclosed brace breaks parsing, by fixing it yourself.',
   },
   code: {
-    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanis parantezini ekle\n}`,
+    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanış parantezini ekle\n}`,
     en: `assert {\n  res.status: eq 200\n// TODO: add the missing closing brace\n}`,
   },
   starterCode: {
-    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanis parantezini ekle\n`,
+    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanış parantezini ekle\n`,
     en: `assert {\n  res.status: eq 200\n// TODO: add the missing closing brace\n`,
   },
   solutionCode: {
-    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanis parantezini ekle\n}`,
+    tr: `assert {\n  res.status: eq 200\n// TODO: eksik kapanış parantezini ekle\n}`,
     en: `assert {\n  res.status: eq 200\n// TODO: add the missing closing brace\n}`,
   },
   expected: 'assert { res.status: eq 200 }',
@@ -1221,11 +1221,11 @@ const brunoTokenRefreshSteps = {
   id: 'bruno-token-refresh-steps',
   title: { tr: 'Adım Adım: 50 İstek İçin Tek Bir Token-Refresh Yeri', en: 'Step by Step: One Token-Refresh Spot for 50 Requests' },
   steps: [
-    { id: 1, icon: '🗂️', label: { tr: 'Collection-level pre-request script', en: 'Collection-level pre-request script' }, detail: { tr: 'Refresh mantigi TEK bir yere, koleksiyonun (veya ust klasorun) pre-request script\'ine konur — 50 istegin her birine kopyalanmaz.', en: 'The refresh logic is placed in ONE spot, the collection\'s (or top folder\'s) pre-request script — not copy-pasted into all 50 requests.' } },
-    { id: 2, icon: '⏱️', label: { tr: 'Süresi dolmuş mu kontrol et', en: 'Check if expired' }, detail: { tr: 'bru.getVar("tokenExpiry") ile saklanan zaman damgasi okunur ve simdiki zamanla karsilastirilir.', en: 'bru.getVar("tokenExpiry") reads the stored timestamp and compares it against the current time.' } },
-    { id: 3, icon: '🔄', label: { tr: 'Gerekirse yenile', en: 'Refresh if needed' }, detail: { tr: 'Suresi dolmussa, script kendi icinde bir auth istegi tetikler ve yeni token/expiry degerini bru.setVar() ile saklar.', en: 'If expired, the script fires its own auth request internally and stores the new token/expiry via bru.setVar().' } },
-    { id: 4, icon: '➡️', label: { tr: 'Asıl istek devam eder', en: 'The original request proceeds' }, detail: { tr: 'Token guncel oldugu icin asil istek (orn. GET /orders) simdi gecerli bir Authorization header\'iyla gonderilir.', en: 'Because the token is now current, the original request (e.g. GET /orders) is sent with a valid Authorization header.' } },
-    { id: 5, icon: '☕', label: { tr: 'Java karşılaştırması', en: 'The Java comparison' }, detail: { tr: 'Bu, ozel bir OkHttp/RestAssured interceptor\'inin yaptigi seyle aynidir — cross-cutting bir sorumluluk TEK bir yerde sahiplenilir, 50 kopyada degil.', en: 'This is the same idea as a custom OkHttp/RestAssured interceptor — one cross-cutting concern is owned in ONE place, not 50 copies.' } },
+    { id: 1, icon: '🗂️', label: { tr: 'Collection-level pre-request script', en: 'Collection-level pre-request script' }, detail: { tr: 'Refresh mantığı TEK bir yere, koleksiyonun (veya üst klasörün) pre-request script\'ine konur — 50 isteğin her birine kopyalanmaz.', en: 'The refresh logic is placed in ONE spot, the collection\'s (or top folder\'s) pre-request script — not copy-pasted into all 50 requests.' } },
+    { id: 2, icon: '⏱️', label: { tr: 'Süresi dolmuş mu kontrol et', en: 'Check if expired' }, detail: { tr: 'bru.getVar("tokenExpiry") ile saklanan zaman damgası okunur ve şimdiki zamanla karşılaştırılır.', en: 'bru.getVar("tokenExpiry") reads the stored timestamp and compares it against the current time.' } },
+    { id: 3, icon: '🔄', label: { tr: 'Gerekirse yenile', en: 'Refresh if needed' }, detail: { tr: 'Süresi dolmuşsa, script kendi içinde bir auth isteği tetikler ve yeni token/expiry değerini bru.setVar() ile saklar.', en: 'If expired, the script fires its own auth request internally and stores the new token/expiry via bru.setVar().' } },
+    { id: 4, icon: '➡️', label: { tr: 'Asıl istek devam eder', en: 'The original request proceeds' }, detail: { tr: 'Token güncel olduğu için asıl istek (örn. GET /orders) şimdi geçerli bir Authorization header\'ıyla gönderilir.', en: 'Because the token is now current, the original request (e.g. GET /orders) is sent with a valid Authorization header.' } },
+    { id: 5, icon: '☕', label: { tr: 'Java karşılaştırması', en: 'The Java comparison' }, detail: { tr: 'Bu, özel bir OkHttp/RestAssured interceptor\'ının yaptığı şeyle aynıdır — cross-cutting bir sorumluluk TEK bir yerde sahiplenilir, 50 kopyada değil.', en: 'This is the same idea as a custom OkHttp/RestAssured interceptor — one cross-cutting concern is owned in ONE place, not 50 copies.' } },
   ],
 }
 
@@ -1243,7 +1243,7 @@ const brunoInterviewPractice = {
     en: 'An interview scenario: DELETE is sent a second time to the same resource, which is already deleted. Complete the TODO line with the assertion verifying the expected status is 404.',
   },
   explanation: {
-    tr: 'Bu gercek bir API cagrisi degil; amac idempotency testinin kalbini (ikinci DELETE\'in 404 beklemesi) elle yazarak pekistirmek.',
+    tr: 'Bu gerçek bir API çağrısı değil; amaç idempotency testinin kalbini (ikinci DELETE\'in 404 beklemesi) elle yazarak pekiştirmek.',
     en: 'This is not a real API call; the goal is to reinforce the heart of idempotency testing (the second DELETE expects 404) by writing it yourself.',
   },
   code: {

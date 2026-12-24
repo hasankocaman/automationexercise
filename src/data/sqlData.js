@@ -1580,11 +1580,11 @@ const sqlEcosystemSteps = {
   id: 'sql-ecosystem-steps',
   title: { tr: 'Adım Adım: Test Scriptinden Veritabanına', en: 'Step by Step: From Test Script to Database' },
   steps: [
-    { id: 1, icon: '🧪', label: { tr: 'Test scripti sorguyu hazırlar', en: 'Test script prepares the query' }, detail: { tr: 'Python veya Java kodun calisirken cagiracagi SQL metnini olusturur — henuz veritabanina hicbir sey gitmedi.', en: 'Your Python or Java code builds the SQL text it will call — nothing has reached the database yet.' } },
-    { id: 2, icon: '🔌', label: { tr: 'Driver bağlantıyı açar', en: 'Driver opens the connection' }, detail: { tr: 'sqlite3, psycopg2 veya JDBC driver, dil ile motor arasindaki agi protokolunu konusan cevirmendir.', en: 'sqlite3, psycopg2, or the JDBC driver is the translator speaking the wire protocol between the language and the engine.' } },
-    { id: 3, icon: '🗄️', label: { tr: 'Motor sorguyu çalıştırır', en: 'The engine executes the query' }, detail: { tr: 'Veritabani motoru (PostgreSQL/MySQL/SQLite) sorguyu isler ve ham satirlari geri dondurur.', en: 'The database engine (PostgreSQL/MySQL/SQLite) processes the query and returns raw rows.' } },
-    { id: 4, icon: '📦', label: { tr: 'ORM (opsiyonel) satırları nesneye çevirir', en: 'ORM (optional) maps rows to objects' }, detail: { tr: 'SQLAlchemy/Hibernate gibi bir ORM kullanirsan, satirlar once nesnelere eslenir — ekstra bir katman ve kurulum demektir.', en: 'If you use an ORM like SQLAlchemy/Hibernate, rows are mapped to objects first — an extra layer and extra setup.' } },
-    { id: 5, icon: '⚡', label: { tr: 'QA scriptinde ham SQL tercih edilir', en: 'QA scripts prefer raw SQL' }, detail: { tr: 'Test verisi seed/cleanup gibi basit islerde ORM kurulumu yerine dogrudan SQL calistirmak cogu zaman daha hizli ve daha az kirilgandir.', en: 'For simple jobs like seeding/cleaning test data, running direct SQL is usually faster and less fragile than setting up an ORM.' } },
+    { id: 1, icon: '🧪', label: { tr: 'Test scripti sorguyu hazırlar', en: 'Test script prepares the query' }, detail: { tr: 'Python veya Java kodun çalışırken çağıracağı SQL metnini oluşturur — henüz veritabanına hiçbir şey gitmedi.', en: 'Your Python or Java code builds the SQL text it will call — nothing has reached the database yet.' } },
+    { id: 2, icon: '🔌', label: { tr: 'Driver bağlantıyı açar', en: 'Driver opens the connection' }, detail: { tr: 'sqlite3, psycopg2 veya JDBC driver, dil ile motor arasındaki ağ protokolünü konuşan çevirmendir.', en: 'sqlite3, psycopg2, or the JDBC driver is the translator speaking the wire protocol between the language and the engine.' } },
+    { id: 3, icon: '🗄️', label: { tr: 'Motor sorguyu çalıştırır', en: 'The engine executes the query' }, detail: { tr: 'Veritabanı motoru (PostgreSQL/MySQL/SQLite) sorguyu işler ve ham satırları geri döndürür.', en: 'The database engine (PostgreSQL/MySQL/SQLite) processes the query and returns raw rows.' } },
+    { id: 4, icon: '📦', label: { tr: 'ORM (opsiyonel) satırları nesneye çevirir', en: 'ORM (optional) maps rows to objects' }, detail: { tr: 'SQLAlchemy/Hibernate gibi bir ORM kullanırsan, satırlar önce nesnelere eşlenir — ekstra bir katman ve kurulum demektir.', en: 'If you use an ORM like SQLAlchemy/Hibernate, rows are mapped to objects first — an extra layer and extra setup.' } },
+    { id: 5, icon: '⚡', label: { tr: 'QA scriptinde ham SQL tercih edilir', en: 'QA scripts prefer raw SQL' }, detail: { tr: 'Test verisi seed/cleanup gibi basit işlerde ORM kurulumu yerine doğrudan SQL çalıştırmak çoğu zaman daha hızlı ve daha az kırılgandır.', en: 'For simple jobs like seeding/cleaning test data, running direct SQL is usually faster and less fragile than setting up an ORM.' } },
   ],
 }
 
@@ -1690,7 +1690,7 @@ const sqlTroubleshootingFilm = {
         tr: 'Düzeltme: Transaction A\'ya dönüp COMMIT çağırırız — kilit ANINDA açılır ve Transaction B beklemeden devam eder. Ders: her transaction MUTLAKA COMMIT ya da ROLLBACK ile bitmelidir.',
         en: 'Fix: we go back to Transaction A and call COMMIT — the lock is released IMMEDIATELY and Transaction B proceeds without waiting. Lesson: every transaction MUST end with either COMMIT or ROLLBACK.',
       },
-      code: { tr: `COMMIT;\n-- kilit kalkti, B artik calisabilir`, en: `COMMIT;\n-- lock released, B can now proceed` },
+      code: { tr: `COMMIT;\n-- kilit kalktı, B artık çalışabilir`, en: `COMMIT;\n-- lock released, B can now proceed` },
       positions: {
         ghost: { x: 14, y: 62, scale: 0.6, opacity: 0.3 },
         commit: { x: 42, y: 45, scale: 1.1 },
@@ -1706,11 +1706,11 @@ const sqlTroubleshootingSteps = {
   id: 'sql-troubleshooting-steps',
   title: { tr: 'Adım Adım: Bir SQL Hatasını Teşhis Etme', en: 'Step by Step: Diagnosing a SQL Error' },
   steps: [
-    { id: 1, icon: '📖', label: { tr: 'Hata mesajını tam oku', en: 'Read the full error message' }, detail: { tr: 'Hata metni cogu zaman kok nedeni acikca soyler: "UNIQUE constraint failed" ile "Lock wait timeout" tamamen farkli sorunlardir.', en: 'The error text usually states the root cause explicitly: "UNIQUE constraint failed" and "Lock wait timeout" are completely different problems.' } },
-    { id: 2, icon: '🗺️', label: { tr: 'Hangi katman konuşuyor?', en: 'Which layer is speaking?' }, detail: { tr: 'Hata syntax (yazim), constraint (kisitlama) veya concurrency (kilit) katmanindan mi geliyor? Her biri farkli bir cozum ister.', en: 'Does the error come from the syntax, constraint, or concurrency (lock) layer? Each requires a different fix.' } },
-    { id: 3, icon: '🔍', label: { tr: 'Değiştirmeyen sorguyla kanıt topla', en: 'Collect evidence with a non-destructive query' }, detail: { tr: 'SELECT ile ilgili satiri veya transaction durumunu kontrol et — hicbir seyi bozmadan durumu gozlemle.', en: 'Check the row or transaction state with SELECT — observe the situation without breaking anything.' } },
-    { id: 4, icon: '🔧', label: { tr: 'En küçük güvenli düzeltme', en: 'Apply the smallest safe fix' }, detail: { tr: 'Sozlukteki cozumu uygula: eksik COMMIT\'i tamamla, FK icin once parent kaydi ekle, syntax hatasini duzelt.', en: 'Apply the dictionary fix: complete a missing COMMIT, insert the parent record for FK, fix the syntax error.' } },
-    { id: 5, icon: '✅', label: { tr: 'Aynı sorguyla doğrula', en: 'Verify with the same query' }, detail: { tr: 'Basarisiz olan sorguyu AYNEN tekrar calistir ve gectigini gor — gecmediyse teshis yanlisti, 2. adima don.', en: 'Rerun the EXACT query that failed and watch it pass — if it still fails, the diagnosis was wrong, go back to step 2.' } },
+    { id: 1, icon: '📖', label: { tr: 'Hata mesajını tam oku', en: 'Read the full error message' }, detail: { tr: 'Hata metni çoğu zaman kök nedeni açıkça söyler: "UNIQUE constraint failed" ile "Lock wait timeout" tamamen farklı sorunlardır.', en: 'The error text usually states the root cause explicitly: "UNIQUE constraint failed" and "Lock wait timeout" are completely different problems.' } },
+    { id: 2, icon: '🗺️', label: { tr: 'Hangi katman konuşuyor?', en: 'Which layer is speaking?' }, detail: { tr: 'Hata syntax (yazım), constraint (kısıtlama) veya concurrency (kilit) katmanından mı geliyor? Her biri farklı bir çözüm ister.', en: 'Does the error come from the syntax, constraint, or concurrency (lock) layer? Each requires a different fix.' } },
+    { id: 3, icon: '🔍', label: { tr: 'Değiştirmeyen sorguyla kanıt topla', en: 'Collect evidence with a non-destructive query' }, detail: { tr: 'SELECT ile ilgili satırı veya transaction durumunu kontrol et — hiçbir şeyi bozmadan durumu gözlemle.', en: 'Check the row or transaction state with SELECT — observe the situation without breaking anything.' } },
+    { id: 4, icon: '🔧', label: { tr: 'En küçük güvenli düzeltme', en: 'Apply the smallest safe fix' }, detail: { tr: 'Sözlükteki çözümü uygula: eksik COMMIT\'i tamamla, FK için önce parent kaydı ekle, syntax hatasını düzelt.', en: 'Apply the dictionary fix: complete a missing COMMIT, insert the parent record for FK, fix the syntax error.' } },
+    { id: 5, icon: '✅', label: { tr: 'Aynı sorguyla doğrula', en: 'Verify with the same query' }, detail: { tr: 'Başarısız olan sorguyu AYNEN tekrar çalıştır ve geçtiğini gör — geçmediyse teşhis yanlıştı, 2. adıma dön.', en: 'Rerun the EXACT query that failed and watch it pass — if it still fails, the diagnosis was wrong, go back to step 2.' } },
   ],
 }
 
@@ -1830,11 +1830,11 @@ const sqlJavaToSqlSteps = {
   id: 'sql-java-to-sql-steps',
   title: { tr: 'Adım Adım: JDBC Sonucunu Okuma', en: 'Step by Step: Reading a JDBC Result' },
   steps: [
-    { id: 1, icon: '🔌', label: { tr: 'Bağlantı ve Statement', en: 'Connection and Statement' }, detail: { tr: 'DriverManager.getConnection() ile baglanti acilir, Statement veya PreparedStatement olusturulur.', en: 'DriverManager.getConnection() opens the connection, then a Statement or PreparedStatement is created.' } },
-    { id: 2, icon: '🗄️', label: { tr: 'executeQuery() çağrılır', en: 'executeQuery() is called' }, detail: { tr: 'Sorgu motora gonderilir ve bir ResultSet nesnesi doner — ama imlec henuz hicbir satirda degildir.', en: 'The query is sent to the engine and a ResultSet object returns — but the cursor is not yet positioned on any row.' } },
-    { id: 3, icon: '👉', label: { tr: 'rs.next() imleci ilerletir', en: 'rs.next() advances the cursor' }, detail: { tr: 'Her cagri imleci bir sonraki satira tasir; satir yoksa false doner ve while dongusu biter.', en: 'Each call moves the cursor to the next row; if none remain it returns false and the while loop ends.' } },
-    { id: 4, icon: '📥', label: { tr: 'Sütun değerleri okunur', en: 'Column values are read' }, detail: { tr: 'rs.getString("test_name"), rs.getInt("id") gibi tip-guvenli getter\'larla o anki satirin sutunlari okunur.', en: 'Type-safe getters like rs.getString("test_name"), rs.getInt("id") read the current row\'s columns.' } },
-    { id: 5, icon: '🔒', label: { tr: 'Kaynaklar kapatılır', en: 'Resources are closed' }, detail: { tr: 'try-with-resources veya rs.close()/stmt.close()/conn.close() ile baglanti kaynaklari serbest birakilir.', en: 'try-with-resources, or rs.close()/stmt.close()/conn.close(), releases the connection resources.' } },
+    { id: 1, icon: '🔌', label: { tr: 'Bağlantı ve Statement', en: 'Connection and Statement' }, detail: { tr: 'DriverManager.getConnection() ile bağlantı açılır, Statement veya PreparedStatement oluşturulur.', en: 'DriverManager.getConnection() opens the connection, then a Statement or PreparedStatement is created.' } },
+    { id: 2, icon: '🗄️', label: { tr: 'executeQuery() çağrılır', en: 'executeQuery() is called' }, detail: { tr: 'Sorgu motora gönderilir ve bir ResultSet nesnesi döner — ama imleç henüz hiçbir satırda değildir.', en: 'The query is sent to the engine and a ResultSet object returns — but the cursor is not yet positioned on any row.' } },
+    { id: 3, icon: '👉', label: { tr: 'rs.next() imleci ilerletir', en: 'rs.next() advances the cursor' }, detail: { tr: 'Her çağrı imleci bir sonraki satıra taşır; satır yoksa false döner ve while döngüsü biter.', en: 'Each call moves the cursor to the next row; if none remain it returns false and the while loop ends.' } },
+    { id: 4, icon: '📥', label: { tr: 'Sütun değerleri okunur', en: 'Column values are read' }, detail: { tr: 'rs.getString("test_name"), rs.getInt("id") gibi tip-güvenli getter\'larla o anki satırın sütunları okunur.', en: 'Type-safe getters like rs.getString("test_name"), rs.getInt("id") read the current row\'s columns.' } },
+    { id: 5, icon: '🔒', label: { tr: 'Kaynaklar kapatılır', en: 'Resources are closed' }, detail: { tr: 'try-with-resources veya rs.close()/stmt.close()/conn.close() ile bağlantı kaynakları serbest bırakılır.', en: 'try-with-resources, or rs.close()/stmt.close()/conn.close(), releases the connection resources.' } },
   ],
 }
 
@@ -1953,11 +1953,11 @@ const sqlPracticeReferenceSteps = {
   id: 'sql-practice-reference-steps',
   title: { tr: 'Adım Adım: Zor Bir Sorguyu Parçalara Bölme', en: 'Step by Step: Breaking a Hard Query Into Pieces' },
   steps: [
-    { id: 1, icon: '📖', label: { tr: 'Gereksinimi tam oku', en: 'Read the requirement fully' }, detail: { tr: 'Hangi tablolar, hangi gruplama, hangi siralama gerekiyor — yazmadan once cumle cumle cikar.', en: 'Which tables, which grouping, which ordering is needed — extract it sentence by sentence before writing anything.' } },
-    { id: 2, icon: '📦', label: { tr: 'İlk CTE: ham sayıları topla', en: 'First CTE: aggregate raw numbers' }, detail: { tr: 'GROUP BY ile en temel sayilari (COUNT, SUM) cikar — henuz isim veya siralama ekleme.', en: 'Use GROUP BY to extract the most basic numbers (COUNT, SUM) — do not add names or ordering yet.' } },
-    { id: 3, icon: '🔗', label: { tr: 'İkinci CTE: JOIN ile zenginleştir', en: 'Second CTE: enrich with JOIN' }, detail: { tr: 'Birinci CTE\'ye referans ver, users gibi baska bir tabloyla JOIN yaparak isim/etiket ekle.', en: 'Reference the first CTE, JOIN with another table like users to add names/labels.' } },
-    { id: 4, icon: '🏅', label: { tr: 'Window fonksiyonu ekle', en: 'Add the window function' }, detail: { tr: 'RANK()/ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) ile satirlari kaybetmeden sirala.', en: 'Use RANK()/ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) to rank without losing rows.' } },
-    { id: 5, icon: '✅', label: { tr: 'Her adımı ayrı çalıştırıp doğrula', en: 'Run and verify each step separately' }, detail: { tr: 'Her CTE\'yi tek basina SELECT * FROM cte_adi ile calistirip ara sonucu goz ile dogrula, sonra bir sonraki adima gec.', en: 'Run each CTE alone with SELECT * FROM cte_name to visually verify the intermediate result, then move to the next step.' } },
+    { id: 1, icon: '📖', label: { tr: 'Gereksinimi tam oku', en: 'Read the requirement fully' }, detail: { tr: 'Hangi tablolar, hangi gruplama, hangi sıralama gerekiyor — yazmadan önce cümle cümle çıkar.', en: 'Which tables, which grouping, which ordering is needed — extract it sentence by sentence before writing anything.' } },
+    { id: 2, icon: '📦', label: { tr: 'İlk CTE: ham sayıları topla', en: 'First CTE: aggregate raw numbers' }, detail: { tr: 'GROUP BY ile en temel sayıları (COUNT, SUM) çıkar — henüz isim veya sıralama ekleme.', en: 'Use GROUP BY to extract the most basic numbers (COUNT, SUM) — do not add names or ordering yet.' } },
+    { id: 3, icon: '🔗', label: { tr: 'İkinci CTE: JOIN ile zenginleştir', en: 'Second CTE: enrich with JOIN' }, detail: { tr: 'Birinci CTE\'ye referans ver, users gibi başka bir tabloyla JOIN yaparak isim/etiket ekle.', en: 'Reference the first CTE, JOIN with another table like users to add names/labels.' } },
+    { id: 4, icon: '🏅', label: { tr: 'Window fonksiyonu ekle', en: 'Add the window function' }, detail: { tr: 'RANK()/ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) ile satırları kaybetmeden sırala.', en: 'Use RANK()/ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) to rank without losing rows.' } },
+    { id: 5, icon: '✅', label: { tr: 'Her adımı ayrı çalıştırıp doğrula', en: 'Run and verify each step separately' }, detail: { tr: 'Her CTE\'yi tek başına SELECT * FROM cte_adi ile çalıştırıp ara sonucu göz ile doğrula, sonra bir sonraki adıma geç.', en: 'Run each CTE alone with SELECT * FROM cte_name to visually verify the intermediate result, then move to the next step.' } },
   ],
 }
 
@@ -2145,11 +2145,11 @@ const sqlInterviewSteps = {
   id: 'sql-interview-steps',
   title: { tr: 'Adım Adım: Bir SQL Senaryo Sorusuna Cevap Kurma', en: 'Step by Step: Building an Answer to a SQL Scenario Question' },
   steps: [
-    { id: 1, icon: '🧭', label: { tr: 'Durumu netleştir', en: 'Clarify the situation' }, detail: { tr: 'Hangi sorgu, hangi tablo boyutu, ne zamandan beri yavas? Once soru sormak derinligi gosterir.', en: 'Which query, what table size, how long has it been slow? Asking questions first shows depth.' } },
-    { id: 2, icon: '🔍', label: { tr: 'Kanıt komutunu söyle', en: 'Name the evidence command' }, detail: { tr: '"Once EXPLAIN ile bakarim" de — tahmin yerine gozlem refleksini goster.', en: 'Say "first I look with EXPLAIN" — show the observation reflex instead of guessing.' } },
-    { id: 3, icon: '🏷️', label: { tr: 'Sorunu adlandır', en: 'Name the problem' }, detail: { tr: '"type: ALL yani full table scan goruyorum" gibi somut bir bulguyu soyle, sadece "yavas" deme.', en: 'State a concrete finding like "I see type: ALL, meaning a full table scan", not just "it\'s slow".' } },
-    { id: 4, icon: '🔧', label: { tr: 'Çözüm + gerekçe ver', en: 'Give solution + rationale' }, detail: { tr: '"Index eklerim, cunku..." diyerek NEDEN o cozumun isledigini acikla.', en: 'Say "I add an index, because..." and explain WHY that solution works.' } },
-    { id: 5, icon: '✅', label: { tr: 'Sonucu doğrulamayı söyle', en: 'Mention verifying the result' }, detail: { tr: '"Ayni EXPLAIN\'i tekrar calistirir, type: ref\'e dondugunu dogrularim" diyerek cevabi kapat.', en: 'Close the answer with "I rerun the same EXPLAIN and verify it now shows type: ref".' } },
+    { id: 1, icon: '🧭', label: { tr: 'Durumu netleştir', en: 'Clarify the situation' }, detail: { tr: 'Hangi sorgu, hangi tablo boyutu, ne zamandan beri yavaş? Önce soru sormak derinliği gösterir.', en: 'Which query, what table size, how long has it been slow? Asking questions first shows depth.' } },
+    { id: 2, icon: '🔍', label: { tr: 'Kanıt komutunu söyle', en: 'Name the evidence command' }, detail: { tr: '"Önce EXPLAIN ile bakarım" de — tahmin yerine gözlem refleksini göster.', en: 'Say "first I look with EXPLAIN" — show the observation reflex instead of guessing.' } },
+    { id: 3, icon: '🏷️', label: { tr: 'Sorunu adlandır', en: 'Name the problem' }, detail: { tr: '"type: ALL yani full table scan görüyorum" gibi somut bir bulguyu söyle, sadece "yavaş" deme.', en: 'State a concrete finding like "I see type: ALL, meaning a full table scan", not just "it\'s slow".' } },
+    { id: 4, icon: '🔧', label: { tr: 'Çözüm + gerekçe ver', en: 'Give solution + rationale' }, detail: { tr: '"Index eklerim, çünkü..." diyerek NEDEN o çözümün işlediğini açıkla.', en: 'Say "I add an index, because..." and explain WHY that solution works.' } },
+    { id: 5, icon: '✅', label: { tr: 'Sonucu doğrulamayı söyle', en: 'Mention verifying the result' }, detail: { tr: '"Aynı EXPLAIN\'i tekrar çalıştırır, type: ref\'e döndüğünü doğrularım" diyerek cevabı kapat.', en: 'Close the answer with "I rerun the same EXPLAIN and verify it now shows type: ref".' } },
   ],
 }
 
@@ -2282,9 +2282,9 @@ JOIN bugs ON bugs.tester_id = testers.id;`,
   codeLanguage: 'sql',
   options: [
     { id: 'a', label: { tr: '1 satır (bir tester)', en: '1 row (one tester)' }, why: {
-      tr: 'JOIN, eşleşen HER bug satırı için testerin bilgisini TEKRARLAR — sonuç tester sayısı değil, eşleşme sayısı kadar satırdır.',
+      tr: 'JOIN, eşleşen HER bug satırı için tester\'ın bilgisini TEKRARLAR — sonuç tester sayısı değil, eşleşme sayısı kadar satırdır.',
       en: 'JOIN REPEATS the tester\'s info for EVERY matching bug row — the result has as many rows as there are matches, not as many as there are testers.' } },
-    { id: 'b', label: { tr: '3 satır — testerin adı 3 kez tekrar eder', en: '3 rows — the tester\'s name repeats 3 times' }, correct: true },
+    { id: 'b', label: { tr: '3 satır — tester\'ın adı 3 kez tekrar eder', en: '3 rows — the tester\'s name repeats 3 times' }, correct: true },
     { id: 'c', label: { tr: '4 satır (1 tester + 3 bug toplamı)', en: '4 rows (1 tester + 3 bugs summed)' }, why: {
       tr: 'JOIN satırları TOPLAMAZ, ÇARPAR (eşleşme başına bir satır) — burada 1 tester × 3 eşleşen bug = 3 satır.',
       en: 'JOIN does not ADD rows, it MULTIPLIES them (one row per match) — here 1 tester × 3 matching bugs = 3 rows.' } },
@@ -2294,7 +2294,7 @@ JOIN bugs ON bugs.tester_id = testers.id;`,
   ],
   output: '(3 rows: tester name repeated once per bug)',
   reveal: {
-    tr: 'JOIN, iki tablo arasında eşleşen HER ÇİFT için bir satır üretir — "one-to-many" (bire-çok) bir ilişkide (bir tester, birden çok bug) bu, "bir" tarafındaki satırın eşleşme sayısı kadar TEKRARLANMASI demektir. Burada 1 tester × 3 eşleşen bug = 3 satır döner, testerin adı her satırda AYNEN tekrar eder. Bu, JOIN\'in en sık yanlış anlaşılan davranışıdır ve QA otomasyonunda GERÇEK bug\'lara yol açar: `SELECT COUNT(*) FROM testers JOIN bugs ...` ile "kaç tester var?" sorusuna cevap ARAMAK, aslında "kaç eşleşme var?" sorusuna cevap verir — sonuç, gerçek tester sayısından çok daha büyük çıkar (satır ÇOĞALMASI, "fan-out"). Doğru tester sayısı için ya `COUNT(DISTINCT testers.id)` kullanılmalı ya da sorgu farklı kurulmalıdır. Java analojisi: iki liste arasında nested for-loop ile kartezyen eşleştirme yapman gibi düşün — dış listede 1 eleman, iç listede eşleşen 3 eleman varsa, iç döngü 3 kez çalışır.',
+    tr: 'JOIN, iki tablo arasında eşleşen HER ÇİFT için bir satır üretir — "one-to-many" (bire-çok) bir ilişkide (bir tester, birden çok bug) bu, "bir" tarafındaki satırın eşleşme sayısı kadar TEKRARLANMASI demektir. Burada 1 tester × 3 eşleşen bug = 3 satır döner, tester\'ın adı her satırda AYNEN tekrar eder. Bu, JOIN\'in en sık yanlış anlaşılan davranışıdır ve QA otomasyonunda GERÇEK bug\'lara yol açar: `SELECT COUNT(*) FROM testers JOIN bugs ...` ile "kaç tester var?" sorusuna cevap ARAMAK, aslında "kaç eşleşme var?" sorusuna cevap verir — sonuç, gerçek tester sayısından çok daha büyük çıkar (satır ÇOĞALMASI, "fan-out"). Doğru tester sayısı için ya `COUNT(DISTINCT testers.id)` kullanılmalı ya da sorgu farklı kurulmalıdır. Java analojisi: iki liste arasında nested for-loop ile kartezyen eşleştirme yapman gibi düşün — dış listede 1 eleman, iç listede eşleşen 3 eleman varsa, iç döngü 3 kez çalışır.',
     en: 'JOIN produces one row for EVERY matching pair between two tables — in a "one-to-many" relationship (one tester, several bugs), this means the row on the "one" side gets REPEATED once per match. Here 1 tester × 3 matching bugs = 3 rows returned, with the tester\'s name repeated identically on each row. This is one of the most commonly misunderstood JOIN behaviors and it causes REAL bugs in QA automation: running `SELECT COUNT(*) FROM testers JOIN bugs ...` to answer "how many testers are there?" actually answers "how many matches are there?" — the result comes out far larger than the real tester count (row multiplication, "fan-out"). To get the correct tester count you need `COUNT(DISTINCT testers.id)` or a differently structured query. Java analogy: think of a nested for-loop doing a cartesian match between two lists — if the outer list has 1 element and the inner list has 3 matches, the inner loop runs 3 times.',
   },
 }
@@ -2365,7 +2365,7 @@ const sqlOrphanOrdersMission = {
           en: `SELECT * FROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id;`,
         },
         starterCode: {
-          tr: `-- TODO: orders ve customers'i LEFT JOIN ile birlestir\nSELECT * FROM orders\n;`,
+          tr: `-- TODO: orders ve customers'i LEFT JOIN ile birleştir\nSELECT * FROM orders\n;`,
           en: `-- TODO: join orders and customers with LEFT JOIN\nSELECT * FROM orders\n;`,
         },
         solutionCode: {
@@ -2401,7 +2401,7 @@ const sqlOrphanOrdersMission = {
           en: `SELECT * FROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE customers.id IS NULL;`,
         },
         starterCode: {
-          tr: `SELECT * FROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\n-- TODO: customers.id NULL olan satirlari filtrele\n;`,
+          tr: `SELECT * FROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\n-- TODO: customers.id NULL olan satırları filtrele\n;`,
           en: `SELECT * FROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\n-- TODO: filter rows where customers.id is NULL\n;`,
         },
         solutionCode: {
@@ -2464,7 +2464,7 @@ const sqlOrphanOrdersMission = {
           en: `SELECT orders.id, orders.order_date, orders.customer_id\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE customers.id IS NULL;`,
         },
         starterCode: {
-          tr: `-- TODO: orders.id, orders.order_date, orders.customer_id sutunlarini sec\nSELECT *\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE customers.id IS NULL;`,
+          tr: `-- TODO: orders.id, orders.order_date, orders.customer_id sütunlarını seç\nSELECT *\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE customers.id IS NULL;`,
           en: `-- TODO: select orders.id, orders.order_date, orders.customer_id columns\nSELECT *\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE customers.id IS NULL;`,
         },
         solutionCode: {
@@ -2653,7 +2653,7 @@ const sqlPriceValidationMission = {
           en: `SELECT * FROM products WHERE price < 0;`,
         },
         starterCode: {
-          tr: `-- TODO: price < 0 kosuluyla negatif fiyatli urunleri getir\nSELECT * FROM products WHERE;`,
+          tr: `-- TODO: price < 0 koşuluyla negatif fiyatlı ürünleri getir\nSELECT * FROM products WHERE;`,
           en: `-- TODO: return products with price < 0\nSELECT * FROM products WHERE;`,
         },
         solutionCode: {
@@ -2689,7 +2689,7 @@ const sqlPriceValidationMission = {
           en: `SELECT * FROM products WHERE price < 0 ORDER BY price ASC;`,
         },
         starterCode: {
-          tr: `SELECT * FROM products WHERE price < 0\n-- TODO: price'a gore artan sirala\n;`,
+          tr: `SELECT * FROM products WHERE price < 0\n-- TODO: price'a göre artan sırala\n;`,
           en: `SELECT * FROM products WHERE price < 0\n-- TODO: sort by price ascending\n;`,
         },
         solutionCode: {
@@ -2752,7 +2752,7 @@ const sqlPriceValidationMission = {
           en: `SELECT * FROM products\nWHERE price < 0 OR price IS NULL\nORDER BY price ASC;`,
         },
         starterCode: {
-          tr: `-- TODO: negatif VEYA NULL fiyatlari getir, price'a gore artan sirala\nSELECT * FROM products\nWHERE;`,
+          tr: `-- TODO: negatif VEYA NULL fiyatları getir, price'a göre artan sırala\nSELECT * FROM products\nWHERE;`,
           en: `-- TODO: return negative OR NULL prices, sorted by price ascending\nSELECT * FROM products\nWHERE;`,
         },
         solutionCode: {
@@ -3580,7 +3580,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Tablodaki her satiri benzersiz tanimlayan kisitlama hangisidir?",
+          "tr": "Tablodaki her satırı benzersiz tanımlayan kısıtlama hangisidir?",
           "en": "Which constraint uniquely identifies every row in a table?"
         },
         "options": [
@@ -3603,7 +3603,7 @@ const finalEnSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "PRIMARY KEY, her satiri benzersiz tanimlar, NULL olamaz ve tekrar edemez. Her tabloda yalnizca bir tane olabilir.",
+          "tr": "PRIMARY KEY, her satırı benzersiz tanımlar, NULL olamaz ve tekrar edemez. Her tabloda yalnızca bir tane olabilir.",
           "en": "PRIMARY KEY uniquely identifies each row, cannot be NULL, and must be unique. Only one per table is allowed."
         },
         "retryQuestion": {
@@ -3858,7 +3858,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "SELECT sorgusu sonuçlarini siralamak icin hangi clause kullanilir?",
+          "tr": "SELECT sorgusu sonuçlarını sıralamak için hangi clause kullanılır?",
           "en": "Which clause is used to sort SELECT query results?"
         },
         "options": [
@@ -3881,12 +3881,12 @@ const finalEnSections = [
         ],
         "correct": "b",
         "explanation": {
-          "tr": "ORDER BY, sutun adi ve istege bagli ASC (artan) ya da DESC (azalan) yonuyle sonuclari siralar.",
+          "tr": "ORDER BY, sütun adı ve isteğe bağlı ASC (artan) ya da DESC (azalan) yönüyle sonuçları sıralar.",
           "en": "ORDER BY sorts results by a column name with optional ASC (ascending) or DESC (descending) direction."
         },
         "retryQuestion": {
           "question": {
-            "tr": "SELECT ifadesinde belirli bir sutuna gore verileri kucukten buyuge veya buyukten kucuge siralayan komut hangisidir?",
+            "tr": "SELECT ifadesinde belirli bir sütuna göre verileri küçükten büyüğe veya büyükten küçüğe sıralayan komut hangisidir?",
             "en": "Which command is used in a SELECT statement to arrange data in ascending or descending order based on a specific column?"
           },
           "options": [
@@ -3921,7 +3921,7 @@ const finalEnSections = [
           ],
           "correct": "b",
           "explanation": {
-            "tr": "ORDER BY ifadesi, belirtilen sutun veya sutunlara gore sorgu sonuclarini duzenlemek icin kullanilir.",
+            "tr": "ORDER BY ifadesi, belirtilen sütun veya sütunlara göre sorgu sonuçlarını düzenlemek için kullanılır.",
             "en": "The ORDER BY clause is used to arrange the query results based on the specified column or columns."
           }
         }
@@ -4803,7 +4803,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "GROUP BY ile birlikte gruplanmis sonuclari filtreleyen clause hangisidir?",
+          "tr": "GROUP BY ile birlikte gruplanmış sonuçları filtreleyen clause hangisidir?",
           "en": "Which clause filters grouped results when used with GROUP BY?"
         },
         "options": [
@@ -4826,7 +4826,7 @@ const finalEnSections = [
         ],
         "correct": "b",
         "explanation": {
-          "tr": "HAVING, aggregate fonksiyon sonuclarini (COUNT, SUM vb.) filtreler. WHERE ise satirlari gruplamadan once filtreler.",
+          "tr": "HAVING, aggregate fonksiyon sonuçlarını (COUNT, SUM vb.) filtreler. WHERE ise satırları gruplamadan önce filtreler.",
           "en": "HAVING filters aggregate results (COUNT, SUM etc.). WHERE filters individual rows before grouping — you cannot use COUNT(*) in a WHERE clause."
         },
         "retryQuestion": {
@@ -5240,7 +5240,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Hangi JOIN turu sol tablodan tum satirlari dondurur, sagda eslesme olmasa bile?",
+          "tr": "Hangi JOIN türü sol tablodan tüm satırları döndürür, sağda eşleşme olmasa bile?",
           "en": "Which JOIN returns ALL rows from the left table, even with no match on the right?"
         },
         "options": [
@@ -5263,12 +5263,12 @@ const finalEnSections = [
         ],
         "correct": "d",
         "explanation": {
-          "tr": "LEFT JOIN, sol tablodaki tum satirlari dondurur. Sag tabloda eslesme yoksa sag sutunlar NULL olur.",
+          "tr": "LEFT JOIN, sol tablodaki tüm satırları döndürür. Sağ tabloda eşleşme yoksa sağ sütunlar NULL olur.",
           "en": "LEFT JOIN returns every row from the left table. If there is no match on the right, right-side columns come back as NULL."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Hangi JOIN turu sag tablodaki tum satirlari dondurur, solda eslesme olmasa bile?",
+            "tr": "Hangi JOIN türü sağ tablodaki tüm satırları döndürür, solda eşleşme olmasa bile?",
             "en": "Which JOIN returns ALL rows from the right table, even with no match on the left?"
           },
           "options": [
@@ -5291,7 +5291,7 @@ const finalEnSections = [
           ],
           "correct": "b",
           "explanation": {
-            "tr": "RIGHT JOIN, sag tablodaki tum satirlari dondurur. Sol tabloda eslesme yoksa sol sutunlar NULL degeri alir.",
+            "tr": "RIGHT JOIN, sağ tablodaki tüm satırları döndürür. Sol tabloda eşleşme yoksa sol sütunlar NULL değeri alır.",
             "en": "A RIGHT JOIN returns every row from the right table. If there is no match on the left, left-side columns are returned as NULL."
           }
         }
@@ -5373,58 +5373,58 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Correlated subquery ile normal subquery arasindaki temel fark nedir?",
+          "tr": "Correlated subquery ile normal subquery arasındaki temel fark nedir?",
           "en": "What is the key difference between a correlated and a regular subquery?"
         },
         "options": [
           {
             "id": "a",
-            "text": "Correlated subquery sadece FROM clause'da calisir"
+            "text": { "tr": "Correlated subquery sadece FROM clause'da çalışır", "en": "A correlated subquery only runs in the FROM clause" }
           },
           {
             "id": "b",
-            "text": "Correlated subquery dis sorgunun her satiri icin bir kez calisir"
+            "text": { "tr": "Correlated subquery dış sorgunun her satırı için bir kez çalışır", "en": "A correlated subquery runs once for every row of the outer query" }
           },
           {
             "id": "c",
-            "text": "Normal subquery her zaman daha yavastir"
+            "text": { "tr": "Normal subquery her zaman daha yavaştır", "en": "A regular subquery is always slower" }
           },
           {
             "id": "d",
-            "text": "Aralarinda bir fark yoktur"
+            "text": { "tr": "Aralarında bir fark yoktur", "en": "There is no difference between them" }
           }
         ],
         "correct": "b",
         "explanation": {
-          "tr": "Correlated subquery, dis sorgunun bir sutununa referans verir ve dis sorgunun her satiri icin yeniden calisir. Mumkunse JOIN kullanin.",
+          "tr": "Correlated subquery, dış sorgunun bir sütununa referans verir ve dış sorgunun her satırı için yeniden çalışır. Mümkünse JOIN kullanın.",
           "en": "A correlated subquery references a column from the outer query and runs once per outer row — can be slow. Use a JOIN instead when possible."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Bir 'Correlated subquery' hakkinda asagidaki ifadelerden hangisi dogrudur?",
+            "tr": "Bir 'Correlated subquery' hakkında aşağıdaki ifadelerden hangisi doğrudur?",
             "en": "Which of the following statements is true regarding a correlated subquery?"
           },
           "options": [
             {
               "id": "a",
-              "text": "Bagimsiz olarak calisabilir ve dis sorguyla iletisim kurmaz"
+              "text": { "tr": "Bağımsız olarak çalışabilir ve dış sorguyla iletişim kurmaz", "en": "It can run on its own and never talks to the outer query" }
             },
             {
               "id": "b",
-              "text": "Dis sorgudan gelen veriye baglidir ve her satir icin tekrar calisir"
+              "text": { "tr": "Dış sorgudan gelen veriye bağlıdır ve her satır için tekrar çalışır", "en": "It depends on data from the outer query and runs again for every row" }
             },
             {
               "id": "c",
-              "text": "Sadece tek bir sonuc degeri dondurmek zorundadir"
+              "text": { "tr": "Sadece tek bir sonuç değeri döndürmek zorundadır", "en": "It must return exactly one result value" }
             },
             {
               "id": "d",
-              "text": "Daima performans acisindan JOIN islemlerinden daha iyidir"
+              "text": { "tr": "Daima performans açısından JOIN işlemlerinden daha iyidir", "en": "It always performs better than a JOIN" }
             }
           ],
           "correct": "b",
           "explanation": {
-            "tr": "Correlated subquery, dis sorgudaki bir degere bagimlidir, bu yuzden dis sorgunun her bir satirinda subquery tekrar islenir.",
+            "tr": "Correlated subquery, dış sorgudaki bir değere bağımlıdır, bu yüzden dış sorgunun her bir satırında subquery tekrar işlenir.",
             "en": "A correlated subquery is dependent on a value from the outer query, causing the subquery to be executed repeatedly for every row processed by the outer query."
           }
         }
@@ -5671,7 +5671,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Window fonksiyonlarini GROUP BY dan ayiran temel ozellik nedir?",
+          "tr": "Window fonksiyonlarını GROUP BY'dan ayıran temel özellik nedir?",
           "en": "What is the key difference between window functions and GROUP BY?"
         },
         "options": [
@@ -5706,12 +5706,12 @@ const finalEnSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "Window fonksiyonlari her satirin kimligini korur. GROUP BY satiri daraltir. ROW_NUMBER(), RANK(), SUM() OVER() satir bazli hesaplama yapar ama satir kaybolmaz.",
+          "tr": "Window fonksiyonları her satırın kimliğini korur. GROUP BY satırı daraltır. ROW_NUMBER(), RANK(), SUM() OVER() satır bazlı hesaplama yapar ama satır kaybolmaz.",
           "en": "Window functions keep each row identity — unlike GROUP BY which collapses rows. ROW_NUMBER(), RANK(), SUM() OVER() calculate per-row while keeping all rows visible."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Window fonksiyonlarinin 'Aggregate' fonksiyonlardan (GROUP BY ile kullanilan) temel farki nedir?",
+            "tr": "Window fonksiyonlarının 'Aggregate' fonksiyonlardan (GROUP BY ile kullanılan) temel farkı nedir?",
             "en": "What is the primary difference between window functions and aggregate functions (used with GROUP BY)?"
           },
           "options": [
@@ -5746,7 +5746,7 @@ const finalEnSections = [
           ],
           "correct": "c",
           "explanation": {
-            "tr": "Aggregate fonksiyonlar GROUP BY ile kullanildiginda satirlari tek bir satira indirger. Window fonksiyonlari ise her bir satirin verisini koruyarak hesaplama sonucunu yeni bir sutunda ekler.",
+            "tr": "Aggregate fonksiyonlar GROUP BY ile kullanıldığında satırları tek bir satıra indirger. Window fonksiyonları ise her bir satırın verisini koruyarak hesaplama sonucunu yeni bir sütunda ekler.",
             "en": "Aggregate functions used with GROUP BY condense rows into single result rows. Window functions perform calculations over a set of rows while preserving the identity and number of the original rows."
           }
         }
@@ -5821,7 +5821,7 @@ const finalEnSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "CTE (Common Table Expression) icin hangi keyword kullanilir?",
+          "tr": "CTE (Common Table Expression) için hangi keyword kullanılır?",
           "en": "Which keyword is used to define a CTE?"
         },
         "options": [
@@ -5844,12 +5844,12 @@ const finalEnSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "CTE, WITH keyword u ile tanimlanir: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. Karmasik sorgulari adlandirilmis adimlara boler.",
+          "tr": "CTE, WITH keyword'ü ile tanımlanır: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. Karmaşık sorguları adlandırılmış adımlara böler.",
           "en": "A CTE starts with WITH: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. It breaks complex queries into named steps and improves readability."
         },
         "retryQuestion": {
           "question": {
-            "tr": "SQL'de gecici bir sonuc kumesi olusturmak ve sorgu icinde tekrar kullanmak icin hangi ifade tercih edilir?",
+            "tr": "SQL'de geçici bir sonuç kümesi oluşturmak ve sorgu içinde tekrar kullanmak için hangi ifade tercih edilir?",
             "en": "Which statement is preferred to create a temporary result set and reuse it within a query in SQL?"
           },
           "options": [
@@ -7492,140 +7492,140 @@ const finalEnSections = [
           {
             "term": "Aggregate Function",
             "definition": {
-              "tr": "Birden fazla satiri tek bir ozet degere indirgeyen fonksiyon: COUNT, SUM, AVG, MIN, MAX.",
+              "tr": "Birden fazla satırı tek bir özet değere indirgeyen fonksiyon: COUNT, SUM, AVG, MIN, MAX.",
               "en": "A function that reduces multiple rows to a single summary value: COUNT, SUM, AVG, MIN, MAX."
             }
           },
           {
             "term": "AUTO_INCREMENT",
             "definition": {
-              "tr": "Her yeni satirda otomatik olarak artan tam sayi. MySQL terimi; SQLite de INTEGER PRIMARY KEY, PostgreSQL de SERIAL.",
+              "tr": "Her yeni satırda otomatik olarak artan tam sayı. MySQL terimi; SQLite de INTEGER PRIMARY KEY, PostgreSQL de SERIAL.",
               "en": "An integer that automatically increases for each new row. MySQL term; SQLite uses INTEGER PRIMARY KEY, PostgreSQL uses SERIAL."
             }
           },
           {
             "term": "CTE (Common Table Expression)",
             "definition": {
-              "tr": "WITH keyword u ile tanimlanan gecici adlandirilmis sorgu. Tek bir sorguda birden fazla kez referans alinabilir.",
+              "tr": "WITH keyword'ü ile tanımlanan geçici adlandırılmış sorgu. Tek bir sorguda birden fazla kez referans alınabilir.",
               "en": "A temporary named query defined with the WITH keyword. Can be referenced multiple times within a single query."
             }
           },
           {
             "term": "COALESCE",
             "definition": {
-              "tr": "Arguman listesindeki ilk NULL olmayan degeri dondurur. NULL icin varsayilan deger saglamak icin kullanilir.",
+              "tr": "Argüman listesindeki ilk NULL olmayan değeri döndürür. NULL için varsayılan değer sağlamak için kullanılır.",
               "en": "Returns the first non-NULL value in an argument list. Used to provide a fallback value for NULL."
             }
           },
           {
             "term": "Correlated Subquery",
             "definition": {
-              "tr": "Dis sorgunun bir sutununa referans veren alt sorgu. Dis sorgunun her satiri icin bir kez calisir — yavas olabilir.",
+              "tr": "Dış sorgunun bir sütununa referans veren alt sorgu. Dış sorgunun her satırı için bir kez çalışır — yavaş olabilir.",
               "en": "A subquery that references a column from the outer query. Runs once per outer row — can be slow."
             }
           },
           {
             "term": "DDL",
             "definition": {
-              "tr": "Data Definition Language: CREATE, ALTER, DROP gibi sema yapisini degistiren SQL komutlari.",
+              "tr": "Data Definition Language: CREATE, ALTER, DROP gibi şema yapısını değiştiren SQL komutları.",
               "en": "Data Definition Language: SQL commands that change schema structure, like CREATE, ALTER, DROP."
             }
           },
           {
             "term": "DML",
             "definition": {
-              "tr": "Data Manipulation Language: INSERT, UPDATE, DELETE, SELECT gibi veriyi degistiren SQL komutlari.",
+              "tr": "Data Manipulation Language: INSERT, UPDATE, DELETE, SELECT gibi veriyi değiştiren SQL komutları.",
               "en": "Data Manipulation Language: SQL commands that modify data, like INSERT, UPDATE, DELETE, SELECT."
             }
           },
           {
             "term": "EXPLAIN",
             "definition": {
-              "tr": "Bir sorgunun nasil yurutulegini gosteren komut. Sorgu plani, index kullanimi ve performans sorunlarini teshis etmek icin kullanilir.",
+              "tr": "Bir sorgunun nasıl yürütüldüğünü gösteren komut. Sorgu planı, index kullanımı ve performans sorunlarını teşhis etmek için kullanılır.",
               "en": "A command that shows how a query will be executed. Used to diagnose query plans, index usage, and performance issues."
             }
           },
           {
             "term": "Foreign Key (FK)",
             "definition": {
-              "tr": "Baska bir tablonun Primary Key ini referans alan sutun. Tablolar arasi referans butunlugunu zorlar.",
+              "tr": "Başka bir tablonun Primary Key'ini referans alan sütun. Tablolar arası referans bütünlüğünü zorlar.",
               "en": "A column that references the Primary Key of another table. Enforces referential integrity between tables."
             }
           },
           {
             "term": "GROUP BY",
             "definition": {
-              "tr": "Bir sorgudaki satirlari belirtilen sutun degerlerine gore gruplandiran clause. Aggregate fonksiyonlarla birlikte kullanilir.",
+              "tr": "Bir sorgudaki satırları belirtilen sütun değerlerine göre gruplandıran clause. Aggregate fonksiyonlarla birlikte kullanılır.",
               "en": "A clause that groups rows in a query by specified column values. Used with aggregate functions."
             }
           },
           {
             "term": "HAVING",
             "definition": {
-              "tr": "GROUP BY sonrasinda gruplari filtreleyen clause. Aggregate sonuclar uzerinde calisir — WHERE gibi ama gruplar icin.",
+              "tr": "GROUP BY sonrasında grupları filtreleyen clause. Aggregate sonuçlar üzerinde çalışır — WHERE gibi ama gruplar için.",
               "en": "A clause that filters groups after GROUP BY. Works on aggregate results — like WHERE but for groups."
             }
           },
           {
             "term": "Index",
             "definition": {
-              "tr": "Veri aramasini hizlandiran veritabani yapisi. WHERE, JOIN ve ORDER BY sorgularini optimize eder.",
+              "tr": "Veri aramasını hızlandıran veritabanı yapısı. WHERE, JOIN ve ORDER BY sorgularını optimize eder.",
               "en": "A database structure that speeds up data lookup. Optimizes WHERE, JOIN, and ORDER BY queries."
             }
           },
           {
             "term": "JOIN",
             "definition": {
-              "tr": "Paylasilan sutunlar araciligiyla iki veya daha fazla tablodan satirlari birlestiren SQL operasyonu.",
+              "tr": "Paylaşılan sütunlar aracılığıyla iki veya daha fazla tablodan satırları birleştiren SQL operasyonu.",
               "en": "A SQL operation that combines rows from two or more tables based on a shared column."
             }
           },
           {
             "term": "NULL",
             "definition": {
-              "tr": "Eksik veya bilinmeyen degeri temsil eden ozel isaretci. Sifir, bos string veya false tan farklidir. IS NULL ile kontrol edilir.",
+              "tr": "Eksik veya bilinmeyen değeri temsil eden özel işaretçi. Sıfır, boş string veya false'tan farklıdır. IS NULL ile kontrol edilir.",
               "en": "A special marker representing a missing or unknown value. Different from zero, empty string, or false. Checked with IS NULL."
             }
           },
           {
             "term": "Primary Key (PK)",
             "definition": {
-              "tr": "Bir tablodaki her satiri benzersiz olarak tanimlayan sutun veya sutun kombinasyonu. NULL olamaz ve tekrar edemez.",
+              "tr": "Bir tablodaki her satırı benzersiz olarak tanımlayan sütun veya sütun kombinasyonu. NULL olamaz ve tekrar edemez.",
               "en": "A column or combination of columns that uniquely identifies every row in a table. Cannot be NULL or duplicate."
             }
           },
           {
             "term": "Schema",
             "definition": {
-              "tr": "Veritabaninin yapisi: tablolar, sutunlar, tipler, kisitlamalar ve iliskiler. CREATE TABLE ifadeleri ile tanimlanir.",
+              "tr": "Veritabanının yapısı: tablolar, sütunlar, tipler, kısıtlamalar ve ilişkiler. CREATE TABLE ifadeleri ile tanımlanır.",
               "en": "The structure of a database: tables, columns, types, constraints, and relationships. Defined by CREATE TABLE statements."
             }
           },
           {
             "term": "Subquery",
             "definition": {
-              "tr": "Baska bir SELECT ifadesinin icine yerlestirilmis SELECT ifadesi. WHERE, FROM veya SELECT clause larinda kullanilabilir.",
+              "tr": "Başka bir SELECT ifadesinin içine yerleştirilmiş SELECT ifadesi. WHERE, FROM veya SELECT clause'larında kullanılabilir.",
               "en": "A SELECT statement nested inside another SELECT statement. Can be used in WHERE, FROM, or SELECT clauses."
             }
           },
           {
             "term": "Transaction",
             "definition": {
-              "tr": "Tek bir birim olarak islenen SQL ifadeleri dizisi — ya tumu basarili olur ya da higbiri olmaz. ACID garantilerini saglar.",
+              "tr": "Tek bir birim olarak işlenen SQL ifadeleri dizisi — ya tümü başarılı olur ya da hiçbiri olmaz. ACID garantilerini sağlar.",
               "en": "A sequence of SQL statements treated as a single unit — either all succeed or none do. Provides ACID guarantees."
             }
           },
           {
             "term": "View",
             "definition": {
-              "tr": "Kayitli SQL sorgu tarafindan tanimlanan sanal tablo. Bir tablo gibi sorgulanabilir ama veriyi kendisi saklamaz.",
+              "tr": "Kayıtlı SQL sorgu tarafından tanımlanan sanal tablo. Bir tablo gibi sorgulanabilir ama veriyi kendisi saklamaz.",
               "en": "A virtual table defined by a stored SQL query. Can be queried like a table but does not store data itself."
             }
           },
           {
             "term": "Window Function",
             "definition": {
-              "tr": "GROUP BY nin aksine satirlari daraltmadan iliskili satirlar penceresi uzerinde hesaplama yapan fonksiyon. ROW_NUMBER, RANK, LAG gibi.",
+              "tr": "GROUP BY'ın aksine satırları daraltmadan ilişkili satırlar penceresi üzerinde hesaplama yapan fonksiyon. ROW_NUMBER, RANK, LAG gibi.",
               "en": "A function that performs calculations over a window of related rows without collapsing them like GROUP BY. Examples: ROW_NUMBER, RANK, LAG."
             }
           }
@@ -8175,7 +8175,7 @@ const finalEnSections = [
               {"level":"intermediate","q":{"en":"Q22: What happens if you try to insert a duplicate value into a PRIMARY KEY column?","tr":"Soru 22: PRIMARY KEY olan bir sütuna tekrar eden (duplicate) değer eklemeye çalışırsanız ne olur?"},"a":{"en":"The database engine throws a primary key constraint violation error and rejects the INSERT operation. If the query is part of a transaction, the transaction will be rolled back. In automation, you must clean up test data or use UPSERT syntax to prevent duplicate key failures.","tr":"Veritabanı motoru hata fırlatır ve ekleme işlemini reddeder (Unique Constraint Violation). Transaction içindeyse tüm transaction iptal edilir. Test otomasyonunda, test verisi eklerken bu hatayı önlemek için her çalıştırmadan önce temizlik (cleanup) yapmak veya UPSERT (ON CONFLICT) mekanizması kullanmak önemlidir."},"code":{"en":"-- Duplicate insert will throw: \"UNIQUE constraint failed\"\nINSERT INTO users (id, email) VALUES (1, 'user@test.com');\nINSERT INTO users (id, email) VALUES (1, 'other@test.com'); -- fails!","tr":"-- Tekrarlanan ekleme hata fırlatacaktır: \"UNIQUE constraint failed\"\nINSERT INTO users (id, email) VALUES (1, 'user@test.com');\nINSERT INTO users (id, email) VALUES (1, 'other@test.com'); -- başarısız olur!"}},
               {"level":"intermediate","q":{"en":"Q23: What does the IN operator do in a SQL query?","tr":"Soru 23: IN operatörü ne işe yarar?"},"a":{"en":"The IN operator allows you to specify multiple values in a WHERE clause, acting as a shorthand for multiple OR conditions. It filters rows where the column value matches any value in the provided list. It is also commonly used to match against the results of a subquery.","tr":"IN operatörü, WHERE koşulunda birden fazla OR (veya) ifadesini tek bir liste halinde yazmayı sağlar. Sütunun değerinin belirtilen listedeki elemanlardan herhangi biriyle eşleşmesi durumunda satırı filtreye dahil eder. Alt sorgulardan dönen küme kontrollerinde de sıkça kullanılır."},"code":{"en":"-- Shorthand for OR:\nSELECT * FROM test_results WHERE status IN ('FAIL', 'SKIP');\n\n-- Equivalent to:\nSELECT * FROM test_results WHERE status = 'FAIL' OR status = 'SKIP';","tr":"-- OR için kısaltma:\nSELECT * FROM test_results WHERE status IN ('FAIL', 'SKIP');\n\n-- Şuna eşdeğerdir:\nSELECT * FROM test_results WHERE status = 'FAIL' OR status = 'SKIP';"}},
               {"level":"intermediate","q":{"en":"Q24: What is the difference between CHAR and VARCHAR data types?","tr":"Soru 24: CHAR ve VARCHAR veri tipleri arasındaki fark nedir?"},"a":{"en":"CHAR is fixed-length, while VARCHAR is variable-length. If you define a CHAR(10) and store a 3-character string, it pads the remaining 7 spaces with blanks, consuming 10 bytes. A VARCHAR(10) will only consume 3 bytes of data, making it more space-efficient for fields with varying lengths.","tr":"CHAR sabit uzunlukta (fixed-length), VARCHAR ise değişken uzunlukta (variable-length) metin depolar. CHAR(10) tanımlanmış bir sütuna 3 harfli bir kelime yazılırsa boşluklarla 10 karaktere tamamlanır ve diskte hep 10 karakter yer kaplar. VARCHAR(10) ise girilen metin boyutu kadar (örn: 3 karakter + uzunluk belirten 1 byte) yer kaplar."},"code":{"en":"-- Fixed length (ideal for ISO country codes, hashes):\ncountry_code CHAR(2) -- always 2 chars\n\n-- Variable length (ideal for names, emails):\nemail VARCHAR(255) -- stores actual length","tr":"-- Sabit uzunluk (ISO ülke kodları, hash değerleri için ideal):\ncountry_code CHAR(2) -- her zaman 2 karakter\n\n-- Değişken uzunluk (adlar, e-postalar için ideal):\nemail VARCHAR(255) -- gerçek uzunluğu saklar"}},
-              {"level":"intermediate","q":{"en":"Q25: How do you add a comment in SQL?","tr":"Soru 25: SQL'de yorum satırı (comment) nasıl eklenir?"},"a":{"en":"In SQL, single-line comments are created using double dashes (`--`). Multi-line comments are wrapped inside block markers (`/* comment here */`). Using comments is highly recommended in automated test fixtures to explain complex SQL data setup queries.","tr":"SQL'de tek satırlık yorumlar için çift tire (`--`) kullanılır. Çok satırlı yorumlar için ise C-tarzı (`/* yorum */`) bloklar kullanılır. Test otomasyonunda, karmaşık veritabanı doğrulama sorgularını dökümante etmek için yorum satırları eklemek önemlidir."},"code":{"en":"-- This is a single line comment\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;","tr":"-- Bu tek satırlık bir yorumdur\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;"}},
+              {"level":"intermediate","q":{"en":"Q25: How do you add a comment in SQL?","tr":"Soru 25: SQL'de yorum satırı (comment) nasıl eklenir?"},"a":{"en":"In SQL, single-line comments are created using double dashes (`--`). Multi-line comments are wrapped inside block markers (`/* comment here */`). Using comments is highly recommended in automated test fixtures to explain complex SQL data setup queries.","tr":"SQL'de tek satırlık yorumlar için çift tire (`--`) kullanılır. Çok satırlı yorumlar için ise C-tarzı (`/* yorum */`) bloklar kullanılır. Test otomasyonunda, karmaşık veritabanı doğrulama sorgularını dokümante etmek için yorum satırları eklemek önemlidir."},"code":{"en":"-- This is a single line comment\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;","tr":"-- Bu tek satırlık bir yorumdur\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;"}},
               {"level":"intermediate","q":{"en":"Q26: What is a Self Join and when would you use it in QA testing?","tr":"Soru 26: Self-Join nedir ve QA otomasyon testlerinde ne amaçla kullanılabilir?"},"a":{"en":"A Self Join is a regular join, but the table is joined with itself. It is used to query hierarchical data stored in a single table, such as an employee-manager hierarchy or category-subcategory levels. In QA, you can use it to verify data integrity, like checking if deleting a parent category correctly flags its child categories.","tr":"Self-join, bir tablonun kendisiyle JOIN yapılmasıdır. Tablonun içindeki satırlar arasında hiyerarşik veya ilişkisel bir bağ olduğunda kullanılır (Örn: çalışan-yönetici tablosu veya alt-üst kategori tablosu). QA testlerinde, bir kategori silindiğinde alt kategorilerin de doğru şekilde güncellenip güncellenmediğini doğrulamak için self-join sorgusu atılabilir."},"code":{"en":"-- Find employees and their managers from the same table:\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;","tr":"-- Aynı tablodan çalışanları ve yöneticilerini bul:\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;"}},
               {"level":"intermediate","q":{"en":"Q27: How do you write a query to find and delete duplicate rows in a table?","tr":"Soru 27: Bir tablodaki tekrar eden (duplicate) satırları nasıl bulursunuz ve bunları nasıl silersiniz?"},"a":{"en":"To find duplicates, use `GROUP BY` on the target columns and filter with `HAVING COUNT(*) > 1`. To delete them, you can perform a DELETE query that selects the minimum ID for each duplicate group and removes rows with IDs greater than the minimum.","tr":"Tekrarlanan satırları bulmak için `GROUP BY` ve `HAVING COUNT(*) > 1` kullanılır. Silmek için ise, tablonun benzersiz ID sütununu (primary key) kullanarak, kendisiyle karşılaştırıp daha büyük ID'ye sahip olan kopyaları silebiliriz."},"code":{"en":"-- 1. Find duplicates:\nSELECT email, COUNT(*)\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;\n\n-- 2. Delete duplicates keeping only the lowest ID (SQLite/MySQL):\nDELETE FROM users\nWHERE id NOT IN (\n    SELECT MIN(id)\n    FROM users\n    GROUP BY email\n);","tr":"-- 1. Tekrarlanan kayıtları bul:\nSELECT email, COUNT(*)\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;\n\n-- 2. En düşük ID'yi koruyarak tekrarlananları sil (SQLite/MySQL):\nDELETE FROM users\nWHERE id NOT IN (\n    SELECT MIN(id)\n    FROM users\n    GROUP BY email\n);"}},
               {"level":"intermediate","q":{"en":"Q28: Explain the difference between CROSS JOIN and INNER JOIN.","tr":"Soru 28: CROSS JOIN ile INNER JOIN arasındaki fark nedir?"},"a":{"en":"CROSS JOIN returns the cartesian product of two tables, matching every row of the first table with every row of the second table without any condition. INNER JOIN requires a join condition (`ON`) and only matches rows satisfying that condition. CROSS JOIN is useful in QA for generating test matrices.","tr":"CROSS JOIN, iki tablonun kartezyen çarpımını (cartesian product) üretir; yani sol tablodaki her satırı sağ tablodaki her satırla eşleştirir (koşulsuz). INNER JOIN ise sadece iki tablo arasında belirtilen `ON` koşulunu sağlayan satırları birleştirir. CROSS JOIN genellikle test verisi kombinasyonları (matrix testing) oluşturmak için yararlıdır."},"code":{"en":"-- CROSS JOIN (Combines all sizes with all colors):\nSELECT s.size, c.color FROM sizes s CROSS JOIN colors c;\n\n-- INNER JOIN (Matches orders to existing users):\nSELECT o.id, u.name FROM orders o INNER JOIN users u ON o.user_id = u.id;","tr":"-- CROSS JOIN (Tüm bedenleri tüm renklerle birleştirir):\nSELECT s.size, c.color FROM sizes s CROSS JOIN colors c;\n\n-- INNER JOIN (Siparişleri mevcut kullanıcılarla eşleştirir):\nSELECT o.id, u.name FROM orders o INNER JOIN users u ON o.user_id = u.id;"}},
@@ -9002,7 +9002,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Tablodaki her satiri benzersiz tanimlayan kisitlama hangisidir?",
+          "tr": "Tablodaki her satırı benzersiz tanımlayan kısıtlama hangisidir?",
           "en": "Which constraint uniquely identifies every row in a table?"
         },
         "options": [
@@ -9025,7 +9025,7 @@ const finalTrSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "PRIMARY KEY, her satiri benzersiz tanimlar, NULL olamaz ve tekrar edemez. Her tabloda yalnizca bir tane olabilir.",
+          "tr": "PRIMARY KEY, her satırı benzersiz tanımlar, NULL olamaz ve tekrar edemez. Her tabloda yalnızca bir tane olabilir.",
           "en": "PRIMARY KEY uniquely identifies each row, cannot be NULL, and must be unique. Only one per table is allowed."
         },
         "retryQuestion": {
@@ -9280,7 +9280,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "SELECT sorgusu sonuçlarini siralamak icin hangi clause kullanilir?",
+          "tr": "SELECT sorgusu sonuçlarını sıralamak için hangi clause kullanılır?",
           "en": "Which clause is used to sort SELECT query results?"
         },
         "options": [
@@ -9303,12 +9303,12 @@ const finalTrSections = [
         ],
         "correct": "b",
         "explanation": {
-          "tr": "ORDER BY, sutun adi ve istege bagli ASC (artan) ya da DESC (azalan) yonuyle sonuclari siralar.",
+          "tr": "ORDER BY, sütun adı ve isteğe bağlı ASC (artan) ya da DESC (azalan) yönüyle sonuçları sıralar.",
           "en": "ORDER BY sorts results by a column name with optional ASC (ascending) or DESC (descending) direction."
         },
         "retryQuestion": {
           "question": {
-            "tr": "SELECT ifadesinde belirli bir sutuna gore verileri kucukten buyuge veya buyukten kucuge siralayan komut hangisidir?",
+            "tr": "SELECT ifadesinde belirli bir sütuna göre verileri küçükten büyüğe veya büyükten küçüğe sıralayan komut hangisidir?",
             "en": "Which command is used in a SELECT statement to arrange data in ascending or descending order based on a specific column?"
           },
           "options": [
@@ -9343,7 +9343,7 @@ const finalTrSections = [
           ],
           "correct": "b",
           "explanation": {
-            "tr": "ORDER BY ifadesi, belirtilen sutun veya sutunlara gore sorgu sonuclarini duzenlemek icin kullanilir.",
+            "tr": "ORDER BY ifadesi, belirtilen sütun veya sütunlara göre sorgu sonuçlarını düzenlemek için kullanılır.",
             "en": "The ORDER BY clause is used to arrange the query results based on the specified column or columns."
           }
         }
@@ -10225,7 +10225,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "GROUP BY ile birlikte gruplanmis sonuclari filtreleyen clause hangisidir?",
+          "tr": "GROUP BY ile birlikte gruplanmış sonuçları filtreleyen clause hangisidir?",
           "en": "Which clause filters grouped results when used with GROUP BY?"
         },
         "options": [
@@ -10248,7 +10248,7 @@ const finalTrSections = [
         ],
         "correct": "b",
         "explanation": {
-          "tr": "HAVING, aggregate fonksiyon sonuclarini (COUNT, SUM vb.) filtreler. WHERE ise satirlari gruplamadan once filtreler.",
+          "tr": "HAVING, aggregate fonksiyon sonuçlarını (COUNT, SUM vb.) filtreler. WHERE ise satırları gruplamadan önce filtreler.",
           "en": "HAVING filters aggregate results (COUNT, SUM etc.). WHERE filters individual rows before grouping — you cannot use COUNT(*) in a WHERE clause."
         },
         "retryQuestion": {
@@ -10659,7 +10659,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Hangi JOIN turu sol tablodan tum satirlari dondurur, sagda eslesme olmasa bile?",
+          "tr": "Hangi JOIN türü sol tablodan tüm satırları döndürür, sağda eşleşme olmasa bile?",
           "en": "Which JOIN returns ALL rows from the left table, even with no match on the right?"
         },
         "options": [
@@ -10682,12 +10682,12 @@ const finalTrSections = [
         ],
         "correct": "d",
         "explanation": {
-          "tr": "LEFT JOIN, sol tablodaki tum satirlari dondurur. Sag tabloda eslesme yoksa sag sutunlar NULL olur.",
+          "tr": "LEFT JOIN, sol tablodaki tüm satırları döndürür. Sağ tabloda eşleşme yoksa sağ sütunlar NULL olur.",
           "en": "LEFT JOIN returns every row from the left table. If there is no match on the right, right-side columns come back as NULL."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Hangi JOIN turu sag tablodaki tum satirlari dondurur, solda eslesme olmasa bile?",
+            "tr": "Hangi JOIN türü sağ tablodaki tüm satırları döndürür, solda eşleşme olmasa bile?",
             "en": "Which JOIN returns ALL rows from the right table, even with no match on the left?"
           },
           "options": [
@@ -10710,7 +10710,7 @@ const finalTrSections = [
           ],
           "correct": "b",
           "explanation": {
-            "tr": "RIGHT JOIN, sag tablodaki tum satirlari dondurur. Sol tabloda eslesme yoksa sol sutunlar NULL degeri alir.",
+            "tr": "RIGHT JOIN, sağ tablodaki tüm satırları döndürür. Sol tabloda eşleşme yoksa sol sütunlar NULL değeri alır.",
             "en": "A RIGHT JOIN returns every row from the right table. If there is no match on the left, left-side columns are returned as NULL."
           }
         }
@@ -10794,58 +10794,58 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Correlated subquery ile normal subquery arasindaki temel fark nedir?",
+          "tr": "Correlated subquery ile normal subquery arasındaki temel fark nedir?",
           "en": "What is the key difference between a correlated and a regular subquery?"
         },
         "options": [
           {
             "id": "a",
-            "text": "Correlated subquery sadece FROM clause'da calisir"
+            "text": { "tr": "Correlated subquery sadece FROM clause'da çalışır", "en": "A correlated subquery only runs in the FROM clause" }
           },
           {
             "id": "b",
-            "text": "Correlated subquery dis sorgunun her satiri icin bir kez calisir"
+            "text": { "tr": "Correlated subquery dış sorgunun her satırı için bir kez çalışır", "en": "A correlated subquery runs once for every row of the outer query" }
           },
           {
             "id": "c",
-            "text": "Normal subquery her zaman daha yavastir"
+            "text": { "tr": "Normal subquery her zaman daha yavaştır", "en": "A regular subquery is always slower" }
           },
           {
             "id": "d",
-            "text": "Aralarinda bir fark yoktur"
+            "text": { "tr": "Aralarında bir fark yoktur", "en": "There is no difference between them" }
           }
         ],
         "correct": "b",
         "explanation": {
-          "tr": "Correlated subquery, dis sorgunun bir sutununa referans verir ve dis sorgunun her satiri icin yeniden calisir. Mumkunse JOIN kullanin.",
+          "tr": "Correlated subquery, dış sorgunun bir sütununa referans verir ve dış sorgunun her satırı için yeniden çalışır. Mümkünse JOIN kullanın.",
           "en": "A correlated subquery references a column from the outer query and runs once per outer row — can be slow. Use a JOIN instead when possible."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Bir 'Correlated subquery' hakkinda asagidaki ifadelerden hangisi dogrudur?",
+            "tr": "Bir 'Correlated subquery' hakkında aşağıdaki ifadelerden hangisi doğrudur?",
             "en": "Which of the following statements is true regarding a correlated subquery?"
           },
           "options": [
             {
               "id": "a",
-              "text": "Bagimsiz olarak calisabilir ve dis sorguyla iletisim kurmaz"
+              "text": { "tr": "Bağımsız olarak çalışabilir ve dış sorguyla iletişim kurmaz", "en": "It can run on its own and never talks to the outer query" }
             },
             {
               "id": "b",
-              "text": "Dis sorgudan gelen veriye baglidir ve her satir icin tekrar calisir"
+              "text": { "tr": "Dış sorgudan gelen veriye bağlıdır ve her satır için tekrar çalışır", "en": "It depends on data from the outer query and runs again for every row" }
             },
             {
               "id": "c",
-              "text": "Sadece tek bir sonuc degeri dondurmek zorundadir"
+              "text": { "tr": "Sadece tek bir sonuç değeri döndürmek zorundadır", "en": "It must return exactly one result value" }
             },
             {
               "id": "d",
-              "text": "Daima performans acisindan JOIN islemlerinden daha iyidir"
+              "text": { "tr": "Daima performans açısından JOIN işlemlerinden daha iyidir", "en": "It always performs better than a JOIN" }
             }
           ],
           "correct": "b",
           "explanation": {
-            "tr": "Correlated subquery, dis sorgudaki bir degere bagimlidir, bu yuzden dis sorgunun her bir satirinda subquery tekrar islenir.",
+            "tr": "Correlated subquery, dış sorgudaki bir değere bağımlıdır, bu yüzden dış sorgunun her bir satırında subquery tekrar işlenir.",
             "en": "A correlated subquery is dependent on a value from the outer query, causing the subquery to be executed repeatedly for every row processed by the outer query."
           }
         }
@@ -11095,7 +11095,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "Window fonksiyonlarini GROUP BY dan ayiran temel ozellik nedir?",
+          "tr": "Window fonksiyonlarını GROUP BY'dan ayıran temel özellik nedir?",
           "en": "What is the key difference between window functions and GROUP BY?"
         },
         "options": [
@@ -11130,12 +11130,12 @@ const finalTrSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "Window fonksiyonlari her satirin kimligini korur. GROUP BY satiri daraltir. ROW_NUMBER(), RANK(), SUM() OVER() satir bazli hesaplama yapar ama satir kaybolmaz.",
+          "tr": "Window fonksiyonları her satırın kimliğini korur. GROUP BY satırı daraltır. ROW_NUMBER(), RANK(), SUM() OVER() satır bazlı hesaplama yapar ama satır kaybolmaz.",
           "en": "Window functions keep each row identity — unlike GROUP BY which collapses rows. ROW_NUMBER(), RANK(), SUM() OVER() calculate per-row while keeping all rows visible."
         },
         "retryQuestion": {
           "question": {
-            "tr": "Window fonksiyonlarinin 'Aggregate' fonksiyonlardan (GROUP BY ile kullanilan) temel farki nedir?",
+            "tr": "Window fonksiyonlarının 'Aggregate' fonksiyonlardan (GROUP BY ile kullanılan) temel farkı nedir?",
             "en": "What is the primary difference between window functions and aggregate functions (used with GROUP BY)?"
           },
           "options": [
@@ -11170,7 +11170,7 @@ const finalTrSections = [
           ],
           "correct": "c",
           "explanation": {
-            "tr": "Aggregate fonksiyonlar GROUP BY ile kullanildiginda satirlari tek bir satira indirger. Window fonksiyonlari ise her bir satirin verisini koruyarak hesaplama sonucunu yeni bir sutunda ekler.",
+            "tr": "Aggregate fonksiyonlar GROUP BY ile kullanıldığında satırları tek bir satıra indirger. Window fonksiyonları ise her bir satırın verisini koruyarak hesaplama sonucunu yeni bir sütunda ekler.",
             "en": "Aggregate functions used with GROUP BY condense rows into single result rows. Window functions perform calculations over a set of rows while preserving the identity and number of the original rows."
           }
         }
@@ -11245,7 +11245,7 @@ const finalTrSections = [
       {
         "type": "quiz",
         "question": {
-          "tr": "CTE (Common Table Expression) icin hangi keyword kullanilir?",
+          "tr": "CTE (Common Table Expression) için hangi keyword kullanılır?",
           "en": "Which keyword is used to define a CTE?"
         },
         "options": [
@@ -11268,12 +11268,12 @@ const finalTrSections = [
         ],
         "correct": "c",
         "explanation": {
-          "tr": "CTE, WITH keyword u ile tanimlanir: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. Karmasik sorgulari adlandirilmis adimlara boler.",
+          "tr": "CTE, WITH keyword'ü ile tanımlanır: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. Karmaşık sorguları adlandırılmış adımlara böler.",
           "en": "A CTE starts with WITH: WITH cte_name AS (SELECT ...) SELECT * FROM cte_name. It breaks complex queries into named steps and improves readability."
         },
         "retryQuestion": {
           "question": {
-            "tr": "SQL'de gecici bir sonuc kumesi olusturmak ve sorgu icinde tekrar kullanmak icin hangi ifade tercih edilir?",
+            "tr": "SQL'de geçici bir sonuç kümesi oluşturmak ve sorgu içinde tekrar kullanmak için hangi ifade tercih edilir?",
             "en": "Which statement is preferred to create a temporary result set and reuse it within a query in SQL?"
           },
           "options": [
@@ -12919,140 +12919,140 @@ const finalTrSections = [
           {
             "term": "Aggregate Function",
             "definition": {
-              "tr": "Birden fazla satiri tek bir ozet degere indirgeyen fonksiyon: COUNT, SUM, AVG, MIN, MAX.",
+              "tr": "Birden fazla satırı tek bir özet değere indirgeyen fonksiyon: COUNT, SUM, AVG, MIN, MAX.",
               "en": "A function that reduces multiple rows to a single summary value: COUNT, SUM, AVG, MIN, MAX."
             }
           },
           {
             "term": "AUTO_INCREMENT",
             "definition": {
-              "tr": "Her yeni satirda otomatik olarak artan tam sayi. MySQL terimi; SQLite de INTEGER PRIMARY KEY, PostgreSQL de SERIAL.",
+              "tr": "Her yeni satırda otomatik olarak artan tam sayı. MySQL terimi; SQLite de INTEGER PRIMARY KEY, PostgreSQL de SERIAL.",
               "en": "An integer that automatically increases for each new row. MySQL term; SQLite uses INTEGER PRIMARY KEY, PostgreSQL uses SERIAL."
             }
           },
           {
             "term": "CTE (Common Table Expression)",
             "definition": {
-              "tr": "WITH keyword u ile tanimlanan gecici adlandirilmis sorgu. Tek bir sorguda birden fazla kez referans alinabilir.",
+              "tr": "WITH keyword'ü ile tanımlanan geçici adlandırılmış sorgu. Tek bir sorguda birden fazla kez referans alınabilir.",
               "en": "A temporary named query defined with the WITH keyword. Can be referenced multiple times within a single query."
             }
           },
           {
             "term": "COALESCE",
             "definition": {
-              "tr": "Arguman listesindeki ilk NULL olmayan degeri dondurur. NULL icin varsayilan deger saglamak icin kullanilir.",
+              "tr": "Argüman listesindeki ilk NULL olmayan değeri döndürür. NULL için varsayılan değer sağlamak için kullanılır.",
               "en": "Returns the first non-NULL value in an argument list. Used to provide a fallback value for NULL."
             }
           },
           {
             "term": "Correlated Subquery",
             "definition": {
-              "tr": "Dis sorgunun bir sutununa referans veren alt sorgu. Dis sorgunun her satiri icin bir kez calisir — yavas olabilir.",
+              "tr": "Dış sorgunun bir sütununa referans veren alt sorgu. Dış sorgunun her satırı için bir kez çalışır — yavaş olabilir.",
               "en": "A subquery that references a column from the outer query. Runs once per outer row — can be slow."
             }
           },
           {
             "term": "DDL",
             "definition": {
-              "tr": "Data Definition Language: CREATE, ALTER, DROP gibi sema yapisini degistiren SQL komutlari.",
+              "tr": "Data Definition Language: CREATE, ALTER, DROP gibi şema yapısını değiştiren SQL komutları.",
               "en": "Data Definition Language: SQL commands that change schema structure, like CREATE, ALTER, DROP."
             }
           },
           {
             "term": "DML",
             "definition": {
-              "tr": "Data Manipulation Language: INSERT, UPDATE, DELETE, SELECT gibi veriyi degistiren SQL komutlari.",
+              "tr": "Data Manipulation Language: INSERT, UPDATE, DELETE, SELECT gibi veriyi değiştiren SQL komutları.",
               "en": "Data Manipulation Language: SQL commands that modify data, like INSERT, UPDATE, DELETE, SELECT."
             }
           },
           {
             "term": "EXPLAIN",
             "definition": {
-              "tr": "Bir sorgunun nasil yurutulegini gosteren komut. Sorgu plani, index kullanimi ve performans sorunlarini teshis etmek icin kullanilir.",
+              "tr": "Bir sorgunun nasıl yürütüldüğünü gösteren komut. Sorgu planı, index kullanımı ve performans sorunlarını teşhis etmek için kullanılır.",
               "en": "A command that shows how a query will be executed. Used to diagnose query plans, index usage, and performance issues."
             }
           },
           {
             "term": "Foreign Key (FK)",
             "definition": {
-              "tr": "Baska bir tablonun Primary Key ini referans alan sutun. Tablolar arasi referans butunlugunu zorlar.",
+              "tr": "Başka bir tablonun Primary Key'ini referans alan sütun. Tablolar arası referans bütünlüğünü zorlar.",
               "en": "A column that references the Primary Key of another table. Enforces referential integrity between tables."
             }
           },
           {
             "term": "GROUP BY",
             "definition": {
-              "tr": "Bir sorgudaki satirlari belirtilen sutun degerlerine gore gruplandiran clause. Aggregate fonksiyonlarla birlikte kullanilir.",
+              "tr": "Bir sorgudaki satırları belirtilen sütun değerlerine göre gruplandıran clause. Aggregate fonksiyonlarla birlikte kullanılır.",
               "en": "A clause that groups rows in a query by specified column values. Used with aggregate functions."
             }
           },
           {
             "term": "HAVING",
             "definition": {
-              "tr": "GROUP BY sonrasinda gruplari filtreleyen clause. Aggregate sonuclar uzerinde calisir — WHERE gibi ama gruplar icin.",
+              "tr": "GROUP BY sonrasında grupları filtreleyen clause. Aggregate sonuçlar üzerinde çalışır — WHERE gibi ama gruplar için.",
               "en": "A clause that filters groups after GROUP BY. Works on aggregate results — like WHERE but for groups."
             }
           },
           {
             "term": "Index",
             "definition": {
-              "tr": "Veri aramasini hizlandiran veritabani yapisi. WHERE, JOIN ve ORDER BY sorgularini optimize eder.",
+              "tr": "Veri aramasını hızlandıran veritabanı yapısı. WHERE, JOIN ve ORDER BY sorgularını optimize eder.",
               "en": "A database structure that speeds up data lookup. Optimizes WHERE, JOIN, and ORDER BY queries."
             }
           },
           {
             "term": "JOIN",
             "definition": {
-              "tr": "Paylasilan sutunlar araciligiyla iki veya daha fazla tablodan satirlari birlestiren SQL operasyonu.",
+              "tr": "Paylaşılan sütunlar aracılığıyla iki veya daha fazla tablodan satırları birleştiren SQL operasyonu.",
               "en": "A SQL operation that combines rows from two or more tables based on a shared column."
             }
           },
           {
             "term": "NULL",
             "definition": {
-              "tr": "Eksik veya bilinmeyen degeri temsil eden ozel isaretci. Sifir, bos string veya false tan farklidir. IS NULL ile kontrol edilir.",
+              "tr": "Eksik veya bilinmeyen değeri temsil eden özel işaretçi. Sıfır, boş string veya false'tan farklıdır. IS NULL ile kontrol edilir.",
               "en": "A special marker representing a missing or unknown value. Different from zero, empty string, or false. Checked with IS NULL."
             }
           },
           {
             "term": "Primary Key (PK)",
             "definition": {
-              "tr": "Bir tablodaki her satiri benzersiz olarak tanimlayan sutun veya sutun kombinasyonu. NULL olamaz ve tekrar edemez.",
+              "tr": "Bir tablodaki her satırı benzersiz olarak tanımlayan sütun veya sütun kombinasyonu. NULL olamaz ve tekrar edemez.",
               "en": "A column or combination of columns that uniquely identifies every row in a table. Cannot be NULL or duplicate."
             }
           },
           {
             "term": "Schema",
             "definition": {
-              "tr": "Veritabaninin yapisi: tablolar, sutunlar, tipler, kisitlamalar ve iliskiler. CREATE TABLE ifadeleri ile tanimlanir.",
+              "tr": "Veritabanının yapısı: tablolar, sütunlar, tipler, kısıtlamalar ve ilişkiler. CREATE TABLE ifadeleri ile tanımlanır.",
               "en": "The structure of a database: tables, columns, types, constraints, and relationships. Defined by CREATE TABLE statements."
             }
           },
           {
             "term": "Subquery",
             "definition": {
-              "tr": "Baska bir SELECT ifadesinin icine yerlestirilmis SELECT ifadesi. WHERE, FROM veya SELECT clause larinda kullanilabilir.",
+              "tr": "Başka bir SELECT ifadesinin içine yerleştirilmiş SELECT ifadesi. WHERE, FROM veya SELECT clause'larında kullanılabilir.",
               "en": "A SELECT statement nested inside another SELECT statement. Can be used in WHERE, FROM, or SELECT clauses."
             }
           },
           {
             "term": "Transaction",
             "definition": {
-              "tr": "Tek bir birim olarak islenen SQL ifadeleri dizisi — ya tumu basarili olur ya da higbiri olmaz. ACID garantilerini saglar.",
+              "tr": "Tek bir birim olarak işlenen SQL ifadeleri dizisi — ya tümü başarılı olur ya da hiçbiri olmaz. ACID garantilerini sağlar.",
               "en": "A sequence of SQL statements treated as a single unit — either all succeed or none do. Provides ACID guarantees."
             }
           },
           {
             "term": "View",
             "definition": {
-              "tr": "Kayitli SQL sorgu tarafindan tanimlanan sanal tablo. Bir tablo gibi sorgulanabilir ama veriyi kendisi saklamaz.",
+              "tr": "Kayıtlı SQL sorgu tarafından tanımlanan sanal tablo. Bir tablo gibi sorgulanabilir ama veriyi kendisi saklamaz.",
               "en": "A virtual table defined by a stored SQL query. Can be queried like a table but does not store data itself."
             }
           },
           {
             "term": "Window Function",
             "definition": {
-              "tr": "GROUP BY nin aksine satirlari daraltmadan iliskili satirlar penceresi uzerinde hesaplama yapan fonksiyon. ROW_NUMBER, RANK, LAG gibi.",
+              "tr": "GROUP BY'ın aksine satırları daraltmadan ilişkili satırlar penceresi üzerinde hesaplama yapan fonksiyon. ROW_NUMBER, RANK, LAG gibi.",
               "en": "A function that performs calculations over a window of related rows without collapsing them like GROUP BY. Examples: ROW_NUMBER, RANK, LAG."
             }
           }
@@ -13449,7 +13449,7 @@ const finalTrSections = [
         "title": { "tr": "DATABASE_URL Tek Satırda Aslında 5 Bilgiyi Taşır", "en": "DATABASE_URL Actually Packs 5 Pieces of Info Into One Line" },
         "steps": [
           { "id": 1, "icon": "1️⃣", "label": { "tr": "postgresql:// öneki…", "en": "The postgresql:// prefix…" }, "detail": { "tr": "postgresql:// öneki, sürücüye HANGİ veritabanı motoruna bağlanacağını söyler — pg paketi bu ön eki okuyup doğru protokolü SEÇER.", "en": "The postgresql:// prefix tells the driver WHICH database engine to connect to — the pg package reads this prefix and SELECTS the correct protocol." } },
-          { "id": 2, "icon": "2️⃣", "label": { "tr": "kullanici:sifre@ kısmı…", "en": "The user:password@ portion…" }, "detail": { "tr": "kullanici:sifre@ kısmı, DBeaver'da \"New Connection Wizard\"da AYRI AYRI girdiğin Username/Password alanlarının TEK satırda birleşmiş hâlidir.", "en": "The user:password@ portion is the Username/Password fields you enter SEPARATELY in DBeaver's \"New Connection Wizard\", merged into ONE line." } },
+          { "id": 2, "icon": "2️⃣", "label": { "tr": "kullanıcı:sifre@ kısmı…", "en": "The user:password@ portion…" }, "detail": { "tr": "kullanıcı:sifre@ kısmı, DBeaver'da \"New Connection Wizard\"da AYRI AYRI girdiğin Username/Password alanlarının TEK satırda birleşmiş hâlidir.", "en": "The user:password@ portion is the Username/Password fields you enter SEPARATELY in DBeaver's \"New Connection Wizard\", merged into ONE line." } },
           { "id": 3, "icon": "3️⃣", "label": { "tr": "localhost:5432 kısmı…", "en": "The localhost:5432 portion…" }, "detail": { "tr": "localhost:5432 kısmı sunucunun ADRESİNİ ve PORTUNU taşır — production'da bu genelde bir cloud sağlayıcının hostname'i olur, localhost DEĞİL.", "en": "The localhost:5432 portion carries the server's ADDRESS and PORT — in production this is usually a cloud provider's hostname, NOT localhost." } },
           { "id": 4, "icon": "4️⃣", "label": { "tr": "/myapp_db kısmı…", "en": "The /myapp_db portion…" }, "detail": { "tr": "/myapp_db kısmı HANGİ veritabanına bağlanılacağını belirtir — aynı sunucuda birden fazla veritabanı olabilir, bu segment ARALARINDA SEÇİM yapar.", "en": "The /myapp_db portion specifies WHICH database to connect to — a single server can host multiple databases, and this segment SELECTS between them." } },
           { "id": 5, "icon": "5️⃣", "label": { "tr": "?schema=app kısmı PostgreSQL'e özgüdür…", "en": "?schema=app is PostgreSQL-specific…" }, "detail": { "tr": "?schema=app kısmı PostgreSQL'e özgüdür — Java'daki paket (package) gibi, aynı veritabanı içinde tabloları isim çakışmasından KORUYAN bir NAMESPACE belirtir; bu satır DEĞİŞTİĞİNDE hem Next.js kodunun hem DBeaver bağlantısının GÜNCELLENMESİ gerekir.", "en": "?schema=app is PostgreSQL-specific — like a package in Java, it defines a NAMESPACE that PROTECTS tables in the same database from name collisions; when this line CHANGES, both the Next.js code and the DBeaver connection need UPDATING." } }
@@ -13602,7 +13602,7 @@ const finalTrSections = [
               {"level":"intermediate","q":{"en":"Q22: What happens if you try to insert a duplicate value into a PRIMARY KEY column?","tr":"Soru 22: PRIMARY KEY olan bir sütuna tekrar eden (duplicate) değer eklemeye çalışırsanız ne olur?"},"a":{"en":"The database engine throws a primary key constraint violation error and rejects the INSERT operation. If the query is part of a transaction, the transaction will be rolled back. In automation, you must clean up test data or use UPSERT syntax to prevent duplicate key failures.","tr":"Veritabanı motoru hata fırlatır ve ekleme işlemini reddeder (Unique Constraint Violation). Transaction içindeyse tüm transaction iptal edilir. Test otomasyonunda, test verisi eklerken bu hatayı önlemek için her çalıştırmadan önce temizlik (cleanup) yapmak veya UPSERT (ON CONFLICT) mekanizması kullanmak önemlidir."},"code":{"en":"-- Duplicate insert will throw: \"UNIQUE constraint failed\"\nINSERT INTO users (id, email) VALUES (1, 'user@test.com');\nINSERT INTO users (id, email) VALUES (1, 'other@test.com'); -- fails!","tr":"-- Tekrarlanan ekleme hata fırlatacaktır: \"UNIQUE constraint failed\"\nINSERT INTO users (id, email) VALUES (1, 'user@test.com');\nINSERT INTO users (id, email) VALUES (1, 'other@test.com'); -- başarısız olur!"}},
               {"level":"intermediate","q":{"en":"Q23: What does the IN operator do in a SQL query?","tr":"Soru 23: IN operatörü ne işe yarar?"},"a":{"en":"The IN operator allows you to specify multiple values in a WHERE clause, acting as a shorthand for multiple OR conditions. It filters rows where the column value matches any value in the provided list. It is also commonly used to match against the results of a subquery.","tr":"IN operatörü, WHERE koşulunda birden fazla OR (veya) ifadesini tek bir liste halinde yazmayı sağlar. Sütunun değerinin belirtilen listedeki elemanlardan herhangi biriyle eşleşmesi durumunda satırı filtreye dahil eder. Alt sorgulardan dönen küme kontrollerinde de sıkça kullanılır."},"code":{"en":"-- Shorthand for OR:\nSELECT * FROM test_results WHERE status IN ('FAIL', 'SKIP');\n\n-- Equivalent to:\nSELECT * FROM test_results WHERE status = 'FAIL' OR status = 'SKIP';","tr":"-- OR için kısaltma:\nSELECT * FROM test_results WHERE status IN ('FAIL', 'SKIP');\n\n-- Şuna eşdeğerdir:\nSELECT * FROM test_results WHERE status = 'FAIL' OR status = 'SKIP';"}},
               {"level":"intermediate","q":{"en":"Q24: What is the difference between CHAR and VARCHAR data types?","tr":"Soru 24: CHAR ve VARCHAR veri tipleri arasındaki fark nedir?"},"a":{"en":"CHAR is fixed-length, while VARCHAR is variable-length. If you define a CHAR(10) and store a 3-character string, it pads the remaining 7 spaces with blanks, consuming 10 bytes. A VARCHAR(10) will only consume 3 bytes of data, making it more space-efficient for fields with varying lengths.","tr":"CHAR sabit uzunlukta (fixed-length), VARCHAR ise değişken uzunlukta (variable-length) metin depolar. CHAR(10) tanımlanmış bir sütuna 3 harfli bir kelime yazılırsa boşluklarla 10 karaktere tamamlanır ve diskte hep 10 karakter yer kaplar. VARCHAR(10) ise girilen metin boyutu kadar (örn: 3 karakter + uzunluk belirten 1 byte) yer kaplar."},"code":{"en":"-- Fixed length (ideal for ISO country codes, hashes):\ncountry_code CHAR(2) -- always 2 chars\n\n-- Variable length (ideal for names, emails):\nemail VARCHAR(255) -- stores actual length","tr":"-- Sabit uzunluk (ISO ülke kodları, hash değerleri için ideal):\ncountry_code CHAR(2) -- her zaman 2 karakter\n\n-- Değişken uzunluk (adlar, e-postalar için ideal):\nemail VARCHAR(255) -- gerçek uzunluğu saklar"}},
-              {"level":"intermediate","q":{"en":"Q25: How do you add a comment in SQL?","tr":"Soru 25: SQL'de yorum satırı (comment) nasıl eklenir?"},"a":{"en":"In SQL, single-line comments are created using double dashes (`--`). Multi-line comments are wrapped inside block markers (`/* comment here */`). Using comments is highly recommended in automated test fixtures to explain complex SQL data setup queries.","tr":"SQL'de tek satırlık yorumlar için çift tire (`--`) kullanılır. Çok satırlı yorumlar için ise C-tarzı (`/* yorum */`) bloklar kullanılır. Test otomasyonunda, karmaşık veritabanı doğrulama sorgularını dökümante etmek için yorum satırları eklemek önemlidir."},"code":{"en":"-- This is a single line comment\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;","tr":"-- Bu tek satırlık bir yorumdur\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;"}},
+              {"level":"intermediate","q":{"en":"Q25: How do you add a comment in SQL?","tr":"Soru 25: SQL'de yorum satırı (comment) nasıl eklenir?"},"a":{"en":"In SQL, single-line comments are created using double dashes (`--`). Multi-line comments are wrapped inside block markers (`/* comment here */`). Using comments is highly recommended in automated test fixtures to explain complex SQL data setup queries.","tr":"SQL'de tek satırlık yorumlar için çift tire (`--`) kullanılır. Çok satırlı yorumlar için ise C-tarzı (`/* yorum */`) bloklar kullanılır. Test otomasyonunda, karmaşık veritabanı doğrulama sorgularını dokümante etmek için yorum satırları eklemek önemlidir."},"code":{"en":"-- This is a single line comment\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;","tr":"-- Bu tek satırlık bir yorumdur\nSELECT * FROM test_results;\n\n/* This is a\n   multi-line comment block */\nSELECT COUNT(*) FROM users;"}},
               {"level":"intermediate","q":{"en":"Q26: What is a Self Join and when would you use it in QA testing?","tr":"Soru 26: Self-Join nedir ve QA otomasyon testlerinde ne amaçla kullanılabilir?"},"a":{"en":"A Self Join is a regular join, but the table is joined with itself. It is used to query hierarchical data stored in a single table, such as an employee-manager hierarchy or category-subcategory levels. In QA, you can use it to verify data integrity, like checking if deleting a parent category correctly flags its child categories.","tr":"Self-join, bir tablonun kendisiyle JOIN yapılmasıdır. Tablonun içindeki satırlar arasında hiyerarşik veya ilişkisel bir bağ olduğunda kullanılır (Örn: çalışan-yönetici tablosu veya alt-üst kategori tablosu). QA testlerinde, bir kategori silindiğinde alt kategorilerin de doğru şekilde güncellenip güncellenmediğini doğrulamak için self-join sorgusu atılabilir."},"code":{"en":"-- Find employees and their managers from the same table:\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;","tr":"-- Aynı tablodan çalışanları ve yöneticilerini bul:\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;"}},
               {"level":"intermediate","q":{"en":"Q27: How do you write a query to find and delete duplicate rows in a table?","tr":"Soru 27: Bir tablodaki tekrar eden (duplicate) satırları nasıl bulursunuz ve bunları nasıl silersiniz?"},"a":{"en":"To find duplicates, use `GROUP BY` on the target columns and filter with `HAVING COUNT(*) > 1`. To delete them, you can perform a DELETE query that selects the minimum ID for each duplicate group and removes rows with IDs greater than the minimum.","tr":"Tekrarlanan satırları bulmak için `GROUP BY` ve `HAVING COUNT(*) > 1` kullanılır. Silmek için ise, tablonun benzersiz ID sütununu (primary key) kullanarak, kendisiyle karşılaştırıp daha büyük ID'ye sahip olan kopyaları silebiliriz."},"code":{"en":"-- 1. Find duplicates:\nSELECT email, COUNT(*)\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;\n\n-- 2. Delete duplicates keeping only the lowest ID (SQLite/MySQL):\nDELETE FROM users\nWHERE id NOT IN (\n    SELECT MIN(id)\n    FROM users\n    GROUP BY email\n);","tr":"-- 1. Tekrarlanan kayıtları bul:\nSELECT email, COUNT(*)\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;\n\n-- 2. En düşük ID'yi koruyarak tekrarlananları sil (SQLite/MySQL):\nDELETE FROM users\nWHERE id NOT IN (\n    SELECT MIN(id)\n    FROM users\n    GROUP BY email\n);"}},
               {"level":"intermediate","q":{"en":"Q28: Explain the difference between CROSS JOIN and INNER JOIN.","tr":"Soru 28: CROSS JOIN ile INNER JOIN arasındaki fark nedir?"},"a":{"en":"CROSS JOIN returns the cartesian product of two tables, matching every row of the first table with every row of the second table without any condition. INNER JOIN requires a join condition (`ON`) and only matches rows satisfying that condition. CROSS JOIN is useful in QA for generating test matrices.","tr":"CROSS JOIN, iki tablonun kartezyen çarpımını (cartesian product) üretir; yani sol tablodaki her satırı sağ tablodaki her satırla eşleştirir (koşulsuz). INNER JOIN ise sadece iki tablo arasında belirtilen `ON` koşulunu sağlayan satırları birleştirir. CROSS JOIN genellikle test verisi kombinasyonları (matrix testing) oluşturmak için yararlıdır."},"code":{"en":"-- CROSS JOIN (Combines all sizes with all colors):\nSELECT s.size, c.color FROM sizes s CROSS JOIN colors c;\n\n-- INNER JOIN (Matches orders to existing users):\nSELECT o.id, u.name FROM orders o INNER JOIN users u ON o.user_id = u.id;","tr":"-- CROSS JOIN (Tüm bedenleri tüm renklerle birleştirir):\nSELECT s.size, c.color FROM sizes s CROSS JOIN colors c;\n\n-- INNER JOIN (Siparişleri mevcut kullanıcılarla eşleştirir):\nSELECT o.id, u.name FROM orders o INNER JOIN users u ON o.user_id = u.id;"}},

@@ -1,7 +1,6 @@
 {
   "apiTestingData.js": 4,
   "beginnerAlgorithmsData.js": 1,
-  "brunoData.js": 32,
   "cypressData.js": 3,
   "gaugeData.js": 3,
   "jmeterData.js": 12,
@@ -13,6 +12,5 @@
   "postmanData.js": 8,
   "pythonData.js": 9,
   "seleniumData.js": 3,
-  "sqlData.js": 38,
   "typescriptData.js": 8
 }
