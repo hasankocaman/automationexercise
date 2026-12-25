@@ -7,6 +7,8 @@ const openPlayer = async (page: Page, film: string, lang: string) => {
   await page.goto(`/films/player.html?s=${film}&lang=${lang}`)
   await expect(page.locator('html')).toHaveAttribute('data-ready', '1')
 }
+// Tempoyu anlatıcı belirler: çubuk sahne zamanını değil izleme zamanını gösterir.
+const beforeAsk = (askAt: number) => String(Number((Math.floor(askAt * 20) / 20 - 0.1).toFixed(2)))
 
 for (const key of Object.keys(TOPIC_FILMS)) {
   test(`film ${key}: iki dilde baştan sona hatasız çizilir, sorusu tutarlı`, async ({ page }) => {
@@ -14,7 +16,7 @@ for (const key of Object.keys(TOPIC_FILMS)) {
     page.on('pageerror', (e) => errors.push(e.message))
     for (const lang of ['tr', 'en']) {
       await openPlayer(page, key.replace('/', '--'), lang)
-      const film = await page.evaluate(() => {
+      const film = await page.evaluate((lang) => {
         const w = window as any
         const wide: string[] = []
         for (let v = 0; v <= w.DURATION; v += 0.25) {
@@ -23,20 +25,25 @@ for (const key of Object.keys(TOPIC_FILMS)) {
           const cap = document.querySelector('#cap .txt') as HTMLElement
           if (cap.scrollWidth > 1700 && !wide.includes(cap.textContent!)) wide.push(cap.textContent!)
         }
-        return { duration: w.DURATION, ask: w.ASK, wide }
-      })
+        return { duration: w.DURATION, ask: w.ASK, wide, askAt: w.ASK_AT, total: w.TOTAL, end: w.sceneAt(w.TOTAL), askScene: w.sceneAt(w.ASK_AT), said: w.VT[lang].said }
+      }, lang)
       expect(film.wide, 'sığmayan altyazı').toEqual([])
       const [at, question, options, right, why] = film.ask
       expect(at).toBeGreaterThan(3)
       expect(at).toBeLessThan(film.duration)
       expect(question && why).toBeTruthy()
       expect(options).toHaveLength(3)
+      // Zaman çizelgesi sahnenin sonuna ulaşır; soru, sürmekte olan bir cümleyi kesmez.
+      expect(film.end).toBeCloseTo(film.duration, 0)
+      expect(film.askScene).toBeCloseTo(at, 1)
+      expect(film.said.filter(([p, len]: number[]) => p < film.askAt - 0.01 && p + len > film.askAt + 0.05)).toEqual([])
+      expect(film.said.at(-1)[0] + film.said.at(-1)[1]).toBeLessThanOrEqual(film.total)
       expect(options[right]).toBeTruthy()
 
       // En dar telefon çerçevesinde soru ve açıklaması kesilmeden sığar.
       await page.setViewportSize({ width: 280, height: 260 })
       await page.locator('#hit').click()
-      await page.locator('#bar').fill(String(Number((at - 0.1).toFixed(2))))
+      await page.locator('#bar').fill(beforeAsk(film.askAt))
       const ask = page.locator('#ask')
       await expect(ask).toBeVisible()
       const cut = () => ask.evaluate((n) => {
@@ -52,14 +59,17 @@ for (const key of Object.keys(TOPIC_FILMS)) {
 }
 
 test('film oynar, ortada durup sorar, yanlış cevabı açıklar ve devam eder', async ({ page }) => {
+  const voice = page.waitForResponse(/\/films\/voice\/sql--sql-joins-tr\.mp3/)
   await page.goto('/sql/sql-joins')
   await waitForAppReady(page)
   await expect(page.getByTestId('topic-film')).toContainText(TOPIC_FILMS['sql/sql-joins'].tr)
+  await expect(page.getByTestId('topic-film')).toContainText('yapay zekâ')
   const film = page.frameLocator('[data-testid="topic-film"] iframe')
   await film.locator('html[data-ready="1"]').waitFor()
   await film.locator('#hit').click()
+  expect((await voice).ok(), 'anlatıcı sesi iner').toBeTruthy()
   await expect(film.locator('html')).toHaveClass(/playing/)
-  await film.locator('#bar').fill('12.5') // sorudan hemen önce
+  await film.locator('#bar').fill(beforeAsk(await film.locator('html').evaluate(() => (window as any).ASK_AT)))
   const ask = film.locator('#ask')
   await expect(ask).toBeVisible()
   await expect(film.locator('html')).not.toHaveClass(/playing/)
@@ -82,12 +92,42 @@ test('dar ekranda altyazı gerçek boyutlu şeritte görünür', async ({ page }
   await page.setViewportSize({ width: 343, height: 318 })
   await openPlayer(page, 'sql--sql-joins', 'tr')
   await page.locator('#hit').click()
-  await page.locator('#bar').fill('6')
+  await page.locator('#bar').fill(await page.evaluate(() => { const w = window as any; let p = 0; while (w.sceneAt(p) < 6) p += 0.05; return String(Number(p.toFixed(2))) }))
   const sub = page.locator('#sub')
   await expect(sub).toHaveText(/Yalnız iki tarafta da/)
   const box = (await sub.boundingBox())!
   expect(box.y).toBeGreaterThanOrEqual(193)
   expect(box.y + box.height).toBeLessThanOrEqual(270)
+})
+
+test('ses kapalıyken anlatım metni ekranda okunur, CC ile sesliyken de açılır', async ({ page }) => {
+  await openPlayer(page, 'sql--sql-joins', 'tr')
+  await page.locator('#hit').click()
+  await page.locator('#pp').click()
+  await page.locator('#bar').fill('1')
+  const sub = page.locator('#sub')
+  await expect(sub).toBeHidden()
+  await page.locator('#mu').click()
+  await expect(sub).toBeVisible()
+  await expect(sub).toHaveText(/Üç kullanıcı var/)
+  await page.locator('#mu').click()
+  await expect(sub).toBeHidden()
+  await page.locator('#cc').click()
+  await expect(sub).toHaveText(/Üç kullanıcı var/)
+})
+
+test('yavaş bağlantıda film anlatıcıyı bekler, ilk cümle kaçmaz', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((ok) => { release = ok })
+  await page.route('**/voice/sql--sql-joins-tr.mp3', async (route) => { await held; await route.continue() })
+  await openPlayer(page, 'sql--sql-joins', 'tr')
+  await page.locator('#hit').click()
+  await expect(page.locator('html')).toHaveClass(/wait/)
+  await page.waitForTimeout(1500)
+  await expect(page.locator('#bar')).toHaveValue('0')
+  release()
+  await expect(page.locator('html')).not.toHaveClass(/wait/)
+  await expect.poll(async () => Number(await page.locator('#bar').inputValue())).toBeGreaterThan(0.5)
 })
 
 test('uzun açıklama katlı gelir, istenince açılır', async ({ page }) => {
@@ -99,3 +139,18 @@ test('uzun açıklama katlı gelir, istenince açılır', async ({ page }) => {
   await page.getByTestId('fold-toggle').first().click()
   await expect(rest).toBeVisible()
 })
+
+// Kendi bileşeni olan sayfa (İleri Algoritmalar) filmi hiç göstermiyordu: her derste yerinde mi?
+for (const key of new Map(Object.keys(TOPIC_FILMS).map((k) => [k.split('/')[0], k])).values()) {
+  test(`/${key}: konu filmi sayfada, ekranda ve anlatıcısı iniyor`, async ({ page }) => {
+    const voice = page.waitForResponse(/\/films\/voice\/[^/]+-tr\.mp3/)
+    await page.goto(`/${key}`)
+    await waitForAppReady(page)
+    const frame = page.locator(`[data-testid="topic-film"] iframe[src*="s=${key.replace('/', '--')}&"]`)
+    await frame.scrollIntoViewIfNeeded()
+    const film = frame.contentFrame()
+    await film.locator('html[data-ready="1"]').waitFor()
+    await film.locator('#hit').click()
+    expect((await voice).headers()['content-type']).toContain('audio')
+  })
+}

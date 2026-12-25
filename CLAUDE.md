@@ -542,12 +542,21 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   eklenir. Video ders verisindeki `blocks` dizisine KONMAZ: quiz ilerlemesi blok
   sırasıyla saklandığı için kayıtlı cevapları kaydırır. Bu istisna §9.5'teki
   `video-scene` zorunluluğunun yerine geçmez.
-  **Sekme başına film gerekiyorsa MP4 değil KONU FİLMİ yazılır:** 25-30 sn,
-  sesli, tarayıcıda canlı çizilen ve ortasında durup soru soran film (indirme
-  yükü birkaç KB). Sahne `public/films/scenes/<ders>--<sekme>.js`, başlık
+  **Sekme başına film gerekiyorsa MP4 değil KONU FİLMİ yazılır:** 60-80 sn,
+  anlatıcılı, tarayıcıda canlı çizilen ve ortasında durup soru soran film (indirme
+  yükü sahne için birkaç KB, ses için ~350 KB; ses yalnız oynat'a basınca iner). Sahne `public/films/scenes/<ders>--<sekme>.js`, başlık
   `src/data/topicFilms.js`; oynatıcı `public/films/player.html` hazırdır,
   bileşen yazılmaz, `blocks` dizisine dokunulmaz. `ask` (soru) ve `keep`
-  (akılda kalacak cümle) zorunludur; `scripts/check-topic-films.mjs` denetler.
+  (akılda kalacak cümle) ve `voice` (anlatıcı metni) zorunludur; ses
+  `scripts/lesson-video/narrate.mjs` ile üretilir, cümle değişince yenilenir.
+  `scripts/check-topic-films.mjs` denetler.
+  **Anlatım ölçütü (kullanıcı kararı, 2026-12-25):** metin, o konuyu anlatan son
+  kaynakmış gibi yazılır. Sıra: somut olay → mekanizma → neden → işte nasıl
+  kullanılır; film başına ~150 kelime. **Bir film tek bir özel ama önemli konu
+  öğretir**; yan konu eklenip çorbaya çevrilmez. Slogan dizmek öğretmez. Tempoyu ses
+  belirler, sahne onu bekler; süreye sığdırmak için cümle kısaltılmaz. `ask`
+  gelmeden cevap söylenmez. Sesin yapay zekâ ürünü olduğu arayüzde yazar
+  (ses modelinin lisans şartı), bu not kaldırılmaz.
   Sahneyi bitirmeden `--stills` ile iki dilde karelerine BAK. §9.5 için
   `video-scene` yine gerekir.
 - ❌ Uzun anlatımı ekrana olduğu gibi yığmak — `text` ve `simple-box` 60 kelimeyi

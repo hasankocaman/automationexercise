@@ -10,31 +10,43 @@
 
 ---
 
-## 🚩 OTURUM DEVİR NOTU (2026-12-24 · Opus) — BURADAN BAŞLA
+## 🚩 OTURUM DEVİR NOTU (2026-12-25 · Opus) — BURADAN BAŞLA
 
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: konu filmleri ve kısaltılmış anlatım (branch `feature/topic-films`, COMMIT'LENMEDİ)
-Kullanıcı isteği: videoları artır, ders görsel ve eğlenceli olsun, okuyan yazıda boğulmasın.
-- **42 konu filmi** (TR + EN): ilgili sekmenin başında, 25-30 sn, müzikli, ortasında
-  bir soruyla durur. MP4 değil, tarayıcıda çizilir; git'i ve indirmeyi büyütmez.
-  Dersin girişindeki tanıtım videosunun altında o dersin filmlerine giden düğmeler var.
-- **Uzun metinler katlandı:** 60 kelimeyi geçen açıklamaların başı görünür, kalanı
-  "Devamını oku" ile açılır (ölçüm: 691 açılış kutusunun 608'i 60 kelimeyi aşıyordu).
-- **Yeni film eklemek:** `public/films/scenes/<ders>--<sekme>.js` yaz (örnek:
-  `sql--sql-joins.js`), `src/data/topicFilms.js`'e başlığı ekle, sonra
-  `node scripts/lesson-video/render.mjs --lesson <ders>--<sekme> --lang tr --stills
-  --at 2,6,9,14,19,24 --cols 3 --tmp <klasör>` ile iki dilde karelere BAK.
-  Test her filmi kendiliğinden kapsar (`tests/topic-films.spec.ts`).
-- **Seçim ölçütü:** her film yanıldığını fark ettiren bir olayla açılır (-2 adet mouse,
-  eşit görünüp eşit olmayan iki OK, çökmüş backend'de yeşil test). Tanım filmi yazma.
-- **Henüz filmi olmayan dersler:** rest-assured, appium, maestro, bruno, gauge, jira,
-  qa-frontend, test-automation, claude-ai, browserstack, aws, azure, basit-backend.
-  Güçlü adaylar: selenium grid (paylaşılan driver), playwright network mock, SSRF,
-  RAG testi, qa-frontend locator kırılması, Appium locator, group by/having.
-- Müzik kulakla dinlenmedi. Tanıtım MP4'leri yeniden üretilmedi; ses kodu
-  `public/films/audio.js`'e taşındı, ilk MP4 üretiminde sesi kontrol et.
+### EN SON: 116 konu filmi, yeniden yazılan anlatım ve iki dilde ses (2026-12-25, `feature/film-narrator` → `main`)
+Kullanıcı isteği: Türkçede de ses olsun; anlatım o konunun dünyadaki son kaynağıymış gibi
+öğretici ve ilgi çekici olsun. Yayın onayı verildi; GitHub'daki test + deploy sonucunu `gh run list` ile doğrula.
+- **116 film** (TR + EN), hepsi sesli.
+- **Anlatım baştan yazıldı:** film başına ~150 kelime. Film artık 28 sn değil 60-80 sn: ses
+  uzunsa sahne bekler, hareketler doğal hızında kalır (`player.js` `timeline()`).
+- **Ses:** Türkçe Supertonic 3 `M1` (Open RAIL-M: ticari kullanım serbest, sesin yapay zekâ
+  olduğu belirtilmeli; not `TopicFilm.jsx`'te). İngilizce Piper `ljspeech-high` (kamu malı).
+  Eski ticari kullanıma kapalı Türkçe ses KALDIRILDI.
+- **Terim telaffuzu:** Türkçe cümledeki İngilizce terimler `narrate.mjs` içindeki `SAY` tablosuyla
+  okunuşa çevrilir; her karşılık aynı sesin İngilizce okuyuşuna uzaklığı ölçülerek seçildi. Tabloda
+  olmayan terimi model zaten iyi okuyor (Playwright, Chrome, await). Cümle içine `<en>` etiketi KOYMA,
+  ses bozuluyor. Okunuşu görmek için: `echo "metin" | node scripts/lesson-video/narrate.mjs --say`.
+- **Oynatıcı anlatıcıyı bekler:** ses inmeden film başlamaz (en çok 8 sn). Önceden yavaş bağlantıda
+  ilk cümle kaçıyordu; testi `topic-films.spec.ts` içinde.
+- **Ses kapalıyken** ya da CC düğmesiyle anlatım metni ekranda okunur.
+- **Yeni film:** `public/films/scenes/<ders>--<sekme>.js` yaz (örnek `sql--subqueries.js`),
+  `src/data/topicFilms.js`'e başlığı ekle, `render.mjs --stills` ile iki dilde karelere BAK,
+  sonra sesi üret: `SUPER_DIR=... PIPER_DIR=... FFMPEG_PATH=... node scripts/lesson-video/narrate.mjs <film>`.
+  Cümle değişince sesi yeniden üret (kapı satır sayısını denetler, kelimeyi denetleyemez).
+  Film başına ~2,5 CPU dakikası; `--tr`/`--en` ile bölüp dört süreç yan yana koştur.
+- **PIPER_DIR'i yeniden kurmak** (araçlar geçici klasördeydi): klasörde `python -m venv v`,
+  `v/Scripts/pip install piper-tts`, huggingface `rhasspy/piper-voices`'tan `en_US-ljspeech-high` sesinin
+  `.onnx` ve `.onnx.json` dosyaları.
+- **SUPER_DIR'i yeniden kurmak:** klasörde `python -m venv v`, `v/Scripts/pip install supertonic`
+  (model ilk koşuda kendisi iner). Yanlış okunan terim için `narrate.mjs` içindeki `SAY`.
+- Tuzaklar: `code()`/`term()`'e `h` verme (yükseklik kendisi hesaplanır); üst düzey
+  const adı `TR`, `S`, `Q`, `film` gibi global'lerle çakışırsa sahne hiç açılmaz;
+  anlatıcı, soru sorulmadan cevabı söylememeli.
+- **Seçim ölçütü:** her film yanıldığını fark ettiren bir olayla açılır. Tanım filmi yazma.
+- Uzun metinler katlı: 60 kelimeyi geçen açıklamanın kalanı "Devamını oku" ile açılır.
+- Ses ve müzik kulakla dinlenmedi. Tanıtım MP4'leri yeniden üretilmedi.
 
 ### Önceki durum
 - **Her şey canlıda.** `main` = `origin/main` = 5719e48; GitHub'da test + build +

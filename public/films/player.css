@@ -18,6 +18,13 @@ html.pl, .pl body { width:100%; height:100%; background:#0a0f14; }
 .pl:not(.started) #ctl { opacity:0; pointer-events:none; }
 .started #big { display:none; }
 #sub { display:none; }
+/* Anlatım metni: ses kapalıyken kendiliğinden açılır. */
+#ctl #cc { font-size:13px; font-weight:800; opacity:.7; }
+#ctl #cc[aria-pressed=true] { opacity:1; background:#fff3; }
+.cc #cap { opacity:0 !important; }
+.cc:not(.tall) #hook, .cc:not(.tall) #steps { opacity:0 !important; }
+.cc:not(.tall) #sub { position:absolute; left:6%; right:6%; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:700; line-height:1.25; color:var(--ink); pointer-events:none; }
+.cc:not(.started) #sub, .asking #sub { visibility:hidden; }
 .tall #cap, .tall #scrim, .tall #steps { display:none; }
 .tall #sub { position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:4px 14px; font-size:16px; line-height:1.3; font-weight:700; }
 .tall #ctl { background:none; opacity:1; }
@@ -44,3 +51,6 @@ html.pl, .pl body { width:100%; height:100%; background:#0a0f14; }
 .tall #ask .o button { padding:4px 10px; line-height:1.2; }
 .tall #ask.done p, .tall #ask.done .o button:not(.r):not(.x) { display:none; }
 .tall #ask .w { flex-direction:column; align-items:stretch; gap:10px; }
+/* Anlatıcının sesi inerken film bekler */
+.wait:not(.asking)::after { content:''; position:absolute; left:50%; top:45%; width:44px; height:44px; margin:-22px; border-radius:50%; border:5px solid #fff4; border-top-color:#fff; pointer-events:none; animation:bekle .9s linear infinite; }
+@keyframes bekle { to { transform:rotate(1turn); } }

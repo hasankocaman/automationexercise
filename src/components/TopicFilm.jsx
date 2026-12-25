@@ -37,6 +37,9 @@ export default function TopicFilm({ basePath, section, darkMode, language }) {
             />
             <figcaption className={`mt-2 text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                 🎬 {name(title, language)}
+                <span className={`ml-2 font-normal ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                    {lang === 'tr' ? 'Anlatan ses yapay zekâ ile üretildi.' : 'The narrator is an AI-generated voice.'}
+                </span>
             </figcaption>
         </figure>
     )

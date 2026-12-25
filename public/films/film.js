@@ -55,7 +55,7 @@ function code(p, { x, y, w, h, title, size = 40, rows, ...rest }) {
 /** Terminal. rows: [zaman, html, yazılma süresi?] ; '$ ' ile başlayan satır komuttur */
 function term(p, { x, y, w, h, size = 36, title = 'terminal', rows, ...rest }) {
   rows.forEach(r => { if (r[2]) CUE.push(['type', r[0], r[0] + r[2], Math.round(r[1].length / 2)]) })
-  const o = add(p, { x, y, w, h, c: 'win mono', t: `<div class="bar"><i></i><i></i><i></i><span>${title}</span></div><div class="b" style="padding:22px 34px;font-size:${size}px;line-height:${Math.round(size * 1.5)}px;white-space:pre"></div>`, ...rest })
+  const o = add(p, { x, y, w, h: h || 104 + rows.length * Math.round(size * 1.5), c: 'win mono', t: `<div class="bar"><i></i><i></i><i></i><span>${title}</span></div><div class="b" style="padding:22px 34px;font-size:${size}px;line-height:${Math.round(size * 1.5)}px;white-space:pre"></div>`, ...rest })
   const b = $('.b', o.n), f = o.fn
   o.fn = n => { f?.(n); put(b, rows.filter(r => t >= r[0]).map(r => r[1].startsWith('$ ') ? `<span class="mute">$</span> ${esc(r[1].slice(2, 2 + (r[2] ? Math.floor((r[1].length - 2) * seg(r[0], r[0] + r[2])) : 999)))}` : r[1]).join('\n')) }
   return o

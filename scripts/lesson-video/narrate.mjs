@@ -1,0 +1,95 @@
+/* Konu filmlerine anlatıcı sesi üretir: sahnedeki `voice: L([...], [...])` satırlarını
+   okutur, public/films/voice/<film>-<dil>.mp3 ve zaman çizelgesi <film>.js yazar.
+   node scripts/lesson-video/narrate.mjs [--tr | --en] <film>...
+   Tempoyu ses belirler: cümle, sahnedeki yerinden uzun sürerse film onu bekler (player.js timeline).
+   PIPER_DIR: piper kurulu venv'i (v/) ve ses modelini taşıyan klasör, SUPER_DIR: supertonic
+   kurulu venv'i (v/) taşıyan klasör, FFMPEG_PATH: ffmpeg.
+   Lisans: Türkçe Supertonic 3 (Open RAIL-M; ticari kullanım serbest, sesin yapay zekâ olduğu
+   belirtilir), İngilizce Piper en_US-ljspeech-high (kamu malı). */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { createInterface } from 'node:readline'
+import { createContext, runInContext } from 'node:vm'
+import { join } from 'node:path'
+
+const FF = process.env.FFMPEG_PATH, PAUSE = .45
+const FILMS = new URL('../../public/films/', import.meta.url)
+const only = process.argv.includes('--tr') ? ['tr'] : process.argv.includes('--en') ? ['en'] : ['tr', 'en']
+// İngilizce terimler Türkçe okunuşuyla yazılır; ekrandaki metin değişmez. Tablo ölçümle seçildi: aynı sesin
+// İngilizce okuyuşuna, modelin kendi okuyuşundan daha yakın çıkanlar burada. Büyük harfli anahtar aynı
+// yazımla eşleşir (IP ≠ ip). KEEP: olduğu gibi iyi okunan bitişik adlar; kalan camelCase adlar kelimelere ayrılır.
+const SAY = { spy: 'spay', OK: 'okey', accessibility: 'eksesıbiliti', Cypress: 'Saypırıs', compose: 'kımpoz', topic: 'tapik', mock: 'mak', assertion: 'ısörşın', schema: 'skima', union: 'yunyın', pipeline: 'payplayn', Android: 'Endroyd', rebalance: 'ribelıns', context: 'kantekst', dictionary: 'dikşıneri', type: 'tayp', commit: 'kımit', Selenium: 'Sıliniyım', AWS: 'ey dabılyu es', NULL: 'nal', testid: 'test ay di', request: 'rikuest', bug: 'bag', locator: 'lokeydır', Python: 'Paytın', pod: 'pad', TypeScript: 'Taypskript', driver: 'drayvır', mouse: 'maus', any: 'eni', status: 'steytıs', break: 'breyk', main: 'meyn', promise: 'promis', yield: 'yiyıld', coverage: 'kavrıc', stub: 'stab', image: 'imic', case: 'keys', number: 'nambır', base: 'beys', Postman: 'Postmen', suite: 'suit', false: 'fols', Dockerfile: 'Dakırfayl', branch: 'brenç', rebase: 'ribeys', afterEach: 'aftır iç', async: 'eysink', Jenkinsfile: 'Cenkınsfayl', previous: 'privyıs', injection: 'incekşın', trace: 'treys', strict: 'strikt', encoding: 'inkoding', session: 'seşın', payload: 'peyloud', fail: 'feyl', group: 'grup', flaky: 'fleyki', endpoint: 'end poynt', response: 'rispans', container: 'kınteynır', variable: 'veryıbıl', stage: 'steyc', pass: 'paas', consumer: 'kınsumır', price: 'prays', user: 'yuzır', conflict: 'kanflikt', JSON: 'ceysan', undefined: 'andifaynd', smoke: 'smouk', page: 'peyc', then: 'den', merge: 'mörc', executor: 'egzekyutır', unknown: 'announ', Docker: 'Dokır', Node: 'Noud', timer: 'taymır', parallel: 'perılel', true: 'tru', service: 'sörvis', localStorage: 'lokıl storıc', except: 'eksept', function: 'fankşın', frame: 'freym', inner: 'inır', interface: 'intırfeys', API: 'ey pi ay', token: 'tokın', IP: 'ay pi', volume: 'valyum', CV: 'si vi', console: 'kansoul', None: 'nan', data: 'deyta', HTML: 'eyçtiemel', begin: 'bigin', PID: 'pi ay di', RAG: 'reg', assert: 'asört', properties: 'prapırtis', SSRF: 'es es ar ef', exists: 'egzists', XML: 'eks em el', CI: 'si ay', localhost: 'lokal host', QA: 'kyu ey', key: 'kii', sum: 'sam', iPhone: 'ayfoun', name: 'neym', cart: 'kart', UTF: 'yu ti ef', copy: 'kapi', rank: 'renk', describe: 'diskrayb', URL: 'yu ar el', raises: 'reyzız', module: 'macul', CSS: 'si es es', SQL: 'es kü el', delete: 'dilit', JQL: 'cey kü el', ID: 'ay di', 'to be': 'tu bi', visible: 'vizıbıl', enabled: 'ineybıld', date: 'deyt', deep: 'dip', storage: 'storıc', default: 'difolt', ramp: 'remp', up: 'ap', race: 'reys', condition: 'kındişın', integer: 'intıcır', atomic: 'etamik', iOS: 'ay o es', regex: 'recekıs', environment: 'envayrınmınt' }
+const KEEP = /^(JavaScript|HashSet|hashCode|GitHub|iPhone|BrowserStack|JUnit|JMeter|DevOps|TestNG)$/
+const RULES = Object.entries(SAY).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(?<![\\p{L}])${k}(?=['’]|(?![\\p{L}]))`, /^[A-Z]+$/.test(k) ? 'gu' : 'giu'), v])
+const apply = s => RULES.reduce((r, [re, v]) => r.replace(re, v), s)
+const spoken = s => apply(apply(s).replace(/[A-Za-z]+/g, w => KEEP.test(w) ? w : w.replace(/([a-z])(?=[A-Z])/g, '$1 '))).replace(/(\p{L})['’](\p{L})/gu, '$1$2')
+
+const run = (cmd, args, input) => new Promise((ok, no) => {
+  const p = spawn(cmd, args, { env: { ...process.env, PYTHONUTF8: '1' } }); let err = ''
+  p.stderr.on('data', d => { err += d }); p.on('error', no); p.on('close', c => c ? no(new Error(err.slice(-400))) : ok()); p.stdin.end(input)
+})
+// Model dil başına bir kez yüklenir; her cümle satır satır JSON ile istenir.
+// Tek thread: çok thread'de işlemcinin yarısından fazlası beklemeye gidiyordu. Hızlandırmak için
+// film listesini bölüp birkaç süreci yan yana koştur (dört çekirdekte dört süreç).
+const ONE = `import onnxruntime as o
+class S(o.InferenceSession):
+    def __init__(self,path,sess_options=None,**k):
+        n=o.SessionOptions(); n.intra_op_num_threads=1; n.inter_op_num_threads=1; super().__init__(path,sess_options=n,**k)
+o.InferenceSession=S
+`
+const PY = {
+  tr: `${ONE}import sys,json,base64,numpy as np
+from supertonic import TTS
+v=TTS(auto_download=True); y=v.get_voice_style(voice_name='M1')
+for l in sys.stdin:
+    w,_=v.synthesize(json.loads(l),voice_style=y,lang='tr',total_steps=8,speed=1.05,silence_duration=.25)
+    w=np.asarray(w).reshape(-1); k=np.flatnonzero(np.abs(w)>.01); w=w[max(0,k[0]-400):k[-1]+2500]
+    print(base64.b64encode((np.clip(w,-1,1)*32767).astype('<i2').tobytes()).decode(),flush=True)
+`,
+  en: `${ONE}import sys,json,base64,os
+from piper_tts import PiperVoice, SynthesisConfig
+v=PiperVoice.load(os.path.join(os.environ['PIPER_DIR'],'en_US-ljspeech-high.onnx')); q=b'\\0\\0'*4400
+for l in sys.stdin:
+    print(base64.b64encode(q.join(c.audio_int16_bytes for c in v.synthesize(json.loads(l),SynthesisConfig(length_scale=1)))).decode(),flush=True)
+`,
+}
+const RATE = { tr: 44100, en: 22050 }, HOME = { tr: process.env.SUPER_DIR, en: process.env.PIPER_DIR }
+const servers = {}
+function server(lang) {
+  return servers[lang] ??= (() => {
+    const p = spawn(join(HOME[lang], 'v/Scripts/python.exe'), ['-c', PY[lang]], { env: { ...process.env, PYTHONUTF8: '1' }, stdio: ['pipe', 'pipe', 'ignore'] }), wait = []
+    createInterface({ input: p.stdout }).on('line', l => wait.shift()(Buffer.from(l, 'base64')))
+    p.on('close', c => { if (c) { console.error(`${lang} ses modeli kapandı (${c})`); process.exit(1) } })
+    return { ask: q => new Promise(ok => { wait.push(ok); p.stdin.write(JSON.stringify(q) + '\n') }), end: () => p.stdin.end() }
+  })()
+}
+async function speak(text, lang) {
+  const b = await server(lang).ask(lang === 'tr' ? spoken(text) : text)
+  return Int16Array.from({ length: b.length >> 1 }, (_, i) => b.readInt16LE(i * 2))
+}
+async function make(film, lang) {
+  const src = readFileSync(new URL(`scenes/${film}.js`, FILMS), 'utf8'), a = src.indexOf('voice: L('), z = src.indexOf(']]),', a) + 3, SR = RATE[lang]
+  if (a < 0) throw new Error(`${film}: voice yok`)
+  const lines = runInContext(src.slice(a + 7, z), createContext({ L: (t, e) => lang === 'tr' ? t : e }))
+  const steps = [...src.slice(src.indexOf('steps: ['), src.indexOf('ask: [')).matchAll(/\[(\d+\.?\d*), (\d+\.?\d*), /g)], end = Number(steps.at(-1)[2]) + 3.8, ask = Number(src.match(/ask: \[([\d.]+)/)[1])
+  // at: [sahne zamanı, izleme zamanı] düğümleri; said: [cümlenin izleme zamanı, süresi]
+  const at = [[0, 0]], said = [], clips = []; let p = lines[0][0]
+  for (const [i, [t, text]] of lines.entries()) {
+    const pcm = await speak(text, lang), len = pcm.length / SR, next = lines[i + 1]?.[0] ?? end
+    clips.push([p, pcm]); said.push([p, len]); at.push([t, p])
+    if (t < ask && ask < next) { p += Math.max(ask - t, len + PAUSE); at.push([ask, p]); p += next - ask }
+    else p += Math.max(next - t, len + (next === end ? 1.4 : PAUSE))
+  }
+  at.push([end, p])
+  const out = new Int16Array(Math.ceil((said.at(-1)[0] + said.at(-1)[1] + .1) * SR))
+  clips.forEach(([q, pcm]) => out.set(pcm, Math.floor(q * SR)))
+  mkdirSync(new URL('voice/', FILMS), { recursive: true })
+  await run(FF, ['-y', '-f', 's16le', '-ar', String(SR), '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-17:TP=-1.5', '-ar', '24000', '-b:a', '40k', decodeURIComponent(new URL(`voice/${film}-${lang}.mp3`, FILMS).pathname.slice(1))], Buffer.from(out.buffer))
+  const file = new URL(`voice/${film}.js`, FILMS), all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8').slice(10)) : {}, r = l => l.map(x => x.map(v => Number(v.toFixed(2))))
+  all[lang] = { at: r(at), said: r(said) }; writeFileSync(file, `window.VT=${JSON.stringify(all)}`)
+  console.log(`${film} ${lang} ${p.toFixed(0)} sn`)
+}
+if (process.argv.includes('--say')) { process.stdin.on('data', d => console.log(spoken(String(d)))); await new Promise(ok => process.stdin.on('end', ok)); process.exit() }
+const films = process.argv.slice(2).filter(f => !f.startsWith('--'))
+await Promise.all(only.map(async lang => { for (const f of films) await make(f, lang) }))
+Object.values(servers).forEach(s => s.end())

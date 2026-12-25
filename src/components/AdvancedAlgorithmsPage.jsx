@@ -3,7 +3,10 @@ import { algorithmsData } from '../data/algorithmsData'
 import { useLanguage } from '../context/LanguageContext'
 import TopicHeader from './TopicHeader'
 import VideoSceneBlock from './VideoSceneBlock'
+import { useLocation } from 'react-router-dom'
 import LessonVideoBlock from './LessonVideoBlock'
+import TopicFilm, { LessonFilmList } from './TopicFilm'
+import { sectionIndexFromSlug, sectionSlugForIndex } from '../utils/sectionRoutes'
 import { foldTurkish } from '../utils/foldTurkish'
 
 const neuroLabels = {
@@ -1053,7 +1056,9 @@ function VisualLab({ section, labels, darkMode, data }) {
     return null
 }
 
-function SectionCard({ section, labels, darkMode, data, neuroMode, recallProgress, onRecallUpdate, nLabels, language }) {
+const BASE_PATH = '/advanced-algorithms'
+
+function SectionCard({ section, slug, labels, darkMode, data, neuroMode, recallProgress, onRecallUpdate, nLabels, language }) {
     // Quiz gecildi bilgisi kalici: sayfa yenilenince bolum isaretli kalir.
     const [quizPassed, setQuizPassed] = useState(() => {
         try {
@@ -1110,6 +1115,7 @@ function SectionCard({ section, labels, darkMode, data, neuroMode, recallProgres
                         </div>
 
                         <h2 className={`text-xl font-black leading-tight md:text-2xl ${darkMode ? 'text-white' : 'text-slate-950'}`}>{section.title}</h2>
+                        <div className="mt-4"><TopicFilm basePath={BASE_PATH} section={slug} darkMode={darkMode} language={language} /></div>
 
                         <div
                             className="mt-4 rounded-lg border-l-4 p-4 text-sm leading-relaxed"
@@ -1229,9 +1235,14 @@ function AdvancedAlgorithmsPage() {
     const [activeId, setActiveId] = useState(interleavedSections[0].id)
     const sectionIds = useMemo(() => interleavedSections.map(section => section.id), [interleavedSections])
 
+    // Bölüm adresi (/advanced-algorithms/<bölüm>) o bölüme açılır; kök adres sayfanın başına.
+    const { pathname } = useLocation()
     useEffect(() => {
-        window.scrollTo(0, 0)
-    }, [])
+        const section = data.sections[sectionIndexFromSlug(BASE_PATH, pathname.split('/')[2])]
+        if (section) document.getElementById(section.id)?.scrollIntoView({ block: 'start' })
+        else window.scrollTo(0, 0)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname])
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -1318,6 +1329,7 @@ function AdvancedAlgorithmsPage() {
                 </section>
 
                 <LessonVideoBlock slug="advanced-algorithms" darkMode={darkMode} language={language} />
+                <LessonFilmList basePath={BASE_PATH} darkMode={darkMode} language={language} />
 
                 {/* Spaced Repetition Tracker when neuroMode is active */}
                 {neuroMode && (
@@ -1354,6 +1366,7 @@ function AdvancedAlgorithmsPage() {
                             <SectionCard
                                 key={section.id}
                                 section={section}
+                                slug={sectionSlugForIndex(BASE_PATH, data.sections.indexOf(section))}
                                 labels={data.page}
                                 darkMode={darkMode}
                                 data={data}
