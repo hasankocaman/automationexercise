@@ -13,6 +13,7 @@
 // ilkesi). Bunun yerine sabit konumlu, kendi içinde adımlanan tek bir kart
 // kullanılır — aynı pedagojik mesajı taşır, çok daha düşük risklidir.
 import { useState } from 'react'
+import SiteTour from './SiteTour'
 
 const STEPS = [
     {
@@ -72,6 +73,7 @@ function OnboardingTour({ darkMode, language, onDone }) {
                     <p className={`mt-1 text-xs leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
                         {isTr ? current.body.tr : current.body.en}
                     </p>
+                    {step === 0 && <SiteTour className="mt-2 whitespace-nowrap bg-amber-400 px-3 py-2 text-xs !text-slate-900 hover:bg-amber-300" />}
                 </div>
                 <button
                     type="button"

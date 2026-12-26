@@ -15,7 +15,26 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: en zor 24 konuya film (2026-12-25, `feature/hard-topic-films` → `main`, yayın onayı verildi)
+### EN SON: site turu, 48 film daha, ölçülmüş telaffuz (2026-12-26, `feature/more-topic-films`, → `main`, yayın onayı verildi)
+Kullanıcı isteği: eksik yerleri kendin bul, film üretmeye devam et, soru sorma; telaffuz düzgün olsun.
+- Aşağıdaki 24'ün üstüne üç parti: 24 + 14 + 10 film. Toplam **212 film**, 464 sekmenin %46'sı. `/api-testing` 57 sekmenin 29'u.
+- **Site turu** (`site--tour`, `SiteTour.jsx`): ilk kez gelene siteyi anlatan film. Kullanıcı kararı: maskot mavi gözlü,
+  sarı yeleli aslan yavrusu (baykuş değil); ders SAYISI söylenmez, "pek çok ders" denir. Ana sayfa, hoş geldin kartı ve
+  yol haritası panelinden açılır; başlığı `SITE_FILMS`'te.
+- **Telaffuz artık ses birimiyle ölçülüyor:** yazıya çevirme `double` gibi hataları kaçırıyordu (yanlış okunanı da doğru
+  yazıyor). Fonetik model (wav2vec2 espeak) sesi IPA'ya çevirir, İngilizcesiyle uzaklığı ölçülür. 548 terim tarandı,
+  `SAY` tablosuna ~60 kayıt eklendi/değişti; okunuşu değişen eski filmlerin Türkçe sesi yenilendi.
+- Metin tuzağı: "Done'a" sesli hâlde "dana" oluyor; "Done sütununa" yaz. Rakamlı kodu (400) yazıyla yaz ("dört yüz").
+- Küçük kutuda `mk` işareti yazının üstüne biner; dar kutuda `st` ile zemin rengi değiştir. Müzik havası: bright, calm, drive, dusk, warm.
+
+### 24 film daha (2026-12-26, `feature/more-topic-films`, → `main`, yayın onayı verildi)
+Toplam **164 film**; 464 sekmenin %35'i. Filme uygun sekme tahmini 260-280 (kurulum, ekosistem, mülakat, alıştırma sekmeleri hariç), yani ~100-120 aday kaldı.
+En büyük boşluk `/api-testing` (57 sekmenin 10'unda film var). Playwright paralel sekmesine film YAZILMADI: Selenium Grid filmi aynı fikri anlatıyor.
+- `SAY` tablosuna ~20 yeni terim eklendi (cümle içinde ölçüldü). `SIGKILL` Türkçe seste ayıp bir kelime gibi duyuluyor: anlatıcı metnine yazma, "kill sinyali" de.
+- `phone()` ekranı BEYAZDIR: içindeki yazı koyu renk olmalı.
+- Önceki 140 filmlik yayın canlıda doğrulandı (420 sahne/ses dosyası boyut olarak birebir).
+
+### En zor 24 konuya film (2026-12-25, `feature/hard-topic-films` → `main`, yayın onayı verildi)
 Kullanıcı isteği: projeyi gözden geçir, en zor konuları bul, onlara odaklı film üret. Toplam **140 film**.
 - **Seçim ölçütü:** filmi olmayan sekmeler içinde, kodun ne yapacağını çoğu kişinin YANLIŞ tahmin ettiği
   konular. Kullanıcı verisine değil içerik incelemesine dayanır; gerçek veri (en çok yanlış yapılan quizler)

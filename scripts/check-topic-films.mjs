@@ -4,15 +4,15 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { Script, createContext, runInContext } from 'node:vm'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
-import { TOPIC_FILMS } from '../src/data/topicFilms.js'
+import { SITE_FILMS, TOPIC_FILMS } from '../src/data/topicFilms.js'
 
 const dir = new URL('../public/films/scenes/', import.meta.url)
 const files = new Set(readdirSync(dir))
 const voices = new Set(readdirSync(new URL('../voice/', dir)))
 const errors = []
-for (const [key, title] of Object.entries(TOPIC_FILMS)) {
+for (const [key, title] of Object.entries({ ...TOPIC_FILMS, ...SITE_FILMS })) {
     const [lesson, section] = key.split('/'), file = `${lesson}--${section}.js`
-    if (!SECTION_SLUGS[`/${lesson}`]?.some((s) => s.slug === section)) errors.push(`${key}: böyle bir sekme yok`)
+    if (!(key in SITE_FILMS) && !SECTION_SLUGS[`/${lesson}`]?.some((s) => s.slug === section)) errors.push(`${key}: böyle bir sekme yok`)
     if (!title.tr || !title.en) errors.push(`${key}: başlık iki dilde olmalı`)
     if (!files.delete(file)) { errors.push(`${key}: sahne dosyası yok (${file})`); continue }
     const code = readFileSync(new URL(file, dir), 'utf8')

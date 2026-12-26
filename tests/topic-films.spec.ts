@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test'
-import { TOPIC_FILMS } from '../src/data/topicFilms.js'
+import { SITE_FILMS, TOPIC_FILMS } from '../src/data/topicFilms.js'
 import { waitForAppReady } from './helpers/app-ready'
 
 // Konu filmleri: public/films/player.html içinde canlı çizilir (MP4 değildir).
@@ -10,7 +10,7 @@ const openPlayer = async (page: Page, film: string, lang: string) => {
 // Tempoyu anlatıcı belirler: çubuk sahne zamanını değil izleme zamanını gösterir.
 const beforeAsk = (askAt: number) => String(Number((Math.floor(askAt * 20) / 20 - 0.1).toFixed(2)))
 
-for (const key of Object.keys(TOPIC_FILMS)) {
+for (const key of Object.keys({ ...TOPIC_FILMS, ...SITE_FILMS })) {
   test(`film ${key}: iki dilde baştan sona hatasız çizilir, sorusu tutarlı`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -154,3 +154,31 @@ for (const key of new Map(Object.keys(TOPIC_FILMS).map((k) => [k.split('/')[0], 
     expect((await voice).headers()['content-type']).toContain('audio')
   })
 }
+
+// Site turu: ilk kez gelen kullanıcı filmi hoş geldin kartından ve her sayfadaki 🗺️ panelinden açar.
+test('site turu açılır, ses iner, harita düğmesi sihirbaza götürür', async ({ page }) => {
+  await page.goto('/')
+  await waitForAppReady(page)
+  const voice = page.waitForResponse(/\/films\/voice\/site--tour-tr\.mp3/)
+  await page.getByTestId('onboarding-tour').getByTestId('site-tour-open').click()
+  const film = page.frameLocator('[data-testid="site-tour"] iframe')
+  await film.locator('html[data-ready="1"]').waitFor()
+  await film.locator('#hit').click()
+  expect((await voice).ok(), 'anlatıcı sesi iner').toBeTruthy()
+  await expect(film.locator('html')).toHaveClass(/playing/)
+  await page.getByTestId('site-tour-cta').click()
+  await expect(page).toHaveURL(/\/qa-mentor$/)
+  await expect(page.getByTestId('site-tour')).toHaveCount(0)
+})
+
+test('site turu 🗺️ panelinden İngilizce açılır; Escape yalnız filmi kapatır', async ({ page }) => {
+  await page.goto('/en/sql')
+  await waitForAppReady(page)
+  await page.getByTestId('roadmap-btn').click()
+  await page.getByTestId('roadmap-panel').getByTestId('site-tour-open').click()
+  await expect(page.locator('[data-testid="site-tour"] iframe')).toHaveAttribute('src', /lang=en/)
+  await page.getByTestId('site-tour-close').focus()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('site-tour')).toHaveCount(0)
+  await expect(page.getByTestId('roadmap-panel')).toBeVisible()
+})

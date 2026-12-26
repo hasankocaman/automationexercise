@@ -39,6 +39,7 @@ import ActivityHeatmap from './ActivityHeatmap'
 import LearningAnalytics from './LearningAnalytics'
 import MentorPanel from './MentorPanel'
 import OnboardingTour from './OnboardingTour'
+import SiteTour from './SiteTour'
 import { hasSeenOnboarding, markOnboardingSeen } from '../lib/onboarding'
 import { getQueueStats, REVIEW_QUEUE_SESSION_SIZE } from '../lib/reviewQueue'
 import { getDailyGoalProgress, getStreak, subscribeToActivityChanges, checkStreakStatus } from '../lib/activityLog'
@@ -978,6 +979,7 @@ function HomePage() {
                             >
                                 <span>{language === 'tr' ? '1. Adımla Başla' : 'Start with Step 1'}</span>
                             </Link>
+                            <SiteTour className="border border-slate-600 text-white hover:bg-white/10 px-4 py-3 text-sm sm:text-base" />
                         </div>
                     </div>
                 </section>
@@ -1740,8 +1742,8 @@ function HomePage() {
                                 },
                                 {
                                     icon: '🔒',
-                                    tr: ['Sayfadaki TÜM sekmelerin quizlerinin en az %60\'ını doğru cevaplamadan Mülakat Soruları sekmesine geçemezsin.', 'Sidebar\'da: boş kutu = henüz denenmedi, kırmızı ✗ = denendi ama %60\'ı geçemedi, yeşil ✓ = geçti.'],
-                                    en: ['You can\'t unlock the Interview Questions tab until you\'ve answered at least 60% of the quizzes across ALL tabs on the page correctly.', 'In the sidebar: empty box = not tried yet, red ✗ = tried but below 60%, green ✓ = passed.'],
+                                    tr: ['Sayfadaki TÜM sekmelerin quizlerinin en az %60\'ını doğru cevaplayınca Mülakat Soruları sekmesinde pratik açılır. O zamana kadar soruları ve örnek cevapları okuyabilirsin.', 'Sidebar\'da: boş kutu = henüz denenmedi, kırmızı ✗ = denendi ama %60\'ı geçemedi, yeşil ✓ = geçti.'],
+                                    en: ['Practice in the Interview Questions tab opens once you\'ve answered at least 60% of the quizzes across ALL tabs on the page correctly. Until then you can read the questions and sample answers.', 'In the sidebar: empty box = not tried yet, red ✗ = tried but below 60%, green ✓ = passed.'],
                                 },
                                 {
                                     icon: '🤖',

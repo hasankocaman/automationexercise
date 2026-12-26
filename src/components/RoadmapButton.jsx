@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
+import SiteTour from './SiteTour'
 import { readMentorProfile, getLocalCompletedRoutes } from '../utils/careerMapProfile'
 import { GUIDED_STAGES, lessonTitle, locateRoute, readGuidedPreference, stageLabel, stageProgress } from '../utils/guidedLearningPath'
 import { basePathOf } from '../utils/sectionRoutes'
@@ -150,6 +151,7 @@ export default function RoadmapButton() {
                                 </span>
                                 <span aria-hidden="true">→</span>
                             </Link>
+                            <SiteTour className={`mt-2 w-full px-4 py-2 text-sm ${rowHover}`} />
                         </div>
                     </aside>
                 </div>
