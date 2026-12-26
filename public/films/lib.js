@@ -91,3 +91,6 @@ function start({ duration, poster, music, cues, draw }) {
   seek(Number(Q.get('t') || 0))
   if (Q.get('play')) { const s = performance.now(), f = () => { seek(((performance.now() - s) / 1000) % duration); requestAnimationFrame(f) }; f() }
 }
+
+/* Son sahnede sık kullanılan liste: solda durum, sağda karşılığı. R: [sol, sağ, renk] */
+const pairs = (p, R, { at = 18.5, gap = 1.4, x = 860, fs = 50 } = {}) => R.forEach(([s, d, k = 'ok'], i) => { const t0 = at + i * gap; tile(p, 110, 40 + i * 205, 1700, 175, '', { in: t0, from: 'left' }); say(p, 160, 92 + i * 205, fs, s, { in: t0 + .1 }); say(p, x, 92 + i * 205, fs, d, { in: t0 + .4, k }) })

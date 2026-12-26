@@ -31,6 +31,7 @@ import {
 } from './QaShopStore'
 import QaShopManuelTur from './QaShopManuelTur'
 import QaShopGecis from './QaShopGecis'
+import SiteTour from './SiteTour'
 import QaShopHizliGecis from './QaShopHizliGecis'
 import StoryIpucu, { useStoryModu, StoryModuAnahtari, StoryModuSeridi } from './QaShopStoryIpucu'
 import Kavram from './QaShopKavram'
@@ -1377,6 +1378,7 @@ export default function QaShopPage() {
                                 }}>
                             {tx(M.avSeridiPanel, isTr)} →
                         </button>
+                        <SiteTour film="qa-shop" className="mt-2 border border-amber-500/60 px-3 py-2 text-sm hover:bg-amber-500/10" />
                     </div>
                 )}
 

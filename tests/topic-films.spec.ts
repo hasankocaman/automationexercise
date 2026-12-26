@@ -182,3 +182,19 @@ test('site turu 🗺️ panelinden İngilizce açılır; Escape yalnız filmi ka
   await expect(page.getByTestId('site-tour')).toHaveCount(0)
   await expect(page.getByTestId('roadmap-panel')).toBeVisible()
 })
+
+// QA Shop turu: beş QA Shop sayfasındaki geçiş şeridinden açılır, dükkâna götürür.
+test('QA Shop turu geçiş şeridinden açılır, ses iner, düğmesi dükkâna götürür', async ({ page }) => {
+  await page.goto('/qa-shop-spec')
+  await waitForAppReady(page)
+  const voice = page.waitForResponse(/\/films\/voice\/site--qa-shop-tr\.mp3/)
+  await page.getByTestId('qa-shop-gecis').getByTestId('qa-shop-tour-open').click()
+  const film = page.frameLocator('[data-testid="qa-shop-tour"] iframe')
+  await film.locator('html[data-ready="1"]').waitFor()
+  await film.locator('#hit').click()
+  expect((await voice).ok(), 'anlatıcı sesi iner').toBeTruthy()
+  await expect(film.locator('html')).toHaveClass(/playing/)
+  await page.getByTestId('qa-shop-tour-cta').click()
+  await expect(page).toHaveURL(/\/qa-shop$/)
+  await expect(page.getByTestId('qa-shop-tour')).toHaveCount(0)
+})

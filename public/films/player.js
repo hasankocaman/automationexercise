@@ -5,7 +5,8 @@
   const root = document.documentElement, film = Q.get('s') || ''
   if (!/^[a-z0-9-]+$/.test(film)) return
   const lang = TR ? 'tr' : 'en', load = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = next; document.body.append(s) }
-  load(`voice/${film}.js`, () => load(`scenes/${film}.js`, () => Q.get('bare') || mount()))
+  const scene = () => load(`scenes/${film}.js`, () => Q.get('bare') || mount())
+  load(`voice/${film}.js`, () => film.startsWith('site--') ? load('guide.js', scene) : scene())
 
   /* Tempoyu anlatıcı belirler: sahne zamanı (s) ile izleme zamanı (p) ayrıdır.
      Sözü biten cümle sahneyi ilerletir. Hareketler doğal hızında oynar, uzayan

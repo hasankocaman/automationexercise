@@ -15,7 +15,15 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: site turu, 48 film daha, ölçülmüş telaffuz (2026-12-26, `feature/more-topic-films`, → `main`, yayın onayı verildi)
+### EN SON: 61 film ve QA Shop turu (2026-12-26, `feature/films-all-tabs`, `main`e alındı, yayın onayı verildi)
+Kullanıcı isteği: önce QA Shop'u ayrıntılı tanıtan film; sonra java, typescript, playwright, azure, maestro derslerinin HER
+sekmesinde film; sonra diğer dersler.
+- Bu beş derse 41, sıradaki selenium'a 8, cypress'e 12 film. Yedisinin de her sekmesi dolu. Toplam **273 film**, 464 sekmenin %59'u.
+- **QA Shop turu** (`site--qa-shop`): geçiş şeridinden ve dükkân sayfasından açılır; hangi bug'ın nerede olduğunu SÖYLEMEZ.
+  Aslan maskotu iki turun ortak dosyası `public/films/guide.js`'te.
+- Sıradaki boşluklar: api-testing 28, python 11, claude-ai 10, llm-agents 10, jira 10, sql 9, gauge 8, sonra 4-7 eksikli dersler.
+
+### Site turu, 48 film daha, ölçülmüş telaffuz (2026-12-26, `feature/more-topic-films`, → `main`, yayın onayı verildi)
 Kullanıcı isteği: eksik yerleri kendin bul, film üretmeye devam et, soru sorma; telaffuz düzgün olsun.
 - Aşağıdaki 24'ün üstüne üç parti: 24 + 14 + 10 film. Toplam **212 film**, 464 sekmenin %46'sı. `/api-testing` 57 sekmenin 29'u.
 - **Site turu** (`site--tour`, `SiteTour.jsx`): ilk kez gelene siteyi anlatan film. Kullanıcı kararı: maskot mavi gözlü,

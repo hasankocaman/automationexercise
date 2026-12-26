@@ -16,6 +16,7 @@
 //
 // "Mağazayı Aç" birincil eylem rengiyle (turuncu) ayrılır: üçü arasında tek
 // ÇALIŞAN uygulama odur, diğer ikisi belgedir.
+import SiteTour from './SiteTour'
 import { Link } from 'react-router-dom'
 
 // Şerit beş sayfayı bağlar. `yol` DERİN bağlantı taşır: kullanıcı
@@ -123,6 +124,12 @@ export default function QaShopGecis({ aktif, isTr, darkMode }) {
                     )
                 })}
             </ul>
+            <SiteTour
+                film="qa-shop"
+                className={`mt-2 w-full px-3 py-2 text-sm ${darkMode
+                    ? 'bg-slate-800 text-slate-100 hover:bg-slate-700'
+                    : 'bg-slate-200 text-slate-800 hover:bg-slate-300'}`}
+            />
         </nav>
     )
 }
