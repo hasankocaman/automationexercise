@@ -15,9 +15,20 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: 116 konu filmi, yeniden yazılan anlatım ve iki dilde ses (2026-12-25, `feature/film-narrator` → `main`)
+### EN SON: en zor 24 konuya film (2026-12-25, `feature/hard-topic-films` → `main`, yayın onayı verildi)
+Kullanıcı isteği: projeyi gözden geçir, en zor konuları bul, onlara odaklı film üret. Toplam **140 film**.
+- **Seçim ölçütü:** filmi olmayan sekmeler içinde, kodun ne yapacağını çoğu kişinin YANLIŞ tahmin ettiği
+  konular. Kullanıcı verisine değil içerik incelemesine dayanır; gerçek veri (en çok yanlış yapılan quizler)
+  toplanırsa sıradaki seçimi o belirlemeli.
+- Yeni sahneler: `typescript--generics`, `typescript--utility-types-and-keyof`, `javascript--classes-modules-and-json`, `javascript--dom-events`, `java--methods-and-scanner-user-input`, `java--common-java-qa-errors`, `python--advanced-concepts`, `python--scope-and-modules`, `sql--group-by-and-having`, `sql--ctes`, `docker--containers-docker-run`, `kubernetes--kubernetes-architecture`, `kubernetes--yaml-manifests`, `kafka--kafka-architecture`, `git-github--branch-and-switch-create-rename`, `git-github--real-work-risks-and-team-safety`, `playwright--iframe-alert-popup-multiple-tabs`, `cypress--time-travel-and-retry-ability`, `api-testing--a6-headers-content-type-accept-authorization`, `rest-assured--pojo-and-jackson`, `qa-frontend--how-frontend-and-backend-talk`, `qa-frontend--react-reading-the-source`, `llm-agents--what-is-an-llm-tokens`, `llm-agents--function-calling-the-agent-s-hands`.
+- **Telaffuz yeniden ölçüldü (kullanıcı şikâyeti: `user` kötü okunuyordu):** kelimeyi TEK BAŞINA ölçmek yanıltıyor;
+  okunuş gerçek film cümlesi içinde, konuşma tanıma modelinin o kelimeye verdiği olasılıkla seçilir ve tek başına
+  ölçümle çapraz denetlenir. `SAY` tablosunda 60 kadar kayıt değişti, 140 filmin Türkçe sesi yenilendi (2026-12-25).
+  Büyük harfli SQL sözcüklerini (NULL, WHERE, BY, JOIN) model heceliyor; tabloya küçük harfli okunuşu yazılır. Kullanıcı akıcı (tek parça cümle) yöntemi seçti.
+
+### 116 konu filmi, yeniden yazılan anlatım ve iki dilde ses (2026-12-25, `feature/film-narrator` → `main`)
 Kullanıcı isteği: Türkçede de ses olsun; anlatım o konunun dünyadaki son kaynağıymış gibi
-öğretici ve ilgi çekici olsun. Yayın onayı verildi; GitHub'daki test + deploy sonucunu `gh run list` ile doğrula.
+öğretici ve ilgi çekici olsun. Yayın onayı verildi; CANLIDA (test + deploy başarılı, canlı sitede doğrulandı).
 - **116 film** (TR + EN), hepsi sesli.
 - **Anlatım baştan yazıldı:** film başına ~150 kelime. Film artık 28 sn değil 60-80 sn: ses
   uzunsa sahne bekler, hareketler doğal hızında kalır (`player.js` `timeline()`).
