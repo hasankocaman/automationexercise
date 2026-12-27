@@ -17611,10 +17611,13 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
         case 'link-grid':
             return (
                 <div key={i} className={`mt-4 grid grid-cols-1 md:grid-cols-${block.cols || 2} gap-3`}>
-                    {block.items.map((item, j) => (
-                        <Link
+                    {block.items.map((item, j) => {
+                        // Dosya bağlantısı (href) router'a verilmez, doğrudan indirilir
+                        const Card = item.href ? 'a' : Link
+                        return (
+                        <Card
                             key={j}
-                            to={item.route}
+                            {...(item.href ? { href: item.href, download: true } : { to: item.route })}
                             className={`group flex items-start gap-3 p-4 rounded-xl border text-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${darkMode ? 'bg-gray-800 border-gray-600 hover:border-indigo-500' : 'bg-gray-50 border-gray-200 hover:border-indigo-400'}`}
                         >
                             {item.icon && <div className="text-2xl flex-shrink-0">{tx(item.icon, language)}</div>}
@@ -17625,8 +17628,9 @@ export function renderBlock(block, i, darkMode, language = 'en', onQuizCorrect, 
                                 </div>
                                 {item.desc && <div className={darkMode ? 'text-gray-400' : 'text-gray-500'}>{tx(item.desc, language)}</div>}
                             </div>
-                        </Link>
-                    ))}
+                        </Card>
+                        )
+                    })}
                 </div>
             )
         case 'table':

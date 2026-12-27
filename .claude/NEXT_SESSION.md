@@ -10,12 +10,57 @@
 
 ---
 
-## 🚩 OTURUM DEVİR NOTU (2026-12-25 · Opus) — BURADAN BAŞLA
+## 🚩 OTURUM DEVİR NOTU (2026-12-27 · Opus) — BURADAN BAŞLA
 
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: Maestro kurulumunun macOS serisi (2026-12-27, `feature/films-remaining`, → `main`, yayın onayı verildi)
+### EN SON: "Sıfırdan Kur" serisi + 7 yeni film HAZIR (2026-12-27, `feature/zero-to-pipeline`, kullanıcı yayın onayını verdi, main'e alındı; canlıyı doğrula)
+**Kullanıcı isteği:** "Şirkete gidip her şeyi sıfırdan kuracağım ve yeni gelenlere öğreteceğim. Bu teknolojileri hem ben hem onlar
+hatasız kurup kullanmalı; adımları, videoları daha ayrıntılı yapalım." Teknolojiler: tek Java reposu (web + API + Maestro), Docker, KVM,
+BrowserStack, Azure pipeline, Allure, PostgreSQL + Grafana. Sonraki isteği: "benden cevap bekleme planı uygula, video üretmeye devam et."
+
+**Canlıda olan:** `main` = 8db2598, 369 film.
+
+**Bu dalda biten:**
+- `starter/java-test-repo/` + `/test-automation/build-from-zero` sekmesi (zip indirme, kurulum listesi, 10 hatalık sözlük, film, alıştırma, quiz).
+- 16 "Sıfırdan Kur" filmi + 7 yeni film (api-testing h1, h3, h5, h6, f6; jira test yönetimi ve CI). Toplam 392 film, iki dilde sesli,
+  kareleri görüldü, sesler `hear.py` ile metinle karşılaştırıldı (kulakla dinlenmedi).
+- Yayındaki 8 Maestro sahnesinde çizgi düzeltmesi: `wire(p,x1,y1,x2,y2,at)` içindeki `at` DÜZ SAYI olmalı. `{ in: X }` verilirse çizgi baştan
+  görünür. `check-topic-films.mjs` artık bunu hata sayıyor.
+- `maestro/troubleshooting~unicode` İngilizce başlığından "Şişli" çıkarıldı (dil taramasını kararsız yapıyordu).
+- Docker denemesi, indirilen zip'ten: smoke 2/2, 2 satır PostgreSQL'e yazıldı, Grafana panosu %100. Grafana ilk açılışta ~80 sn sürüyor;
+  bu yüzden `up -d --wait` ve healthcheck eklendi. 3000 portu doluysa `GRAFANA_PORT`.
+- Yeni film fikri yazmadan önce AYNI dersin film başlıklarını oku: f6 ilk hâliyle g5'in kopyasıydı, atıldı.
+
+**Kalan:** yalnız yayın. Commit'e GİRMEYECEKLER: `Documents/film-izleme-listesi.html`, `Documents/telaffuz-karsilastirma.html`,
+`bash.exe.stackdump`, `supabase/.temp/*`, `.claude/film-tools/`. ONAY OLMADAN commit/push yok.
+
+**KOŞULMADI (kullanıcıya böyle söyle):** emülatörde yeşil flow, KVM, BrowserStack yüklemesi, Azure pipeline, macOS/Linux.
+
+**Sonraki fikirler:** emülatörde gerçek yeşil flow alıp projeyi kanıtlamak; Azure hesabı varsa pipeline'ı gerçekten koşmak; hangi filmlerin
+yarıda bırakıldığına bakmak; sonra seçerek jira, python, appium. %100 kapsam hedef değil.
+
+**Araçlar:** küçük script'ler `.claude/film-tools/` altında (commit'e girmesin). İçlerinde bu oturumun geçici klasörü yazılı
+(`S=C:/Users/1/AppData/Local/Temp/claude/s/979081482713/scratchpad`); ses modelleri de oradadır (`$S/tts`, `$S/st`, `$S/ipa`). Klasör silinmişse
+modelleri aşağıdaki "yeniden kurmak" satırlarıyla kur, yolları değiştir.
+- `sh nar.sh --en|--tr <filmler>` ses · `node sheet.mjs <dil> <çıktı.png> <en çok 4 film>` kareler · `node page.mjs tr|en <filmler>` localhost'ta oynatma
+- `pagelive.mjs`, `livecmp.mjs` canlı kontrol · `python hear.py tr|en <filmler>` ses/metin · `syn.py` + `cand.py` okunuş adayı · `node say.mjs '{"kelime":"okunuş"}'` · `list.mjs` izleme listesi
+- `put.mjs` sahneleri metin dosyasından ÜZERİNE yazar; sahne elle düzeltildiyse çalıştırma. Dev sunucusu localhost:5173 (3560) bizim değil, kapatma.
+
+**Bu oturumun dersleri:**
+- **Rehberi gerçekten koştur.** Belgeye bakarak yazılan proje ilk denemede çalışmadı; şu tuzaklar ancak koşunca çıktı: eski Maven (→ `mvnw`),
+  REST Assured 7'de ayrı `json-path-gpath`, yanlış etikette 0 test + yeşil (→ `failIfNoTests`), raporda `flowPasses[1]` (→ `usePhrasedTestCaseMethodName`),
+  `clean` yoksa dünkü XML veritabanına girer, `mvnw` Windows'tan izinsiz commit edilir, Allure'a çift tıklayınca "Loading".
+- **Gereken araçları da say:** `npx` Node, trend script'i Python + `psycopg` ister. Rehberde yoktu, son okumada fark edildi.
+- `wire()` yalnız soldan sağa yatay çizer; dikey/ters yön için `say(..., '↓')` kullan.
+- Git Bash `grep $'\r'` CRLF'i GÖSTERMEZ; satır sonunu Python ile ölç (`TopicPage.jsx` CRLF).
+- Kullanıcıya link vermeden önce sayfada oynat. Film başına tek konu. "Bitti" demeden önce neyin denenmediğini söyle.
+- Yayın onayı yalnız o yayını kapsar. Commit'e girmeyecekler: `Documents/film-izleme-listesi.html`, `Documents/telaffuz-karsilastirma.html`,
+  `bash.exe.stackdump`, `supabase/.temp/*`, `.claude/film-tools/`.
+- Aynı anda ses üretimi + ağır test koşarsa sahte zaman aşımı çıkar (bellek 2 GB'a iniyor); düşen testi iş yokken tek başına yeniden koş.
+
+### Maestro kurulumunun macOS serisi (2026-12-27, `feature/films-remaining` → `main`, YAYINDA)
 Kullanıcı isteği: Windows'taki gibi, macOS'a göre bir kurulum dizisi.
 - Yeni sekme `setup-on-macos` (3. sırada), 8 film. Eski kurulum sekmesinin adı "Kurulum: Windows, Linux" oldu (adres `setup` kaldı).
   Toplam **369 film**, 467 sekmenin 306'sı. İlerleme taşıması (`progressMigration.tabMap`) 16 sekmeye göre yazıldı.
@@ -24,7 +69,7 @@ Kullanıcı isteği: Windows'taki gibi, macOS'a göre bir kurulum dizisi.
 - `CodeBlock`: dil etiketi bütün derslerde ilk kod satırını örtüyordu (Prism teması `pt-8`'i eziyordu); iç boşluk satır içi stille verildi.
 - `callout` metni ters tırnağı işlemez, ham basar; `code` bloğunun başlığı `title` değil `label` alanıdır.
 
-### Web, API ve mobil testi tek Java reposunda kurmak (2026-12-27 gecesi, `feature/films-remaining`, → `main`, yayın onayı verildi)
+### Web, API ve mobil testi tek Java reposunda kurmak (2026-12-27 gecesi, `feature/films-remaining` → `main`, YAYINDA)
 Kullanıcı isteği: yeni bir projede kullanacağı konulara odaklan; amaç öğrenmek ve kullanmak. Sitede genel konu olarak anlatılır, kimsenin projesi diye yazılmaz.
 - 64 film daha (toplam **361**, 466 sekmenin 305'u). Maestro: raporlar, emülatör/KVM, BrowserStack, Java adaptörü, pipeline birer DİZİ.
   Azure: ilk pipeline, log okuma, artifact, koşul, parallelism hatası, self-hosted agent. REST Assured, Docker, BrowserStack ve Test Otomasyonu'nun
@@ -35,7 +80,7 @@ Kullanıcı isteği: yeni bir projede kullanacağı konulara odaklan; amaç öğ
 - Kontrol: build ve ilgili 10 test dosyası temiz (679/679); tam paket koşmadı. Türkçe ses 59 filmde metinle karşılaştırıldı, İngilizce karşılaştırılmadı.
 - Sıradaki boşluklar: jenkins 6, appium 6, postman 5, sql 5, linux 5, git-github 4; sonra api-testing, python, claude-ai, llm-agents, jira, gauge.
 
-### Maestro sıfırdan öğreniliyor (2026-12-27, `feature/films-remaining`, → `main`, yayın onayı verildi)
+### Maestro sıfırdan öğreniliyor (2026-12-27, `feature/films-remaining` → `main`, YAYINDA)
 Kullanıcı isteği: Maestro'yu hiç bilmiyor; öncelik mülakat değil KURMAK ve KULLANMAK. Kurulum ayrıntılı, çok örnek, çok hata.
 - 24 yeni film. İki yeni sekme: `your-first-test` (2) ve `example-flows` (6); ilerleme `progressMigration` ile taşınır.
 - **Bir sekmede birden çok film:** `topicFilms.js` anahtarı `ders/sekme~ad`, sahne dosyası `ders--sekme~ad.js`; listedeki sıra

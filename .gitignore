@@ -53,3 +53,6 @@ public/og/
 # Sosyal medya klipleri ve kontrol sayfalari — yerel cikti, depoya girmez
 # (scripts/record-social-clip.mjs).
 social-out/
+
+# Java başlangıç projesi paketi: her build'de starter/java-test-repo'dan üretilir
+public/downloads/

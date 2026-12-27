@@ -1,0 +1,23 @@
+services:
+  chrome:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2gb
+    ports: ["4444:4444"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:4444/status | grep -q '\"ready\": true'"]
+      interval: 3s
+      retries: 20
+  tests:
+    image: eclipse-temurin:17-jdk
+    working_dir: /repo
+    volumes:
+      - .:/repo
+      - maven:/root/.m2
+    environment:
+      SELENIUM_URL: http://chrome:4444
+      HEADLESS: "true"
+    depends_on:
+      chrome: { condition: service_healthy }
+    command: ./mvnw -B -ntp clean test -Dgroups=smoke
+volumes:
+  maven:

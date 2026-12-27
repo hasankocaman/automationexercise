@@ -173,3 +173,16 @@ fs.writeFileSync(path.join(HEDEF, REST_ASSURED_ZIP), zip)
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`
 console.log(`✔ QA Shop indirilebilir: ${kopyalanan} dosya + ${REST_ASSURED_ZIP} (${raDosyalar.length} dosya, ${kb(zip.length)})`)
+
+// Web + API + mobil başlangıç projesi (/test-automation → Sıfırdan Kur sekmesi).
+const JAVA_KOK = path.join(KOK, 'starter', 'java-test-repo')
+const javaDosyalar = dosyalariTopla(JAVA_KOK)
+if (!javaDosyalar.includes('mvnw')) throw new Error('Java başlangıç projesi: mvnw bulunamadı')
+const javaZip = zipUret(javaDosyalar.map((gorece) => {
+    const ham = fs.readFileSync(path.join(JAVA_KOK, gorece))
+    // Windows checkout'u mvnw'yi CRLF yaparsa Linux'ta çalışmaz.
+    return { ad: `java-test-repo/${gorece}`, icerik: gorece === 'mvnw' ? Buffer.from(ham.toString('utf8').replace(/\r\n/g, '\n')) : ham }
+}))
+fs.mkdirSync(path.join(KOK, 'public', 'downloads'), { recursive: true })
+fs.writeFileSync(path.join(KOK, 'public', 'downloads', 'java-test-repo.zip'), javaZip)
+console.log(`✔ Java başlangıç projesi: java-test-repo.zip (${javaDosyalar.length} dosya, ${kb(javaZip.length)})`)

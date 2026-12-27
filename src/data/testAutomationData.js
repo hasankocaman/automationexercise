@@ -508,6 +508,173 @@ await expect(page.locator('h1:has-text("Dashboard")')).toBeVisible();`,
 }
 
 // ══════════════════════════════════════════════════════════════════════════
+// 4. SIFIRDAN KUR — tek Java reposunda web + API + mobil, adım adım
+//    Komutlar ve çıktılar starter/java-test-repo gerçekten koşturularak alındı.
+// ══════════════════════════════════════════════════════════════════════════
+
+const zeroToPipelineFilm = {
+  type: 'video-scene',
+  id: 'test-automation-zero-result-road-film',
+  title: { tr: '🎬 Bir Test Sonucunun Yolu: Koddan Grafana\'ya', en: '🎬 The Road of One Test Result: From Code to Grafana' },
+  xpReward: 12,
+  sceneDurationMs: 3400,
+  stageHeight: 260,
+  actors: [
+    { id: 'mvnw', emoji: '⚙️', label: { tr: 'mvnw', en: 'mvnw' }, color: '#0ea5e9' },
+    { id: 'xml', emoji: '📄', label: { tr: 'JUnit XML', en: 'JUnit XML' }, color: '#f59e0b' },
+    { id: 'allure', emoji: '📊', label: { tr: 'Allure raporu', en: 'Allure report' }, color: '#8b5cf6' },
+    { id: 'azure', emoji: '☁️', label: { tr: 'Azure Tests sekmesi', en: 'Azure Tests tab' }, color: '#6366f1' },
+    { id: 'grafana', emoji: '📈', label: { tr: 'PostgreSQL + Grafana', en: 'PostgreSQL + Grafana' }, color: '#22c55e' },
+  ],
+  scenes: [
+    {
+      caption: { tr: 'Her şey tek komutla başlar: mvnw testleri koşturur. Komut senin bilgisayarında da pipeline\'da da aynıdır.', en: 'It all starts with one command: mvnw runs the tests. The command is the same on your computer and in the pipeline.' },
+      code: { tr: `.\\mvnw clean test "-Dgroups=smoke"`, en: `.\\mvnw clean test "-Dgroups=smoke"` },
+      positions: { mvnw: { x: 14, y: 50, scale: 1.2, pulse: true } },
+    },
+    {
+      caption: { tr: 'Koşum bitince her test sınıfı için bir XML dosyası kalır. Bu dosya sonucun kimliğidir: test adı, geçti mi, ne kadar sürdü.', en: 'When the run ends, one XML file is left for each test class. That file is the result\'s ID card: test name, passed or not, how long it took.' },
+      positions: { mvnw: { x: 14, y: 50 }, xml: { x: 42, y: 50, scale: 1.2, pulse: true } },
+      beams: [{ from: 'mvnw', to: 'xml', color: '#f59e0b' }],
+    },
+    {
+      caption: { tr: 'Allure kendi sonuç dosyalarını ayrı klasöre yazar ve onlardan okunabilir bir rapor kurar. "Bu test neden kaldı?" sorusunun cevabı oradadır.', en: 'Allure writes its own result files to a separate folder and builds a readable report from them. That is where "why did this test fail?" gets answered.' },
+      positions: { mvnw: { x: 14, y: 50 }, xml: { x: 42, y: 50, opacity: 0.6 }, allure: { x: 82, y: 18, scale: 1.15, pulse: true } },
+      beams: [{ from: 'mvnw', to: 'allure', color: '#8b5cf6' }],
+    },
+    {
+      caption: { tr: 'Azure aynı XML\'i okuyup Tests sekmesini doldurur. "Bu PR güvenli mi?" sorusuna oradan bakılır.', en: 'Azure reads the same XML and fills the Tests tab. That is where you look for "is this PR safe?".' },
+      positions: { mvnw: { x: 14, y: 50 }, xml: { x: 42, y: 50, scale: 1.1 }, allure: { x: 82, y: 18, opacity: 0.6 }, azure: { x: 82, y: 50, scale: 1.15, pulse: true } },
+      beams: [{ from: 'xml', to: 'azure', color: '#6366f1' }],
+    },
+    {
+      caption: { tr: 'Küçük bir script XML\'i veritabanına satır satır ekler, Grafana çizgiyi çizer. "Son 30 gecede en çok hangi test kaldı?" sorusu burada cevaplanır.', en: 'A small script adds the XML to a database row by row, and Grafana draws the line. "Which test failed most in the last 30 nights?" is answered here.' },
+      positions: { mvnw: { x: 14, y: 50 }, xml: { x: 42, y: 50, scale: 1.1 }, allure: { x: 82, y: 18 }, azure: { x: 82, y: 50 }, grafana: { x: 82, y: 82, scale: 1.15, pulse: true } },
+      beams: [{ from: 'xml', to: 'grafana', color: '#22c55e' }],
+    },
+  ],
+}
+
+const zeroToPipelineSteps = {
+  type: 'step-animation',
+  id: 'test-automation-zero-to-pipeline-steps',
+  title: { tr: 'Adım Adım: Her Durağın Kanıtı', en: 'Step by Step: The Proof at Every Stop' },
+  steps: [
+    { id: 1, icon: '💻', label: { tr: 'Bilgisayar', en: 'Computer' }, detail: { tr: 'java -version 17 yazmalı, docker version hem Client hem Server göstermeli.', en: 'java -version must say 17, and docker version must show both Client and Server.' } },
+    { id: 2, icon: '🧪', label: { tr: 'İlk yeşil', en: 'First green' }, detail: { tr: 'mvnw clean test sonunda "Tests run: 2" ve BUILD SUCCESS. Renge değil önce sayıya bak.', en: 'At the end of mvnw clean test: "Tests run: 2" and BUILD SUCCESS. Look at the number before the color.' } },
+    { id: 3, icon: '📊', label: { tr: 'Rapor', en: 'Report' }, detail: { tr: 'allure open ile açılan sayfada 2 passed. Dosyaya çift tıklarsan sayfa boş kalır.', en: '2 passed on the page opened with allure open. If you double-click the file, the page stays empty.' } },
+    { id: 4, icon: '🐳', label: { tr: 'Docker', en: 'Docker' }, detail: { tr: 'docker compose run --rm tests aynı iki testi container içinde geçirir.', en: 'docker compose run --rm tests passes the same two tests inside a container.' } },
+    { id: 5, icon: '☁️', label: { tr: 'Azure', en: 'Azure' }, detail: { tr: 'Tests sekmesinde 2 test. Bilerek bozulmuş bir PR merge edilememeli.', en: '2 tests in the Tests tab. A PR you broke on purpose must not be mergeable.' } },
+    { id: 6, icon: '📈', label: { tr: 'Trend', en: 'Trend' }, detail: { tr: 'Script "2 rows written" der, Grafana panelinde bugünün noktası görünür.', en: 'The script says "2 rows written", and today\'s dot appears on the Grafana panel.' } },
+  ],
+}
+
+const zeroToPipelinePractice = {
+  type: 'code-playground',
+  relatedTopicId: 'test-automation-build-from-zero',
+  id: 'test-automation-build-from-zero-practice-01',
+  language: 'yaml',
+  label: { tr: 'Kendin Dene: Pipeline Neden Hep Yeşil?', en: 'Try It Yourself: Why Is the Pipeline Always Green?' },
+  title: { tr: 'Kendin Dene: Pipeline Neden Hep Yeşil?', en: 'Try It Yourself: Why Is the Pipeline Always Green?' },
+  starterCode: {
+    tr: `# Log "Tests run: 0" diyor. Etiketi düzelt.
+- script: ./mvnw -B clean test -Dgroups=smok
+  env:
+    HEADLESS: 'true'`,
+    en: `# The log says "Tests run: 0". Fix the tag.
+- script: ./mvnw -B clean test -Dgroups=smok
+  env:
+    HEADLESS: 'true'`,
+  },
+  solutionCode: {
+    tr: `# Etiket artık testlerdeki @Tag("smoke") ile aynı
+- script: ./mvnw -B clean test -Dgroups=smoke
+  env:
+    HEADLESS: 'true'`,
+    en: `# The tag now matches @Tag("smoke") in the tests
+- script: ./mvnw -B clean test -Dgroups=smoke
+  env:
+    HEADLESS: 'true'`,
+  },
+  hint: {
+    tr: 'Test sınıfının üstündeki @Tag değeri ile komuttaki -Dgroups değerini harf harf karşılaştır.',
+    en: 'Compare the @Tag value above the test class with the -Dgroups value in the command, letter by letter.',
+  },
+  successMessage: {
+    tr: 'Doğru! Aynı hata sessiz kalmasın diye pom.xml\'e failIfNoTests de eklenir: hiç test koşmazsa sonuç kırmızı olur.',
+    en: 'Correct! To stop this mistake from staying silent, pom.xml also gets failIfNoTests: if no test runs, the result is red.',
+  },
+}
+
+const zeroToPipelineErrors = {
+  type: 'error-dictionary',
+  relatedTopicId: 'test-automation-build-from-zero',
+  framework: 'Java + Maven + Docker + Azure',
+  errors: [
+    {
+      error: 'Source option 5 is no longer supported',
+      fullMessage: '[ERROR] Source option 5 is no longer supported. Use 7 or later.',
+      cause: { tr: 'Bilgisayardaki eski Maven, eski bir derleme eklentisi seçiyor. Java sürümün doğru olsa da olur.', en: 'An old Maven on the computer picks an old compiler plugin. It happens even when your Java version is right.' },
+      solution: { tr: 'mvn yerine mvnw yaz. Projede maven-compiler-plugin sürümü de pom.xml içinde sabit durmalı.', en: 'Type mvnw instead of mvn. The maven-compiler-plugin version should also be fixed in pom.xml.' },
+    },
+    {
+      error: 'requires Maven version 3.9.0',
+      fullMessage: 'The plugin org.apache.maven.plugins:maven-surefire-plugin:3.7.0 requires Maven version 3.9.0',
+      cause: { tr: 'Testleri koşturan eklenti, kurulu Maven\'dan daha yeni bir Maven istiyor.', en: 'The plugin that runs the tests needs a newer Maven than the installed one.' },
+      solution: { tr: 'Yine mvnw. Wrapper, projede yazan Maven sürümünü indirip onu kullanır; kurulu olana dokunmaz.', en: 'mvnw again. The wrapper downloads the Maven version written in the project and uses it; it does not touch the installed one.' },
+    },
+    {
+      error: 'No tests were executed!',
+      fullMessage: '[ERROR] No tests were executed!  (Set -DfailIfNoTests=false to ignore this error.)',
+      cause: { tr: '-Dgroups ile verdiğin etiket hiçbir testte yok. Çoğunlukla bir harf eksiktir.', en: 'No test has the tag you gave with -Dgroups. Usually one letter is missing.' },
+      solution: { tr: 'Etiketi testteki @Tag ile karşılaştır. Mesajın önerdiği gibi kontrolü kapatma: o kontrol olmasaydı sonuç 0 testle yeşil olurdu.', en: 'Compare the tag with @Tag in the test. Do not switch the check off as the message suggests: without it, the result would be green with 0 tests.' },
+    },
+    {
+      error: 'failed to connect to the docker API',
+      fullMessage: 'failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running',
+      cause: { tr: 'docker komutu kurulu ama işi yapan motor çalışmıyor.', en: 'The docker command is installed, but the engine that does the work is not running.' },
+      solution: { tr: 'Docker Desktop uygulamasını aç, hazır olmasını bekle, docker version yaz ve Server bölümünü gör.', en: 'Open the Docker Desktop app, wait until it is ready, type docker version and look for the Server section.' },
+    },
+    {
+      error: 'localhost:3000',
+      fullMessage: { tr: 'Docker hata vermiyor, ama localhost:3000 boş kalıyor ya da başka bir uygulamanın sayfasını açıyor', en: 'Docker shows no error, but localhost:3000 stays empty or opens the page of another application' },
+      cause: { tr: 'Ya Grafana ilk açılışta tablolarını hâlâ kuruyor ya da 3000 portunu bilgisayarındaki başka bir uygulama kullanıyor.', en: 'Either Grafana is still building its tables on the first start, or another application on your computer already uses port 3000.' },
+      solution: { tr: 'Komutu --wait ile çalıştır ve Healthy yazısını bekle. Sayfa hâlâ başkasınınsa $env:GRAFANA_PORT="3001" yaz, komutu tekrarla ve localhost:3001 adresini aç.', en: 'Run the command with --wait and look for Healthy. If the page still belongs to something else, type $env:GRAFANA_PORT="3001", run the command again and open localhost:3001.' },
+    },
+    {
+      error: 'mvnw: Permission denied',
+      fullMessage: '/bin/sh: ./mvnw: Permission denied',
+      cause: { tr: 'Dosya Windows\'tan commit edilmiş, Git çalıştırma iznini kaydetmemiş. Linux agent izinsiz dosyayı çalıştırmaz.', en: 'The file was committed from Windows, and Git did not store the run permission. A Linux agent will not run a file without it.' },
+      solution: { tr: 'git update-index --chmod=+x mvnw yaz, commit at, gönder. git ls-files --stage mvnw artık 100755 göstermeli.', en: 'Type git update-index --chmod=+x mvnw, commit and push. git ls-files --stage mvnw should now show 100755.' },
+    },
+    {
+      error: 'Cannot run program "maestro.bat"',
+      fullMessage: 'java.io.IOException: Cannot run program "maestro.bat": CreateProcess error=2, The system cannot find the file specified',
+      cause: { tr: 'Java, Maestro\'yu Path üzerinde bulamıyor. Terminali Path değişmeden önce açtıysan da olur.', en: 'Java cannot find Maestro on the Path. It also happens if you opened the terminal before the Path was changed.' },
+      solution: { tr: 'Yeni bir terminal aç ve maestro --version dene. Olmuyorsa MAESTRO_BIN değişkenine maestro.bat dosyasının tam yolunu yaz.', en: 'Open a new terminal and try maestro --version. If that fails, put the full path of maestro.bat into the MAESTRO_BIN variable.' },
+    },
+    {
+      error: 'You have 0 devices connected',
+      fullMessage: 'You have 0 devices connected, which is not enough to run 1 shards',
+      cause: { tr: 'Maestro bulundu ama açık bir telefon ya da emülatör yok.', en: 'Maestro was found, but no phone or emulator is open.' },
+      solution: { tr: 'Emülatörü aç, adb devices çıktısında yanında device yazan bir satır gör, sonra mobil etiketiyle yeniden koş.', en: 'Start the emulator, look for a line with device next to it in adb devices, then run again with the mobile tag.' },
+    },
+    {
+      error: { tr: 'Allure raporu "Loading..." yazısında kalıyor', en: 'The Allure report stays on "Loading..."' },
+      fullMessage: 'file:///C:/.../target/allure-report/index.html',
+      cause: { tr: 'Rapora çift tıklandı. Tarayıcı, diskten açılan sayfanın yanındaki veri dosyalarını okumasına izin vermez.', en: 'The report was double-clicked. The browser does not let a page opened from disk read the data files next to it.' },
+      solution: { tr: 'npx allure@3 open target/allure-report komutuyla aç. Pipeline\'dan indirilen rapor için de aynısı geçerli.', en: 'Open it with npx allure@3 open target/allure-report. The same goes for a report downloaded from the pipeline.' },
+    },
+    {
+      error: { tr: 'Container içindeki test localhost:4444\'e bağlanamıyor', en: 'The test in a container cannot connect to localhost:4444' },
+      fullMessage: 'org.openqa.selenium.SessionNotCreatedException: Could not start a new session.',
+      cause: { tr: 'Container içinde localhost, o container\'ın kendisidir. Chrome başka bir container\'dadır.', en: 'Inside a container, localhost is that container itself. Chrome is in another one.' },
+      solution: { tr: 'SELENIUM_URL değerini http://chrome:4444 yap. chrome, compose dosyasındaki servis adıdır.', en: 'Set SELENIUM_URL to http://chrome:4444. chrome is the service name in the compose file.' },
+    },
+  ],
+}
+
+// ══════════════════════════════════════════════════════════════════════════
 // 4. MALİYET VE ROI — video + animasyon + sandbox
 // ══════════════════════════════════════════════════════════════════════════
 
@@ -1181,6 +1348,138 @@ const sections = [
     ],
   },
   {
+    title: { tr: '🏗️ Sıfırdan Kur', en: '🏗️ Build from Zero' },
+    blocks: [
+      {
+        type: 'simple-box',
+        emoji: '🏗️',
+        content: {
+          tr: 'Test altyapısı kurmak, bir eve elektrik çekmeye benzer: usta önce sigortayı, sonra tek bir prizi dener, bütün evi bağlayıp en son şalteri kaldırmaz. Peki neden hepsini birden bağlamak daha hızlı görünür ama daha uzun sürer? Çünkü lamba yanmadığında suçlu ampul de olabilir, kablo da, sigorta da; her parça şüphelidir. Java\'da da yüz satırı derlemeden yazıp sonunda çalıştırınca aynı şey olur: hata var ama nerede olduğu belli değildir. İşte karşılığı şudur: pipeline kırmızıysa ve testler senin bilgisayarında hiç geçmediyse günlerce yanlış yerde arama yaparsın. Bu yüzden burada her durağın bir kanıtı var ve kanıtı görmeden sonrakine geçilmez.',
+          en: 'Setting up a test project is like wiring a house: the electrician tests the fuse, then a single socket, and does not connect the whole house and flip the switch at the end. So why does connecting everything at once look faster but take longer? Because when the lamp stays dark, it could be the bulb, the cable or the fuse; every part is a suspect. The same happens in Java when you write a hundred lines without compiling and run them at the end: there is an error, but you cannot tell where. At work it means this: if the pipeline is red and the tests never passed on your own computer, you search in the wrong place for days. That is why every stop here has a proof, and you do not move on until you see it.',
+        },
+      },
+      {
+        type: 'link-grid',
+        cols: 1,
+        items: [
+          {
+            icon: '📦',
+            href: '/downloads/java-test-repo.zip',
+            label: { tr: 'Hazır projeyi indir (java-test-repo.zip)', en: 'Download the ready project (java-test-repo.zip)' },
+            desc: { tr: 'Bir API testi, bir web testi, bir Maestro flow\'u, Docker, Azure pipeline ve Grafana dosyaları. Filmleri izlerken aynı komutları bunun içinde çalıştır.', en: 'One API test, one web test, one Maestro flow, plus the Docker, Azure pipeline and Grafana files. Run the same commands in it while you watch the films.' },
+          },
+        ],
+      },
+      { type: 'heading', text: { tr: 'Kurulum listesi: komut ve görmen gereken', en: 'Setup checklist: the command and what you should see' } },
+      {
+        type: 'text',
+        content: { tr: 'Komutlar Windows PowerShell içindir. macOS ve Linux\'ta .\\mvnw yerine ./mvnw yaz ve bir kez chmod +x mvnw çalıştır. Bir satırın sonucunu görmeden alttakine geçme.', en: 'The commands are for Windows PowerShell. On macOS and Linux, write ./mvnw instead of .\\mvnw and run chmod +x mvnw once. Do not go to the next row until you see the result.' },
+      },
+      {
+        type: 'table',
+        headers: [{ tr: 'Durak', en: 'Stop' }, { tr: 'Komut', en: 'Command' }, { tr: 'Görmen gereken', en: 'What you should see' }],
+        rows: [
+          [{ tr: '1. Java 17', en: '1. Java 17' }, 'java -version', '17'],
+          [{ tr: '2. Git', en: '2. Git' }, 'git --version', 'git version 2...'],
+          [{ tr: '3. İlk yeşil (Chrome gerekir)', en: '3. First green (needs Chrome)' }, '.\\mvnw clean test "-Dgroups=smoke"', 'Tests run: 2 ... BUILD SUCCESS'],
+          [{ tr: '4. Rapor (Node.js gerekir)', en: '4. Report (needs Node.js)' }, 'npx allure@3 generate target/allure-results -o target/allure-report', { tr: 'target/allure-report klasörü', en: 'the target/allure-report folder' }],
+          [{ tr: '5. Raporu aç', en: '5. Open the report' }, 'npx allure@3 open target/allure-report', '2 passed'],
+          [{ tr: '6. Docker (Docker Desktop açık)', en: '6. Docker (Docker Desktop open)' }, 'docker compose run --rm tests', 'BUILD SUCCESS'],
+          [{ tr: '7. Flow yazımı (Maestro gerekir)', en: '7. Flow spelling (needs Maestro)' }, 'maestro check-syntax mobile/flows/contacts.yaml', { tr: 'hata yok', en: 'no errors' }],
+          [{ tr: '8. Mobil (emülatör açık)', en: '8. Mobile (emulator open)' }, '.\\mvnw clean test "-Dgroups=mobile"', { tr: 'raporda flow\'un adı', en: 'the flow\'s name in the report' }],
+          [{ tr: '9. Trend', en: '9. Trend' }, 'docker compose -f report/docker-compose.yml up -d --wait', { tr: 'Healthy, sonra http://localhost:3000 (admin / admin). İlk açılış 1-2 dakika sürebilir', en: 'Healthy, then http://localhost:3000 (admin / admin). The first start can take 1-2 minutes' }],
+        ],
+      },
+      {
+        type: 'code',
+        language: 'bash',
+        label: { tr: 'Sonuçları veritabanına yükle (PowerShell, Python gerekir)', en: 'Load the results into the database (PowerShell, needs Python)' },
+        code: {
+          tr: `# Bir kez: PostgreSQL ile konuşan Python paketi
+python -m pip install "psycopg[binary]"
+
+# Bu şifre yalnızca kendi bilgisayarındaki deneme veritabanı içindir
+$env:PG_DSN = "postgresql://report:report@localhost:5434/report"
+
+# clean: dünkü sonuç dosyaları bugüne karışmasın
+.\\mvnw clean test "-Dgroups=smoke"
+python scripts/junit_to_pg.py target/surefire-reports`,
+          en: `# Once: the Python package that talks to PostgreSQL
+python -m pip install "psycopg[binary]"
+
+# This password is only for the trial database on your own computer
+$env:PG_DSN = "postgresql://report:report@localhost:5434/report"
+
+# clean: keep yesterday's result files out of today
+.\\mvnw clean test "-Dgroups=smoke"
+python scripts/junit_to_pg.py target/surefire-reports`,
+        },
+      },
+      {
+        type: 'code',
+        language: 'bash',
+        label: { tr: 'Azure Repos\'a ilk gönderme', en: 'The first push to Azure Repos' },
+        code: {
+          tr: `git init -b main
+git add .
+
+# Linux agent'ın mvnw dosyasını çalıştırabilmesi için izin
+git update-index --chmod=+x mvnw
+git commit -m "test project"
+
+# Adresi Azure DevOps'taki boş repo sayfasından kopyala
+git remote add origin <repo-adresi>
+git push -u origin main`,
+          en: `git init -b main
+git add .
+
+# Permission, so the Linux agent can run the mvnw file
+git update-index --chmod=+x mvnw
+git commit -m "test project"
+
+# Copy the address from the empty repo page in Azure DevOps
+git remote add origin <repo-address>
+git push -u origin main`,
+        },
+      },
+      zeroToPipelineFilm,
+      zeroToPipelineSteps,
+      {
+        type: 'grid',
+        cols: 3,
+        items: [
+          { icon: '1️⃣', label: { tr: 'Yeni gelen: 1. gün', en: 'Newcomer: day 1' }, desc: { tr: 'Listedeki ilk üç satır, yardımsız. Takıldığı yeri not alır, o cümle README\'ye eklenir.', en: 'The first three rows of the list, without help. They note where they get stuck, and that sentence goes into the README.' } },
+          { icon: '2️⃣', label: { tr: '2. gün', en: 'Day 2' }, desc: { tr: 'equalTo(1) yerine equalTo(2) yazıp testi bozar, raporu açar ve neden kaldığını kendi cümlesiyle anlatır.', en: 'They break the test by changing equalTo(1) to equalTo(2), open the report and explain in their own words why it failed.' } },
+          { icon: '3️⃣', label: { tr: '3. gün', en: 'Day 3' }, desc: { tr: 'Küçük bir test ekler ve ilk PR\'ını açar. Pipeline yeşil olmadan merge edemediğini görür.', en: 'They add a small test and open their first PR. They see that it cannot be merged until the pipeline is green.' } },
+        ],
+      },
+      { type: 'heading', text: { tr: 'Kurarken çıkan gerçek hatalar', en: 'Real errors you meet while setting up' } },
+      zeroToPipelineErrors,
+      zeroToPipelinePractice,
+      {
+        type: 'link-grid',
+        cols: 3,
+        items: [
+          { icon: '🎼', route: '/maestro/setup', label: { tr: 'Maestro\'yu kurmak', en: 'Setting up Maestro' }, desc: { tr: 'Windows, macOS, emülatör ve kendi telefonun.', en: 'Windows, macOS, the emulator and your own phone.' } },
+          { icon: '📱', route: '/maestro/maestro-on-browserstack', label: { tr: 'BrowserStack\'te koşmak', en: 'Running on BrowserStack' }, desc: { tr: 'Yükleme, paralel koşum ve gerçek iPhone.', en: 'Uploading, parallel runs and a real iPhone.' } },
+          { icon: '📈', route: '/maestro/pipeline-azure-allure-grafana', label: { tr: 'Pipeline ve Grafana', en: 'Pipeline and Grafana' }, desc: { tr: 'Gece koşumu, gizli anahtar ve ilk panel.', en: 'The nightly run, the secret key and the first panel.' } },
+        ],
+      },
+      {
+        type: 'quiz',
+        question: { tr: 'Pipeline yeşil ama logda "Tests run: 0" yazıyor. İlk neye bakarsın?', en: 'The pipeline is green, but the log says "Tests run: 0". What do you check first?' },
+        options: [
+          { id: 'a', text: { tr: 'Azure hesabının süresine', en: 'Whether the Azure account has expired' } },
+          { id: 'b', text: { tr: 'Komuttaki etiketin testlerdeki @Tag ile aynı olup olmadığına', en: 'Whether the tag in the command matches @Tag in the tests' } },
+          { id: 'c', text: { tr: 'Chrome sürümüne', en: 'The Chrome version' } },
+          { id: 'd', text: { tr: 'Hiçbir şeye, yeşil olması yeterli', en: 'Nothing, green is enough' } },
+        ],
+        correct: 'b',
+        explanation: { tr: 'Eşleşen test yoksa kalan test de olmaz ve sonuç başarılı sayılır. failIfNoTests ayarı bu durumu kırmızıya çevirir.', en: 'If no test matches, no test can fail, and that counts as a success. The failIfNoTests setting turns this case red.' },
+      },
+    ],
+  },
+  {
     title: { tr: '💰 Maliyet ve ROI', en: '💰 Cost and ROI' },
     blocks: [
       {
@@ -1369,6 +1668,8 @@ const sections = [
 ]
 
 export const testAutomationData = {
+  // "Sıfırdan Kur" araya girdi: eski sekme numaraları yenilerine taşınır
+  progressMigration: { version: 2, tabMap: { 0: [0], 1: [1], 2: [2], 3: [3], 4: [5], 5: [6], 6: [7], 7: [8] } },
   tr: { hero: {
     title: '🤖 Test Otomasyonu',
     subtitle: 'Ne Zaman, Hangi Araçla, Nasıl Başlarsın?',

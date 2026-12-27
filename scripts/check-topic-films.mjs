@@ -18,6 +18,8 @@ for (const [key, title] of Object.entries({ ...TOPIC_FILMS, ...SITE_FILMS })) {
     const code = readFileSync(new URL(file, dir), 'utf8')
     try { new Script(code, { filename: file }) } catch (e) { errors.push(`${file}: ${e.message}`) }
     if (!/\bask: \[/.test(code) || !/\bkeep: /.test(code)) errors.push(`${file}: soru (ask) ve kapanış cümlesi (keep) zorunlu`)
+    // wire() zamanı düz sayı ister; { in: 5 } verilirse çizgi sahnenin başından beri görünür.
+    if (/wire\([^(){};]*, \{ in: /.test(code)) errors.push(`${file}: wire() zamanı { in: } ile değil sayıyla verilir`)
     // Ses dosyası metinden üretilir (scripts/lesson-video/narrate.mjs); eksikse film sessiz kalır.
     if (!/\bvoice: /.test(code)) errors.push(`${file}: anlatıcı metni (voice) yok`)
     for (const lang of ['tr', 'en']) if (!voices.delete(`${lesson}--${section}-${lang}.mp3`)) errors.push(`${file}: ${lang} ses dosyası yok`)

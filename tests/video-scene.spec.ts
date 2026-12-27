@@ -1276,6 +1276,23 @@ test.describe('Video-Scene — /test-automation (yeni sayfa, varsayılan (ilk) s
     });
 });
 
+test.describe('/test-automation — "Sıfırdan Kur" sekmesi', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    test('film dizisi, sahneli anlatım ve inen hazır proje', async ({ page }) => {
+        await page.goto('/test-automation/build-from-zero');
+        await waitForAppReady(page);
+        await expect(page.getByTestId('video-scene-block')).toHaveCount(1);
+        await expect(page.getByText('16', { exact: true }).first()).toBeVisible();
+
+        // Bağlantı uygulamanın router'ına düşerse dosya yerine sayfa gelir
+        const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').first().click()]);
+        expect(download.suggestedFilename()).toBe('java-test-repo.zip');
+        const bytes = await (await page.request.get('/downloads/java-test-repo.zip')).body();
+        expect(bytes.subarray(0, 2).toString()).toBe('PK');
+    });
+});
+
 test.describe('Video-Scene — ders özeti filmi (/playwright, sayfanın başında)', () => {
     test.use({ serviceWorkers: 'block' });
 
