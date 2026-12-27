@@ -1293,6 +1293,42 @@ test.describe('/test-automation — "Sıfırdan Kur" sekmesi', () => {
     });
 });
 
+test.describe('/test-automation — "Sıfırdan Kur: Playwright + Cucumber" sekmesi', () => {
+    test.use({ serviceWorkers: 'block' });
+    const TAB = '/test-automation/build-from-zero-playwright-cucumber';
+
+    test('9 filmlik dizi, sahneli anlatım ve inen hazır proje', async ({ page }) => {
+        await page.goto(TAB);
+        await waitForAppReady(page);
+        await expect(page.getByTestId('video-scene-block')).toHaveCount(1);
+        await expect(page.getByText('9', { exact: true }).first()).toBeVisible();
+
+        const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').first().click()]);
+        expect(download.suggestedFilename()).toBe('java-playwright-cucumber-repo.zip');
+        const zip = (await (await page.request.get('/downloads/java-playwright-cucumber-repo.zip')).body()).toString('latin1');
+        expect(zip.slice(0, 2)).toBe('PK');
+        expect(zip).toContain('java-playwright-cucumber-repo/src/test/resources/features/login.feature');
+        expect(zip, 'yerel koşunun çıktısı pakete girmemeli').not.toContain('java-playwright-cucumber-repo/target/');
+    });
+
+    // Sekme iki kez araya girdi: ilk düzenden ve ikinci düzenden gelen ilerleme aynı derse taşınmalı
+    for (const [stored, roiIndex] of [[null, 4], ['2', 5]] as const) {
+        test(`eski ilerleme "Maliyet ve ROI" sekmesiyle birlikte taşınır (sürüm ${stored ?? 1})`, async ({ page }) => {
+            await page.addInitScript(([version, index]) => {
+                if (sessionStorage.getItem('seeded')) return;
+                sessionStorage.setItem('seeded', '1');
+                if (version) localStorage.setItem('progressVersion_testotomasyonu', version as string);
+                localStorage.setItem('progress_testotomasyonu', JSON.stringify({ [index as number]: true }));
+            }, [stored, roiIndex] as const);
+            await page.goto('/test-automation');
+            await waitForAppReady(page);
+            const read = (key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+            await expect.poll(() => read('progressVersion_testotomasyonu')).toBe('3');
+            expect(JSON.parse((await read('progress_testotomasyonu'))!)).toEqual({ 6: true });
+        });
+    }
+});
+
 test.describe('Video-Scene — ders özeti filmi (/playwright, sayfanın başında)', () => {
     test.use({ serviceWorkers: 'block' });
 

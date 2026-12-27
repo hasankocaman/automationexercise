@@ -1,0 +1,107 @@
+trigger:
+  branches:
+    include: [main]
+
+# Every night at 01:00 UTC: also the BrowserStack stage
+schedules:
+  - cron: '0 1 * * *'
+    displayName: Nightly
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Smoke
+    jobs:
+      - job: smoke
+        steps:
+          - task: JavaToolInstaller@0
+            inputs:
+              versionSpec: '17'
+              jdkArchitectureOption: x64
+              jdkSourceOption: PreInstalled
+
+          - script: ./mvnw -B -ntp test-compile exec:java "-Dexec.args=install --with-deps chromium"
+            displayName: Install the browser
+
+          - script: ./mvnw -B -ntp clean test -Dgroups=smoke
+            displayName: API + web smoke
+            env:
+              HEADLESS: 'true'
+
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              testRunTitle: Smoke
+              failTaskOnFailedTests: true
+
+          - script: npx -y allure@3 generate target/allure-results -o target/allure-report
+            displayName: Allure report
+            condition: succeededOrFailed()
+
+          - task: PublishPipelineArtifact@1
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: target/allure-report
+              artifact: allure-smoke
+
+  # Runs at night, or when you start the pipeline by hand.
+  # Needs two secret variables: BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY.
+  - stage: BrowserStack
+    dependsOn: Smoke
+    condition: and(succeeded(), in(variables['Build.Reason'], 'Schedule', 'Manual'))
+    jobs:
+      - job: web
+        steps:
+          - task: JavaToolInstaller@0
+            inputs:
+              versionSpec: '17'
+              jdkArchitectureOption: x64
+              jdkSourceOption: PreInstalled
+
+          - script: ./mvnw -B -ntp clean test -Dgroups=web
+            displayName: Web on BrowserStack
+            env:
+              BROWSER_TARGET: browserstack
+              # Secrets do not reach the script by themselves, they must be listed here
+              BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+              BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)
+
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              testRunTitle: BrowserStack web
+              failTaskOnFailedTests: true
+
+      # Set the variable APP_PATH (the .apk in this repo) to switch this job on.
+      - job: mobile
+        condition: and(succeeded(), ne(variables['APP_PATH'], ''))
+        steps:
+          - task: JavaToolInstaller@0
+            inputs:
+              versionSpec: '17'
+              jdkArchitectureOption: x64
+              jdkSourceOption: PreInstalled
+
+          - script: ./mvnw -B -ntp clean test -Dgroups=mobile
+            displayName: Maestro on BrowserStack
+            env:
+              MAESTRO_TARGET: browserstack
+              APP_PATH: $(APP_PATH)
+              BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+              BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)
+
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              testRunTitle: BrowserStack mobile
+              failTaskOnFailedTests: true

@@ -15,7 +15,19 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: "Sıfırdan Kur" serisi + 7 yeni film HAZIR (2026-12-27, `feature/zero-to-pipeline`, kullanıcı yayın onayını verdi, main'e alındı; canlıyı doğrula)
+### EN SON: "Sıfırdan Kur: Playwright + Cucumber" (2026-12-27, `feature/zero-to-pipeline-playwright`, kullanıcı yayın onayını verdi, main'e alındı; canlıyı doğrula)
+**Kullanıcı isteği:** "bir de java playwright ile beraber bu kurulumu anlat ... cucumber ... Yine azure+browserstack+docker ve maestro olsun.
+Sadece selenium yerine playwright olmalı."
+
+- `starter/java-playwright-cucumber-repo/` (zip'i siteden iner), `/test-automation/build-from-zero-playwright-cucumber` sekmesi, 9 film (iki dil).
+- Playwright 1.65.2'de tutuldu: pom, Docker image etiketi ve BrowserStack listesi AYNI sürüm olmalı.  Farklıysa Docker HATA VERMEZ (denendi: pom 1.66.1 + image 1.65.2 → image'daki Chromium 159 ile yeşil).
+- Sekme araya girdiği için kayıtlı ilerleme `progressMigration` sürüm 3 + `tabMaps` ile taşınıyor.
+- `handWrittenPractice: true` olan sekmeye `fillMissingCodeTrios` genel alıştırma eklemez.
+- Commit'te `git update-index --chmod=+x starter/java-playwright-cucumber-repo/mvnw` gerekir.
+- **Denendi:** 3 smoke senaryosu yerelde ve Docker'da yeşil; Allure; PostgreSQL'e 3 satır; bilerek bozma halleri.
+- **DENENMEDİ:** gerçek BrowserStack hesabı, Azure pipeline, emülatörde yeşil Maestro flow, KVM, macOS/Linux; sesler kulakla dinlenmedi.
+
+### ÖNCEKİ (YAYINDA, e40cfc6): "Sıfırdan Kur" serisi + 7 yeni film (2026-12-27, `feature/zero-to-pipeline`, canlıda doğrulandı)
 **Kullanıcı isteği:** "Şirkete gidip her şeyi sıfırdan kuracağım ve yeni gelenlere öğreteceğim. Bu teknolojileri hem ben hem onlar
 hatasız kurup kullanmalı; adımları, videoları daha ayrıntılı yapalım." Teknolojiler: tek Java reposu (web + API + Maestro), Docker, KVM,
 BrowserStack, Azure pipeline, Allure, PostgreSQL + Grafana. Sonraki isteği: "benden cevap bekleme planı uygula, video üretmeye devam et."

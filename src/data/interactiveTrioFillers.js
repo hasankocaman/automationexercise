@@ -1942,6 +1942,8 @@ export function fillMissingCodeTrios(data, pageKey) {
   roots.forEach((root) => {
     ;(root.sections || []).forEach((section, sectionIndex) => {
       const blocks = section.blocks
+      // Alıştırmaları elle yazılmış sekmeye genel alıştırma eklenmez
+      if (section.handWrittenPractice) return
       if (!Array.isArray(blocks) || seenBlocks.has(blocks)) return
       seenBlocks.add(blocks)
 

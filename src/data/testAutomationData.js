@@ -1100,6 +1100,234 @@ const sonrakiSayfa = "/playwright"; // TypeScript + web = Playwright dersine git
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ══════════════════════════════════════════════════════════════════════════
+// 5. SIFIRDAN KUR: PLAYWRIGHT + CUCUMBER — aynı altyapı, tarayıcı katmanı farklı
+//    Komutlar ve hatalar starter/java-playwright-cucumber-repo koşturularak alındı.
+// ══════════════════════════════════════════════════════════════════════════
+
+const playwrightCucumberFilm = {
+  type: 'video-scene',
+  id: 'test-automation-playwright-cucumber-road-film',
+  title: { tr: '🎬 Bir Gherkin Cümlesinin Yolu: Feature Dosyasından Tarayıcıya', en: '🎬 The Road of One Gherkin Sentence: From the Feature File to the Browser' },
+  xpReward: 12,
+  sceneDurationMs: 3400,
+  stageHeight: 260,
+  actors: [
+    { id: 'feature', emoji: '📝', label: { tr: 'login.feature', en: 'login.feature' }, color: '#22c55e' },
+    { id: 'step', emoji: '🧩', label: { tr: 'LoginSteps', en: 'LoginSteps' }, color: '#0ea5e9' },
+    { id: 'world', emoji: '🎒', label: { tr: 'World', en: 'World' }, color: '#f59e0b' },
+    { id: 'local', emoji: '💻', label: { tr: 'Chromium (sende)', en: 'Chromium (yours)' }, color: '#8b5cf6' },
+    { id: 'cloud', emoji: '☁️', label: { tr: 'BrowserStack', en: 'BrowserStack' }, color: '#6366f1' },
+  ],
+  scenes: [
+    {
+      caption: { tr: 'Senaryo başlamadan önce Hooks sınıfı tarayıcıyı açar ve sayfayı World nesnesine koyar.', en: 'Before the scenario starts, the Hooks class opens the browser and puts the page into the World object.' },
+      code: { tr: '@Before("@web")\nworld.page = context.newPage();', en: '@Before("@web")\nworld.page = context.newPage();' },
+      positions: { world: { x: 50, y: 50, scale: 1.2, pulse: true } },
+    },
+    {
+      caption: { tr: 'Cucumber feature dosyasındaki cümleyi okur ve aynı metni taşıyan Java metodunu arar.', en: 'Cucumber reads the sentence in the feature file and looks for the Java method that carries the same text.' },
+      code: { tr: 'When the user logs in as "standard_user"', en: 'When the user logs in as "standard_user"' },
+      positions: { feature: { x: 14, y: 50, scale: 1.2, pulse: true }, world: { x: 50, y: 82 }, step: { x: 50, y: 30 } },
+      beams: [{ from: 'feature', to: 'step', color: '#22c55e' }],
+    },
+    {
+      caption: { tr: 'Metot sayfayı World\'den alır. Böylece bütün step sınıfları aynı açık sayfada çalışır.', en: 'The method takes the page from World. That way all step classes work on the same open page.' },
+      positions: { feature: { x: 14, y: 50, opacity: 0.6 }, step: { x: 50, y: 30, scale: 1.1 }, world: { x: 50, y: 82, scale: 1.2, pulse: true } },
+      beams: [{ from: 'world', to: 'step', color: '#f59e0b' }],
+    },
+    {
+      caption: { tr: 'Playwright komutu tarayıcıya gönderir. Sende bu, bilgisayarındaki Chromium\'dur.', en: 'Playwright sends the command to the browser. On your machine, that is the Chromium on your computer.' },
+      positions: { feature: { x: 14, y: 50, opacity: 0.6 }, step: { x: 50, y: 30 }, world: { x: 50, y: 82 }, local: { x: 84, y: 26, scale: 1.15, pulse: true } },
+      beams: [{ from: 'step', to: 'local', color: '#8b5cf6' }],
+    },
+    {
+      caption: { tr: 'BROWSER_TARGET=browserstack verince aynı cümle buluttaki tarayıcıda koşar. Feature dosyası ve step hiç değişmez.', en: 'Set BROWSER_TARGET=browserstack and the same sentence runs in a cloud browser. The feature file and the step do not change at all.' },
+      positions: { feature: { x: 14, y: 50 }, step: { x: 50, y: 30 }, world: { x: 50, y: 82 }, local: { x: 84, y: 26, opacity: 0.4 }, cloud: { x: 84, y: 74, scale: 1.15, pulse: true } },
+      beams: [{ from: 'step', to: 'cloud', color: '#6366f1' }],
+    },
+  ],
+}
+
+const playwrightCucumberSteps = {
+  type: 'step-animation',
+  id: 'test-automation-playwright-cucumber-steps',
+  title: { tr: 'Adım Adım: Her Durağın Kanıtı', en: 'Step by Step: The Proof at Every Stop' },
+  steps: [
+    { id: 1, icon: '🌐', label: { tr: 'Tarayıcı', en: 'Browser' }, detail: { tr: 'install chromium komutu "downloaded to" satırıyla biter. Playwright\'ı her yükselttiğinde yeniden çalıştırılır.', en: 'The install chromium command ends with a "downloaded to" line. Run it again every time you upgrade Playwright.' } },
+    { id: 2, icon: '🧪', label: { tr: 'İlk yeşil', en: 'First green' }, detail: { tr: '"Tests run: 3, Skipped: 0". Skipped sıfır değilse etiketi yanlış yoldan veriyorsun.', en: '"Tests run: 3, Skipped: 0". If Skipped is not zero, you are passing the tag the wrong way.' } },
+    { id: 3, icon: '🔎', label: { tr: 'Bilerek kır', en: 'Break it' }, detail: { tr: 'Beklenen mesajı değiştir, koş. target/traces altında bir zip oluşmalı.', en: 'Change the expected message and run. A zip should appear under target/traces.' } },
+    { id: 4, icon: '🐳', label: { tr: 'Docker', en: 'Docker' }, detail: { tr: 'Aynı üç senaryo container içinde. Ayrı bir tarayıcı container\'ı yok, tarayıcı image’ın içinde.', en: 'The same three scenarios in a container. There is no separate browser container, the browser is inside the image.' } },
+    { id: 5, icon: '📱', label: { tr: 'Maestro', en: 'Maestro' }, detail: { tr: 'Raporda flow\'un adı görünür. Emülatör yoksa BrowserStack yolunu kullan.', en: 'The name of the flow appears in the report. If you have no emulator, use the BrowserStack way.' } },
+    { id: 6, icon: '☁️', label: { tr: 'Azure + BrowserStack', en: 'Azure + BrowserStack' }, detail: { tr: 'Smoke stage her push\'ta, BrowserStack stage gece ya da elle başlatınca koşar.', en: 'The Smoke stage runs on every push, the BrowserStack stage at night or when you start it by hand.' } },
+  ],
+}
+
+const playwrightStepPractice = {
+  type: 'code-playground',
+  relatedTopicId: 'test-automation-build-from-zero-playwright-cucumber',
+  id: 'test-automation-build-from-zero-playwright-cucumber-practice-02',
+  language: 'java',
+  label: { tr: 'Kendin Dene: Step Neden Bulunamıyor?', en: 'Try It Yourself: Why Is the Step Not Found?' },
+  title: { tr: 'Kendin Dene: Step Neden Bulunamıyor?', en: 'Try It Yourself: Why Is the Step Not Found?' },
+  starterCode: {
+    tr: `// Feature: Then the message "Sorry" is visible
+// Hata: step is undefined. Metindeki farkı düzelt.
+@Then("the text {string} is visible")
+public void messageIsVisible(String text) {
+    assertThat(world.page.getByText(text)).isVisible();
+}`,
+    en: `// Feature: Then the message "Sorry" is visible
+// Error: step is undefined. Fix the difference in the text.
+@Then("the text {string} is visible")
+public void messageIsVisible(String text) {
+    assertThat(world.page.getByText(text)).isVisible();
+}`,
+  },
+  solutionCode: {
+    tr: `// Metin artık feature dosyasındaki cümleyle aynı
+@Then("the message {string} is visible")
+public void messageIsVisible(String text) {
+    assertThat(world.page.getByText(text)).isVisible();
+}`,
+    en: `// The text is now the same as the sentence in the feature file
+@Then("the message {string} is visible")
+public void messageIsVisible(String text) {
+    assertThat(world.page.getByText(text)).isVisible();
+}`,
+  },
+  hint: {
+    tr: 'Cümle ile @Then içindeki metni kelime kelime karşılaştır. Tırnak içindeki değer {string} olur, geri kalanı aynı kalmalı.',
+    en: 'Compare the sentence with the text inside @Then, word by word. The quoted value becomes {string}, and the rest must stay the same.',
+  },
+  successMessage: {
+    tr: 'Doğru! Cucumber metni karşılaştırır, anlamı değil. {string} tırnak içindeki değeri metoda parametre olarak verir.',
+    en: 'Correct! Cucumber compares text, not meaning. {string} hands the quoted value to the method as a parameter.',
+  },
+}
+
+const playwrightScenarioOrder = {
+  type: 'challenge',
+  variant: 'order-sort',
+  id: 'test-automation-playwright-cucumber-order-01',
+  question: { tr: 'Kalan bir web senaryosunda neler hangi sırayla olur?', en: 'What happens, and in which order, in a failing web scenario?' },
+  items: [
+    { id: '1', text: { tr: 'Hooks tarayıcıyı açar ve sayfayı World\'e koyar', en: 'Hooks opens the browser and puts the page into World' }, order: 1 },
+    { id: '2', text: { tr: 'Cucumber cümleyi okur, eşleşen step\'i çalıştırır', en: 'Cucumber reads the sentence and runs the matching step' }, order: 2 },
+    { id: '3', text: { tr: 'assertThat öğeyi bekler ve bulamaz', en: 'assertThat waits for the element and does not find it' }, order: 3 },
+    { id: '4', text: { tr: 'Hooks trace dosyasını kaydedip rapora ekler', en: 'Hooks saves the trace file and adds it to the report' }, order: 4 },
+    { id: '5', text: { tr: 'Tarayıcı kapanır', en: 'The browser closes' }, order: 5 },
+  ],
+  xpReward: 10,
+}
+
+const playwrightCucumberPractice = {
+  type: 'code-playground',
+  relatedTopicId: 'test-automation-build-from-zero-playwright-cucumber',
+  id: 'test-automation-build-from-zero-playwright-cucumber-practice-01',
+  language: 'yaml',
+  label: { tr: 'Kendin Dene: Anahtar Script\'e Ulaşmıyor', en: 'Try It Yourself: The Key Never Reaches the Script' },
+  title: { tr: 'Kendin Dene: Anahtar Script\'e Ulaşmıyor', en: 'Try It Yourself: The Key Never Reaches the Script' },
+  starterCode: {
+    tr: `# Log: "BROWSERSTACK_ACCESS_KEY is not set"
+# Secret değişken Azure'da tanımlı. Eksik satırı ekle.
+- script: ./mvnw -B clean test -Dgroups=web
+  env:
+    BROWSER_TARGET: browserstack
+    BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)`,
+    en: `# Log: "BROWSERSTACK_ACCESS_KEY is not set"
+# The secret variable is defined in Azure. Add the missing line.
+- script: ./mvnw -B clean test -Dgroups=web
+  env:
+    BROWSER_TARGET: browserstack
+    BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)`,
+  },
+  solutionCode: {
+    tr: `# Secret değişken script'e ancak env altında yazılırsa geçer
+- script: ./mvnw -B clean test -Dgroups=web
+  env:
+    BROWSER_TARGET: browserstack
+    BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+    BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)`,
+    en: `# A secret reaches the script only when it is listed under env
+- script: ./mvnw -B clean test -Dgroups=web
+  env:
+    BROWSER_TARGET: browserstack
+    BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+    BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)`,
+  },
+  hint: {
+    tr: 'Kullanıcı adının nasıl geçirildiğine bak. Anahtar için de aynı biçimde bir satır gerekiyor.',
+    en: 'Look at how the username is passed. The key needs a line in the same form.',
+  },
+  successMessage: {
+    tr: 'Doğru! Azure sıradan değişkenleri kendiliğinden geçirir, secret olanları ise yalnızca sen env altında yazarsan verir.',
+    en: 'Correct! Azure passes ordinary variables by itself, but hands over secret ones only when you list them under env.',
+  },
+}
+
+const playwrightCucumberErrors = {
+  type: 'error-dictionary',
+  relatedTopicId: 'test-automation-build-from-zero-playwright-cucumber',
+  framework: 'Java + Playwright + Cucumber',
+  errors: [
+    {
+      error: "Executable doesn't exist",
+      fullMessage: "PlaywrightException: Executable doesn't exist at ...\\chromium_headless_shell-1255\\...",
+      cause: { tr: 'Playwright kütüphanesi indi ama tarayıcısı inmedi. Playwright sürümünü yükselttikten sonra da çıkar, çünkü her sürüm kendi tarayıcısını arar.', en: 'The Playwright library was downloaded but its browser was not. It also appears after a Playwright upgrade, because each version looks for its own browser.' },
+      solution: { tr: '.\\mvnw test-compile exec:java "-Dexec.args=install chromium" çalıştır. Mesajın önerdiği mvn komutu sistemdeki eski Maven\'ı çağırır, mvnw kullan.', en: 'Run .\\mvnw test-compile exec:java "-Dexec.args=install chromium". The mvn command suggested in the message calls the old Maven on your system, so use mvnw.' },
+    },
+    {
+      error: 'Could not transfer artifact driver-bundle',
+      fullMessage: 'Could not transfer artifact com.microsoft.playwright:driver-bundle:jar:1.65.2 from/to central: Connection reset',
+      cause: { tr: 'driver-bundle tek başına yaklaşık 230 MB. Yavaş ya da kesilen bağlantıda indirme yarıda kalır; o ana kadar terminal sessiz durur.', en: 'driver-bundle alone is about 230 MB. On a slow or unstable connection the download breaks off, and until then the terminal stays silent.' },
+      solution: { tr: 'Komutu yeniden çalıştır, inen paketler tekrar inmez. Şirkette hep aynı yerde kopuyorsa proxy ayarını ya da şirketin Maven deposunu sor.', en: 'Run the command again; packages that already arrived are not downloaded twice. If it always breaks at the same place at work, ask about the proxy setting or the company Maven repository.' },
+    },
+    {
+      error: 'UndefinedStepException',
+      fullMessage: "UndefinedStepException: The step 'the product list is showing' is undefined. You can implement this step using the snippet(s) below",
+      cause: { tr: 'Feature dosyasındaki cümle ile @Then içindeki metin aynı değil. Bir kelime farkı yeter.', en: 'The sentence in the feature file and the text inside @Then are not the same. One different word is enough.' },
+      solution: { tr: 'Mesajın verdiği yeni metodu hemen kopyalama. Önce aynı anlama gelen bir step var mı diye ara ve cümleyi ona uydur.', en: 'Do not copy the new method from the message right away. First search for a step that already means the same, and adjust the sentence to match it.' },
+    },
+    {
+      error: 'Skipped: 4 ... BUILD SUCCESS',
+      fullMessage: 'Tests run: 4, Failures: 0, Errors: 0, Skipped: 4 ... BUILD SUCCESS',
+      cause: { tr: 'Etiket -Dcucumber.filter.tags ile verilmiş ve yanlış yazılmış. Cucumber eşleşmeyen senaryoları atlar, atlanan test de kırmızı sayılmaz.', en: 'The tag was given with -Dcucumber.filter.tags and mistyped. Cucumber skips scenarios that do not match, and a skipped test does not count as red.' },
+      solution: { tr: '"-Dgroups=smoke" kullan, @ yazma. Orada yanlış etiket "did not discover any tests" diyerek kırmızı biter.', en: 'Use "-Dgroups=smoke", without @. There, a wrong tag ends in red with "did not discover any tests".' },
+    },
+    {
+      error: 'Locator expected to be visible',
+      fullMessage: 'AssertionFailedError: Locator expected to be visible ... Error: element(s) not found',
+      cause: { tr: 'Playwright öğeyi 5 saniye boyunca aradı ve bulamadı. Sayfa farklı bir yerde olabilir ya da metin değişmiştir.', en: 'Playwright looked for the element for 5 seconds and did not find it. The page may be somewhere else, or the text has changed.' },
+      solution: { tr: 'Süreyi uzatmadan önce target/traces altındaki zip dosyasını trace.playwright.dev adresinde aç ve o andaki sayfaya bak.', en: 'Before you raise the timeout, open the zip under target/traces at trace.playwright.dev and look at the page at that moment.' },
+    },
+    {
+      error: 'EPERM: operation not permitted, rename',
+      fullMessage: "Failed to generate report due to unexpected error ... EPERM: operation not permitted, rename '...\\allure-report\\awesome\\data'",
+      cause: { tr: 'Windows\'ta target klasörünü başka bir program açık tutuyor. En sık görüleni, projeyi izleyen editördür. Testler geçmiştir, yalnızca rapor klasörü taşınamaz.', en: 'On Windows, another program is holding the target folder open. The most common one is the editor watching the project. The tests did pass, only the report folder cannot be moved.' },
+      solution: { tr: 'Raporu proje dışına üret: npx allure@3 generate target/allure-results -o $env:TEMP/allure-report, sonra npx allure@3 open $env:TEMP/allure-report.', en: 'Generate the report outside the project: npx allure@3 generate target/allure-results -o $env:TEMP/allure-report, then npx allure@3 open $env:TEMP/allure-report.' },
+    },
+    {
+      error: 'Invalid username or password',
+      fullMessage: 'PlaywrightException: Error: Invalid username or password',
+      cause: { tr: 'BrowserStack\'e ulaşıldı ama kullanıcı adı ya da erişim anahtarı yanlış. Sitedeki e-posta ve şifren burada geçmez.', en: 'BrowserStack was reached, but the username or access key is wrong. The email and password you use on the website do not work here.' },
+      solution: { tr: 'Hesap sayfasındaki username ve access key değerlerini al, BROWSERSTACK_USERNAME ve BROWSERSTACK_ACCESS_KEY değişkenlerine yaz.', en: 'Take the username and access key from the account page and put them into BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY.' },
+    },
+    {
+      error: 'BROWSERSTACK_USERNAME is not set',
+      fullMessage: 'IllegalStateException: BROWSERSTACK_USERNAME is not set',
+      cause: { tr: 'Değişken hiç yok. Azure\'da secret olarak tanımlı olsa bile adımın env bölümünde yazmıyorsa script onu göremez.', en: 'The variable is missing. Even if it is defined as a secret in Azure, the script cannot see it unless it is listed in the env section of the step.' },
+      solution: { tr: 'Adımın env bölümüne BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME) satırını ekle.', en: 'Add the line BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME) to the env section of the step.' },
+    },
+    {
+      error: 'Cannot run program "maestro.bat"',
+      fullMessage: 'java.io.IOException: Cannot run program "maestro.bat": CreateProcess error=2',
+      cause: { tr: 'Mobil senaryo Cucumber\'dan başladı ama bilgisayarda Maestro yok ya da terminal, Path değişmeden önce açılmış.', en: 'The mobile scenario started from Cucumber, but Maestro is not on this computer, or the terminal was opened before the Path changed.' },
+      solution: { tr: 'Yeni terminalde maestro --version dene. Kurmak istemiyorsan MAESTRO_TARGET=browserstack ile aynı senaryoyu bulutta koş.', en: 'Try maestro --version in a new terminal. If you do not want to install it, run the same scenario in the cloud with MAESTRO_TARGET=browserstack.' },
+    },
+  ],
+}
+
 const sections = [
   {
     title: { tr: '🎯 Test Otomasyonu Nedir?', en: '🎯 What Is Test Automation?' },
@@ -1480,6 +1708,276 @@ git push -u origin main`,
     ],
   },
   {
+    title: { tr: '🎭 Sıfırdan Kur: Playwright + Cucumber', en: '🎭 Build from Zero: Playwright + Cucumber' },
+    handWrittenPractice: true,
+    blocks: [
+      {
+        type: 'simple-box',
+        emoji: '🎭',
+        content: {
+          tr: 'Cucumber bir tiyatro metnidir, step sınıfları oyuncular, Playwright ise sahnedir. Metinde "kullanıcı giriş yapar" yazar; oyuncu o repliği tanır ve sahnede kapıyı gerçekten açar. Peki oyuncular zaten ne yapacağını biliyorsa metne neden ihtiyaç var? Çünkü metni oyuncu olmayanlar da okur: ürün sahibi, analist, yeni gelen. Java\'da bunu interface\'e benzetebilirsin: feature dosyası neyin olacağını söyler, step sınıfı nasıl olacağını yazar. Bir fark var: interface\'te eksik metodu derleyici yakalar, Cucumber\'da ise cümle ile metot metin olarak eşleşir ve uyuşmazlık ancak koşunca ortaya çıkar. İşte bu yüzden bir kelimeyi değiştirmek bile gece koşumunu kırmızıya çevirebilir. Feature dosyalarını sizde testçilerden başka kimse okumayacaksa bu katman yalnızca bakım işi getirir; kurmadan önce bunu sor.',
+          en: 'Cucumber is the script of a play, the step classes are the actors, and Playwright is the stage. The script says "the user logs in"; the actor recognizes the line and really opens the door on stage. But if the actors already know what to do, why do you need a script? Because people who are not actors read it too: the product owner, the analyst, the newcomer. In Java you can compare it to an interface: the feature file says what happens, the step class writes how. There is one difference: with an interface the compiler catches a missing method, while Cucumber matches the sentence and the method as text, and a mismatch only shows up when you run. That is why changing a single word can turn the nightly run red. If nobody except testers will read the feature files, this layer only adds upkeep; ask that before you set it up.',
+        },
+      },
+      {
+        type: 'link-grid',
+        cols: 1,
+        items: [
+          {
+            icon: '📦',
+            href: '/downloads/java-playwright-cucumber-repo.zip',
+            label: { tr: 'Hazır projeyi indir (java-playwright-cucumber-repo.zip)', en: 'Download the ready project (java-playwright-cucumber-repo.zip)' },
+            desc: { tr: 'Üç web + API senaryosu, bir Maestro senaryosu, Docker, iki stage\'li Azure pipeline, BrowserStack bağlantısı ve Grafana dosyaları.', en: 'Three web + API scenarios, one Maestro scenario, Docker, an Azure pipeline with two stages, the BrowserStack connection and the Grafana files.' },
+          },
+        ],
+      },
+      { type: 'heading', text: { tr: 'Selenium kurulumundan farkı', en: 'How it differs from the Selenium setup' } },
+      {
+        type: 'table',
+        headers: [{ tr: 'Parça', en: 'Part' }, 'Selenium + JUnit', 'Playwright + Cucumber'],
+        rows: [
+          [{ tr: 'Tarayıcı', en: 'Browser' }, { tr: 'Bilgisayardaki Chrome', en: 'The Chrome on the computer' }, { tr: 'Playwright\'ın indirdiği Chromium, sürümü sabit', en: 'The Chromium Playwright downloads, with a fixed version' }],
+          [{ tr: 'Bekleme', en: 'Waiting' }, 'WebDriverWait', { tr: 'click ve assertThat kendisi bekler', en: 'click and assertThat wait by themselves' }],
+          [{ tr: 'API testi', en: 'API test' }, 'REST Assured', { tr: 'Playwright\'ın APIRequestContext\'i, ek paket yok', en: 'Playwright\'s APIRequestContext, no extra package' }],
+          [{ tr: 'Testin yazıldığı yer', en: 'Where the test is written' }, '@Test', { tr: '.feature dosyası + step sınıfı', en: '.feature file + step class' }],
+          ['Docker', { tr: 'İki container: tarayıcı ve testler', en: 'Two containers: browser and tests' }, { tr: 'Tek container, tarayıcı içinde', en: 'One container, the browser is inside' }],
+          [{ tr: 'Kırmızı testin kanıtı', en: 'Evidence of a red test' }, { tr: 'Hata mesajı', en: 'The error message' }, { tr: 'Ekran görüntüsü + trace.zip', en: 'Screenshot + trace.zip' }],
+          ['Maestro, Azure, Allure, Grafana', { tr: 'Aynı', en: 'Same' }, { tr: 'Aynı', en: 'Same' }],
+        ],
+      },
+      { type: 'heading', text: { tr: 'Kurulum listesi: komut ve görmen gereken', en: 'Setup checklist: the command and what you should see' } },
+      {
+        type: 'text',
+        content: { tr: 'Komutlar Windows PowerShell içindir. macOS ve Linux\'ta .\\mvnw yerine ./mvnw yaz ve bir kez chmod +x mvnw çalıştır. İlk iki indirme büyüktür (yaklaşık 230 MB ve 300 MB, Docker image\'ı ayrıca 1,2 GB); terminalin sessiz kalması donduğu anlamına gelmez.', en: 'The commands are for Windows PowerShell. On macOS and Linux, write ./mvnw instead of .\\mvnw and run chmod +x mvnw once. The first two downloads are big (about 230 MB and 300 MB, plus 1.2 GB for the Docker image); a quiet terminal does not mean it froze.' },
+      },
+      {
+        type: 'table',
+        headers: [{ tr: 'Durak', en: 'Stop' }, { tr: 'Komut', en: 'Command' }, { tr: 'Görmen gereken', en: 'What you should see' }],
+        rows: [
+          ['1. Java 17', 'java -version', '17'],
+          [{ tr: '2. Tarayıcı (bir kez)', en: '2. Browser (once)' }, '.\\mvnw test-compile exec:java "-Dexec.args=install chromium"', 'downloaded to ...'],
+          [{ tr: '3. İlk yeşil', en: '3. First green' }, '.\\mvnw clean test "-Dgroups=smoke"', 'Tests run: 3 ... Skipped: 0 ... BUILD SUCCESS'],
+          [{ tr: '4. Rapor (Node.js gerekir)', en: '4. Report (needs Node.js)' }, 'npx allure@3 generate target/allure-results -o target/allure-report', { tr: 'target/allure-report klasörü', en: 'the target/allure-report folder' }],
+          [{ tr: '5. Raporu aç', en: '5. Open the report' }, 'npx allure@3 open target/allure-report', '3 passed'],
+          [{ tr: '6. Docker (Docker Desktop açık)', en: '6. Docker (Docker Desktop open)' }, 'docker compose run --rm tests', 'BUILD SUCCESS'],
+          [{ tr: '7. Mobil (Maestro ve emülatör açık)', en: '7. Mobile (Maestro and an open emulator)' }, '.\\mvnw clean test "-Dgroups=mobile"', { tr: 'raporda flow\'un adı', en: 'the flow\'s name in the report' }],
+          [{ tr: '8. Trend', en: '8. Trend' }, 'docker compose -f report/docker-compose.yml up -d --wait', 'Healthy, http://localhost:3000'],
+          [{ tr: '9. Sonuçları yükle (Python ve PG_DSN, bir önceki sekmede)', en: '9. Load the results (Python and PG_DSN, see the previous tab)' }, 'python scripts/junit_to_pg.py target/surefire-reports', '3 rows written'],
+        ],
+      },
+      { type: 'heading', text: { tr: 'Bir senaryonun üç dosyası', en: 'The three files of one scenario' } },
+      {
+        type: 'code',
+        language: 'gherkin',
+        label: { tr: '1. features/login.feature: ne olacak', en: '1. features/login.feature: what happens' },
+        code: {
+          tr: `@web @smoke
+Feature: Login
+
+  Scenario: A valid user sees the products
+    Given the login page is open
+    When the user logs in as "standard_user"
+    Then the product list is visible`,
+          en: `@web @smoke
+Feature: Login
+
+  Scenario: A valid user sees the products
+    Given the login page is open
+    When the user logs in as "standard_user"
+    Then the product list is visible`,
+        },
+      },
+      {
+        type: 'code',
+        language: 'java',
+        label: { tr: '2. steps/LoginSteps.java: nasıl olacak', en: '2. steps/LoginSteps.java: how it happens' },
+        code: {
+          tr: `// World'ü Cucumber verir: her senaryoda yeni, step sınıfları arasında ortak
+public LoginSteps(World world) {
+    this.world = world;
+}
+
+@When("the user logs in as {string}")
+public void logIn(String user) {
+    world.page.getByPlaceholder("Username").fill(user);
+    world.page.getByPlaceholder("Password").fill("secret_sauce");
+    world.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login")).click();
+}
+
+@Then("the product list is visible")
+public void productListIsVisible() {
+    // Görünene kadar bekler, ayrıca WebDriverWait gerekmez
+    assertThat(world.page.locator(".inventory_list")).isVisible();
+}`,
+          en: `// Cucumber provides World: new for each scenario, shared between step classes
+public LoginSteps(World world) {
+    this.world = world;
+}
+
+@When("the user logs in as {string}")
+public void logIn(String user) {
+    world.page.getByPlaceholder("Username").fill(user);
+    world.page.getByPlaceholder("Password").fill("secret_sauce");
+    world.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login")).click();
+}
+
+@Then("the product list is visible")
+public void productListIsVisible() {
+    // Waits until it is visible, no separate WebDriverWait needed
+    assertThat(world.page.locator(".inventory_list")).isVisible();
+}`,
+        },
+      },
+      {
+        type: 'code',
+        language: 'java',
+        label: { tr: '3. support/Browsers.java: nerede olacak', en: '3. support/Browsers.java: where it happens' },
+        code: {
+          tr: `// Tarayıcının nerede çalıştığını bilen tek yer
+public static Browser open(Playwright playwright, String testName) {
+    if (onBrowserStack()) {
+        return playwright.chromium().connect(browserStackUrl(testName));
+    }
+    boolean headless = Config.get("HEADLESS", "false").equals("true");
+    return playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(headless));
+}`,
+          en: `// The only place that knows where the browser runs
+public static Browser open(Playwright playwright, String testName) {
+    if (onBrowserStack()) {
+        return playwright.chromium().connect(browserStackUrl(testName));
+    }
+    boolean headless = Config.get("HEADLESS", "false").equals("true");
+    return playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(headless));
+}`,
+        },
+      },
+      playwrightStepPractice,
+      playwrightCucumberFilm,
+      playwrightCucumberSteps,
+      playwrightScenarioOrder,
+      { type: 'heading', text: { tr: 'BrowserStack: web ve mobil', en: 'BrowserStack: web and mobile' } },
+      {
+        type: 'code',
+        language: 'bash',
+        label: { tr: 'Aynı senaryolar bulutta (PowerShell)', en: 'The same scenarios in the cloud (PowerShell)' },
+        code: {
+          tr: `# İki değer BrowserStack hesap sayfasında yazar, hiçbir dosyaya kaydetme
+$env:BROWSERSTACK_USERNAME = "<username>"
+$env:BROWSERSTACK_ACCESS_KEY = "<access-key>"
+
+# Web: tarayıcı Windows 11 üzerinde Chrome, BS_OS ve BS_BROWSER ile değişir
+$env:BROWSER_TARGET = "browserstack"
+.\\mvnw clean test "-Dgroups=web"
+
+# Mobil: buluttaki telefon boştur, uygulamanın dosyasını sen verirsin
+$env:MAESTRO_TARGET = "browserstack"
+$env:APP_PATH = "C:/apps/shop.apk"
+.\\mvnw clean test "-Dgroups=mobile"`,
+          en: `# Both values are on the BrowserStack account page, do not save them in any file
+$env:BROWSERSTACK_USERNAME = "<username>"
+$env:BROWSERSTACK_ACCESS_KEY = "<access-key>"
+
+# Web: the browser is Chrome on Windows 11, change it with BS_OS and BS_BROWSER
+$env:BROWSER_TARGET = "browserstack"
+.\\mvnw clean test "-Dgroups=web"
+
+# Mobile: the cloud phone is empty, you provide the file of the app
+$env:MAESTRO_TARGET = "browserstack"
+$env:APP_PATH = "C:/apps/shop.apk"
+.\\mvnw clean test "-Dgroups=mobile"`,
+        },
+      },
+      {
+        type: 'callout',
+        color: 'amber',
+        emoji: '🔢',
+        title: { tr: 'Playwright\'ı yükseltmeden önce', en: 'Before you upgrade Playwright' },
+        content: {
+          tr: 'Sürüm üç yerde aynı olmalı: pom.xml, docker-compose.yml içindeki image etiketi ve BrowserStack\'in desteklediği sürümler listesi. Bu proje 1.65 kullanır, çünkü yazıldığı gün Playwright 1.66 çıkmıştı ama BrowserStack listesinin en yenisi 1.65\'ti. Yalnızca pom.xml\'i yükseltirsen Docker hata vermez: image\'daki eski tarayıcıyla koşar ve yeşil biter.',
+          en: 'The version must match in three places: pom.xml, the image tag in docker-compose.yml, and the list of versions BrowserStack supports. This project uses 1.65, because on the day it was written Playwright 1.66 was out, but the newest one on the BrowserStack list was 1.65. If you raise only pom.xml, Docker gives no error: it runs with the old browser in the image and ends green.',
+        },
+      },
+      { type: 'heading', text: { tr: 'Azure pipeline: iki stage', en: 'The Azure pipeline: two stages' } },
+      {
+        type: 'code',
+        language: 'yaml',
+        label: { tr: 'azure-pipelines.yml (kısaltılmış, tamamı zip içinde)', en: 'azure-pipelines.yml (shortened, the full file is in the zip)' },
+        code: {
+          tr: `stages:
+  - stage: Smoke            # her push'ta
+    jobs:
+      - job: smoke
+        steps:
+          # Linux agent'ta tarayıcının sistem kütüphaneleri de gerekir
+          - script: ./mvnw -B test-compile exec:java "-Dexec.args=install --with-deps chromium"
+          - script: ./mvnw -B clean test -Dgroups=smoke
+            env:
+              HEADLESS: 'true'
+
+  - stage: BrowserStack     # gece ya da elle başlatınca
+    dependsOn: Smoke
+    condition: and(succeeded(), in(variables['Build.Reason'], 'Schedule', 'Manual'))
+    jobs:
+      - job: web
+        steps:
+          - script: ./mvnw -B clean test -Dgroups=web
+            env:
+              BROWSER_TARGET: browserstack
+              # Secret değişkenler ancak burada yazılırsa script'e ulaşır
+              BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+              BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)`,
+          en: `stages:
+  - stage: Smoke            # on every push
+    jobs:
+      - job: smoke
+        steps:
+          # On a Linux agent the browser also needs system libraries
+          - script: ./mvnw -B test-compile exec:java "-Dexec.args=install --with-deps chromium"
+          - script: ./mvnw -B clean test -Dgroups=smoke
+            env:
+              HEADLESS: 'true'
+
+  - stage: BrowserStack     # at night, or when started by hand
+    dependsOn: Smoke
+    condition: and(succeeded(), in(variables['Build.Reason'], 'Schedule', 'Manual'))
+    jobs:
+      - job: web
+        steps:
+          - script: ./mvnw -B clean test -Dgroups=web
+            env:
+              BROWSER_TARGET: browserstack
+              # Secret variables reach the script only when they are listed here
+              BROWSERSTACK_USERNAME: $(BROWSERSTACK_USERNAME)
+              BROWSERSTACK_ACCESS_KEY: $(BROWSERSTACK_ACCESS_KEY)`,
+        },
+      },
+      { type: 'heading', text: { tr: 'Kurarken çıkan gerçek hatalar', en: 'Real errors you meet while setting up' } },
+      playwrightCucumberErrors,
+      playwrightCucumberPractice,
+      {
+        type: 'link-grid',
+        cols: 3,
+        items: [
+          { icon: '🏗️', route: '/test-automation/build-from-zero', label: { tr: 'Ortak duraklar', en: 'The shared stops' }, desc: { tr: 'Yeni bilgisayar, Allure, Grafana, ilk push ve PR kuralı aynı. Filmleri bir önceki sekmede.', en: 'The new computer, Allure, Grafana, the first push and the PR rule are the same. Their films are in the previous tab.' } },
+          { icon: '🎼', route: '/maestro/setup', label: { tr: 'Maestro\'yu kurmak', en: 'Setting up Maestro' }, desc: { tr: 'Windows, macOS, emülatör ve kendi telefonun.', en: 'Windows, macOS, the emulator and your own phone.' } },
+          { icon: '📱', route: '/maestro/maestro-on-browserstack', label: { tr: 'Maestro BrowserStack\'te', en: 'Maestro on BrowserStack' }, desc: { tr: 'Yükleme, paralel koşum ve gerçek iPhone.', en: 'Uploading, parallel runs and a real iPhone.' } },
+        ],
+      },
+      {
+        type: 'quiz',
+        question: { tr: 'Koşu "Tests run: 4, Skipped: 4" ve BUILD SUCCESS ile bitti. Ne oldu?', en: 'The run ended with "Tests run: 4, Skipped: 4" and BUILD SUCCESS. What happened?' },
+        options: [
+          { id: 'a', text: { tr: 'Dört senaryo da geçti', en: 'All four scenarios passed' } },
+          { id: 'b', text: { tr: 'Hiçbir senaryo koşmadı, büyük ihtimalle etiket yanlış', en: 'No scenario ran, most likely the tag is wrong' } },
+          { id: 'c', text: { tr: 'Tarayıcı açılamadı', en: 'The browser could not open' } },
+          { id: 'd', text: { tr: 'Senaryolar paralel koştu', en: 'The scenarios ran in parallel' } },
+        ],
+        correct: 'b',
+        explanation: { tr: 'Atlanan senaryo koşmamış demektir ama kırmızı da sayılmaz. Etiketi -Dgroups ile verirsen aynı yanlış kırmızı biter.', en: 'A skipped scenario did not run, but it does not count as red either. If you pass the tag with -Dgroups, the same mistake ends in red.' },
+      },
+    ],
+  },
+  {
     title: { tr: '💰 Maliyet ve ROI', en: '💰 Cost and ROI' },
     blocks: [
       {
@@ -1668,8 +2166,14 @@ git push -u origin main`,
 ]
 
 export const testAutomationData = {
-  // "Sıfırdan Kur" araya girdi: eski sekme numaraları yenilerine taşınır
-  progressMigration: { version: 2, tabMap: { 0: [0], 1: [1], 2: [2], 3: [3], 4: [5], 5: [6], 6: [7], 7: [8] } },
+  // İki kurulum sekmesi ayrı zamanlarda araya girdi; ziyaretçi hangi düzenden geliyorsa onun haritası uygulanır
+  progressMigration: {
+    version: 3,
+    tabMaps: {
+      1: { 0: [0], 1: [1], 2: [2], 3: [3], 4: [6], 5: [7], 6: [8], 7: [9] },
+      2: { 0: [0], 1: [1], 2: [2], 3: [3], 4: [4], 5: [6], 6: [7], 7: [8], 8: [9] },
+    },
+  },
   tr: { hero: {
     title: '🤖 Test Otomasyonu',
     subtitle: 'Ne Zaman, Hangi Araçla, Nasıl Başlarsın?',

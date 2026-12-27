@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Report
+    uid: report
+    type: grafana-postgresql-datasource
+    url: db:5432
+    user: report
+    jsonData: { database: report, sslmode: disable }
+    secureJsonData: { password: report }

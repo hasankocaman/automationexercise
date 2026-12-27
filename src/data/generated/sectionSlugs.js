@@ -1,7 +1,7 @@
 // AUTO-GENERATED — elle düzenleme yalnızca bir slug'ı BİLEREK sabitlemek için.
 // Üretici: scripts/generate-section-slugs.mjs (npm run seo:section-slugs)
 // Kural: bir slug yayına çıktıktan sonra DEĞİŞMEZ (bkz. üretici dosyasındaki not).
-// 34 ders sayfası · 468 bölüm.
+// 34 ders sayfası · 469 bölüm.
 export const SECTION_SLUGS = {
     '/selenium': [
         { slug: 'what-is-selenium', title: "What is Selenium? How Does It Work?" },
@@ -519,6 +519,7 @@ export const SECTION_SLUGS = {
         { slug: 'tool-choice', title: "Tool Choice" },
         { slug: 'your-first-automation-test', title: "Your First Automation Test" },
         { slug: 'build-from-zero', title: "Build from Zero" },
+        { slug: 'build-from-zero-playwright-cucumber', title: "Build from Zero: Playwright + Cucumber" },
         { slug: 'cost-and-roi', title: "Cost and ROI" },
         { slug: 'why-does-automation-fail', title: "Why Does Automation Fail?" },
         { slug: 'career-test-automation-engineer', title: "Career: Test Automation Engineer" },

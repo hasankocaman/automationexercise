@@ -1,0 +1,15 @@
+services:
+  tests:
+    # The tag is the same number as playwright.version in pom.xml
+    image: mcr.microsoft.com/playwright/java:v1.65.2-noble
+    working_dir: /repo
+    ipc: host
+    init: true
+    volumes:
+      - .:/repo
+      - maven:/root/.m2
+    environment:
+      HEADLESS: "true"
+    command: ./mvnw -B -ntp clean test -Dgroups=smoke
+volumes:
+  maven:

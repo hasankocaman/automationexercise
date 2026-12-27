@@ -20373,12 +20373,13 @@ function TSErrorAnimationBlock({ block, darkMode, language }) {
 //    kaydı) olduğu gibi kopyalanır; quiz ile DOĞRULANMIŞ eski sekmelerin torun
 //    sekmelerinde ise o sekmedeki tüm quiz blokları "doğru" sayılır — böylece
 //    sidebar ✓'leri ile mülakat gating (%60) birbiriyle tutarlı kalır.
+// Sekme düzeni birden çok kez değiştiyse `tabMaps: { [eski sürüm]: tabMap }` verilir.
 // Migrasyon idempotenttir: `progressVersion_<pageKey>` damgası yazılır, StrictMode
 // çift render'ında ve sonraki ziyaretlerde tekrar çalışmaz.
 const migratedProgressPages = new Set()
 function migrateTabProgress(data) {
     const migration = data?.progressMigration
-    if (!migration?.version || !migration?.tabMap) return
+    if (!migration?.version || !(migration.tabMap || migration.tabMaps)) return
     const d = data['tr'] || data['en']
     const pageKey = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
     if (!pageKey || migratedProgressPages.has(pageKey)) return
@@ -20408,7 +20409,7 @@ function migrateTabProgress(data) {
                 blocks.forEach((b, i) => { if (b.type === 'quiz' || b.type === 'quiz-fill') marks[i] = true })
                 return marks
             }
-            Object.entries(migration.tabMap).forEach(([oldIdx, descendants]) => {
+            Object.entries(migration.tabMaps?.[storedVersion] || migration.tabMap || {}).forEach(([oldIdx, descendants]) => {
                 (descendants || []).forEach((newIdx) => {
                     if (oldCompleted[oldIdx]) newCompleted[newIdx] = true
                     if (descendants.length === 1) {

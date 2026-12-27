@@ -174,15 +174,18 @@ fs.writeFileSync(path.join(HEDEF, REST_ASSURED_ZIP), zip)
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`
 console.log(`✔ QA Shop indirilebilir: ${kopyalanan} dosya + ${REST_ASSURED_ZIP} (${raDosyalar.length} dosya, ${kb(zip.length)})`)
 
-// Web + API + mobil başlangıç projesi (/test-automation → Sıfırdan Kur sekmesi).
-const JAVA_KOK = path.join(KOK, 'starter', 'java-test-repo')
-const javaDosyalar = dosyalariTopla(JAVA_KOK)
-if (!javaDosyalar.includes('mvnw')) throw new Error('Java başlangıç projesi: mvnw bulunamadı')
-const javaZip = zipUret(javaDosyalar.map((gorece) => {
-    const ham = fs.readFileSync(path.join(JAVA_KOK, gorece))
-    // Windows checkout'u mvnw'yi CRLF yaparsa Linux'ta çalışmaz.
-    return { ad: `java-test-repo/${gorece}`, icerik: gorece === 'mvnw' ? Buffer.from(ham.toString('utf8').replace(/\r\n/g, '\n')) : ham }
-}))
+// Web + API + mobil başlangıç projeleri (/test-automation → iki "Sıfırdan Kur" sekmesi).
 fs.mkdirSync(path.join(KOK, 'public', 'downloads'), { recursive: true })
-fs.writeFileSync(path.join(KOK, 'public', 'downloads', 'java-test-repo.zip'), javaZip)
-console.log(`✔ Java başlangıç projesi: java-test-repo.zip (${javaDosyalar.length} dosya, ${kb(javaZip.length)})`)
+for (const ad of ['java-test-repo', 'java-playwright-cucumber-repo']) {
+    const kok = path.join(KOK, 'starter', ad)
+    // Yerelde koşturulan projenin çıktısı pakete girmesin.
+    const dosyalar = dosyalariTopla(kok).filter((gorece) => !gorece.startsWith('target/'))
+    if (!dosyalar.includes('mvnw')) throw new Error(`${ad}: mvnw bulunamadı`)
+    const paket = zipUret(dosyalar.map((gorece) => {
+        const ham = fs.readFileSync(path.join(kok, gorece))
+        // Windows checkout'u mvnw'yi CRLF yaparsa Linux'ta çalışmaz.
+        return { ad: `${ad}/${gorece}`, icerik: gorece === 'mvnw' ? Buffer.from(ham.toString('utf8').replace(/\r\n/g, '\n')) : ham }
+    }))
+    fs.writeFileSync(path.join(KOK, 'public', 'downloads', `${ad}.zip`), paket)
+    console.log(`✔ Java başlangıç projesi: ${ad}.zip (${dosyalar.length} dosya, ${kb(paket.length)})`)
+}

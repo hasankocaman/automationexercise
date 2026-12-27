@@ -1,0 +1,6 @@
+appId: com.android.contacts
+tags:
+  - smoke
+---
+- launchApp
+- assertVisible: "Contacts"
