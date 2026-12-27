@@ -15,7 +15,35 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: 61 film ve QA Shop turu (2026-12-26, `feature/films-all-tabs`, `main`e alındı, yayın onayı verildi)
+### EN SON: Maestro kurulumunun macOS serisi (2026-12-27, `feature/films-remaining`, → `main`, yayın onayı verildi)
+Kullanıcı isteği: Windows'taki gibi, macOS'a göre bir kurulum dizisi.
+- Yeni sekme `setup-on-macos` (3. sırada), 8 film. Eski kurulum sekmesinin adı "Kurulum: Windows, Linux" oldu (adres `setup` kaldı).
+  Toplam **369 film**, 467 sekmenin 306'sı. İlerleme taşıması (`progressMigration.tabMap`) 16 sekmeye göre yazıldı.
+- Mac tuzakları: `brew install maestro` BAŞKA bir uygulamayı kurar (doğrusu `mobile-dev-inc/tap/maestro`); simctl için
+  `xcode-select -s /Applications/Xcode.app`; simülatör `.app` ister, `.ipa` kurmaz. Adımlar belgelere göre yazıldı, gerçek Mac'te DENENMEDİ.
+- `CodeBlock`: dil etiketi bütün derslerde ilk kod satırını örtüyordu (Prism teması `pt-8`'i eziyordu); iç boşluk satır içi stille verildi.
+- `callout` metni ters tırnağı işlemez, ham basar; `code` bloğunun başlığı `title` değil `label` alanıdır.
+
+### Web, API ve mobil testi tek Java reposunda kurmak (2026-12-27 gecesi, `feature/films-remaining`, → `main`, yayın onayı verildi)
+Kullanıcı isteği: yeni bir projede kullanacağı konulara odaklan; amaç öğrenmek ve kullanmak. Sitede genel konu olarak anlatılır, kimsenin projesi diye yazılmaz.
+- 64 film daha (toplam **361**, 466 sekmenin 305'u). Maestro: raporlar, emülatör/KVM, BrowserStack, Java adaptörü, pipeline birer DİZİ.
+  Azure: ilk pipeline, log okuma, artifact, koşul, parallelism hatası, self-hosted agent. REST Assured, Docker, BrowserStack ve Test Otomasyonu'nun
+  her sekmesi doldu.
+- **Düzeltilen yanlış bilgiler:** Microsoft'un Ubuntu agent'ında donanım hızlandırma yok (emülatör için macOS imajı ya da KVM'li self-hosted);
+  Allure bağımlılığı `allure-jupiter`; Windows'ta Java'dan `maestro.bat` çağrılır; REST Assured'da BaseTest'in static spec'i alt sınıflarda KOPYA değil, TEK ortak alandır.
+- `pairs()` dört ve üstü satırda küçülür, `y` ile kaydırılır. Kit'te `Q` adı dolu: sahnede `const Q` yazma.
+- Kontrol: build ve ilgili 10 test dosyası temiz (679/679); tam paket koşmadı. Türkçe ses 59 filmde metinle karşılaştırıldı, İngilizce karşılaştırılmadı.
+- Sıradaki boşluklar: jenkins 6, appium 6, postman 5, sql 5, linux 5, git-github 4; sonra api-testing, python, claude-ai, llm-agents, jira, gauge.
+
+### Maestro sıfırdan öğreniliyor (2026-12-27, `feature/films-remaining`, → `main`, yayın onayı verildi)
+Kullanıcı isteği: Maestro'yu hiç bilmiyor; öncelik mülakat değil KURMAK ve KULLANMAK. Kurulum ayrıntılı, çok örnek, çok hata.
+- 24 yeni film. İki yeni sekme: `your-first-test` (2) ve `example-flows` (6); ilerleme `progressMigration` ile taşınır.
+- **Bir sekmede birden çok film:** `topicFilms.js` anahtarı `ders/sekme~ad`, sahne dosyası `ders--sekme~ad.js`; listedeki sıra
+  ekrandaki sıradır. `?film=3` üçüncüyü açar. Kurulum 7, ilk test 4, seçiciler 3, örnekler 4, alt flow 2, hatalar 8 film.
+- Kurulum metni Windows için yeniden yazıldı: `setx PATH "%PATH%;..."` PowerShell'de kullanıcı Path'ini siler, pencere önerilir.
+- Hata sözlüğüne 7 giriş eklendi (`.debug` eki, girinti, NO/YES, Türkçe harf, boşa giden dokunuş, iki cihaz, clearState).
+
+### 61 film ve QA Shop turu (2026-12-26, `feature/films-all-tabs`, YAYINDA)
 Kullanıcı isteği: önce QA Shop'u ayrıntılı tanıtan film; sonra java, typescript, playwright, azure, maestro derslerinin HER
 sekmesinde film; sonra diğer dersler.
 - Bu beş derse 41, sıradaki selenium'a 8, cypress'e 12 film. Yedisinin de her sekmesi dolu. Toplam **273 film**, 464 sekmenin %59'u.

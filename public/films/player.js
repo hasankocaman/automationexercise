@@ -3,7 +3,7 @@
    yükü taşımaz ve ortasında durup izleyene soru sorabilir (window.ASK). */
 (() => {
   const root = document.documentElement, film = Q.get('s') || ''
-  if (!/^[a-z0-9-]+$/.test(film)) return
+  if (!/^[a-z0-9~-]+$/.test(film)) return
   const lang = TR ? 'tr' : 'en', load = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = next; document.body.append(s) }
   const scene = () => load(`scenes/${film}.js`, () => Q.get('bare') || mount())
   load(`voice/${film}.js`, () => film.startsWith('site--') ? load('guide.js', scene) : scene())

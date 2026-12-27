@@ -2393,6 +2393,22 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://learnqa.dev/en/maestro/setup-on-macos</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/maestro/setup-on-macos" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/maestro/setup-on-macos" />
+    <lastmod>2026-12-23T15:25:32+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/en/maestro/your-first-test</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/maestro/your-first-test" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/maestro/your-first-test" />
+    <lastmod>2026-12-23T15:25:32+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://learnqa.dev/en/maestro/flow-anatomy</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/maestro/flow-anatomy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/maestro/flow-anatomy" />
@@ -2412,6 +2428,14 @@
     <loc>https://learnqa.dev/en/maestro/waiting-and-flakiness</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/maestro/waiting-and-flakiness" />
     <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/maestro/waiting-and-flakiness" />
+    <lastmod>2026-12-23T15:25:32+03:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://learnqa.dev/en/maestro/example-flows</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://learnqa.dev/maestro/example-flows" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://learnqa.dev/en/maestro/example-flows" />
     <lastmod>2026-12-23T15:25:32+03:00</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

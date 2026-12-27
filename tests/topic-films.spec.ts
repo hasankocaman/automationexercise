@@ -141,7 +141,7 @@ test('uzun açıklama katlı gelir, istenince açılır', async ({ page }) => {
 })
 
 // Kendi bileşeni olan sayfa (İleri Algoritmalar) filmi hiç göstermiyordu: her derste yerinde mi?
-for (const key of new Map(Object.keys(TOPIC_FILMS).map((k) => [k.split('/')[0], k])).values()) {
+for (const key of new Map(Object.keys(TOPIC_FILMS).filter((k) => !k.includes('~')).map((k) => [k.split('/')[0], k])).values()) {
   test(`/${key}: konu filmi sayfada, ekranda ve anlatıcısı iniyor`, async ({ page }) => {
     const voice = page.waitForResponse(/\/films\/voice\/[^/]+-tr\.mp3/)
     await page.goto(`/${key}`)
@@ -197,4 +197,28 @@ test('QA Shop turu geçiş şeridinden açılır, ses iner, düğmesi dükkâna 
   await page.getByTestId('qa-shop-tour-cta').click()
   await expect(page).toHaveURL(/\/qa-shop$/)
   await expect(page.getByTestId('qa-shop-tour')).toHaveCount(0)
+})
+
+// Bir sekmenin birden fazla filmi varsa sırayla seçilir; adım adım kurulum buna dayanır.
+test('film dizisi: ikinci film seçilir, oynar, sekme değişince baştan başlar', async ({ page }) => {
+  await page.goto('/maestro/setup')
+  await waitForAppReady(page)
+  const series = page.getByTestId('film-series')
+  await expect(series.getByRole('button')).toHaveCount(7)
+  const frame = page.locator('[data-testid="topic-film"] iframe')
+  await expect(frame).toHaveAttribute('src', /s=maestro--setup~map&/)
+  await series.getByRole('button').nth(1).click()
+  await expect(frame).toHaveAttribute('src', /s=maestro--setup~java&/)
+  await expect(series.locator('[aria-current="true"]')).toHaveCount(1)
+  const voice = page.waitForResponse(/maestro--setup~java-tr\.mp3/)
+  await frame.scrollIntoViewIfNeeded()
+  const film = frame.contentFrame()
+  await film.locator('html[data-ready="1"]').waitFor()
+  await film.locator('#hit').click()
+  expect((await voice).headers()['content-type']).toContain('audio')
+  await page.goto('/maestro/setup?film=3')
+  await expect(frame).toHaveAttribute('src', /s=maestro--setup~emulator&/)
+  await page.goto('/maestro/selectors')
+  await expect(frame).toHaveAttribute('src', /s=maestro--selectors&/)
+  await expect(series.getByRole('button')).toHaveCount(3)
 })

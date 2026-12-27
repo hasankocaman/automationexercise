@@ -1,7 +1,7 @@
 // AUTO-GENERATED — elle düzenleme yalnızca bir slug'ı BİLEREK sabitlemek için.
 // Üretici: scripts/generate-section-slugs.mjs (npm run seo:section-slugs)
 // Kural: bir slug yayına çıktıktan sonra DEĞİŞMEZ (bkz. üretici dosyasındaki not).
-// 34 ders sayfası · 464 bölüm.
+// 34 ders sayfası · 467 bölüm.
 export const SECTION_SLUGS = {
     '/selenium': [
         { slug: 'what-is-selenium', title: "What is Selenium? How Does It Work?" },
@@ -363,10 +363,13 @@ export const SECTION_SLUGS = {
     ],
     '/maestro': [
         { slug: 'why-maestro', title: "Why Maestro?" },
-        { slug: 'setup', title: "Setup" },
+        { slug: 'setup', title: "Setup: Windows, Linux" },
+        { slug: 'setup-on-macos', title: "Setup on macOS" },
+        { slug: 'your-first-test', title: "Your First Test" },
         { slug: 'flow-anatomy', title: "Flow Anatomy" },
         { slug: 'selectors', title: "Selectors" },
         { slug: 'waiting-and-flakiness', title: "Waiting & Flakiness" },
+        { slug: 'example-flows', title: "Example Flows" },
         { slug: 'subflows-params-conditions', title: "Subflows, Params, Conditions" },
         { slug: 'workspace-tags-and-reports', title: "Workspace, Tags & Reports" },
         { slug: 'emulator-docker-and-kvm', title: "Emulator, Docker & KVM" },

@@ -1372,7 +1372,7 @@ export function CodeBlock({ code, language, darkMode }) {
                     {language}
                 </div>
             )}
-            <pre className={`p-4 rounded-lg font-mono text-xs overflow-x-auto leading-relaxed border border-gray-700 ${language ? 'pt-8' : ''} ${prismLang ? `language-${prismLang}` : ''}`} style={{ background: '#0d1117', color: '#e6edf3' }}>
+            <pre className={`p-4 rounded-lg font-mono text-xs overflow-x-auto leading-relaxed border border-gray-700 ${language ? 'pt-8' : ''} ${prismLang ? `language-${prismLang}` : ''}`} style={{ background: '#0d1117', color: '#e6edf3', ...(language && { paddingTop: '2.5rem' }) /* Prism teması pt-8'i ezer, dil etiketi ilk satırı örter */ }}>
                 <code ref={codeRef} className={prismLang ? `language-${prismLang}` : ''}>{localizedCode.trim()}</code>
             </pre>
             <button

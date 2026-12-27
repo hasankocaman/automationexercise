@@ -3363,16 +3363,16 @@ Scenario: Create user with POST
         type: 'grid',
         cols: 3,
         items: [
-          { icon: '🧱', label: { tr: 'Sınıf Seviyesi İzolasyon', en: 'Class-Level Isolation' }, desc: { tr: 'static alan, HER test sınıfının KENDİ kopyasına sahiptir — UserServiceTest.spec, OrderServiceTest.spec\'i asla göremez', en: 'A static field belongs to EACH test class\'s OWN copy — UserServiceTest.spec can never see OrderServiceTest.spec' } },
+          { icon: '🧱', label: { tr: 'Tek Ortak Alan', en: 'One Shared Field' }, desc: { tr: 'BaseTest\'teki static spec alanı TEKTİR: UserServiceTest de OrderServiceTest de aynı alana bakar. Kural: kurulduktan sonra onu kimse değiştirmez', en: 'There is only ONE static spec field in BaseTest: UserServiceTest and OrderServiceTest look at the same field. The rule: once it is built, nobody changes it' } },
           { icon: '🔌', label: { tr: 'Stateless İstek', en: 'Stateless Request' }, desc: { tr: 'HTTP isteği kendi başına state taşımaz — paylaşılan şey bir "oturum" değil, sadece bir yapılandırma şablonudur', en: 'An HTTP request carries no state on its own — what is shared is not a "session", just a configuration template' } },
-          { icon: '🧵', label: { tr: 'JUnit5 Paralel Sınıflar', en: 'JUnit5 Parallel Classes' }, desc: { tr: 'junit-platform.properties ile paralel sınıf koşumu açılırsa her sınıf kendi @BeforeAll\'unu bağımsız çalıştırır — ThreadLocal\'a hiç GEREK yoktur', en: 'If parallel class execution is enabled via junit-platform.properties, every class runs its own @BeforeAll independently — ThreadLocal is NOT needed at all' } },
+          { icon: '🧵', label: { tr: 'JUnit5 Paralel Sınıflar', en: 'JUnit5 Parallel Classes' }, desc: { tr: 'Paralel koşumda bütün sınıflar aynı ortak spec\'i yalnızca OKUR — spec değişmediği sürece ThreadLocal gerekmez. Sınıflar farklı ayar istiyorsa her biri kendi spec alanını tanımlamalıdır', en: 'In a parallel run every class only READS the same shared spec — as long as it never changes, ThreadLocal is not needed. If classes need different settings, each must define its own spec field' } },
         ],
       },
       {
         type: 'text',
         content: {
-          tr: 'Selenium\'da ThreadLocal\'a ihtiyaç vardı çünkü paylaşılan şey bir WebDriver OTURUMUYDU — aynı process içindeki farklı thread\'ler aynı tarayıcıyı KARIŞTIRMASIN diye izolasyon gerekiyordu. REST Assured\'da paylaşılan şey ise bir RequestSpecification YAPILANDIRMASIdır — HTTP isteği doğası gereği stateless olduğu için, aynı spec\'i aynı anda 10 farklı test metodu KULLANSA bile birbirine karışmaz (her `given().spec(spec)` çağrısı kendi bağımsız isteğini oluşturur). Bu yüzden framework mimarin AÇISINDAN önemli olan şey ThreadLocal değil, static alanın SINIF seviyesinde doğru kurulmasıdır (her sınıf kendi @BeforeAll\'unda spec\'ini kendi kurar).',
-          en: 'In Selenium, ThreadLocal was needed because what was shared was a WebDriver SESSION — isolation was required so different threads in the same process would not MIX UP the same browser. In REST Assured, what is shared is a RequestSpecification CONFIGURATION — since an HTTP request is stateless by nature, even if 10 different test methods USE the same spec at the same time, they never interfere with each other (every `given().spec(spec)` call builds its own independent request). So what matters FOR your framework architecture is not ThreadLocal, but the static field being set up correctly at the CLASS level (each class builds its own spec in its own @BeforeAll).',
+          tr: 'Selenium\'da ThreadLocal\'a ihtiyaç vardı çünkü paylaşılan şey bir WebDriver OTURUMUYDU — aynı process içindeki farklı thread\'ler aynı tarayıcıyı KARIŞTIRMASIN diye izolasyon gerekiyordu. REST Assured\'da paylaşılan şey ise bir RequestSpecification YAPILANDIRMASIdır — HTTP isteği doğası gereği stateless olduğu için, aynı spec\'i aynı anda 10 farklı test metodu KULLANSA bile birbirine karışmaz (her `given().spec(spec)` çağrısı kendi bağımsız isteğini oluşturur). Bu yüzden framework mimarin AÇISINDAN önemli olan şey ThreadLocal değil, ortak spec\'in bir kez kurulup sonra hiç değiştirilmemesidir (tek bir testin ihtiyacı olan header, spec\'e değil o testin given() zincirine yazılır).',
+          en: 'In Selenium, ThreadLocal was needed because what was shared was a WebDriver SESSION — isolation was required so different threads in the same process would not MIX UP the same browser. In REST Assured, what is shared is a RequestSpecification CONFIGURATION — since an HTTP request is stateless by nature, even if 10 different test methods USE the same spec at the same time, they never interfere with each other (every `given().spec(spec)` call builds its own independent request). So what matters FOR your framework architecture is not ThreadLocal, but the shared spec being built once and never changed afterwards (a header that only one test needs goes into that test\'s given() chain, not into the spec).',
         },
       },
       {
@@ -3407,8 +3407,8 @@ Scenario: Create user with POST
         type: 'video-scene',
         id: 'restassured-arch-requestspec-chain-film',
         title: {
-          tr: '🎬 Bir @Test İsteği Nasıl Kurar? (ve Sınıf Seviyesi İzolasyon Kontrastı)',
-          en: '🎬 How Does a @Test Build a Request? (and the Class-Level Isolation Contrast)',
+          tr: '🎬 Bir @Test İsteği Nasıl Kurar? (ve Ortak Spec Neden Güvenli?)',
+          en: '🎬 How Does a @Test Build a Request? (and Why Is the Shared Spec Safe?)',
         },
         xpReward: 15,
         sceneDurationMs: 3400,
@@ -3480,8 +3480,8 @@ Scenario: Create user with POST
           },
           {
             caption: {
-              tr: 'Final (kontrast) — AYNI paket içindeki OrderServiceTest sınıfı KENDİ static spec\'ini KENDİ @BeforeAll\'unda kurar; bu iki sınıfın spec\'leri asla birbirine karışmaz. Selenium\'da bu izolasyonu ThreadLocal sağlardı; burada bunu sağlayan şey Java\'nın static alanının SINIF seviyesinde zaten izole olmasıdır — HTTP isteği stateless olduğu için ekstra bir mekanizmaya hiç GEREK yoktur.',
-              en: 'Final (the contrast) — the OrderServiceTest class in the SAME package builds ITS OWN static spec in ITS OWN @BeforeAll; the two classes\' specs never mix. In Selenium, ThreadLocal provided this isolation; here, it comes from Java\'s static field already being isolated at the CLASS level — since an HTTP request is stateless, no extra mechanism is NEEDED at all.',
+              tr: 'Final (kontrast) — AYNI paket içindeki OrderServiceTest sınıfı da BaseTest\'ten miras aldığı AYNI static spec\'i kullanır; ikinci bir kopya yoktur. Selenium\'da ThreadLocal gerekirdi çünkü tarayıcı oturumu her adımda değişir. Spec ise yalnızca okunan bir ayar şablonudur: kimse onu değiştirmediği sürece paylaşmak güvenlidir.',
+              en: 'Final (the contrast) — the OrderServiceTest class in the SAME package uses the SAME static spec it inherits from BaseTest; there is no second copy. Selenium needed ThreadLocal because a browser session changes at every step. A spec is only a settings template that gets read: as long as nobody changes it, sharing it is safe.',
             },
             positions: {
               pojo: { x: 20, y: 30, scale: 0.9 },
@@ -3517,13 +3517,13 @@ Scenario: Create user with POST
           options: [
             { id: 'a', text: { tr: 'HTTP isteği stateless olduğu için ekstra bir izolasyon mekanizmasına (ThreadLocal gibi) gerek kalmaz', en: 'Since an HTTP request is stateless, no extra isolation mechanism (like ThreadLocal) is needed' } },
             { id: 'b', text: { tr: 'Hiçbir fark yaratmaz, ikisi de aynı mekanizmadır', en: 'It makes no difference, both are the same mechanism' } },
-            { id: 'c', text: { tr: 'Tüm test sınıfları AYNI static spec\'i paylaşır', en: 'All test classes share the SAME static spec' } },
+            { id: 'c', text: { tr: 'Ortak spec her testten sonra kendini sıfırlar', en: 'The shared spec resets itself after every test' } },
             { id: 'd', text: { tr: 'Sadece CI ortamında devreye girer', en: 'It only kicks in inside a CI environment' } },
           ],
           correct: 'a',
           explanation: {
-            tr: 'Selenium\'da paylaşılan şey durumlu (stateful) bir WebDriver oturumuydu, bu yüzden ThreadLocal gerekiyordu. REST Assured\'da paylaşılan şey stateless bir yapılandırmadır (RequestSpecification) — aynı anda kullanılsa bile isteklerin birbirine karışması söz konusu değildir, ayrıca her sınıfın kendi static kopyası zaten bağımsızdır.',
-            en: 'In Selenium, what was shared was a stateful WebDriver session, which is why ThreadLocal was needed. In REST Assured, what is shared is a stateless configuration (RequestSpecification) — even used concurrently, requests cannot interfere with each other, and each class\'s own static copy is already independent.',
+            tr: 'Selenium\'da paylaşılan şey durumlu (stateful) bir WebDriver oturumuydu, bu yüzden ThreadLocal gerekiyordu. REST Assured\'da paylaşılan şey stateless bir yapılandırmadır (RequestSpecification) — aynı anda kullanılsa bile isteklerin birbirine karışması söz konusu değildir, yeter ki kimse ortak spec\'i sonradan değiştirmesin.',
+            en: 'In Selenium, what was shared was a stateful WebDriver session, which is why ThreadLocal was needed. In REST Assured, what is shared is a stateless configuration (RequestSpecification) — even used concurrently, requests cannot interfere with each other, as long as nobody changes the shared spec afterwards.',
           },
         },
       },
@@ -3641,7 +3641,7 @@ class UserServiceTest extends BaseTest {
           { id: 2, icon: '1️⃣', label: { tr: 'setUpSpec() TAM OLARAK BİR KEZ çalışır', en: 'setUpSpec() runs EXACTLY ONCE' }, detail: { tr: '@BeforeAll static olduğu için, sınıftaki KAÇ TANE @Test metodu olursa olsun setUpSpec() sadece bir kez, tüm testlerden ÖNCE çalışır.', en: 'Because @BeforeAll is static, no matter HOW MANY @Test methods the class has, setUpSpec() runs only once, BEFORE all of them.' } },
           { id: 3, icon: '🧩', label: { tr: 'spec static alana atanır', en: 'spec is assigned to the static field' }, detail: { tr: 'RequestSpecBuilder().build() sonucu, sınıf seviyesindeki static spec alanına yazılır — artık HER @Test metodu buna erişebilir.', en: 'The result of RequestSpecBuilder().build() is written into the class-level static spec field — now EVERY @Test method can access it.' } },
           { id: 4, icon: '🔁', label: { tr: 'Her @Test AYNI spec\'i kullanır', en: 'Every @Test uses the SAME spec' }, detail: { tr: 'getUserReturns200() ve deleteUserReturns204() gibi farklı testler, given().spec(spec) ile AYNI nesneyi paylaşır — hiçbiri kendi spec\'ini kurmaz.', en: 'Different tests like getUserReturns200() and deleteUserReturns204() share the SAME object via given().spec(spec) — none of them builds its own spec.' } },
-          { id: 5, icon: '🏛️', label: { tr: 'Başka bir sınıf KENDİ kopyasını kurar', en: 'Another class builds ITS OWN copy' }, detail: { tr: 'OrderServiceTest de BaseTest\'i extends ederse, KENDİ @BeforeAll\'unda KENDİ spec\'ini kurar — iki sınıfın static alanları asla karışmaz.', en: 'If OrderServiceTest also extends BaseTest, it builds ITS OWN spec in ITS OWN @BeforeAll — the two classes\' static fields never mix.' } },
+          { id: 5, icon: '🏛️', label: { tr: 'Başka bir sınıf da AYNI alanı kullanır', en: 'Another class uses the SAME field' }, detail: { tr: 'OrderServiceTest de BaseTest\'i extends ederse aynı static spec alanını paylaşır. Bu yüzden bir test spec\'i değiştirirse bu değişiklik öteki sınıflara da bulaşır: ortak spec\'i yalnızca oku.', en: 'If OrderServiceTest also extends BaseTest, it shares the same static spec field. So if one test changes the spec, the change leaks into the other classes too: only read the shared spec.' } },
         ],
       },
       {

@@ -63,9 +63,12 @@ test.describe('/maestro sayfası', () => {
     // Mülakat sekmesi bilerek dışarıda: içeriği quiz kilidinin arkasındadır.
     const TAB_FILMS: Array<[string, RegExp]> = [
         ['setup', /Kurulum Teşhisi: Kırmızı İlk Koşumdan Yeşile/],
+        ['setup-on-macos', /Bir Dokunuşun İki Yolu/],
+        ['your-first-test', /Boş Dosyadan Yeşil Teste/],
         ['flow-anatomy', /Flow Satır Satır: Fail-Fast Ne Demek/],
         ['selectors', /Aynı Metin İki Yerde: Yanlış Ürün Nasıl Silinir/],
         ['waiting-and-flakiness', /12 Saniyelik Açılış Ekranı/],
+        ['example-flows', /Her Örnekte Aynı Üç Hareket/],
         ['subflows-params-conditions', /Giriş Ekranı Değişti/],
         ['workspace-tags-and-reports', /Aynı Klasör, İki Koşum/],
         ['emulator-docker-and-kvm', /Emülatör Pipeline'da Açılmıyor/],

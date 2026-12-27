@@ -12,7 +12,7 @@ const voices = new Set(readdirSync(new URL('../voice/', dir)))
 const errors = []
 for (const [key, title] of Object.entries({ ...TOPIC_FILMS, ...SITE_FILMS })) {
     const [lesson, section] = key.split('/'), file = `${lesson}--${section}.js`
-    if (!(key in SITE_FILMS) && !SECTION_SLUGS[`/${lesson}`]?.some((s) => s.slug === section)) errors.push(`${key}: böyle bir sekme yok`)
+    if (!(key in SITE_FILMS) && !SECTION_SLUGS[`/${lesson}`]?.some((s) => s.slug === section.split('~')[0])) errors.push(`${key}: böyle bir sekme yok`)
     if (!title.tr || !title.en) errors.push(`${key}: başlık iki dilde olmalı`)
     if (!files.delete(file)) { errors.push(`${key}: sahne dosyası yok (${file})`); continue }
     const code = readFileSync(new URL(file, dir), 'utf8')

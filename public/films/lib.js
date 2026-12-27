@@ -93,4 +93,4 @@ function start({ duration, poster, music, cues, draw }) {
 }
 
 /* Son sahnede sık kullanılan liste: solda durum, sağda karşılığı. R: [sol, sağ, renk] */
-const pairs = (p, R, { at = 18.5, gap = 1.4, x = 860, fs = 50 } = {}) => R.forEach(([s, d, k = 'ok'], i) => { const t0 = at + i * gap; tile(p, 110, 40 + i * 205, 1700, 175, '', { in: t0, from: 'left' }); say(p, 160, 92 + i * 205, fs, s, { in: t0 + .1 }); say(p, x, 92 + i * 205, fs, d, { in: t0 + .4, k }) })
+const pairs = (p, R, { at = 18.5, gap = 1.4, x = 860, y: y0, fs = 50 } = {}) => R.forEach(([s, d, k = 'ok'], i) => { const t0 = at + i * gap, h = R.length > 3 ? 155 : 205, y = (y0 ?? 40) + i * h; tile(p, 110, y, 1700, h - 30 + (h < 200 ? 10 : 0), '', { in: t0, from: 'left' }); say(p, 160, y + (h < 200 ? 35 : 52), fs, s, { in: t0 + .1 }); say(p, x, y + (h < 200 ? 35 : 52), fs, d, { in: t0 + .4, k }) })

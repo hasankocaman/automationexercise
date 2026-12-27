@@ -557,6 +557,8 @@ Her teknoloji sayfasının mülakat sekmesinde **minimum 50 soru** bulunur:
   belirler, sahne onu bekler; süreye sığdırmak için cümle kısaltılmaz. `ask`
   gelmeden cevap söylenmez. Sesin yapay zekâ ürünü olduğu arayüzde yazar
   (ses modelinin lisans şartı), bu not kaldırılmaz.
+  Adım adım anlatılması gereken sekmeye tek uzun film değil DİZİ yazılır: anahtar
+  `ders/sekme~ad`, listedeki sıra ekrandaki sıradır (örnek: `/maestro/setup`).
   Sahneyi bitirmeden `--stills` ile iki dilde karelerine BAK. §9.5 için
   `video-scene` yine gerekir.
 - ❌ Uzun anlatımı ekrana olduğu gibi yığmak — `text` ve `simple-box` 60 kelimeyi

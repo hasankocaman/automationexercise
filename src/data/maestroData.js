@@ -750,7 +750,7 @@ maestro test flows/smoke`,
 }
 
 const setupSection = {
-  title: { tr: '⚙️ Kurulum', en: '⚙️ Setup' },
+  title: { tr: '⚙️ Kurulum: Windows, Linux', en: '⚙️ Setup: Windows, Linux' },
   blocks: [
     {
       type: 'simple-box',
@@ -781,12 +781,12 @@ const setupSection = {
     },
     {
       type: 'heading',
-      text: { tr: '🍎🐧 macOS ve Linux Kurulumu', en: '🍎🐧 Installing on macOS and Linux' },
+      text: { tr: '🐧 Linux Kurulumu (Mac için sıradaki sekmeye geç)', en: '🐧 Installing on Linux (on a Mac, go to the next tab)' },
     },
     {
       type: 'code',
       language: 'bash',
-      title: { tr: 'macOS / Linux', en: 'macOS / Linux' },
+      title: { tr: 'Linux', en: 'Linux' },
       code: {
         tr: `# 1) Java 17 veya üstü kurulu mu?
 java -version
@@ -824,48 +824,65 @@ adb devices
     },
     {
       type: 'heading',
-      text: { tr: '🪟 Windows Kurulumu', en: '🪟 Installing on Windows' },
+      text: { tr: '🪟 Windows Kurulumu: Altı Adım', en: '🪟 Installing on Windows: Six Steps' },
     },
     {
-      type: 'text',
-      content: {
-        tr: "Windows'ta Maestro yerel olarak kurulur: GitHub'daki sürümler (releases) sayfasından maestro.zip indirilir, bir klasöre (örneğin C:\\maestro) çıkarılır ve içindeki bin klasörü PATH'e eklenir. Dokümanda WSL yolu da anlatılıyor ama yalnızca gerçekten gerekiyorsa önerilir; çünkü WSL içindeki Maestro, Windows'taki emülatöre ağ üzerinden ulaşmak zorunda kalır ve kurulum gereksiz karmaşıklaşır. PATH'e eklemenin en güvenli yolu Sistem Özellikleri → Ortam Değişkenleri penceresidir. Aşağıdaki setx komutu da çalışır ama dikkat: setx, 1024 karakterden uzun değerleri kırpar; PATH'in zaten uzunsa sessizce bozulabilir.",
-        en: 'On Windows, Maestro is installed natively: download maestro.zip from the GitHub releases page, extract it to a folder (for example C:\\maestro), and add its bin folder to PATH. The docs also describe a WSL route, but recommend it only when truly necessary; Maestro inside WSL has to reach the Windows emulator over the network, which complicates setup for no gain. The safest way to edit PATH is the System Properties → Environment Variables window. The setx command below also works, but beware: setx truncates values longer than 1024 characters, so an already long PATH can be silently corrupted.',
-      },
+      type: 'table',
+      headers: [
+        { tr: 'Adım', en: 'Step' },
+        { tr: 'Nasıl?', en: 'How?' },
+        { tr: 'Bitti mi? Bunu gör', en: 'Done? You should see' },
+      ],
+      rows: [
+        [{ tr: '1. Java 17', en: '1. Java 17' }, { tr: 'adoptium.net adresinden JDK 17 indir, kurulumda "Set JAVA_HOME" seçeneğini aç', en: 'Download JDK 17 from adoptium.net and turn on "Set JAVA_HOME" in the installer' }, { tr: 'java -version → 17', en: 'java -version → 17' }],
+        [{ tr: '2. Android Studio', en: '2. Android Studio' }, { tr: 'developer.android.com/studio adresinden indir, varsayılan ayarlarla kur ve bir kez aç', en: 'Download it from developer.android.com/studio, install with the default settings and open it once' }, { tr: 'Açılış ekranı ve "More Actions" menüsü', en: 'The welcome screen with a "More Actions" menu' }],
+        [{ tr: '3. Sanal telefon', en: '3. A virtual phone' }, { tr: 'More Actions → Virtual Device Manager → + → Pixel 8 → API 34 → ▶', en: 'More Actions → Virtual Device Manager → + → Pixel 8 → API 34 → ▶' }, { tr: 'Ekranda telefonun ana ekranı', en: 'The phone\'s home screen' }],
+        [{ tr: '4. adb', en: '4. adb' }, { tr: "Path'e yeni satır: %LOCALAPPDATA%\\Android\\Sdk\\platform-tools", en: 'New line in Path: %LOCALAPPDATA%\\Android\\Sdk\\platform-tools' }, { tr: 'adb devices → emulator-5554   device', en: 'adb devices → emulator-5554   device' }],
+        [{ tr: '5. Maestro', en: '5. Maestro' }, { tr: "GitHub releases sayfasından maestro.zip indir, C:\\maestro içine çıkar, Path'e C:\\maestro\\bin ekle", en: 'Download maestro.zip from the GitHub releases page, extract it to C:\\maestro, add C:\\maestro\\bin to Path' }, { tr: 'maestro --version → bir sürüm numarası', en: 'maestro --version → a version number' }],
+        [{ tr: '6. İlk test', en: '6. Your first test' }, { tr: '"İlk Testin" sekmesine geç; Rehber uygulaması telefonda hazır, APK gerekmez', en: 'Move on to the "Your First Test" tab; Contacts is already on the phone, you need no APK' }, { tr: 'Terminalde işaretli satırlar', en: 'Ticked lines in the terminal' }],
+      ],
     },
     {
       type: 'code',
       language: 'powershell',
-      title: { tr: 'Windows (PowerShell)', en: 'Windows (PowerShell)' },
+      title: { tr: 'Windows (PowerShell): her adımı kontrol et', en: 'Windows (PowerShell): check every step' },
       code: {
-        tr: `# 1) Java 17+ ve JAVA_HOME
+        tr: `# Path'i komutla değil PENCEREDEN düzenle:
+#   Başlat → "ortam değişkenleri" → Path → Düzenle → Yeni → klasörü yapıştır
+#   Komutla yazma: PowerShell'de setx PATH "%PATH%;..." eski listenin yerine geçer
+# Her değişiklikten sonra YENİ bir terminal aç, eskisi ayarı görmez.
+
+# 1) Java 17 mi? Değilse hangi java'nın önce geldiğine bak
 java -version
-echo $env:JAVA_HOME
-# Beklenen: 17 ya da üstü bir sürüm ve JDK klasörünün yolu
+where.exe java
 
-# 2) maestro.zip dosyasını GitHub releases sayfasından indir, C:\\maestro altına çıkar
+# 2) Telefon görünüyor mu?
+adb devices
+# Beklenen: emulator-5554   device
 
-# 3) bin klasörünü kullanıcı PATH'ine ekle (önerilen: Ortam Değişkenleri penceresi)
-#    setx 1024 karakterden uzun değeri kırpar, uzun bir PATH'te kullanma
-setx PATH "$env:PATH;C:\\maestro\\bin"
+# 3) Maestro kurulu mu?
+maestro --version
+# Beklenen: bir sürüm numarası (ör. 2.14.0)
+# "tanınmıyor" derse: C:\\maestro\\maestro\\bin gibi iç içe klasör olabilir
+dir C:\\maestro\\bin`,
+        en: `# Edit Path in the WINDOW, not with a command:
+#   Start → "environment variables" → Path → Edit → New → paste the folder
+#   Not by command: in PowerShell, setx PATH "%PATH%;..." replaces your old list
+# Open a NEW terminal after every change, the old one can't see it.
 
-# 4) YENİ bir terminal aç ve doğrula
-maestro --help
-adb devices`,
-        en: `# 1) Java 17+ and JAVA_HOME
+# 1) Is it Java 17? If not, see which java comes first
 java -version
-echo $env:JAVA_HOME
-# Expected: version 17 or higher and the path of the JDK folder
+where.exe java
 
-# 2) Download maestro.zip from the GitHub releases page, extract it to C:\\maestro
+# 2) Is the phone visible?
+adb devices
+# Expected: emulator-5554   device
 
-# 3) Add the bin folder to the user PATH (recommended: the Environment Variables window)
-#    setx truncates values longer than 1024 characters, avoid it on a long PATH
-setx PATH "$env:PATH;C:\\maestro\\bin"
-
-# 4) Open a NEW terminal and verify
-maestro --help
-adb devices`,
+# 3) Is Maestro installed?
+maestro --version
+# Expected: a version number (e.g. 2.14.0)
+# If it is "not recognized": there may be a nested folder, C:\\maestro\\maestro\\bin
+dir C:\\maestro\\bin`,
       },
     },
     {
@@ -875,8 +892,8 @@ adb devices`,
     {
       type: 'text',
       content: {
-        tr: "Emülatörü Android Studio'nun Device Manager ekranından ya da doğrudan Maestro ile açabilirsin: `maestro start-device --platform android` bir emülatör oluşturup başlatır. Emülatör için hangi Android API seviyelerinin desteklendiği dokümanda listelenir; kurulumu yaparken bu listeye bakıp onunla eşleşen bir sistem imajı seç. Fiziksel bir telefon kullanacaksan geliştirici seçeneklerinden USB hata ayıklamasını açman yeterli. Son ve en sık unutulan halka uygulamanın kendisidir: Maestro uygulamayı cihaza kurmaz, testin başında kurulu olduğunu varsayar.",
-        en: 'You can start the emulator from Android Studio\'s Device Manager or directly with Maestro: `maestro start-device --platform android` creates and starts an emulator. The docs list which Android API levels are supported; when setting up, check that list and pick a system image that matches it. For a physical phone, enabling USB debugging in the developer options is enough. The last and most often forgotten link is the app itself: Maestro does not install the app on the device; it assumes the app is installed when the test starts.',
+        tr: "Emülatörü Android Studio'nun Device Manager ekranından ya da doğrudan Maestro ile açabilirsin: `maestro start-device --platform android` bir emülatör oluşturup başlatır. En yeni Android sürümünü seçme; araçlar her yeni sürüme sonradan yetişir. API 34 dokümanın desteklenenler listesinde olduğu için güvenli bir başlangıçtır. Fiziksel bir telefon kullanacaksan geliştirici seçeneklerinden USB hata ayıklamasını açman yeterli. Son ve en sık unutulan halka uygulamanın kendisidir: Maestro uygulamayı cihaza kurmaz, testin başında kurulu olduğunu varsayar.",
+        en: 'You can start the emulator from Android Studio\'s Device Manager or directly with Maestro: `maestro start-device --platform android` creates and starts an emulator. Don\'t pick the newest Android version; tools catch up with each new release later. API 34 is on the docs\' supported list, so it is a safe place to start. For a physical phone, enabling USB debugging in the developer options is enough. The last and most often forgotten link is the app itself: Maestro does not install the app on the device; it assumes the app is installed when the test starts.',
       },
     },
     {
@@ -1529,7 +1546,7 @@ env:
 }
 
 const flowAnatomyFeynman = {
-  sectionIndex: 2,
+  sectionIndex: 4,
   promptTr: 'Bir Maestro flow\'unun başlık ve gövde kısımlarını, eylem ile doğrulama komutlarının farkını ve fail-fast davranışının flow tasarımını nasıl etkilediğini anlat.',
   promptEn: 'Explain the header and body of a Maestro flow, the difference between action and verification commands, and how fail-fast behavior shapes flow design.',
   keywords: [['başlık', 'baslik', 'header', 'appid'], ['assertvisible', 'doğrula', 'dogrula', 'verif'], ['fail', 'durur', 'stop'], ['clearstate', 'temiz', 'clean'], ['kısa', 'kisa', 'short', 'tek iş', 'one job']],
@@ -1980,7 +1997,7 @@ const selectorsSection = {
 }
 
 const selectorsFeynman = {
-  sectionIndex: 3,
+  sectionIndex: 5,
   promptTr: 'Maestro seçicilerini kalıcıdan kırılgana doğru sırala, metin seçicisinin regex olmasının getirdiği kolaylığı ve tuzağı anlat ve aynı metin iki yerdeyken ne yapılacağını açıkla.',
   promptEn: 'Order Maestro selectors from durable to fragile, explain the convenience and the trap of the text selector being a regex, and what to do when the same text appears in two places.',
   keywords: [['id', 'kimlik'], ['regex', 'düzenli', 'duzenli', '.*'], ['rightof', 'below', 'childof', 'göreli', 'goreli', 'relative'], ['index', 'point', 'koordinat', 'coordinate'], ['yanlış', 'yanlis', 'wrong', 'false pass', 'yeşil', 'green']],
@@ -2401,7 +2418,7 @@ const waitingSection = {
 }
 
 const waitingFeynman = {
-  sectionIndex: 4,
+  sectionIndex: 6,
   promptTr: 'Sabit beklemenin neden flaky testi çözmediğini, assertVisible, extendedWaitUntil ve waitForAnimationToEnd\'in farkını ve optional ile retry\'ın ne zaman bug sakladığını anlat.',
   promptEn: 'Explain why a fixed sleep does not fix a flaky test, how assertVisible, extendedWaitUntil, and waitForAnimationToEnd differ, and when optional and retry hide bugs.',
   keywords: [['sabit', 'sleep', 'fixed'], ['extendedwaituntil', 'timeout', 'koşul', 'kosul', 'condition'], ['7', 'assertvisible'], ['optional', 'uyarı', 'uyari', 'warn'], ['retry', 'yan etki', 'side effect']],
@@ -2900,7 +2917,7 @@ onFlowComplete:
 }
 
 const subflowsFeynman = {
-  sectionIndex: 5,
+  sectionIndex: 8,
   promptTr: 'runFlow, env/-e parametreleri, when koşulu ve onFlowStart/onFlowComplete kancalarının ne işe yaradığını ve gizli bir değerin neden flow dosyasına yazılmaması gerektiğini anlat.',
   promptEn: 'Explain what runFlow, env/-e parameters, the when condition, and the onFlowStart/onFlowComplete hooks are for, and why a secret value must not be written into a flow file.',
   keywords: [['runflow', 'alt flow', 'subflow'], ['env', '-e', 'parametre', 'parameter'], ['when', 'koşul', 'kosul', 'condition'], ['onflowcomplete', 'temizlik', 'cleanup'], ['şifre', 'sifre', 'password', 'gizli', 'secret', 'repo']],
@@ -3413,7 +3430,7 @@ maestro test --format html --output results/maestro.html flows/`,
 }
 
 const workspaceFeynman = {
-  sectionIndex: 6,
+  sectionIndex: 9,
   promptTr: 'Bir Maestro workspace\'inin nasıl düzenlendiğini, tag\'lerin VEYA/VE mantığını ve JUnit XML raporunun pipeline için neden gerekli olduğunu anlat.',
   promptEn: 'Explain how a Maestro workspace is organized, the OR/AND logic of tags, and why the JUnit XML report is needed for the pipeline.',
   keywords: [['config.yaml', 'workspace'], ['tag', 'include', 'exclude'], ['veya', 'or', 've', 'and'], ['junit', 'xml', 'rapor', 'report'], ['subflow', 'alt flow', '!subflows']],
@@ -3734,8 +3751,8 @@ sudo usermod -aG kvm "$USER"`,
       emoji: '☁️',
       title: { tr: 'Microsoft-hosted Agent\'larda Durum', en: 'The Situation on Microsoft-hosted Agents' },
       content: {
-        tr: 'Microsoft\'un dokümanı, barındırılan Linux agent\'ları için makine boyutunu (2 çekirdek, 7 GB bellek) belirtir ama KVM ya da iç içe sanallaştırma desteğinden söz etmez. Bu yüzden "var" ya da "yok" diye kesin bir hüküm yazmıyoruz. Yapılacak iş, yukarıdaki dört komutu pipeline\'a geçici bir adım olarak eklemek ve çıktıyı görmektir. Sonuç zamanla değişebilir; ajan imajı güncellendiğinde ölçümü tekrarla.',
-        en: 'Microsoft\'s docs state the machine size for hosted Linux agents (2 cores, 7 GB memory) but say nothing about KVM or nested virtualization support. That is why we do not write a firm "yes" or "no". The job is to add the four commands above to the pipeline as a temporary step and see the output. The result can change over time; repeat the measurement when the agent image is updated.',
+        tr: 'Microsoft\'un dokümanı net: Microsoft-hosted Ubuntu agent\'larında donanım hızlandırma yoktur, Android emülatörü orada çalıştırılmaz. İki yolun var. Ya emülatör işini macOS imajında koşturursun (daha yavaş açılır, dakikası da tükenir) ya da KVM\'i açık bir Linux makineyi self-hosted agent yaparsın. API ve web testleri ubuntu-latest\'ta kalabilir, BrowserStack\'e giden flow\'lar da öyle, çünkü telefon o makinede açılmaz.',
+        en: 'Microsoft\'s docs are clear: Microsoft-hosted Ubuntu agents have no hardware acceleration, so the Android emulator is not run there. You have two options. Run the emulator job on a macOS image (it boots more slowly and uses up your minutes), or turn a Linux machine with KVM enabled into a self-hosted agent. API and web tests can stay on ubuntu-latest, and so can flows that go to BrowserStack, because the phone does not start on that machine.',
       },
     },
     {
@@ -3903,7 +3920,7 @@ docker exec android ls -l /dev/kvm`,
 }
 
 const emulatorFeynman = {
-  sectionIndex: 7,
+  sectionIndex: 10,
   promptTr: 'Bir Android emülatörünün CI agent\'ında neden yavaş ya da hiç açılmayabileceğini, KVM\'in nasıl ölçüldüğünü ve Maestro\'nun ne zaman başlatılması gerektiğini anlat.',
   promptEn: 'Explain why an Android emulator might be slow or never boot on a CI agent, how KVM is measured, and when Maestro should be started.',
   keywords: [['kvm', '/dev/kvm', 'sanallaştırma', 'sanallastirma', 'virtualization'], ['ölç', 'olc', 'measure', 'accel-check', 'kvm-ok'], ['docker', '--device', 'konteyner', 'container'], ['boot_completed', 'açılış', 'acilis', 'boot'], ['self-hosted', 'bulut', 'cloud']],
@@ -4363,7 +4380,7 @@ done`,
 }
 
 const browserstackFeynman = {
-  sectionIndex: 8,
+  sectionIndex: 11,
   promptTr: 'Maestro flow\'larının BrowserStack\'te nasıl koşturulduğunu üç istek üzerinden, kimlik bilgilerinin nerede durduğunu ve pipeline\'ın neden build durumunu sorgulaması gerektiğini anlat.',
   promptEn: 'Explain how Maestro flows are run on BrowserStack through the three requests, where the credentials live, and why the pipeline must poll the build status.',
   keywords: [['app_url', 'uygulama', 'app'], ['zip', 'test_suite', 'klasör', 'klasor', 'folder'], ['build_id', 'build'], ['sorgula', 'poll', 'durum', 'status'], ['gizli', 'secret', 'ortam değişkeni', 'environment variable', 'anahtar', 'key']],
@@ -4815,8 +4832,10 @@ public record RunResult(List<FlowResult> flows, Path reportFile) {
         Path log = out.resolve("maestro.log");
         try {
             Files.createDirectories(out);
+            // Windows'ta dosyanın tam adı gerekir: Java .bat uzantısını kendisi eklemez
+            String cli = System.getProperty("os.name").startsWith("Windows") ? "maestro.bat" : "maestro";
             // Her argüman ayrı eleman: boşluklu yollar bozulmaz
-            List<String> cmd = new ArrayList<>(List.of("maestro", "test"));
+            List<String> cmd = new ArrayList<>(List.of(cli, "test"));
             if (!includeTags.isEmpty()) {
                 cmd.add("--include-tags=" + String.join(",", includeTags));
             }
@@ -4861,8 +4880,10 @@ public record RunResult(List<FlowResult> flows, Path reportFile) {
         Path log = out.resolve("maestro.log");
         try {
             Files.createDirectories(out);
+            // Windows needs the full file name: Java does not add .bat by itself
+            String cli = System.getProperty("os.name").startsWith("Windows") ? "maestro.bat" : "maestro";
             // Each argument is a separate element: paths with spaces do not break
-            List<String> cmd = new ArrayList<>(List.of("maestro", "test"));
+            List<String> cmd = new ArrayList<>(List.of(cli, "test"));
             if (!includeTags.isEmpty()) {
                 cmd.add("--include-tags=" + String.join(",", includeTags));
             }
@@ -5165,7 +5186,7 @@ class MobileSmokeTest {
 }
 
 const adapterFeynman = {
-  sectionIndex: 9,
+  sectionIndex: 12,
   promptTr: 'Maestro flow\'larını bir Java reposunda MaestroRunner arayüzü, iki adaptör ve bir fabrikayla koşturmanın neden işe yaradığını ve JUnit 5\'te her flow\'un nasıl ayrı bir test olduğunu anlat.',
   promptEn: 'Explain why running Maestro flows in a Java repo with a MaestroRunner interface, two adapters, and a factory works, and how every flow becomes a separate test in JUnit 5.',
   keywords: [['maestrorunner', 'arayüz', 'arayuz', 'interface'], ['local', 'lokal', 'browserstack', 'adaptör', 'adaptor', 'adapter'], ['factory', 'fabrika', 'maestro_target'], ['dynamictest', 'testfactory'], ['çıkış kodu', 'cikis kodu', 'exit code', 'xml']],
@@ -5241,8 +5262,8 @@ const pipelineFanOutFilm = {
     },
     {
       caption: {
-        tr: 'Hedef 2 — Allure: allure-junit5 aynı koşumdan allure-results üretir, rapor pipeline artefaktı olarak saklanır. Koşum detayı, adımlar ve ekler buradadır.',
-        en: 'Destination 2 — Allure: allure-junit5 produces allure-results from the same run, and the report is kept as a pipeline artifact. The run detail, steps, and attachments live here.',
+        tr: 'Hedef 2 — Allure: allure-jupiter aynı koşumdan allure-results üretir, rapor pipeline artefaktı olarak saklanır. Koşum detayı, adımlar ve ekler buradadır.',
+        en: 'Destination 2 — Allure: allure-jupiter produces allure-results from the same run, and the report is kept as a pipeline artifact. The run detail, steps, and attachments live here.',
       },
       positions: {
         xml: { x: 22, y: 50, scale: 1.0 },
@@ -5638,8 +5659,8 @@ stages:
     {
       type: 'text',
       content: {
-        tr: "Allure tarafı Java'da kurulur: pom.xml'e allure-junit5 bağımlılığı eklenince JUnit testleri koşarken target/allure-results klasörüne sonuç dosyaları yazılır. Maestro flow'ları DynamicTest olduğu için orada da flow başına ayrı bir test olarak görünür; böylece mobil sonuçlar için ayrı bir Allure kurulumu gerekmez. Akıl yürütme sorusu: Azure Tests zaten geçti/kaldı gösteriyorken Allure'a neden ihtiyaç var? Azure tek bir koşumun tablosunu verir; Allure aynı koşumun içine girer: adımlar, ekler, ortam bilgisi. İkisi aynı soruyu cevaplamaz.",
-        en: 'The Allure side is set up in Java: once the allure-junit5 dependency is added to pom.xml, result files are written to the target/allure-results folder while the JUnit tests run. Because the Maestro flows are DynamicTests, they show up there as a separate test per flow too; so no separate Allure setup is needed for mobile results. Reasoning question: Azure Tests already shows passed/failed, so why do we need Allure? Azure gives the table of a single run; Allure goes inside that same run: steps, attachments, environment info. The two do not answer the same question.',
+        tr: "Allure tarafı Java'da kurulur: pom.xml'e allure-jupiter bağımlılığı eklenince JUnit testleri koşarken target/allure-results klasörüne sonuç dosyaları yazılır. Maestro flow'ları DynamicTest olduğu için orada da flow başına ayrı bir test olarak görünür; böylece mobil sonuçlar için ayrı bir Allure kurulumu gerekmez. Akıl yürütme sorusu: Azure Tests zaten geçti/kaldı gösteriyorken Allure'a neden ihtiyaç var? Azure tek bir koşumun tablosunu verir; Allure aynı koşumun içine girer: adımlar, ekler, ortam bilgisi. İkisi aynı soruyu cevaplamaz.",
+        en: 'The Allure side is set up in Java: once the allure-jupiter dependency is added to pom.xml, result files are written to the target/allure-results folder while the JUnit tests run. Because the Maestro flows are DynamicTests, they show up there as a separate test per flow too; so no separate Allure setup is needed for mobile results. Reasoning question: Azure Tests already shows passed/failed, so why do we need Allure? Azure gives the table of a single run; Allure goes inside that same run: steps, attachments, environment info. The two do not answer the same question.',
       },
     },
     {
@@ -5859,13 +5880,13 @@ ORDER BY 1;`,
 }
 
 const pipelineFeynman = {
-  sectionIndex: 10,
+  sectionIndex: 13,
   promptTr: 'PR, merge ve gece tetikleyicilerinde neden farklı testlerin koştuğunu, raporun neden succeededOrFailed() ile yayınlandığını ve aynı JUnit XML\'in Azure Tests, Allure ve Grafana\'ya nasıl gittiğini anlat.',
   promptEn: 'Explain why different tests run on PR, merge, and nightly triggers, why the report is published with succeededOrFailed(), and how the same JUnit XML reaches Azure Tests, Allure, and Grafana.',
   keywords: [['pullrequest', 'pr', 'schedule', 'gece', 'nightly', 'build.reason'], ['succeededorfailed', 'kırmızı', 'kirmizi', 'red'], ['publishtestresults', 'azure tests'], ['allure'], ['grafana', 'postgresql', 'trend']],
   minScore: 3,
-  modelAnswerTr: "Sık koşan kontrol küçük ve hızlı olmalı: PR'da birkaç dakikalık API + web smoke, merge sonrası emülatörde Maestro smoke, gece ise BrowserStack'te geniş regression koşar; stage'leri Build.Reason değeriyle (PullRequest, IndividualCI, Schedule) ayırırım. Testler kırmızı bitince sonraki adımlar varsayılan olarak atlanır, bu yüzden yayın adımlarına condition: succeededOrFailed() koyarım; yoksa rapor en gerekli gecede kaybolur. Maestro flow'ları DynamicTest olduğu için Surefire'ın TEST-*.xml dosyalarına düşer; PublishTestResults@2 bunları Azure Tests'e, allure-junit5 Allure raporuna taşır, küçük bir betik de her test için bir satırı PostgreSQL'e yazar ve Grafana zaman içindeki başarı oranını çizer. Gizli değerler değişken grubundan gelir ve adımın env bloğunda açıkça eşlenir.",
-  modelAnswerEn: 'A check that runs often must be small and fast: a few-minute API + web smoke on PR, Maestro smoke on an emulator after merge, and broad regression on BrowserStack at night; I separate the stages by the Build.Reason value (PullRequest, IndividualCI, Schedule). When tests end red, the next steps are skipped by default, so I put condition: succeededOrFailed() on the publish steps; otherwise the report is lost on the night it is needed most. Because the Maestro flows are DynamicTests, they land in Surefire\'s TEST-*.xml files; PublishTestResults@2 carries them to Azure Tests, allure-junit5 to the Allure report, and a small script writes one row per test into PostgreSQL while Grafana draws the pass rate over time. Secrets come from the variable group and are mapped explicitly in the step\'s env block.',
+  modelAnswerTr: "Sık koşan kontrol küçük ve hızlı olmalı: PR'da birkaç dakikalık API + web smoke, merge sonrası emülatörde Maestro smoke, gece ise BrowserStack'te geniş regression koşar; stage'leri Build.Reason değeriyle (PullRequest, IndividualCI, Schedule) ayırırım. Testler kırmızı bitince sonraki adımlar varsayılan olarak atlanır, bu yüzden yayın adımlarına condition: succeededOrFailed() koyarım; yoksa rapor en gerekli gecede kaybolur. Maestro flow'ları DynamicTest olduğu için Surefire'ın TEST-*.xml dosyalarına düşer; PublishTestResults@2 bunları Azure Tests'e, allure-jupiter Allure raporuna taşır, küçük bir betik de her test için bir satırı PostgreSQL'e yazar ve Grafana zaman içindeki başarı oranını çizer. Gizli değerler değişken grubundan gelir ve adımın env bloğunda açıkça eşlenir.",
+  modelAnswerEn: 'A check that runs often must be small and fast: a few-minute API + web smoke on PR, Maestro smoke on an emulator after merge, and broad regression on BrowserStack at night; I separate the stages by the Build.Reason value (PullRequest, IndividualCI, Schedule). When tests end red, the next steps are skipped by default, so I put condition: succeededOrFailed() on the publish steps; otherwise the report is lost on the night it is needed most. Because the Maestro flows are DynamicTests, they land in Surefire\'s TEST-*.xml files; PublishTestResults@2 carries them to Azure Tests, allure-jupiter to the Allure report, and a small script writes one row per test into PostgreSQL while Grafana draws the pass rate over time. Secrets come from the variable group and are mapped explicitly in the step\'s env block.',
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -6101,12 +6122,18 @@ maestro test flows/  # UnsupportedClassVersionError`,
 maestro test flows/  # UnsupportedClassVersionError`,
       },
       codeFixed: {
-        tr: `# JAVA_HOME'u JDK 17'ye çevir ve PATH'in başına koy
+        tr: `# Windows: where.exe java ile hangisinin önce geldiğine bak,
+# Path penceresinde JDK 17'nin bin satırını en üste taşı
+
+# macOS / Linux: JAVA_HOME'u JDK 17'ye çevir ve PATH'in başına koy
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export PATH="$JAVA_HOME/bin:$PATH"
 java -version        # openjdk version "17.x"
 maestro --version`,
-        en: `# Point JAVA_HOME at JDK 17 and put it at the front of PATH
+        en: `# Windows: see which one comes first with where.exe java,
+# then move the JDK 17 bin line to the top in the Path window
+
+# macOS / Linux: point JAVA_HOME at JDK 17 and put it at the front of PATH
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 export PATH="$JAVA_HOME/bin:$PATH"
 java -version        # openjdk version "17.x"
@@ -6131,11 +6158,19 @@ maestro --version`,
 # 'adb' is not recognized as an internal or external command`,
       },
       codeFixed: {
-        tr: `# macOS / Linux: kabuk profiline ekle
+        tr: `# Windows: Ortam Değişkenleri → Path → Düzenle → Yeni
+#   %LOCALAPPDATA%\\Android\\Sdk\\platform-tools
+#   sonra YENİ bir terminal aç
+
+# macOS / Linux: kabuk profiline ekle
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 adb version   # Android Debug Bridge version ...`,
-        en: `# macOS / Linux: add to your shell profile
+        en: `# Windows: Environment Variables → Path → Edit → New
+#   %LOCALAPPDATA%\\Android\\Sdk\\platform-tools
+#   then open a NEW terminal
+
+# macOS / Linux: add to your shell profile
 export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 adb version   # Android Debug Bridge version ...`,
@@ -6172,6 +6207,144 @@ adb devices
 # With several devices, say which one to use
 maestro --device emulator-5554 test flows/`,
       },
+    },
+    {
+      error: { tr: 'launchApp kırmızı: uygulama açılamıyor', en: 'launchApp is red: the app can\'t be opened' },
+      fullMessage: { tr: 'Unable to launch app com.ornek.magaza (ilk adımda durur, uygulama hiç açılmaz)', en: 'Unable to launch app com.example.shop (stops at the first step, the app never opens)' },
+      cause: {
+        tr: 'Uygulama bu telefonda kurulu değil ya da appId harfi harfine aynı değil. Geliştirici sürümlerinin paket adı çoğu zaman .debug ile biter; telefon için bu ayrı bir uygulamadır. Bir ihtimal daha var: ad doğrudur ama uygulama açılırken çöküyordur.',
+        en: 'The app isn\'t installed on this phone, or the appId doesn\'t match letter by letter. The package name of a developer build often ends in .debug; to the phone that is a different app. There is one more possibility: the name is right but the app crashes on start.',
+      },
+      solution: {
+        tr: 'Paket adını ezberden yazma, telefona sor ve kopyala. Liste boşsa APK\'yı yükle. Ad doğruysa uygulamayı parmağınla aç: çöküyorsa test değil, bug bulmuşsundur.',
+        en: 'Don\'t type the package name from memory; ask the phone and copy it. If the list is empty, install the APK. If the name is right, open the app with your finger: if it crashes, you have found a bug, not a broken test.',
+      },
+      codeWrong: { tr: `appId: com.ornek.magaza
+---
+- launchApp`, en: `appId: com.example.shop
+---
+- launchApp` },
+      codeFixed: { tr: `# Önce telefona sor: adb shell pm list packages | findstr magaza
+# Cevap: package:com.ornek.magaza.debug
+appId: com.ornek.magaza.debug
+---
+- launchApp`, en: `# Ask the phone first: adb shell pm list packages | findstr shop
+# Answer: package:com.example.shop.debug
+appId: com.example.shop.debug
+---
+- launchApp` },
+    },
+    {
+      error: { tr: 'Flow hiç başlamıyor: YAML girinti hatası', en: 'The flow never starts: a YAML indentation error' },
+      fullMessage: { tr: 'maestro test, hiçbir adım koşmadan dosyanın okunamadığını söyler; maestro check-syntax ise satır ve sütunu verir (login.yaml:4:1).', en: 'maestro test says the file can\'t be read before any step runs; maestro check-syntax gives the line and column (login.yaml:4:1).' },
+      cause: {
+        tr: 'YAML, bir satırın kime ait olduğunu satır başındaki boşluktan anlar. Java\'daki süslü parantezin işini burada girinti yapar. Ayar satırı komutla aynı hizadaysa sahipsiz kalır; girintide Tab tuşu ise hiç kabul edilmez.',
+        en: 'YAML decides what a line belongs to by the spaces in front of it. Indentation does the job of curly braces in Java. A setting at the same level as its command belongs to nobody, and the Tab key is not accepted for indentation at all.',
+      },
+      solution: {
+        tr: 'Ayarları komuttan dört boşluk içeride yaz. Editöründe "Tab yerine boşluk" ayarını aç. Koşmadan önce maestro check-syntax çalıştır, telefon gerekmez.',
+        en: 'Write settings four spaces further in than the command. Turn on "insert spaces for tabs" in your editor. Run maestro check-syntax before you run the flow; it needs no phone.',
+      },
+      codeWrong: { tr: `- launchApp:
+clearState: true`, en: `- launchApp:
+clearState: true` },
+      codeFixed: { tr: `- launchApp:
+    clearState: true
+
+# Koşmadan önce: maestro check-syntax login.yaml`, en: `- launchApp:
+    clearState: true
+
+# Before you run: maestro check-syntax login.yaml` },
+    },
+    {
+      error: { tr: 'NO ya da YES yazdım, "false" ya da "true" aranıyor', en: 'I wrote NO or YES, it looks for "false" or "true"' },
+      fullMessage: 'Element not found: Text matching regex: false',
+      cause: {
+        tr: 'Dosyayı Maestro\'dan önce YAML okur. Tırnaksız NO ve YES onun için yazı değil, hayır ve evet cevabıdır; Maestro\'ya false ve true olarak ulaşır.',
+        en: 'YAML reads the file before Maestro does. To YAML, NO and YES without quotes aren\'t texts but the answers no and yes; they reach Maestro as false and true.',
+      },
+      solution: {
+        tr: 'Ekranda gördüğün her yazıyı tırnak içine al. Hata mesajı senin yazmadığın bir kelime arıyorsa sorun düğmede değil, dosyanın okunuşundadır.',
+        en: 'Put every text you see on the screen in quotes. If the error looks for a word you never wrote, the problem isn\'t the button but how the file was read.',
+      },
+      codeWrong: { tr: `- tapOn: NO`, en: `- tapOn: NO` },
+      codeFixed: { tr: `- tapOn: "NO"`, en: `- tapOn: "NO"` },
+    },
+    {
+      error: { tr: 'Türkçe karakter yazılamıyor (ş, ğ, ı)', en: 'Letters such as é, ñ or ß can\'t be typed' },
+      fullMessage: 'Unicode character input is not supported',
+      cause: {
+        tr: 'Maestro 2.7.0\'dan önce Android\'de yalnızca İngilizce klavyedeki harfleri yazabiliyordu. Yeni sürümde aynı satır "No active input connection" derse o an seçili bir kutu yoktur.',
+        en: 'Before 2.7.0, Maestro could only type the letters of an English keyboard on Android. If a newer version answers the same line with "No active input connection", no field is selected at that moment.',
+      },
+      solution: {
+        tr: 'maestro --version ile bak, 2.7.0\'dan eskiyse güncelle. Yazmadan önce mutlaka kutuya dokun. Türkçe harfleri testten çıkarma: adı ve adresi bozan bug\'lar o harflerde çıkar.',
+        en: 'Check with maestro --version and update if it is older than 2.7.0. Always tap the field before typing. Don\'t remove special letters from the test: bugs that break names and addresses show up in exactly those letters.',
+      },
+      codeWrong: { tr: `# Kutu seçilmeden yazılıyor
+- inputText: "Şişli"`, en: `# Typing without selecting a field
+- inputText: "José"` },
+      codeFixed: { tr: `- tapOn: "Semt"
+- inputText: "Şişli"`, en: `- tapOn: "Name"
+- inputText: "José"` },
+    },
+    {
+      error: { tr: 'Dokundu diyor ama ekran değişmiyor', en: 'It says it tapped, but the screen doesn\'t change' },
+      fullMessage: { tr: 'tapOn adımı yeşildir, bir sonraki assertVisible kırmızı olur. Aynı koşum bazen geçer.', en: 'The tapOn step is green and the next assertVisible is red. The same run passes now and then.' },
+      cause: {
+        tr: 'Düğme ekrana çizilmiş ama uygulama onu henüz dinlemeye başlamamıştır. Dokunuş o kısa aralığa denk gelir ve kaybolur.',
+        en: 'The button has been drawn, but the app isn\'t listening to it yet. The tap lands in that short gap and is lost.',
+      },
+      solution: {
+        tr: 'Yalnız o düğmeye retryTapIfNoChange ekle: ekran değişmediyse bir kez daha dokunur. Her zaman iki kez dokunma, siparişi iki kez verebilirsin. Gecikme kullanıcıya da yansıyorsa bug olarak yaz.',
+        en: 'Add retryTapIfNoChange to that one button: it taps again only if the screen didn\'t change. Don\'t always tap twice, you could place the order twice. If users feel the delay too, report it as a bug.',
+      },
+      codeWrong: { tr: `- tapOn: "Giriş Yap"
+- assertVisible: "Hoş geldin"`, en: `- tapOn: "Login"
+- assertVisible: "Welcome"` },
+      codeFixed: { tr: `- tapOn:
+    text: "Giriş Yap"
+    retryTapIfNoChange: true
+- assertVisible: "Hoş geldin"`, en: `- tapOn:
+    text: "Login"
+    retryTapIfNoChange: true
+- assertVisible: "Welcome"` },
+    },
+    {
+      error: { tr: 'İki cihaz bağlı, test yanlış telefonda koşuyor', en: 'Two devices are connected and the wrong one runs the test' },
+      fullMessage: { tr: 'Hata mesajı yoktur: emülatör ekranı hiç kıpırdamaz, terminal ise adımları işaretler.', en: 'There is no error message: the emulator never moves while the terminal ticks off the steps.' },
+      cause: {
+        tr: 'adb devices listesinde birden fazla cihaz var ve komutta hangisi olduğu yazmıyor. Kabloda şarj olan kişisel telefonun da listeye girer.',
+        en: 'adb devices lists more than one device and the command doesn\'t say which. Your own phone, charging on the cable, is on that list too.',
+      },
+      solution: {
+        tr: 'Cihaz adını listeden kopyala ve --device ile ver. Kişisel telefonunu koşum sırasında kablodan çıkar: clearState içindeki uygulama verisini geri dönüşsüz siler.',
+        en: 'Copy the device name from the list and pass it with --device. Unplug your personal phone while tests run: clearState erases the app\'s data for good.',
+      },
+      codeWrong: { tr: `maestro test login.yaml`, en: `maestro test login.yaml` },
+      codeFixed: { tr: `adb devices
+maestro --device emulator-5554 test login.yaml`, en: `adb devices
+maestro --device emulator-5554 test login.yaml` },
+    },
+    {
+      error: 'Unable to clear state for app',
+      fullMessage: { tr: 'Unable to clear state for app com.ornek.magaza (emülatörde çalışır, bazı Oppo ve Realme telefonlarda çalışmaz)', en: 'Unable to clear state for app com.example.shop (works on the emulator, not on some Oppo and Realme phones)' },
+      cause: {
+        tr: 'clearState başka bir uygulamanın verisini siler ve bunun için telefonun izin vermesi gerekir. Bazı markalar bu izni varsayılan olarak kapalı tutar.',
+        en: 'clearState erases another app\'s data, and the phone has to allow that. Some brands keep it switched off by default.',
+      },
+      solution: {
+        tr: 'Test telefonunda Geliştirici seçenekleri\'ni aç: "Verify apps over USB" kapalı, "Disable permission monitoring" açık olsun. clearState satırını silmek hatayı gizler ama dünkü oturumu teste karıştırır.',
+        en: 'On the test phone open Developer options: turn "Verify apps over USB" off and "Disable permission monitoring" on. Deleting the clearState line hides the error but lets yesterday\'s login leak into the test.',
+      },
+      codeWrong: { tr: `# Hata kaybolur, test ise dünkü oturuma bağlı kalır
+- launchApp`, en: `# The error is gone, but the test now depends on yesterday's login
+- launchApp` },
+      codeFixed: { tr: `# Telefon ayarı değişti, satır yerinde kaldı
+- launchApp:
+    clearState: true`, en: `# The phone setting changed, the line stayed
+- launchApp:
+    clearState: true` },
     },
     {
       error: 'Element not found: Text matching regex',
@@ -6553,7 +6726,7 @@ const troubleshootingSection = {
 }
 
 const troubleshootingFeynman = {
-  sectionIndex: 11,
+  sectionIndex: 14,
   promptTr: 'Kırmızı bir Maestro koşumunu teşhis ederken neden katman katman (CLI, cihaz, flow, uygulama) ilerlemek gerektiğini ve aynı "Element not found" mesajının neden farklı nedenlerden gelebileceğini anlat.',
   promptEn: 'Explain why diagnosing a red Maestro run must go layer by layer (CLI, device, flow, app) and why the same "Element not found" message can have different causes.',
   keywords: [['katman', 'layer'], ['cli', 'java'], ['cihaz', 'device', 'adb'], ['ekran görüntüsü', 'ekran goruntusu', 'screenshot', 'kanıt', 'kanit', 'evidence'], ['klavye', 'keyboard', 'optional', 'bug']],
@@ -7381,7 +7554,7 @@ const interviewSection = {
 }
 
 const interviewFeynman = {
-  sectionIndex: 12,
+  sectionIndex: 15,
   promptTr: 'Bir Maestro senaryo sorusuna (örneğin "flow\'un flaky, ne yaparsın?") güçlü bir cevabın hangi adımlardan oluştuğunu anlat.',
   promptEn: 'Explain which steps a strong answer to a Maestro scenario question (for example "your flow is flaky, what do you do?") consists of.',
   keywords: [['belirti', 'symptom'], ['kanıt', 'kanit', 'evidence', 'ekran görüntüsü', 'screenshot'], ['katman', 'layer'], ['java'], ['önlem', 'onlem', 'guard', 'trend']],
@@ -7390,14 +7563,1253 @@ const interviewFeynman = {
   modelAnswerEn: 'First I restate the symptom in my own words to show I understood it correctly. Then I name the evidence I will look at: the screenshot from the moment of failure, the log, or the trend table. I name the layer the evidence points to: CLI, device, flow, app, or pipeline. I describe the fix suited to that layer and add a one-sentence Java comparison (for example WebDriverWait instead of Thread.sleep). Finally I state the lasting guard I set up so the same problem does not recur: a rule, a check, or a dashboard. The answer is complete in 4-6 sentences and much stronger than a one-word tool name.',
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🍎 Kurulum: macOS (Windows kurulumundan hemen sonra gelir)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const macToolboxFilm = {
+  type: 'video-scene',
+  id: 'maestro-mac-two-roads-film',
+  title: {
+    tr: "🎬 Mac'te Bir Dokunuşun İki Yolu: adb ve simctl",
+    en: '🎬 Two Roads for One Tap on a Mac: adb and simctl',
+  },
+  xpReward: 12,
+  sceneDurationMs: 3400,
+  stageHeight: 260,
+  actors: [
+    { id: 'maestro', emoji: '🎼', label: { tr: 'Maestro', en: 'Maestro' }, color: '#8b5cf6' },
+    { id: 'adb', emoji: '🔌', label: { tr: 'adb', en: 'adb' }, color: '#0ea5e9' },
+    { id: 'xcode', emoji: '🧰', label: { tr: 'Xcode araçları', en: 'Xcode tools' }, color: '#f59e0b' },
+    { id: 'android', emoji: '🤖', label: { tr: 'Android emülatörü', en: 'Android emulator' }, color: '#22c55e' },
+    { id: 'iphone', emoji: '🍎', label: { tr: 'iPhone simülatörü', en: 'iPhone simulator' }, color: '#6366f1' },
+  ],
+  scenes: [
+    {
+      caption: {
+        tr: "Mac'te iki sanal telefon açık: bir Android emülatörü, bir iPhone simülatörü. Maestro ikisine de dokunabilir ama aynı yoldan gitmez.",
+        en: 'Two virtual phones are open on the Mac: an Android emulator and an iPhone simulator. Maestro can tap both, but it does not take the same road.',
+      },
+      positions: { maestro: { x: 14, y: 50, scale: 1.15 }, android: { x: 84, y: 26 }, iphone: { x: 84, y: 74 } },
+    },
+    {
+      caption: {
+        tr: 'Android yolu adb üzerinden geçer. `adb devices` listesinde `emulator-5554   device` satırı varsa bu yol açıktır.',
+        en: 'The Android road goes through adb. If `adb devices` shows the line `emulator-5554   device`, this road is open.',
+      },
+      code: { tr: `adb devices\nemulator-5554   device`, en: `adb devices\nemulator-5554   device` },
+      positions: { maestro: { x: 14, y: 50 }, adb: { x: 48, y: 26, scale: 1.15, pulse: true }, android: { x: 84, y: 26, scale: 1.1 }, iphone: { x: 84, y: 74, opacity: 0.45 } },
+      beams: [{ from: 'maestro', to: 'adb', color: '#22c55e' }, { from: 'adb', to: 'android', color: '#22c55e' }],
+    },
+    {
+      caption: {
+        tr: 'iPhone bu listede görünmez, çünkü adb yalnızca Android tanır. iPhone için Xcode araçlarına sorulur: `xcrun simctl list devices booted`.',
+        en: 'The iPhone is not in that list, because adb only knows Android. For the iPhone you ask the Xcode tools: `xcrun simctl list devices booted`.',
+      },
+      code: { tr: `xcrun simctl list devices booted\niPhone 17 (5B6D...) (Booted)`, en: `xcrun simctl list devices booted\niPhone 17 (5B6D...) (Booted)` },
+      positions: { maestro: { x: 14, y: 50 }, adb: { x: 48, y: 26, opacity: 0.45 }, xcode: { x: 48, y: 74, scale: 1.15, pulse: true }, android: { x: 84, y: 26, opacity: 0.45 }, iphone: { x: 84, y: 74, scale: 1.1 } },
+      beams: [{ from: 'maestro', to: 'xcode', color: '#22c55e' }, { from: 'xcode', to: 'iphone', color: '#22c55e' }],
+    },
+    {
+      caption: {
+        tr: '`simctl` bulunamıyorsa Xcode silinmiş değildir; terminal küçük araç kutusunu (CommandLineTools) seçmiştir ve o kutuda simülatör yoktur.',
+        en: 'If `simctl` cannot be found, Xcode is not gone; the terminal has selected the small tool box (CommandLineTools), and that box has no simulator.',
+      },
+      code: { tr: `xcode-select -p\n/Library/Developer/CommandLineTools`, en: `xcode-select -p\n/Library/Developer/CommandLineTools` },
+      positions: { maestro: { x: 14, y: 50 }, xcode: { x: 48, y: 74, scale: 0.8, opacity: 0.6 }, iphone: { x: 84, y: 74, opacity: 0.4 } },
+      beams: [{ from: 'maestro', to: 'xcode', color: '#ef4444' }],
+    },
+    {
+      caption: {
+        tr: "Seçim Xcode'a çevrilince yol yeniden açılır. İki yol da açıkken Maestro'ya hangi telefonu istediğini `--device` ile söylersin.",
+        en: 'Once the selection is switched to Xcode, the road opens again. When both roads are open, you tell Maestro which phone you want with `--device`.',
+      },
+      code: { tr: `sudo xcode-select -s /Applications/Xcode.app`, en: `sudo xcode-select -s /Applications/Xcode.app` },
+      positions: { maestro: { x: 14, y: 50, scale: 1.1 }, adb: { x: 48, y: 26 }, xcode: { x: 48, y: 74, scale: 1.1, pulse: true }, android: { x: 84, y: 26 }, iphone: { x: 84, y: 74 } },
+      beams: [{ from: 'maestro', to: 'adb', color: '#22c55e' }, { from: 'adb', to: 'android', color: '#22c55e' }, { from: 'maestro', to: 'xcode', color: '#22c55e' }, { from: 'xcode', to: 'iphone', color: '#22c55e' }],
+    },
+  ],
+}
+
+const macVerifySteps = {
+  type: 'step-animation',
+  id: 'maestro-mac-verify-steps',
+  title: { tr: "Adım Adım: Mac'te Kurulum Tamam mı?", en: 'Step by Step: Is the Mac Setup Complete?' },
+  steps: [
+    { id: 1, icon: '☕', label: { tr: 'java -version', en: 'java -version' }, detail: { tr: '17 ya da üstü görünmeli. Başka sürüm çıkıyorsa `echo $JAVA_HOME` yaz: o satır doluysa Mac en yeni Java\'ya değil ona uyar.', en: 'It must show 17 or higher. If another version shows up, type `echo $JAVA_HOME`: when it is set, the Mac follows it, not the newest Java.' } },
+    { id: 2, icon: '🎼', label: { tr: 'maestro --version', en: 'maestro --version' }, detail: { tr: 'Bir sürüm numarası görmelisin. "command not found" çıkarsa yeni bir terminal aç; kurulumun eklediği PATH satırını eski pencere bilmez.', en: 'You should see a version number. On "command not found", open a new terminal; an old window does not know the PATH line the installer added.' } },
+    { id: 3, icon: '🤖', label: { tr: 'adb devices', en: 'adb devices' }, detail: { tr: 'Yalnızca Android için. Emülatörün adı ve yanında "device" yazmalı.', en: 'For Android only. You should see the name of the emulator with "device" next to it.' } },
+    { id: 4, icon: '🍎', label: { tr: 'xcrun simctl list devices booted', en: 'xcrun simctl list devices booted' }, detail: { tr: 'Yalnızca iPhone için. Açık simülatörün adı ve "(Booted)" yazmalı. "unable to find utility simctl" çıkarsa `xcode-select -p` ile seçili araç kutusuna bak.', en: 'For the iPhone only. You should see the open simulator with "(Booted)". On "unable to find utility simctl", check the selected tool box with `xcode-select -p`.' } },
+    { id: 5, icon: '✅', label: { tr: 'maestro test settings.yaml', en: 'maestro test settings.yaml' }, detail: { tr: 'Simülatörde hazır gelen Ayarlar uygulamasıyla üç adımlık bir deneme. Yeşilse kurulum bitti demektir.', en: 'A three-step try with the Settings app that is already on the simulator. If it is green, the setup is done.' } },
+  ],
+}
+
+const macOrderChallenge = {
+  type: 'challenge',
+  variant: 'order-sort',
+  id: 'maestro-mac-ios-order',
+  question: {
+    tr: "Boş bir Mac'te ilk iPhone testini koşturana kadar gereken adımları sıraya diz.",
+    en: 'Put the steps in order, from a blank Mac to the first iPhone test.',
+  },
+  items: [
+    { id: '1', text: { tr: 'Java 17 kur ve java -version ile kontrol et', en: 'Install Java 17 and check it with java -version' }, order: 1 },
+    { id: '2', text: { tr: "Maestro'yu resmî komutla kur, yeni terminal aç", en: 'Install Maestro with the official command, open a new terminal' }, order: 2 },
+    { id: '3', text: { tr: "Xcode'u kur ve bir kez aç", en: 'Install Xcode and open it once' }, order: 3 },
+    { id: '4', text: { tr: "Xcode ayarlarında Components bölümünden iOS'u indir", en: 'Download iOS from Components in the Xcode settings' }, order: 4 },
+    { id: '5', text: { tr: 'Simülatörü aç, listede (Booted) yazdığını gör', en: 'Open the simulator and see (Booted) in the list' }, order: 5 },
+    { id: '6', text: { tr: 'maestro test settings.yaml', en: 'maestro test settings.yaml' }, order: 6 },
+  ],
+  xpReward: 10,
+}
+
+const macFlowPractice = {
+  type: 'code-playground',
+  relatedTopicId: 'maestro-setup-macos',
+  id: 'maestro-mac-first-ios-flow-practice',
+  label: { tr: "Kendin Dene: Android Flow'unu iPhone'a Taşı", en: 'Try It Yourself: Move an Android Flow to the iPhone' },
+  language: 'yaml',
+  task: {
+    tr: "Bu flow simülatördeki Ayarlar uygulamasını açıp General sayfasına girecek. İki TODO'yu doldur: en üste iPhone Ayarlar'ının kimliğini, en alta sayfanın açıldığını kanıtlayan kontrolü yaz.",
+    en: 'This flow opens the Settings app on the simulator and goes to the General page. Fill in the two TODOs: at the top, the identity of the iPhone Settings app; at the bottom, the check that proves the page opened.',
+  },
+  explanation: {
+    tr: "Adımlar iki telefonda aynı kalabilir, uygulamanın kimliği kalamaz. Bu alıştırma o tek satırı değiştirmeyi ve sonunda bir kontrol bırakmayı öğretir.",
+    en: 'The steps can stay the same on both phones, but the identity of the app cannot. This exercise is about changing that one line and leaving a check at the end.',
+  },
+  code: { tr: `appId: com.apple.Preferences\n---\n- launchApp\n- tapOn: "General"\n- assertVisible: "About"`, en: `appId: com.apple.Preferences\n---\n- launchApp\n- tapOn: "General"\n- assertVisible: "About"` },
+  starterCode: { tr: `appId: TODO\n---\n- launchApp\n- tapOn: "General"\n- TODO`, en: `appId: TODO\n---\n- launchApp\n- tapOn: "General"\n- TODO` },
+  solutionCode: { tr: `appId: com.apple.Preferences\n---\n- launchApp\n- tapOn: "General"\n- assertVisible: "About"`, en: `appId: com.apple.Preferences\n---\n- launchApp\n- tapOn: "General"\n- assertVisible: "About"` },
+  expected: {
+    tr: 'Flow Ayarlar\'ı açar, General\'a dokunur ve About yazısını görünce yeşil biter. Son satır olmasaydı yanlış sayfaya da girse yeşil kalırdı.',
+    en: 'The flow opens Settings, taps General and ends green when it sees About. Without the last line it would stay green even on the wrong page.',
+  },
+  hints: [
+    { tr: "iPhone'da Apple'ın kendi uygulamalarının kimliği com.apple ile başlar. Ayarlar'ınki, tercihler kelimesinin İngilizcesidir.", en: "On the iPhone, the identities of Apple's own apps start with com.apple. The one for Settings is the English word for preferences." },
+    { tr: "Son satırda bir şeye dokunmuyorsun, bir yazının ekranda göründüğünü doğruluyorsun. General sayfasının ilk satırı About'tur.", en: 'On the last line you do not tap anything; you check that a text is visible. The first line of the General page is About.' },
+  ],
+  xpReward: 10,
+}
+
+const macSetupSection = {
+  title: { tr: '🍎 Kurulum: macOS', en: '🍎 Setup on macOS' },
+  blocks: [
+    {
+      type: 'simple-box',
+      emoji: '🧳',
+      content: {
+        tr: "Mac'te Maestro kurmak, aynı bavulla iki ülkeye gitmeye benzer: bavul (Java ve Maestro) ortaktır, ama her ülkenin prizi farklıdır. Android'in prizi adb, iPhone'unki Xcode'un araçlarıdır. Peki Maestro zaten ikisine de dokunabiliyorken neden iki ayrı kurulum gerekiyor? Çünkü telefona son adımda Maestro değil, o telefonun kendi aracı bağlanır. Java'daki karşılığı JDBC'dir: sorguyu aynı yazarsın, ama her veritabanı kendi driver'ını ister. İşteki sonucu şudur: `adb devices` listesinde iPhone arayan biri, çalışan bir simülatörü saatlerce bozuk sanabilir. Önce hangi telefon için kurduğuna karar ver, sonra yalnızca onun aracını kur.",
+        en: "Installing Maestro on a Mac is like travelling to two countries with one suitcase: the suitcase (Java and Maestro) is shared, but each country has a different socket. Android's socket is adb, the iPhone's is the Xcode tools. So if Maestro can tap both, why do you need two setups? Because in the last step it is not Maestro that connects to the phone but the phone's own tool. The Java parallel is JDBC: you write the same query, but every database wants its own driver. What it means at work: someone who looks for the iPhone in the `adb devices` list can think a working simulator is broken for hours. First decide which phone you are setting up for, then install only its tool.",
+      },
+    },
+    { type: 'heading', text: { tr: '🧭 Hangi Telefon İçin Ne Gerekir?', en: '🧭 What Do You Need for Which Phone?' } },
+    {
+      type: 'table',
+      headers: [
+        { tr: 'Parça', en: 'Part' },
+        { tr: 'Android emülatörü', en: 'Android emulator' },
+        { tr: 'iPhone simülatörü', en: 'iPhone simulator' },
+      ],
+      rows: [
+        ['Java 17 + Maestro', '✅', '✅'],
+        [{ tr: 'Telefonu veren', en: 'Provides the phone' }, 'Android Studio', 'Xcode'],
+        [{ tr: 'Kontrol komutu', en: 'Check command' }, 'adb devices', 'xcrun simctl list devices booted'],
+        [{ tr: 'Hazır demek', en: 'Means ready' }, 'device', 'Booted'],
+        [{ tr: 'Uygulama dosyası', en: 'App file' }, '.apk', { tr: '.app (.ipa değil)', en: '.app (not .ipa)' }],
+        [{ tr: 'Kabloyla gerçek telefon', en: 'Real phone on a cable' }, '✅', { tr: '❌ bulut gerekir', en: '❌ needs the cloud' }],
+      ],
+    },
+    { type: 'heading', text: { tr: '👣 Yedi Adımda Kurulum', en: '👣 The Setup in Seven Steps' } },
+    {
+      type: 'table',
+      headers: [
+        { tr: 'Adım', en: 'Step' },
+        { tr: 'Nasıl?', en: 'How?' },
+        { tr: 'Bitti mi? Bunu gör', en: 'Done? You should see' },
+      ],
+      rows: [
+        [{ tr: '1. Çipine bak', en: '1. Check your chip' }, { tr: 'Apple menüsü → Bu Mac Hakkında', en: 'Apple menu → About This Mac' }, { tr: 'Apple M… ya da Intel', en: 'Apple M… or Intel' }],
+        [{ tr: '2. Java 17', en: '2. Java 17' }, { tr: "adoptium.net → JDK 17 → .pkg (M çipi: aarch64, Intel: x64)", en: 'adoptium.net → JDK 17 → .pkg (M chip: aarch64, Intel: x64)' }, 'java -version → 17'],
+        [{ tr: '3. Maestro', en: '3. Maestro' }, { tr: 'Aşağıdaki curl satırı, ardından yeni terminal', en: 'The curl line below, then a new terminal' }, { tr: 'maestro --version → bir sürüm numarası', en: 'maestro --version → a version number' }],
+        [{ tr: '4. Android telefon', en: '4. Android phone' }, { tr: 'Android Studio → Virtual Device Manager → Pixel 8 → API 34 (M çipinde arm64-v8a)', en: 'Android Studio → Virtual Device Manager → Pixel 8 → API 34 (arm64-v8a on an M chip)' }, { tr: 'Ekranda telefonun ana ekranı', en: "The phone's home screen" }],
+        [{ tr: '5. adb', en: '5. adb' }, { tr: '~/.zshrc dosyasına platform-tools klasörünü ekle', en: 'Add the platform-tools folder to ~/.zshrc' }, 'adb devices → emulator-5554   device'],
+        [{ tr: '6. iPhone simülatörü', en: '6. iPhone simulator' }, { tr: "Xcode'u kur ve bir kez aç → Settings → Components → iOS", en: 'Install Xcode and open it once → Settings → Components → iOS' }, { tr: 'Listede (Booted) yazan bir iPhone', en: 'An iPhone marked (Booted) in the list' }],
+        [{ tr: '7. İlk test', en: '7. The first test' }, { tr: 'Aşağıdaki settings.yaml', en: 'The settings.yaml below' }, { tr: 'Her adımın yanında işaret', en: 'A tick next to every step' }],
+      ],
+    },
+    {
+      type: 'code',
+      language: 'bash',
+      label: { tr: 'Mac: Java, Maestro ve adb', en: 'Mac: Java, Maestro and adb' },
+      code: {
+        tr: `# Kurulu bütün Java'ları listele
+/usr/libexec/java_home -V
+
+# Maestro'yu resmî komutla kur
+# "brew install maestro" YAZMA: o ad başka bir uygulamaya ait
+curl -fsSL "https://get.maestro.mobile.dev" | bash
+
+# Kalıcı ayarlar için dosyayı aç (yoksa önce touch oluşturur)
+touch ~/.zshrc
+open -e ~/.zshrc
+
+# Dosyanın en altına şu üç satırı ekle ve kaydet:
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME=~/Library/Android/sdk
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+
+# YENİ bir terminal aç ve kontrol et
+java -version        # 17
+maestro --version    # bir sürüm numarası
+adb devices          # emulator-5554   device`,
+        en: `# List every Java that is installed
+/usr/libexec/java_home -V
+
+# Install Maestro with the official command
+# DON'T type "brew install maestro": that name belongs to another app
+curl -fsSL "https://get.maestro.mobile.dev" | bash
+
+# Open the file for settings that stay (touch creates it if it is missing)
+touch ~/.zshrc
+open -e ~/.zshrc
+
+# Add these three lines at the bottom of the file and save:
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME=~/Library/Android/sdk
+export PATH=$PATH:$ANDROID_HOME/platform-tools
+
+# Open a NEW terminal and check
+java -version        # 17
+maestro --version    # a version number
+adb devices          # emulator-5554   device`,
+      },
+    },
+    {
+      type: 'callout',
+      color: 'orange',
+      emoji: '🍺',
+      title: { tr: 'brew kullanacaksan uzun adı yaz', en: 'If you use brew, type the long name' },
+      content: {
+        tr: "Homebrew'un kendi listesindeki maestro, yapay zekâ ajanlarını yöneten bambaşka bir masaüstü uygulamasıdır ve hatasız kurulur. Test aracı için dokümandaki üç komut sırayla yazılır (hemen altta). Yanlışını kurduysan brew uninstall maestro ile kaldır.",
+        en: "In Homebrew's own list, maestro is a completely different desktop app for managing AI agents, and it installs without an error. For the test tool, type the three commands from the docs in order (right below). If you installed the wrong one, remove it with brew uninstall maestro.",
+      },
+    },
+    {
+      type: 'code',
+      language: 'bash',
+      label: { tr: 'brew ile kurmak istersen', en: 'If you prefer brew' },
+      code: `brew tap mobile-dev-inc/tap
+brew trust --formula mobile-dev-inc/tap/maestro
+brew install mobile-dev-inc/tap/maestro`,
+    },
+    { type: 'heading', text: { tr: '🍎 iPhone Simülatörü ve İlk Test', en: '🍎 The iPhone Simulator and the First Test' } },
+    {
+      type: 'code',
+      language: 'bash',
+      label: { tr: 'Mac: iPhone simülatörünü hazırla', en: 'Mac: prepare the iPhone simulator' },
+      code: {
+        tr: `# Komut satırı araçlarını kur
+xcode-select --install
+
+# Hangi araç kutusu seçili? Xcode.app görünmeli
+xcode-select -p
+# CommandLineTools yazıyorsa Xcode'a çevir (Mac şifreni sorar)
+sudo xcode-select -s /Applications/Xcode.app
+
+# Simülatörü aç ve açık olanları listele
+open -a Simulator
+xcrun simctl list devices booted
+# Beklenen: iPhone ... (Booted)
+
+# Ekipten gelen uygulamayı kur (.app olmalı, .ipa kurulmaz)
+xcrun simctl install booted Magaza.app
+# Kimliğini bul: CFBundleIdentifier satırı
+xcrun simctl listapps booted`,
+        en: `# Install the command line tools
+xcode-select --install
+
+# Which tool box is selected? It should be Xcode.app
+xcode-select -p
+# If it says CommandLineTools, switch to Xcode (it asks for your Mac password)
+sudo xcode-select -s /Applications/Xcode.app
+
+# Open the simulator and list the ones that are on
+open -a Simulator
+xcrun simctl list devices booted
+# Expected: iPhone ... (Booted)
+
+# Install the app your team sent (it must be a .app, an .ipa won't install)
+xcrun simctl install booted Shop.app
+# Find its identity: the CFBundleIdentifier line
+xcrun simctl listapps booted`,
+      },
+    },
+    {
+      type: 'code',
+      language: 'yaml',
+      label: { tr: 'settings.yaml: uygulama dosyası beklemeden ilk iPhone testi', en: 'settings.yaml: a first iPhone test without waiting for an app file' },
+      code: {
+        tr: `# Ayarlar uygulaması simülatörde hazır gelir
+appId: com.apple.Preferences
+---
+- launchApp
+- tapOn: "General"
+- assertVisible: "About"
+
+# Koştur:                 maestro test settings.yaml
+# İki telefon da açıksa:  maestro --device <kimlik> test settings.yaml`,
+        en: `# The Settings app is already on the simulator
+appId: com.apple.Preferences
+---
+- launchApp
+- tapOn: "General"
+- assertVisible: "About"
+
+# Run it:                   maestro test settings.yaml
+# If both phones are open:  maestro --device <id> test settings.yaml`,
+      },
+    },
+    macToolboxFilm,
+    macVerifySteps,
+    macOrderChallenge,
+    macFlowPractice,
+    {
+      type: 'quiz',
+      question: {
+        tr: "Mac'te iPhone simülatörü açık ama `adb devices` boş liste veriyor. Ne anlama gelir?",
+        en: 'The iPhone simulator is open on your Mac, but `adb devices` returns an empty list. What does it mean?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'Simülatör bozuk, yeniden kurulmalı', en: 'The simulator is broken and must be reinstalled' } },
+        { id: 'b', text: { tr: 'Normal: adb yalnızca Android listeler, iPhone için simctl kullanılır', en: 'It is normal: adb only lists Android, for the iPhone you use simctl' } },
+        { id: 'c', text: { tr: 'Maestro kurulu değil', en: 'Maestro is not installed' } },
+        { id: 'd', text: { tr: 'Java sürümü yanlış', en: 'The Java version is wrong' } },
+      ],
+      correct: 'b',
+      explanation: {
+        tr: "adb Android'in aracıdır, iPhone'u hiç görmez. Açık simülatörleri `xcrun simctl list devices booted` gösterir. Boş adb listesi yalnızca açık bir Android olmadığını söyler.",
+        en: "adb is Android's tool and never sees an iPhone. `xcrun simctl list devices booted` shows the open simulators. An empty adb list only says that no Android is open.",
+      },
+      retryQuestion: {
+        question: { tr: '`xcrun simctl` "unable to find utility" diyor, Xcode ise kurulu. İlk ne yaparsın?', en: '`xcrun simctl` says "unable to find utility", but Xcode is installed. What do you do first?' },
+        options: [
+          { id: 'a', text: { tr: "Xcode'u silip yeniden indiririm", en: 'Delete Xcode and download it again' } },
+          { id: 'b', text: { tr: '`xcode-select -p` ile hangi araç kutusunun seçili olduğuna bakarım', en: 'Check which tool box is selected with `xcode-select -p`' } },
+          { id: 'c', text: { tr: 'Android Studio kurarım', en: 'Install Android Studio' } },
+          { id: 'd', text: { tr: "Mac'e bir iPhone takarım", en: 'Plug an iPhone into the Mac' } },
+        ],
+        correct: 'b',
+        explanation: {
+          tr: "CommandLineTools seçiliyse simctl orada yoktur. `sudo xcode-select -s /Applications/Xcode.app` seçimi düzeltir; indirme gerekmez.",
+          en: 'If CommandLineTools is selected, simctl is not in there. `sudo xcode-select -s /Applications/Xcode.app` fixes the selection; nothing needs to be downloaded.',
+        },
+      },
+    },
+    {
+      type: 'quiz',
+      question: {
+        tr: 'Ekip iPhone uygulamasını Magaza.ipa olarak gönderdi ve simülatör kurmayı reddediyor. Ne yaparsın?',
+        en: 'The team sent the iPhone app as Shop.ipa, and the simulator refuses to install it. What do you do?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'Dosyanın adını Magaza.app yaparım', en: 'Rename the file to Shop.app' } },
+        { id: 'b', text: { tr: 'Simülatör için derlenmiş .app dosyasını isterim', en: 'Ask for a .app built for the simulator' } },
+        { id: 'c', text: { tr: 'adb install ile kurarım', en: 'Install it with adb install' } },
+        { id: 'd', text: { tr: "Maestro'yu güncellerim", en: 'Update Maestro' } },
+      ],
+      correct: 'b',
+      explanation: {
+        tr: 'Bir .ipa gerçek iPhone için paketlenir. Simülatör için uygulamanın ayrıca derlenmesi gerekir; dosyanın adını değiştirmek içindekini değiştirmez. .ipa dosyasını buluttaki gerçek iPhone testleri için sakla.',
+        en: 'An .ipa is packed for a real iPhone. For the simulator the app has to be built separately; renaming the file does not change what is inside. Keep the .ipa for your tests on real iPhones in the cloud.',
+      },
+      retryQuestion: {
+        question: { tr: "Android'de yeşil olan flow, iPhone simülatöründe daha `launchApp` satırında kalıyor. En olası sebep?", en: 'A flow that is green on Android fails on the `launchApp` line on the iPhone simulator. What is the most likely cause?' },
+        options: [
+          { id: 'a', text: { tr: "appId hâlâ Android uygulamasının kimliği", en: "The appId is still the Android app's identity" } },
+          { id: 'b', text: { tr: 'iPhone YAML dosyası okuyamaz', en: 'An iPhone cannot read YAML files' } },
+          { id: 'c', text: { tr: 'launchApp yalnızca Android komutudur', en: 'launchApp is an Android-only command' } },
+          { id: 'd', text: { tr: 'Simülatörün ekranı küçük', en: "The simulator's screen is small" } },
+        ],
+        correct: 'a',
+        explanation: {
+          tr: "Her telefonun kendi uygulama kimlikleri vardır. Adımlar aynı kalabilir, appId iPhone'daki bundle ID ile değişmelidir.",
+          en: 'Each phone has its own app identities. The steps can stay the same, but the appId must change to the bundle ID on the iPhone.',
+        },
+      },
+    },
+  ],
+}
+
+const macSetupFeynman = {
+  sectionIndex: 2,
+  promptTr: "Mac kullanan bir arkadaşına, Maestro'nun Android emülatörüne ve iPhone simülatörüne neden farklı araçlarla bağlandığını ve her ikisinin hazır olduğunu nasıl kontrol edeceğini anlat.",
+  promptEn: 'Explain to a friend with a Mac why Maestro connects to the Android emulator and the iPhone simulator with different tools, and how to check that each one is ready.',
+  keywords: [['adb'], ['xcode', 'simctl'], ['android', 'emülatör', 'emulator'], ['iphone', 'ios', 'simülatör', 'simulator'], ['device', 'booted', 'kontrol', 'check']],
+  minScore: 3,
+  modelAnswerTr: "Java ve Maestro iki telefon için de ortaktır, ama telefona son bağlantıyı o telefonun kendi aracı kurar. Android için bu araç adb'dir: adb devices yazarım, emülatörün yanında device görürsem hazırdır. iPhone simülatörünü ise Xcode'un araçları yönetir: xcrun simctl list devices booted yazarım, yanında Booted görürsem hazırdır. adb listesinde iPhone görünmemesi bir hata değildir, çünkü adb yalnızca Android tanır.",
+  modelAnswerEn: "Java and Maestro are shared by both phones, but the last connection is made by the phone's own tool. For Android that tool is adb: I type adb devices, and if I see device next to the emulator, it is ready. The iPhone simulator is controlled by the Xcode tools: I type xcrun simctl list devices booted, and if I see Booted, it is ready. It is not an error that the iPhone is missing from the adb list, because adb only knows Android.",
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🚀 İlk Testin: Adım Adım (Kurulum'dan hemen sonra gelir)
+// ═══════════════════════════════════════════════════════════════════════════
+// Örnekler, her Android emülatöründe hazır gelen Rehber (Contacts) uygulamasını
+// kullanır: öğrenen kişinin elinde bir APK olmadan da gerçekten koşabilsin diye.
+
+const firstTestFilm = {
+  type: 'video-scene',
+  id: 'maestro-first-test-file-to-phone-film',
+  title: {
+    tr: '🎬 Boş Dosyadan Yeşil Teste: Beş Satırın Yolculuğu',
+    en: '🎬 From an Empty File to a Green Test: The Journey of Five Lines',
+  },
+  xpReward: 12,
+  sceneDurationMs: 3400,
+  stageHeight: 260,
+  actors: [
+    { id: 'file',     emoji: '📄', label: { tr: 'contacts.yaml', en: 'contacts.yaml' }, color: '#6366f1' },
+    { id: 'terminal', emoji: '⌨️', label: { tr: 'Terminal',      en: 'Terminal' },      color: '#0ea5e9' },
+    { id: 'maestro',  emoji: '🎼', label: { tr: 'Maestro',       en: 'Maestro' },       color: '#8b5cf6' },
+    { id: 'phone',    emoji: '📱', label: { tr: 'Rehber açık',   en: 'Contacts open' }, color: '#22c55e' },
+    { id: 'result',   emoji: '✅', label: { tr: 'Yeşil',         en: 'Green' },         color: '#16a34a' },
+  ],
+  scenes: [
+    {
+      caption: { tr: 'Her şey küçük bir metin dosyasıyla başlar. contacts.yaml içinde derlenecek bir kod yok, yalnızca yapılacak işlerin listesi var.', en: 'Everything starts with a small text file. contacts.yaml has no code to compile, only a list of things to do.' },
+      positions: { file: { x: 50, y: 50, scale: 1.3, pulse: true } },
+    },
+    {
+      caption: { tr: 'Terminalde `maestro test contacts.yaml` yazarsın. Bu komut tek bir şey söyler: "Şu listeyi oku ve sırayla yap."', en: 'In the terminal you type `maestro test contacts.yaml`. The command says just one thing: "Read this list and do it in order."' },
+      positions: { file: { x: 22, y: 50, scale: 0.95 }, terminal: { x: 60, y: 50, scale: 1.2, pulse: true } },
+      beams: [{ from: 'file', to: 'terminal' }],
+    },
+    {
+      caption: { tr: 'Maestro ilk satırda hangi uygulamayla çalışacağını öğrenir: appId. Bu ad telefonda bulunamazsa koşum burada biter.', en: 'From the first line Maestro learns which app to work with: the appId. If that name isn\'t on the phone, the run ends right here.' },
+      positions: { file: { x: 14, y: 50, scale: 0.85 }, maestro: { x: 50, y: 50, scale: 1.25, pulse: true }, phone: { x: 86, y: 50, scale: 0.9 } },
+      beams: [{ from: 'file', to: 'maestro' }],
+    },
+    {
+      caption: { tr: '`launchApp` telefonda Rehber uygulamasını açar, `tapOn` "Create contact" düğmesine dokunur. Bunları emülatör ekranında kendi gözünle izlersin.', en: '`launchApp` opens the Contacts app on the phone, `tapOn` taps the "Create contact" button. You can watch both happen on the emulator screen.' },
+      positions: { maestro: { x: 28, y: 50, scale: 1.0 }, phone: { x: 72, y: 50, scale: 1.3, pulse: true } },
+      beams: [{ from: 'maestro', to: 'phone' }],
+    },
+    {
+      caption: { tr: '`assertVisible` bu kez dokunmaz, sorar: "First name" kutusu ekranda mı? Dosyayı teste dönüştüren satır budur.', en: '`assertVisible` doesn\'t tap this time, it asks: is the "First name" field on the screen? This is the line that turns the file into a test.' },
+      positions: { maestro: { x: 28, y: 50, scale: 1.15, pulse: true }, phone: { x: 72, y: 50, scale: 1.1 } },
+      beams: [{ from: 'phone', to: 'maestro', color: '#22c55e' }],
+    },
+    {
+      caption: { tr: 'Cevap evet. Terminalde bütün satırlar işaretlenir ve test yeşil biter. Artık her yeni satır, bu çalışan dosyanın üstüne eklenir.', en: 'The answer is yes. Every line in the terminal gets its mark and the test ends green. From now on each new line is added on top of this working file.' },
+      positions: { file: { x: 14, y: 50, scale: 0.85 }, maestro: { x: 38, y: 50, scale: 0.9 }, phone: { x: 62, y: 50, scale: 0.9 }, result: { x: 87, y: 50, scale: 1.3, pulse: true } },
+      beams: [{ from: 'phone', to: 'result', color: '#22c55e' }],
+    },
+  ],
+}
+
+const firstTestRunSteps = {
+  type: 'step-animation',
+  id: 'maestro-first-test-growing-steps',
+  title: { tr: 'Adım Adım: Bir Flow Nasıl Büyütülür?', en: 'Step by Step: How Do You Grow a Flow?' },
+  steps: [
+    { id: 1, icon: '🚪', label: { tr: 'Yalnız launchApp yaz, koş', en: 'Write only launchApp, run it' }, detail: { tr: 'Uygulama açılıyorsa Java, Maestro, adb ve telefon birlikte çalışıyor demektir. Buradan sonraki hatalar kurulumda değil, eklediğin satırdadır.', en: 'If the app opens, Java, Maestro, adb and the phone all work together. Any error after this is in the line you added, not in the setup.' } },
+    { id: 2, icon: '👆', label: { tr: 'Bir tapOn ekle, koş', en: 'Add one tapOn, run it' }, detail: { tr: 'Ekranda gördüğün yazıyı harfi harfine yaz. Doğru yere dokunduğunu emülatörde izle.', en: 'Write the text exactly as you see it on the screen. Watch the emulator to see that it taps the right place.' } },
+    { id: 3, icon: '⌨️', label: { tr: 'Bir inputText ekle, koş', en: 'Add one inputText, run it' }, detail: { tr: 'inputText nereye yazacağını bilmez, seçili kutuya yazar. Bu yüzden önünde her zaman o kutuya dokunan bir tapOn vardır.', en: 'inputText doesn\'t know where to type, it types into the selected field. That is why a tapOn on that field always comes before it.' } },
+    { id: 4, icon: '👀', label: { tr: 'assertVisible ile bitir, koş', en: 'Finish with assertVisible, run it' }, detail: { tr: 'Kendine sor: "Bunun çalıştığını gözümle nereden anlarım?" O yazıyı assertVisible satırına koy.', en: 'Ask yourself: "How would I see with my own eyes that this worked?" Put that text in the assertVisible line.' } },
+    { id: 5, icon: '💥', label: { tr: 'Bir kez bilerek boz', en: 'Break it once on purpose' }, detail: { tr: 'assertVisible içindeki yazıyı değiştir ve koş. Kırmızı olmuyorsa test hiçbir şeyi korumuyordur. Gördükten sonra geri al.', en: 'Change the text in assertVisible and run it. If it doesn\'t turn red, the test protects nothing. Once you have seen it, change it back.' } },
+  ],
+}
+
+const firstTestOrderChallenge = {
+  type: 'challenge',
+  variant: 'order-sort',
+  id: 'maestro-first-test-routine-order',
+  question: { tr: 'İlk testini sıfırdan yazıp koşacaksın. Adımları doğru sıraya diz.', en: 'You are about to write and run your first test from scratch. Put the steps in the right order.' },
+  items: [
+    { id: '1', text: { tr: 'Emülatörü aç, ana ekranı bekle', en: 'Start the emulator, wait for its home screen' }, order: 1 },
+    { id: '2', text: { tr: 'adb devices yaz, "device" satırını gör', en: 'Type adb devices, see the "device" line' }, order: 2 },
+    { id: '3', text: { tr: 'contacts.yaml dosyasına appId, --- ve launchApp yaz', en: 'Write appId, --- and launchApp into contacts.yaml' }, order: 3 },
+    { id: '4', text: { tr: 'maestro test contacts.yaml ile koş, uygulamanın açıldığını gör', en: 'Run maestro test contacts.yaml, see the app open' }, order: 4 },
+    { id: '5', text: { tr: 'tapOn satırını ekle, yeniden koş', en: 'Add the tapOn line, run it again' }, order: 5 },
+    { id: '6', text: { tr: 'assertVisible ile sonucu kontrol et', en: 'Check the result with assertVisible' }, order: 6 },
+  ],
+  xpReward: 10,
+}
+
+const firstTestPractice = {
+  type: 'code-playground',
+  relatedTopicId: 'maestro-first-test',
+  id: 'maestro-first-test-new-contact-practice',
+  label: { tr: 'Kendin Dene: Rehbere Kişi Ekleyen Test', en: 'Try It Yourself: A Test That Adds a Contact' },
+  language: 'yaml',
+  task: {
+    tr: 'Test "Ayse" adında bir kişi ekliyor ama üç satırı eksik. Önce "First name" kutusuna dokun, sonra "Ayse" yaz, en sonda da ekranda "Ayse" yazdığını kontrol et.',
+    en: 'The test adds a contact named "Ayse", but three lines are missing. First tap the "First name" field, then type "Ayse", and at the end check that the screen shows "Ayse".',
+  },
+  explanation: {
+    tr: 'Burada telefon koşmaz, yazdığın satırlar doğru çözümle karşılaştırılır. Geçtikten sonra aynı dosyayı kendi emülatöründe de koş; asıl öğreten an, telefonun kendi kendine yazdığını görmektir.',
+    en: 'No phone runs here; your lines are compared with the right solution. Once it passes, run the same file on your own emulator too; the moment that really teaches is seeing the phone type by itself.',
+  },
+  code: {
+    tr: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Ad kutusunu seç ve yaz
+- tapOn: "First name"
+- inputText: "Ayse"
+- tapOn: "Save"
+# Kayıt gerçekten oluştu mu?
+- assertVisible: "Ayse"`,
+    en: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Select the name field and type
+- tapOn: "First name"
+- inputText: "Ayse"
+- tapOn: "Save"
+# Was the contact really created?
+- assertVisible: "Ayse"`,
+  },
+  starterCode: {
+    tr: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Ad kutusunu seç ve yaz
+TODO
+TODO
+- tapOn: "Save"
+# Kayıt gerçekten oluştu mu?
+TODO`,
+    en: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Select the name field and type
+TODO
+TODO
+- tapOn: "Save"
+# Was the contact really created?
+TODO`,
+  },
+  solutionCode: {
+    tr: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Ad kutusunu seç ve yaz
+- tapOn: "First name"
+- inputText: "Ayse"
+- tapOn: "Save"
+# Kayıt gerçekten oluştu mu?
+- assertVisible: "Ayse"`,
+    en: `appId: com.google.android.contacts
+---
+- launchApp:
+    clearState: true
+- tapOn: "Create contact"
+# Select the name field and type
+- tapOn: "First name"
+- inputText: "Ayse"
+- tapOn: "Save"
+# Was the contact really created?
+- assertVisible: "Ayse"`,
+  },
+  expected: {
+    tr: 'Test artık bir kullanıcının üç hareketini yapıyor: kutuyu seçiyor, yazıyor ve kaydın gerçekten göründüğünü kontrol ediyor.',
+    en: 'The test now makes the three moves of a user: it selects the field, types, and checks that the contact really shows up.',
+  },
+  hints: [
+    { tr: 'Kutunun üstünde "First name" yazıyor. Düğmeye dokunurken kullandığın komut kutular için de geçerlidir.', en: 'The field says "First name". The command you use to tap a button works for fields too.' },
+    { tr: 'Yazma komutunun adı "girdi metni" demek: inputText. Hangi kutuya yazacağını ona söylemezsin, bir önceki satırda seçmiş olursun.', en: 'The typing command is inputText. You don\'t tell it which field to use; you already selected the field on the line before.' },
+    { tr: 'Son TODO bir hareket değil, bir sorudur: "Ayse" yazısı görünüyor mu? Cevabı assertVisible verir.', en: 'The last TODO is not an action but a question: is the text "Ayse" visible? assertVisible answers it.' },
+  ],
+  xpReward: 10,
+}
+
+const firstTestSection = {
+  title: { tr: '🚀 İlk Testin: Adım Adım', en: '🚀 Your First Test' },
+  blocks: [
+    {
+      type: 'simple-box',
+      emoji: '🅿️',
+      content: {
+        tr: "İlk testi kendi uygulamanla değil, telefonda hazır gelen Rehber ile yazacaksın; tıpkı direksiyona ilk kez boş bir otoparkta geçmek gibi. Orada trafik, yokuş ve korna yoktur; araba stop ederse sebebin sen olduğunu bilirsin. Peki asıl test edeceğin uygulama varken neden önce Rehber? Çünkü ilk kırmızıda iki şüpheli olmasın: Rehber çalıştığı bilinen bir uygulamadır, test kalırsa sorun yazdığın satırdadır. Java'da ilk gün bir veritabanı projesiyle değil \"Hello World\" ile başlamanın sebebi de aynıdır; fark şu ki burada class, main metodu ve derleme adımı yok, beş satırlık bir metin dosyası yetiyor. İşte de bu alışkanlık işine yarar: yeni bir bilgisayarda ya da CI'da önce bilinen küçük bir testi koşarsın, o yeşilse asıl testlere geçersin ve bozuk bir ortam yüzünden boşuna bug açmazsın.",
+        en: 'You will write your first test not with your own app but with Contacts, which is already on the phone; just like getting behind the wheel for the first time in an empty parking lot. There is no traffic, no hill and no honking, and if the car stalls you know it was you. But why Contacts first, when you have an app you actually need to test? So that your first red run doesn\'t have two suspects: Contacts is known to work, so if the test fails, the problem is in the line you wrote. It is the same reason you start Java with "Hello World" and not with a database project; the difference is that here there is no class, no main method and no compile step, a five-line text file is enough. The habit pays off at work too: on a new computer or in CI you run a small test you trust first, and only when it is green do you move on, so you never report a bug that was really a broken environment.',
+      },
+    },
+    { type: 'heading', text: { tr: '⏱️ On Dakikalık Plan', en: '⏱️ A Ten-Minute Plan' } },
+    {
+      type: 'table',
+      headers: [
+        { tr: 'Ne yapacaksın?', en: 'What do you do?' },
+        { tr: 'Ne görmelisin?', en: 'What should you see?' },
+        { tr: 'Görmüyorsan', en: 'If you don\'t' },
+      ],
+      rows: [
+        [{ tr: '1. Emülatörü başlat', en: '1. Start the emulator' }, { tr: 'Telefonun ana ekranı', en: 'The phone\'s home screen' }, { tr: 'Bir iki dakika bekle, ilk açılış yavaştır', en: 'Wait a minute or two, the first start is slow' }],
+        [{ tr: '2. adb devices yaz', en: '2. Type adb devices' }, 'emulator-5554   device', { tr: 'Kurulum sekmesindeki 4. filme dön', en: 'Go back to film 4 in the Setup tab' }],
+        [{ tr: '3. Klasörü aç, dosyayı yaz', en: '3. Make the folder, write the file' }, 'contacts.yaml', { tr: 'Dosya adı .txt ile bitmesin', en: 'Make sure the name doesn\'t end in .txt' }],
+        [{ tr: '4. maestro test contacts.yaml', en: '4. maestro test contacts.yaml' }, { tr: 'Telefonda Rehber açılır, satırlar işaretlenir', en: 'Contacts opens on the phone, the lines get their marks' }, { tr: 'Kırmızı satırı oku, aşağıdaki tabloya bak', en: 'Read the red line, see the table below' }],
+      ],
+    },
+    { type: 'heading', text: { tr: '✍️ Dosyayı Yaz ve Koş', en: '✍️ Write the File and Run It' } },
+    {
+      type: 'code',
+      language: 'powershell',
+      title: { tr: 'Windows (PowerShell): klasör, dosya, koşum', en: 'Windows (PowerShell): folder, file, run' },
+      code: {
+        tr: `# 1) Testlerin duracağı bir klasör aç ve içine gir
+mkdir C:\\maestro-testlerim
+cd C:\\maestro-testlerim
+
+# 2) Boş dosyayı oluştur ve Not Defteri ile aç
+New-Item contacts.yaml
+notepad contacts.yaml
+
+# 3) Aşağıdaki flow'u yapıştır, kaydet (Ctrl+S), sonra koş
+maestro test contacts.yaml`,
+        en: `# 1) Make a folder for your tests and go into it
+mkdir C:\\my-maestro-tests
+cd C:\\my-maestro-tests
+
+# 2) Create an empty file and open it in Notepad
+New-Item contacts.yaml
+notepad contacts.yaml
+
+# 3) Paste the flow below, save it (Ctrl+S), then run it
+maestro test contacts.yaml`,
+      },
+    },
+    {
+      type: 'code',
+      language: 'yaml',
+      title: { tr: 'contacts.yaml: ilk testin', en: 'contacts.yaml: your first test' },
+      code: {
+        tr: `# Hangi uygulama? Rehber'in paket adı
+appId: com.google.android.contacts
+---
+# Uygulamayı aç
+- launchApp
+# Yeni kişi düğmesine dokun
+- tapOn: "Create contact"
+# Form açıldı mı? Asıl test bu satır
+- assertVisible: "First name"`,
+        en: `# Which app? The package name of Contacts
+appId: com.google.android.contacts
+---
+# Open the app
+- launchApp
+# Tap the new contact button
+- tapOn: "Create contact"
+# Did the form open? This line is the actual test
+- assertVisible: "First name"`,
+      },
+    },
+    firstTestFilm,
+    {
+      type: 'callout',
+      color: 'amber',
+      emoji: '🔔',
+      title: { tr: 'İlk Açılışta Bir Pencere Çıkarsa', en: 'If a Window Pops Up the First Time' },
+      content: {
+        tr: 'Rehber ilk açılışta bildirim ya da hesap izni sorabilir ve o pencere düğmenin önüne geçer. Emülatörde ne yazdığına bak ve launchApp satırının altına ona dokunan bir satır ekle, örneğin tapOn: "Allow". Telefonun dili Türkçe ise düğme yazıları da Türkçedir ve bu flow onları bulamaz; ilk denemelerde emülatörün dilini İngilizce bırak.',
+        en: 'The first time it opens, Contacts may ask for permission to send notifications or use an account, and that window covers the button. Read what it says on the emulator and add a line under launchApp that taps it, for example tapOn: "Allow". If the phone\'s language is not English, the button texts are different too and this flow won\'t find them; keep the emulator in English for your first tries.',
+      },
+    },
+    { type: 'heading', text: { tr: '🌱 Testi Büyüt: Satır Satır', en: '🌱 Grow the Test: Line by Line' } },
+    firstTestRunSteps,
+    {
+      type: 'code',
+      language: 'bash',
+      title: { tr: 'Yazarken en çok kullanacağın dört komut', en: 'The four commands you will use most while writing' },
+      code: {
+        tr: `# Dosyayı koşmadan yazım hatası ara (telefon gerekmez)
+maestro check-syntax contacts.yaml
+
+# Bir kez koş
+maestro test contacts.yaml
+
+# Dosyayı izle: her kaydettiğinde kendiliğinden koşar (durdurmak: Ctrl+C)
+maestro test -c contacts.yaml
+
+# Ekrandaki öğelerin adını ve id'sini yazdır
+maestro hierarchy`,
+        en: `# Look for typing mistakes without running (no phone needed)
+maestro check-syntax contacts.yaml
+
+# Run it once
+maestro test contacts.yaml
+
+# Watch the file: it runs by itself every time you save (stop: Ctrl+C)
+maestro test -c contacts.yaml
+
+# Print the names and ids of what is on the screen
+maestro hierarchy`,
+      },
+    },
+    { type: 'heading', text: { tr: '🔴 İlk Kırmızıda Ne Yapacaksın?', en: '🔴 What Do You Do at the First Red?' } },
+    {
+      type: 'table',
+      headers: [
+        { tr: 'Kırmızı olan', en: 'What is red' },
+        { tr: 'Büyük ihtimalle', en: 'Most likely' },
+        { tr: 'Yap', en: 'Do this' },
+      ],
+      rows: [
+        [{ tr: 'Hiçbir satır koşmadı', en: 'Not one line ran' }, { tr: 'Dosyada boşluk ya da yazım hatası', en: 'A spacing or typing mistake in the file' }, 'maestro check-syntax contacts.yaml'],
+        ['launchApp', { tr: 'Paket adı farklı ya da uygulama yok', en: 'A different package name, or no such app' }, 'adb shell pm list packages'],
+        ['tapOn', { tr: 'Yazı ekranda farklı ya da önünde pencere var', en: 'The text is different, or a window is in front of it' }, { tr: 'Hata anının ekran görüntüsüne bak', en: 'Look at the screenshot of that moment' }],
+        ['assertVisible', { tr: 'Bir önceki adım beklediğin ekranı açmadı', en: 'The step before didn\'t open the screen you expected' }, { tr: 'Aynı adımı parmağınla dene', en: 'Try the same step with your finger' }],
+      ],
+    },
+    {
+      type: 'callout',
+      color: 'purple',
+      emoji: '🧱',
+      title: { tr: 'LEGO ile Düşün: Her Seferinde Bir Tuğla', en: 'Think in LEGO: One Brick at a Time' },
+      content: {
+        tr: 'Yirmi tuğlayı üst üste dizip sonra sallarsan kule yıkılır ve hangi tuğlanın gevşek olduğunu bilemezsin. Her tuğladan sonra hafifçe salla: devrildiyse suçlu, son koyduğun tuğladır. Flow yazarken sallamak, dosyayı koşmaktır. İkinci oyun: bitmiş kulenin en üstündeki tuğlayı bilerek çek. Kule hiç tepki vermiyorsa o tuğla kuleye bağlı değilmiş; hiç kırmızı olmayan bir assertVisible de böyledir.',
+        en: 'If you stack twenty bricks and only then shake the tower, it falls and you can\'t tell which brick was loose. Shake it gently after every brick: if it tips over, the last brick you placed is to blame. When you write a flow, shaking means running the file. Second game: pull out the top brick of the finished tower on purpose. If the tower doesn\'t react at all, that brick was never attached; an assertVisible that can never turn red is just like that.',
+      },
+    },
+    firstTestOrderChallenge,
+    firstTestPractice,
+    {
+      type: 'quiz',
+      question: {
+        tr: 'Flow\'un şu üç adımdan oluşuyor: launchApp, tapOn: "Create contact", tapOn: "Save". Koşum yeşil bitti. Neyi kanıtladın?',
+        en: 'Your flow has three steps: launchApp, tapOn: "Create contact", tapOn: "Save". The run ended green. What have you proven?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'Kişinin rehbere kaydedildiğini', en: 'That the contact was saved' } },
+        { id: 'b', text: { tr: 'Yalnızca iki düğmenin bulunup dokunulabildiğini', en: 'Only that two buttons could be found and tapped' } },
+        { id: 'c', text: { tr: 'Uygulamada hiç bug olmadığını', en: 'That the app has no bugs' } },
+        { id: 'd', text: { tr: 'Formun bütün alanlarının çalıştığını', en: 'That every field in the form works' } },
+      ],
+      correct: 'b',
+      explanation: {
+        tr: 'Dokunmak bir hareket, kontrol etmek ayrı bir iştir. Kayıt başarısız olsa ve ekranda hata yazsa bile bu flow yeşil kalır, çünkü sonuca bakan bir assertVisible satırı yoktur.',
+        en: 'Tapping is an action, checking is a separate job. Even if saving failed and the screen showed an error, this flow would stay green, because no assertVisible line looks at the result.',
+      },
+      retryQuestion: {
+        question: { tr: 'Aynı flow\'u gerçek bir teste dönüştürmek için sonuna ne eklersin?', en: 'What do you add at the end to turn that flow into a real test?' },
+        options: [
+          { id: 'a', text: { tr: 'Bir tapOn: "Save" daha', en: 'One more tapOn: "Save"' } },
+          { id: 'b', text: { tr: 'Kaydedilen adı arayan bir assertVisible', en: 'An assertVisible that looks for the saved name' } },
+          { id: 'c', text: { tr: 'Bir launchApp daha', en: 'One more launchApp' } },
+          { id: 'd', text: { tr: 'Boş bir satır', en: 'An empty line' } },
+        ],
+        correct: 'b',
+        explanation: { tr: 'Kullanıcı kaydın olduğunu, adı ekranda görünce anlar. assertVisible testin de aynı şeye bakmasını sağlar.', en: 'A user knows the contact was saved when they see the name on the screen. assertVisible makes the test look at the same thing.' },
+      },
+    },
+    {
+      type: 'quiz',
+      question: {
+        tr: 'On satırlık bir flow\'u tek seferde yazdın, koştun ve altıncı satır kırmızı. Yedinci ile onuncu satırlar hakkında ne söyleyebilirsin?',
+        en: 'You wrote a ten-line flow in one go, ran it, and the sixth line is red. What can you say about lines seven to ten?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'Hepsi çalışıyor', en: 'They all work' } },
+        { id: 'b', text: { tr: 'Hepsi bozuk', en: 'They are all broken' } },
+        { id: 'c', text: { tr: 'Hiçbir şey; koşum altıncı satırda durdu', en: 'Nothing; the run stopped at the sixth line' } },
+        { id: 'd', text: { tr: 'Maestro onları sildi', en: 'Maestro deleted them' } },
+      ],
+      correct: 'c',
+      explanation: {
+        tr: 'Maestro ilk hatada durur, sonraki satırlara sıra gelmez. Onlarda da hata olabilir, bunu ancak altıncı satır düzelince öğrenirsin. Satır satır koşarak yazmanın sebebi budur.',
+        en: 'Maestro stops at the first error, so the next lines never get their turn. They may have mistakes too, and you only find out once line six is fixed. That is why you write and run line by line.',
+      },
+      retryQuestion: {
+        question: { tr: 'Yazarken her kaydettiğinde testin kendiliğinden koşmasını istiyorsun. Hangi komut?', en: 'While writing, you want the test to run by itself every time you save. Which command?' },
+        options: [
+          { id: 'a', text: 'maestro check-syntax contacts.yaml' },
+          { id: 'b', text: 'maestro test -c contacts.yaml' },
+          { id: 'c', text: 'maestro hierarchy' },
+          { id: 'd', text: 'adb devices' },
+        ],
+        correct: 'b',
+        explanation: { tr: '-c, continuous (sürekli) demektir. Maestro dosyayı izler ve her kayıtta baştan koşar.', en: '-c stands for continuous. Maestro watches the file and runs it from the start on every save.' },
+      },
+    },
+  ],
+}
+
+const firstTestFeynman = {
+  sectionIndex: 3,
+  promptTr: 'Hiç test yazmamış bir arkadaşına, beş satırlık ilk Maestro testinin nasıl yazılıp koşulduğunu ve hangi satırın onu gerçekten "test" yaptığını anlat.',
+  promptEn: 'Tell a friend who has never written a test how a first five-line Maestro test is written and run, and which line really makes it a "test".',
+  keywords: [['appid', 'uygulama', 'app'], ['launch', 'aç', 'open'], ['tap', 'dokun'], ['assert', 'kontrol', 'doğrula', 'check'], ['maestro test', 'koş', 'run', 'çalıştır']],
+  minScore: 3,
+  modelAnswerTr: 'Küçük bir metin dosyası açarım. En üste hangi uygulamayla çalışacağımı, yani appId yazarım. Altına sırayla yapılacakları eklerim: launchApp ile uygulamayı aç, tapOn ile düğmeye dokun. Son satır assertVisible olur ve beklediğim yazının ekranda olup olmadığına bakar. Dosyayı test yapan bu satırdır; o olmadan telefon yalnızca kendi kendine tıklar. Terminalde maestro test ve dosya adını yazınca satırlar sırayla koşar, kırmızı olursa ilk kırmızı satırda durur. Yeni satırları tek tek ekleyip her seferinde koşarım, böylece hatanın son eklediğim satırda olduğunu bilirim.',
+  modelAnswerEn: 'I create a small text file. At the top I write which app I am working with, the appId. Below it I list what to do in order: open the app with launchApp, tap the button with tapOn. The last line is assertVisible, and it checks whether the text I expect is on the screen. That line makes the file a test; without it the phone just taps by itself. In the terminal I type maestro test and the file name, the lines run in order, and if one is red the run stops there. I add new lines one at a time and run each time, so I know the mistake is in the line I added last.',
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧪 Örnek Flow'lar (Bekleme'den hemen sonra gelir)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const examplePatternFilm = {
+  type: 'video-scene',
+  id: 'maestro-examples-three-moves-film',
+  title: {
+    tr: '🎬 Her Örnekte Aynı Üç Hareket: Hazırla, Yap, Kontrol Et',
+    en: '🎬 The Same Three Moves in Every Example: Prepare, Act, Check',
+  },
+  xpReward: 12,
+  sceneDurationMs: 3400,
+  stageHeight: 260,
+  actors: [
+    { id: 'prepare', emoji: '🧹', label: { tr: 'Hazırla',        en: 'Prepare' },       color: '#0ea5e9' },
+    { id: 'act',     emoji: '👆', label: { tr: 'Yap',            en: 'Act' },           color: '#8b5cf6' },
+    { id: 'check',   emoji: '👀', label: { tr: 'Kontrol et',     en: 'Check' },         color: '#22c55e' },
+    { id: 'app',     emoji: '🛍️', label: { tr: 'Mağaza',         en: 'The shop' },      color: '#f59e0b' },
+    { id: 'bug',     emoji: '🐞', label: { tr: 'Gizli bug',      en: 'A hidden bug' },  color: '#ef4444' },
+  ],
+  scenes: [
+    {
+      caption: { tr: 'Giriş, sepet, profil: üç farklı ekran. Ama iyi bir flow hepsinde aynı üç hareketi yapar. Önce temiz bir başlangıç hazırlar.', en: 'Login, cart, profile: three different screens. But a good flow makes the same three moves on all of them. First it prepares a clean start.' },
+      positions: { prepare: { x: 28, y: 50, scale: 1.3, pulse: true }, app: { x: 74, y: 50, scale: 1.0 } },
+      beams: [{ from: 'prepare', to: 'app' }],
+    },
+    {
+      caption: { tr: '`launchApp` ve `clearState` dünkü oturumu ve sepeti siler. Atlarsan test, dün kimin ne yaptığına göre geçer ya da kalır.', en: '`launchApp` with `clearState` wipes yesterday\'s login and cart. Skip it, and the test passes or fails depending on what someone did yesterday.' },
+      positions: { prepare: { x: 28, y: 50, scale: 1.1 }, app: { x: 74, y: 50, scale: 1.25, pulse: true } },
+      beams: [{ from: 'prepare', to: 'app', color: '#0ea5e9' }],
+    },
+    {
+      caption: { tr: 'İkinci hareket: kullanıcının yaptığını yap. Kutuya dokun, yaz, düğmeye bas. Bu kısım hep `tapOn` ve `inputText` satırlarından oluşur.', en: 'Second move: do what the user does. Tap the field, type, press the button. This part is always made of `tapOn` and `inputText` lines.' },
+      positions: { prepare: { x: 14, y: 50, scale: 0.8 }, act: { x: 42, y: 50, scale: 1.3, pulse: true }, app: { x: 80, y: 50, scale: 1.05 } },
+      beams: [{ from: 'act', to: 'app' }],
+    },
+    {
+      caption: { tr: 'Burada durursan flow yeşil biter ama bug içeride kalır: ürün sepete hiç eklenmemiş olabilir ve kimse bakmamıştır.', en: 'Stop here and the flow ends green while the bug stays inside: the product may never have reached the cart, and nobody looked.' },
+      positions: { act: { x: 24, y: 50, scale: 0.9 }, app: { x: 60, y: 50, scale: 1.1 }, bug: { x: 84, y: 50, scale: 1.2, pulse: true } },
+      beams: [{ from: 'act', to: 'app' }],
+    },
+    {
+      caption: { tr: 'Üçüncü hareket sonuca bakar. `assertVisible` olması gerekeni, `assertNotVisible` olmaması gerekeni kontrol eder.', en: 'The third move looks at the result. `assertVisible` checks what must be there, `assertNotVisible` checks what must not.' },
+      positions: { app: { x: 34, y: 50, scale: 1.0 }, bug: { x: 56, y: 50, scale: 0.9 }, check: { x: 82, y: 50, scale: 1.3, pulse: true } },
+      beams: [{ from: 'check', to: 'bug', color: '#22c55e' }],
+    },
+    {
+      caption: { tr: 'Aşağıdaki dört örneği okurken satırları bu üç gruba ayır. Kendi uygulamana geçtiğinde değişen yalnızca ekrandaki yazılar olacak.', en: 'As you read the four examples below, sort the lines into these three groups. When you move to your own app, only the texts on the screen will change.' },
+      positions: { prepare: { x: 18, y: 50, scale: 1.1 }, act: { x: 50, y: 50, scale: 1.1 }, check: { x: 82, y: 50, scale: 1.1 } },
+      beams: [{ from: 'prepare', to: 'act', color: '#22c55e' }, { from: 'act', to: 'check', color: '#22c55e' }],
+    },
+  ],
+}
+
+const exampleReadingSteps = {
+  type: 'step-animation',
+  id: 'maestro-examples-adapt-steps',
+  title: { tr: 'Adım Adım: Bir Örneği Kendi Uygulamana Uyarla', en: 'Step by Step: Adapt an Example to Your Own App' },
+  steps: [
+    { id: 1, icon: '📦', label: { tr: 'appId satırını değiştir', en: 'Change the appId line' }, detail: { tr: 'Paket adını telefona sor: adb shell pm list packages. Listedeki adı olduğu gibi kopyala.', en: 'Ask the phone for the package name: adb shell pm list packages. Copy the name from the list as it is.' } },
+    { id: 2, icon: '🔤', label: { tr: 'Tırnak içindeki yazıları değiştir', en: 'Change the texts in quotes' }, detail: { tr: 'Senin düğmende "Login" yerine "Giriş Yap" yazıyor olabilir. Büyük küçük harf ve noktalama dahil ekrandakini yaz.', en: 'Your button may say "Sign in" instead of "Login". Write what the screen shows, including punctuation.' } },
+    { id: 3, icon: '🖱️', label: { tr: 'Yazısız düğmeleri Studio ile bul', en: 'Find buttons without text with Studio' }, detail: { tr: 'Yalnız simgesi olan düğmelerde Maestro Studio ya da maestro hierarchy sana id\'yi gösterir.', en: 'For buttons that only have an icon, Maestro Studio or maestro hierarchy shows you the id.' } },
+    { id: 4, icon: '👀', label: { tr: 'Son satırı kendin düşün', en: 'Think up the last line yourself' }, detail: { tr: 'Kontrol satırı kopyalanamaz. "Bu iş başarılı olduğunda ekranda ne değişir?" sorusunun cevabı uygulamana özeldir.', en: 'The check can\'t be copied. "What changes on the screen when this works?" has an answer that belongs to your app.' } },
+  ],
+}
+
+const exampleOrderChallenge = {
+  type: 'challenge',
+  variant: 'order-sort',
+  id: 'maestro-examples-profile-order',
+  question: { tr: 'Profildeki adı değiştiren testi doğru sıraya diz. Kutuda eski ad yazılı.', en: 'Put the test that changes the profile name in order. The old name is already in the field.' },
+  items: [
+    { id: '1', text: 'tapOn: "Name"', order: 1 },
+    { id: '2', text: 'eraseText', order: 2 },
+    { id: '3', text: 'inputText: "Fatma"', order: 3 },
+    { id: '4', text: 'hideKeyboard', order: 4 },
+    { id: '5', text: 'tapOn: "Save"', order: 5 },
+    { id: '6', text: 'assertVisible: "Fatma"', order: 6 },
+  ],
+  xpReward: 10,
+}
+
+const examplePractice = {
+  type: 'code-playground',
+  relatedTopicId: 'maestro-example-flows',
+  id: 'maestro-examples-cart-practice',
+  label: { tr: 'Kendin Dene: Listenin Altındaki Kulaklık', en: 'Try It Yourself: The Headphones Down the List' },
+  language: 'yaml',
+  task: {
+    tr: 'Kulaklık uzun bir listenin altında, ekranda görünmüyor. İlk TODO\'ya "Kulaklık" yazısı görünene kadar kaydıran iki satırı yaz. Son TODO\'da sepette "Kulaklık" yazdığını kontrol et.',
+    en: 'The headphones are far down a long list and not on the screen. At the first TODO write the two lines that scroll until "Headphones" is visible. At the last TODO check that the cart shows "Headphones".',
+  },
+  explanation: {
+    tr: 'Kaydırma komutunun altındaki element satırı içeriden başlar, çünkü onun bir ayarıdır. Kaç kez kaydırılacağını yazmazsın, neyin aranacağını yazarsın.',
+    en: 'The element line under the scroll command starts further in, because it is one of its settings. You don\'t write how many times to scroll, you write what to look for.',
+  },
+  code: {
+    tr: `appId: com.ornek.magaza
+---
+- launchApp:
+    clearState: true
+# Ürün görünene kadar listeyi kaydır
+- scrollUntilVisible:
+    element: "Kulaklık"
+- tapOn: "Kulaklık"
+- tapOn: "Sepete Ekle"
+- tapOn: "Sepetim"
+# Ürün sepette mi?
+- assertVisible: "Kulaklık"`,
+    en: `appId: com.example.shop
+---
+- launchApp:
+    clearState: true
+# Scroll the list until the product shows up
+- scrollUntilVisible:
+    element: "Headphones"
+- tapOn: "Headphones"
+- tapOn: "Add to Cart"
+- tapOn: "My Cart"
+# Is the product in the cart?
+- assertVisible: "Headphones"`,
+  },
+  starterCode: {
+    tr: `appId: com.ornek.magaza
+---
+- launchApp:
+    clearState: true
+# Ürün görünene kadar listeyi kaydır
+TODO
+- tapOn: "Kulaklık"
+- tapOn: "Sepete Ekle"
+- tapOn: "Sepetim"
+# Ürün sepette mi?
+TODO`,
+    en: `appId: com.example.shop
+---
+- launchApp:
+    clearState: true
+# Scroll the list until the product shows up
+TODO
+- tapOn: "Headphones"
+- tapOn: "Add to Cart"
+- tapOn: "My Cart"
+# Is the product in the cart?
+TODO`,
+  },
+  solutionCode: {
+    tr: `appId: com.ornek.magaza
+---
+- launchApp:
+    clearState: true
+# Ürün görünene kadar listeyi kaydır
+- scrollUntilVisible:
+    element: "Kulaklık"
+- tapOn: "Kulaklık"
+- tapOn: "Sepete Ekle"
+- tapOn: "Sepetim"
+# Ürün sepette mi?
+- assertVisible: "Kulaklık"`,
+    en: `appId: com.example.shop
+---
+- launchApp:
+    clearState: true
+# Scroll the list until the product shows up
+- scrollUntilVisible:
+    element: "Headphones"
+- tapOn: "Headphones"
+- tapOn: "Add to Cart"
+- tapOn: "My Cart"
+# Is the product in the cart?
+- assertVisible: "Headphones"`,
+  },
+  expected: {
+    tr: 'Listeye yarın elli ürün eklense de test aynı kalır: ne aradığını söylüyor, kaç kez kaydıracağını saymıyor.',
+    en: 'Even if fifty products are added tomorrow, the test stays the same: it says what it is looking for and doesn\'t count the scrolls.',
+  },
+  hints: [
+    { tr: 'Komutun adı ne yaptığını söylüyor: scrollUntilVisible, yani "görünene kadar kaydır". Satırın sonuna iki nokta koy, ayarı bir alt satıra yaz.', en: 'The command says what it does: scrollUntilVisible. End the line with a colon and put its setting on the next line.' },
+    { tr: 'Alt satır dört boşlukla başlar ve element: ile aranan yazıyı söyler.', en: 'The next line starts with four spaces and names the text to look for with element:' },
+    { tr: 'Sepet ekranına geçtikten sonra dokunma, yalnızca bak: ürünün adı görünüyor mu?', en: 'Once you are on the cart screen don\'t tap, just look: is the product\'s name there?' },
+  ],
+  xpReward: 10,
+}
+
+const exampleFlowsSection = {
+  title: { tr: "🧪 Örnek Flow'lar", en: '🧪 Example Flows' },
+  blocks: [
+    {
+      type: 'simple-box',
+      emoji: '👩‍🍳',
+      content: {
+        tr: "Yemek yapmayı malzeme listesi ezberleyerek değil, birkaç temel yemeği baştan sona pişirerek öğrenirsin: menemeni yapan kişi, malzemesi farklı olsa da omleti de çıkarır. Bu sekmedeki dört flow da öyle dört temel tarif: giriş, uzun listede arama, form güncelleme ve değişen bir fiyatı doğrulama. Komutları zaten görmüşken neden bir de bütün örneklere bakasın? Çünkü zor olan tek bir komut değil, hangisinin hangisinden önce geleceğidir; kutuyu silmeden yazan bir flow'da her satır doğrudur ama sonuç yanlıştır. Java'da da String metotlarını tek tek bilmek yetmez, çalışan bir login testi okuyunca Page Object ve WebDriverWait yerine oturur; burada o testin tamamı on satır olduğu için kalıbı tek bakışta görürsün. İşte de yeni bir ekran geldiğinde boş dosyaya bakmazsın: en yakın tarifi kopyalar, yazıları değiştirir ve asıl zamanını ekranda neyin doğru olması gerektiğini düşünmeye ayırırsın.",
+        en: 'You don\'t learn to cook by memorizing ingredients but by making a few basic dishes from start to finish: someone who can make scrambled eggs can manage an omelette too. The four flows in this tab are basic recipes like that: logging in, finding something in a long list, updating a form, and checking a price that changes. But you have already seen the commands, so why read whole examples? Because the hard part isn\'t a single command, it is which one comes before which; in a flow that types without erasing first, every line is right and the result is wrong. In Java too, knowing the String methods one by one isn\'t enough; Page Object and WebDriverWait only fall into place when you read a login test that works. Here that whole test is ten lines, so you see the pattern at a glance. And at work, when a new screen arrives, you don\'t stare at an empty file: you copy the closest recipe, change the texts, and spend your time on what should be true on the screen.',
+      },
+    },
+    { type: 'heading', text: { tr: '🧭 Hangi Ekranda Hangi Tarif?', en: '🧭 Which Recipe for Which Screen?' } },
+    {
+      type: 'table',
+      headers: [
+        { tr: 'Ekranda ne var?', en: 'What is on the screen?' },
+        { tr: 'Anahtar komut', en: 'Key command' },
+        { tr: 'Unutulan satır', en: 'The line people forget' },
+      ],
+      rows: [
+        [{ tr: 'Giriş formu', en: 'A login form' }, 'inputText', { tr: 'Yanlış şifreyle assertNotVisible', en: 'assertNotVisible with a wrong password' }],
+        [{ tr: 'Uzun bir liste', en: 'A long list' }, 'scrollUntilVisible', { tr: 'Kaydırdıktan sonra tapOn', en: 'The tapOn after scrolling' }],
+        [{ tr: 'Dolu bir kutu', en: 'A filled field' }, 'eraseText', 'hideKeyboard'],
+        [{ tr: 'Değişen bir sayı', en: 'A number that changes' }, 'copyTextFrom', { tr: 'İlk değeri saklayan evalScript', en: 'The evalScript that keeps the first value' }],
+      ],
+    },
+    examplePatternFilm,
+    { type: 'heading', text: { tr: '1️⃣ Giriş: Doğru ve Yanlış Şifre', en: '1️⃣ Login: Right and Wrong Password' } },
+    {
+      type: 'code',
+      language: 'yaml',
+      title: { tr: 'login-wrong.yaml: yanlış şifre içeri almamalı', en: 'login-wrong.yaml: a wrong password must not get in' },
+      code: {
+        tr: `appId: com.ornek.magaza
+---
+# Hazırla: dünkü oturumu sil
+- launchApp:
+    clearState: true
+# Yap: yanlış şifreyle dene
+- tapOn: "E-posta"
+- inputText: "ali@ornek.com"
+- tapOn: "Şifre"
+- inputText: "Yanlis1"
+- hideKeyboard
+- tapOn: "Giriş Yap"
+# Kontrol et: uyarı var, ana sayfa yok
+- assertVisible: "Şifre yanlış"
+- assertNotVisible: "Hoş geldin.*"`,
+        en: `appId: com.example.shop
+---
+# Prepare: wipe yesterday's login
+- launchApp:
+    clearState: true
+# Act: try a wrong password
+- tapOn: "Email"
+- inputText: "ali@example.com"
+- tapOn: "Password"
+- inputText: "Wrong1"
+- hideKeyboard
+- tapOn: "Login"
+# Check: the warning is there, the home page is not
+- assertVisible: "Wrong password"
+- assertNotVisible: "Welcome.*"`,
+      },
+    },
+    { type: 'heading', text: { tr: '2️⃣ Uzun Listede Ürün Bulma', en: '2️⃣ Finding a Product in a Long List' } },
+    {
+      type: 'code',
+      language: 'yaml',
+      title: { tr: 'cart.yaml: listenin altındaki ürünü ekle', en: 'cart.yaml: add the product further down' },
+      code: {
+        tr: `appId: com.ornek.magaza
+---
+- launchApp:
+    clearState: true
+# Görünene kadar kaydır, en fazla 20 saniye ara
+- scrollUntilVisible:
+    element: "Mouse"
+    timeout: 20000
+- tapOn: "Mouse"
+- tapOn: "Sepete Ekle"
+# Parantez özel bir işarettir, önüne ters çizgi gelir
+- assertVisible: "Sepet \\\\(1\\\\)"`,
+        en: `appId: com.example.shop
+---
+- launchApp:
+    clearState: true
+# Scroll until it shows, look for 20 seconds at most
+- scrollUntilVisible:
+    element: "Mouse"
+    timeout: 20000
+- tapOn: "Mouse"
+- tapOn: "Add to Cart"
+# A bracket is a special sign, so slashes go before it
+- assertVisible: "Cart \\\\(1\\\\)"`,
+      },
+    },
+    { type: 'heading', text: { tr: '3️⃣ Dolu Bir Formu Güncelleme', en: '3️⃣ Updating a Filled Form' } },
+    {
+      type: 'code',
+      language: 'yaml',
+      title: { tr: 'profile.yaml: eski adı sil, yenisini yaz', en: 'profile.yaml: erase the old name, type the new one' },
+      code: {
+        tr: `appId: com.ornek.magaza
+---
+- launchApp
+- tapOn: "Profilim"
+- tapOn: "Ad"
+# Silmezsen "AyseFatma" olur
+- eraseText
+- inputText: "Fatma"
+# Klavye Kaydet düğmesini örtmesin
+- hideKeyboard
+- tapOn: "Kaydet"
+- assertVisible: "Fatma"`,
+        en: `appId: com.example.shop
+---
+- launchApp
+- tapOn: "My Profile"
+- tapOn: "Name"
+# Without this it becomes "AyseFatma"
+- eraseText
+- inputText: "Fatma"
+# Don't let the keyboard cover the Save button
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "Fatma"`,
+      },
+    },
+    { type: 'heading', text: { tr: '4️⃣ Her Gün Değişen Fiyatı Doğrulama', en: '4️⃣ Checking a Price That Changes Daily' } },
+    {
+      type: 'code',
+      language: 'yaml',
+      title: { tr: 'cart-total.yaml: iki ekranı karşılaştır', en: 'cart-total.yaml: compare two screens' },
+      code: {
+        tr: `appId: com.ornek.magaza
+---
+- launchApp:
+    clearState: true
+- tapOn: "Mouse"
+# Ürün sayfasındaki fiyatı oku ve sakla
+- copyTextFrom:
+    id: "productPrice"
+- evalScript: \${output.price = maestro.copiedText}
+- tapOn: "Sepete Ekle"
+- tapOn: "Sepetim"
+# Sepetteki toplamı oku ve ilkiyle karşılaştır
+- copyTextFrom:
+    id: "cartTotal"
+- assertTrue: \${maestro.copiedText == output.price}`,
+        en: `appId: com.example.shop
+---
+- launchApp:
+    clearState: true
+- tapOn: "Mouse"
+# Read the price on the product page and keep it
+- copyTextFrom:
+    id: "productPrice"
+- evalScript: \${output.price = maestro.copiedText}
+- tapOn: "Add to Cart"
+- tapOn: "My Cart"
+# Read the total in the cart and compare it with the first one
+- copyTextFrom:
+    id: "cartTotal"
+- assertTrue: \${maestro.copiedText == output.price}`,
+      },
+    },
+    { type: 'heading', text: { tr: '🔧 Kendi Uygulamana Uyarla', en: '🔧 Adapt It to Your Own App' } },
+    exampleReadingSteps,
+    {
+      type: 'callout',
+      color: 'blue',
+      emoji: '📥',
+      title: { tr: 'Daha Fazla Örnek: Tek Komut', en: 'More Examples: One Command' },
+      content: {
+        tr: 'Terminale maestro download-samples yaz. Maestro, çalışan örnek flow\'ları bulunduğun klasöre indirir. Önce oku, sonra bir satırını değiştir ve ne olacağını tahmin edip koş; en hızlı öğreten yol budur.',
+        en: 'Type maestro download-samples in the terminal. Maestro downloads working sample flows into your current folder. Read one first, then change a line, guess what will happen and run it; that is the fastest way to learn.',
+      },
+    },
+    {
+      type: 'callout',
+      color: 'purple',
+      emoji: '🧱',
+      title: { tr: 'LEGO ile Düşün: Üç Renkli Kule', en: 'Think in LEGO: A Three-Colour Tower' },
+      content: {
+        tr: 'Bir flow\'un satırlarını üç renge boya: mavi hazırlık, mor hareket, yeşil kontrol. Kule hep mavi ile başlar, yeşil ile biter. Yeşili olmayan bir kule gördüğünde eksik olanı saymana gerek kalmaz. İkinci oyun: iki kulenin yalnız mor tuğlaları farklıysa ortak mavi tuğlaları tek parçaya çevir; bunu bir sonraki sekmede alt flow olarak yapacaksın.',
+        en: 'Paint the lines of a flow in three colours: blue for preparing, purple for acting, green for checking. A tower always starts blue and ends green. When you see one with no green, you don\'t have to count what is missing. Second game: if two towers differ only in their purple bricks, turn the shared blue ones into a single piece; that is what you will do in the next tab with a subflow.',
+      },
+    },
+    exampleOrderChallenge,
+    examplePractice,
+    {
+      type: 'quiz',
+      question: {
+        tr: 'Yanlış şifre testinde yalnız assertVisible: "Şifre yanlış" var. Uygulamadaki bug şu: uyarı çıkıyor ama kullanıcı yine de içeri giriyor. Test ne yapar?',
+        en: 'A wrong-password test only has assertVisible: "Wrong password". The app has this bug: the warning appears, but the user gets in anyway. What does the test do?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'Kırmızı olur, bug\'ı yakalar', en: 'It turns red and catches the bug' } },
+        { id: 'b', text: { tr: 'Yeşil kalır, çünkü yalnız uyarıya bakıyor', en: 'It stays green, because it only looks at the warning' } },
+        { id: 'c', text: { tr: 'Hiç koşmaz', en: 'It doesn\'t run at all' } },
+        { id: 'd', text: { tr: 'Maestro iki ekranı da kendiliğinden kontrol eder', en: 'Maestro checks both screens by itself' } },
+      ],
+      correct: 'b',
+      explanation: {
+        tr: 'Test yalnızca sorduğun soruyu cevaplar. Uyarı gerçekten göründüğü için yeşil kalır. İçeri girilmediğini ayrıca sormalısın: ana sayfaya ait bir yazı için assertNotVisible ekle.',
+        en: 'A test only answers the question you asked. The warning did appear, so it stays green. You have to ask separately whether the user stayed out: add assertNotVisible for a text that belongs to the home page.',
+      },
+      retryQuestion: {
+        question: { tr: 'Bir şeyin ekranda OLMAMASI gerektiğini hangi komut kontrol eder?', en: 'Which command checks that something must NOT be on the screen?' },
+        options: [
+          { id: 'a', text: 'assertVisible' },
+          { id: 'b', text: 'assertNotVisible' },
+          { id: 'c', text: 'hideKeyboard' },
+          { id: 'd', text: 'eraseText' },
+        ],
+        correct: 'b',
+        explanation: { tr: 'assertNotVisible, yazı ekrandaysa testi kırmızı yapar. Silinen bir kayıt ya da girilmemesi gereken bir sayfa için kullanılır.', en: 'assertNotVisible turns the test red if the text is on the screen. Use it for a deleted record or a page nobody should reach.' },
+      },
+    },
+    {
+      type: 'quiz',
+      question: {
+        tr: 'Sepet toplamı testinde ürün sayfasındaki fiyatı okudun, ama evalScript ile saklamayı unuttun ve sepette yeniden copyTextFrom kullandın. maestro.copiedText içinde ne var?',
+        en: 'In the cart total test you read the price on the product page, but forgot to keep it with evalScript, and used copyTextFrom again in the cart. What is in maestro.copiedText?',
+      },
+      options: [
+        { id: 'a', text: { tr: 'İki fiyat da, sırayla', en: 'Both prices, in order' } },
+        { id: 'b', text: { tr: 'Yalnız ürün sayfasındaki fiyat', en: 'Only the price from the product page' } },
+        { id: 'c', text: { tr: 'Yalnız sepetteki toplam; ilk değer kayboldu', en: 'Only the total in the cart; the first value is gone' } },
+        { id: 'd', text: { tr: 'Hiçbir şey', en: 'Nothing' } },
+      ],
+      correct: 'c',
+      explanation: {
+        tr: 'copiedText tek bir değer tutar ve her yeni okuma öncekinin üstüne yazar. Karşılaştırma yapabilmek için ilk değeri output.price gibi kendi adıyla saklaman gerekir.',
+        en: 'copiedText holds a single value, and every new read replaces the last one. To compare, you have to keep the first value under a name of its own, such as output.price.',
+      },
+      retryQuestion: {
+        question: { tr: 'Fiyatı flow\'a "1450" diye elle yazmanın sorunu nedir?', en: 'What is the problem with typing the price "1450" into the flow by hand?' },
+        options: [
+          { id: 'a', text: { tr: 'Maestro sayıları okuyamaz', en: 'Maestro can\'t read numbers' } },
+          { id: 'b', text: { tr: 'Fiyat değiştiği gün, uygulama sağlamken test kırmızı olur', en: 'The day the price changes, the test turns red while the app is fine' } },
+          { id: 'c', text: { tr: 'Test daha yavaş koşar', en: 'The test runs slower' } },
+          { id: 'd', text: { tr: 'Hiçbir sorunu yoktur', en: 'There is no problem' } },
+        ],
+        correct: 'b',
+        explanation: { tr: 'Fiyat değişen bir veridir. Test, sayının kendisini değil iki ekranın aynı sayıyı gösterdiğini kontrol etmelidir.', en: 'A price is data that changes. The test should check not the number itself but that both screens show the same one.' },
+      },
+    },
+  ],
+}
+
+const exampleFlowsFeynman = {
+  sectionIndex: 7,
+  promptTr: 'İyi bir flow\'un üç hareketini (hazırla, yap, kontrol et) bir giriş testi üzerinden anlat. Kontrol kısmı olmasa ne kaybederdin?',
+  promptEn: 'Explain the three moves of a good flow (prepare, act, check) using a login test. What would you lose without the check?',
+  keywords: [['hazırla', 'temiz', 'clearstate', 'prepare', 'clean'], ['dokun', 'yaz', 'tap', 'type', 'input'], ['kontrol', 'assert', 'check', 'doğrula'], ['yanlış şifre', 'wrong password', 'şifre', 'password'], ['bug', 'yeşil', 'green']],
+  minScore: 3,
+  modelAnswerTr: 'Önce hazırlarım: uygulamayı clearState ile temiz açarım ki dünkü oturum teste karışmasın. Sonra kullanıcının yaptığını yaparım: e-posta kutusuna dokunur, yazarım, şifreyi yazar ve giriş düğmesine basarım. En son kontrol ederim: doğru şifrede karşılama yazısı görünmeli, yanlış şifrede uyarı görünmeli ama ana sayfa görünmemeli. Kontrol olmasaydı flow yalnızca düğmelere basardı. Yanlış şifre içeri alsa bile koşum yeşil biter ve bug fark edilmeden yayına çıkardı.',
+  modelAnswerEn: 'First I prepare: I open the app clean with clearState so yesterday\'s login doesn\'t leak into the test. Then I do what a user does: tap the email field, type, enter the password and press login. Last I check: with the right password the welcome text must be there, with a wrong password the warning must be there and the home page must not. Without the check, the flow would only press buttons. Even if a wrong password got in, the run would end green and the bug would ship unnoticed.',
+}
+
 // @@SEKME-EKLE@@ — yeni sekme sabitleri bu satırın ÜSTÜNE eklenir.
 
 const sections = [
   whySection,
   setupSection,
+  macSetupSection,
+  firstTestSection,
   flowAnatomySection,
   selectorsSection,
   waitingSection,
+  exampleFlowsSection,
   subflowsSection,
   workspaceSection,
   emulatorSection,
@@ -7428,10 +8840,13 @@ const enHero = {
 // bölüm eklendiğinde başlığı iki listeye de aynı konuma yazılır.
 const trTabs = [
   '📱 Neden Maestro?',
-  '⚙️ Kurulum',
+  '⚙️ Kurulum: Windows, Linux',
+  '🍎 Kurulum: macOS',
+  '🚀 İlk Testin: Adım Adım',
   '📄 Flow Anatomisi',
   '🎯 Seçiciler',
   '⏱️ Bekleme ve Flakiness',
+  "🧪 Örnek Flow'lar",
   '🧩 Alt Flow, Parametre, Koşul',
   '🗂️ Workspace, Tag ve Rapor',
   '🐳 Emülatör, Docker ve KVM',
@@ -7444,10 +8859,13 @@ const trTabs = [
 
 const enTabs = [
   '📱 Why Maestro?',
-  '⚙️ Setup',
+  '⚙️ Setup: Windows, Linux',
+  '🍎 Setup on macOS',
+  '🚀 Your First Test',
   '📄 Flow Anatomy',
   '🎯 Selectors',
   '⏱️ Waiting & Flakiness',
+  '🧪 Example Flows',
   '🧩 Subflows, Params, Conditions',
   '🗂️ Workspace, Tags & Reports',
   '🐳 Emulator, Docker & KVM',
@@ -7463,6 +8881,13 @@ const enTabs = [
 export const maestroData = {
   tr: { hero: trHero, tabs: trTabs, sections },
   en: { hero: enHero, tabs: enTabs, sections },
+  // 2026-12-27: araya üç sekme girdi (Kurulum: macOS → 2, İlk Testin → 3, Örnek Flow'lar → 7).
+  // Kayıtlı ilerleme sıra numarasıyla tutulduğu için eski numaralar yenilerine
+  // taşınır; bu harita olmasa kullanıcının ✓'leri yanlış sekmelere kayardı.
+  progressMigration: {
+    version: 2,
+    tabMap: { 0: [0], 1: [1], 2: [4], 3: [5], 4: [6], 5: [8], 6: [9], 7: [10], 8: [11], 9: [12], 10: [13], 11: [14], 12: [15] },
+  },
 }
 
 // ─── Feynman checkpoint'leri (her bölümün sonuna) ───────────────────────────
@@ -7477,9 +8902,12 @@ const maestroFeynmanDefs = [
     modelAnswerEn: 'A mobile test most often turns red not because the app is broken but because it taps before the screen is ready: a tap made while a spinner turns, an animation runs, or a list arrives late goes nowhere. In Appium, the test author manages that waiting with WebDriverWait; forget it and the test becomes flaky. In Maestro, a test is a YAML flow with no compile step, and every command itself waits for the screen to settle and the element to appear, retrying for a period of time. The selector is usually the text the user sees on screen, so a flow reads like a test case. The price is that work like loops and complex data setup falls to a layer outside the flow.',
   },
   setupFeynman,
+  macSetupFeynman,
+  firstTestFeynman,
   flowAnatomyFeynman,
   selectorsFeynman,
   waitingFeynman,
+  exampleFlowsFeynman,
   subflowsFeynman,
   workspaceFeynman,
   emulatorFeynman,

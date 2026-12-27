@@ -137,9 +137,9 @@ export const MASTERY_MANIFEST = {
   },
   "/maestro": {
     "pageKey": "maestro",
-    "tabCount": 13,
-    "totalQuizBlocks": 24,
-    "totalExerciseBlocks": 39,
+    "tabCount": 16,
+    "totalQuizBlocks": 30,
+    "totalExerciseBlocks": 48,
     "hasInterview": true
   },
   "/browserstack": {
