@@ -1,0 +1,33 @@
+theme(312, '#ffd166')
+/* İki bağlantı: Sepet (n) ve Sepet ayarları. Addaki değişen parça sarı tuğladır. */
+const CT = L('Sepet', 'Cart'), AY = L('Sepet ayarları', 'Cart settings')
+const sab = (st, o = {}) => brick(st, { n_: 4, m_: 2, x: -170, y: -10, c: '#3f7fd1', t: CT, fs: 38, ...o }), say3 = (st, o = {}) => brick(st, { n_: 2, m_: 2, x: 12, y: -10, c: '#e0a92e', t: '(3)', fs: 38, ...o }), ay = (st, o = {}) => brick(st, { n_: 6, m_: 2, x: -110, y: 190, c: '#5b6b84', t: AY, fs: 36, ...o })
+const h = S(-1, 3.6); code(h, { x: 110, y: 60, w: 1560, title: L('codegen kaydı', 'codegen recording'), size: 42, in: .3, rows: [{ s: `await page.getByRole('link', { name: '${CT} (3)' }).click()`, hl: [1.4, 9] }] }); tile(h, 110, 260, 760, 130, L('Dün: geçti', 'Yesterday: passed'), { fs: 48, in: 1.1, mk: [[1.3, 'ok']] }); tile(h, 900, 260, 770, 130, L('Bugün: bulunamadı', 'Today: not found'), { fs: 48, in: 2, css: 'color:var(--bad)', shk: 2.1 })
+const a = S(3.8, 10), A = stage3(a, { x: 760, y: 330, cam: [[3.8, -20, 26, 1.2], [10, -20, 14, 1.2]] })
+sab(A, { in: 4.4 }); say3(A, { in: 5, sfx: ['thud', .3], tx: [[8, '(4)']], co: [[8, '#c94250']], mv: [[7.6, 0, 0, 0], [8, 0, -90, 0], [8.4, 0, 0, 0]] })
+say(a, 1290, 90, 40, L('sabit parça: Sepet', 'fixed part: Cart'), { in: 4.6, css: 'color:#8fbcff' }); say(a, 1290, 160, 40, L('değişen parça: (3)', 'changing part: (3)'), { in: 5.4, k: 'hot' }); say(a, 1290, 280, 40, L('bugün sepette 4 ürün', 'today: 4 items'), { in: 8 }); say(a, 1290, 350, 44, L('kayıt hâlâ (3) arıyor', 'the test still wants (3)'), { in: 8.8, k: 'bad' })
+const b = S(10.2, 17.8), B = stage3(b, { x: 760, y: 330, cam: [[10.2, -20, 14, 1.2], [17.8, -22, 30, 1.2]] })
+sab(B, { co: [[15, '#c94250']] }); say3(B, { t: '(4)' }); ay(B, { in: 12, from: 'left', co: [[15, '#c94250']] })
+say(b, 1290, 90, 40, `name: '${CT}'`, { in: 11, k: 'hot', css: "font-family:'JetBrains Mono';" }); say(b, 1290, 200, 40, L('parçası yeter,<br>ikisi de uyar', 'a part is enough,<br>so both match'), { in: 15.2 }); say(b, 1290, 350, 44, 'strict mode violation', { in: 16, k: 'bad' })
+const c = S(18, 24.2, 'up'); pairs(c, [[`'${CT} (3)'`, L('yarın kırılır', 'breaks tomorrow'), 'bad'], [`'${CT}'`, L('iki bağlantıya uyar', 'matches two links'), 'bad'], [`/^${CT} \\(\\d+\\)$/`, L('sayı ne olursa olsun tek', 'one link, whatever the number')]], { x: 900 })
+topic({ voice: L(
+  [[0.4, "Kaydettiğim test dün geçti. Bugün aynı bağlantıyı bulamıyor. Bağlantı ekranda, yerinden bile oynamadı."], [4.3, "Codegen bağlantının adını olduğu gibi yazmış: Sepet, parantez içinde üç. Oysa bu ad iki parçadan oluşuyor. Sepet hep aynı, sayı ise içindeki ürüne göre değişir."], [8, "Bugün sepette dört ürün var. Kayıt hâlâ üç arıyor."], [10.8, "O zaman sayıyı silelim, yalnız sepet yazalım. Sayfada bir de sepet ayarları bağlantısı var. Kaç bağlantı uyar?"], [14.9, "İkisi de uyar, çünkü adın bir parçası yeterli. Playwright hangisini istediğini bilemez ve durur."], [18.4, "Değişen parçayı silmek yerine tarif et. Sepet, parantez, bir ya da daha çok rakam, parantez. Bu tarif hem yarına dayanır hem tek bağlantı bulur."], [24.6, "Kayıt bitince satırları oku ve bugüne ait olanları ara: Sayı, tarih, kullanıcı adı, sipariş numarası. Kayıt aracı neyin değişeceğini bilemez, sen bilirsin."]],
+  [[0.4, "The test I recorded passed yesterday. Today it can't find the same link. The link is on the screen, and it hasn't even moved."], [4.3, "Codegen wrote the name of the link exactly as it was: cart, three in brackets. But that name has two parts. Cart is always the same, and the number depends on what's in it."], [8, "Today there are four items in the cart. The recording still looks for three."], [10.8, "Then let's drop the number and write only cart. The page also has a link called cart settings. How many links match?"], [14.9, "Both, because a part of the name is enough. Playwright can't tell which one you want, so it stops."], [18.4, "Don't delete the changing part, describe it. Cart, a bracket, one or more digits, a bracket. This still works tomorrow, and it finds one link."], [24.6, "When the recording is done, read the lines and look for things that belong to today: numbers, dates, user names, order numbers. The recorder can't know what will change. You can."]]),
+  mood: 'bright', poster: 9.4, hook: [[.4, L('Kayıt dün geçti.', 'The recording passed yesterday.')], [2, L('Bağlantı yerinde, test bulamıyor.', 'The link is there. The test can’t find it.'), 1]],
+  steps: [[3.8, 10, L('Adın iki parçası', 'Two parts of a name'), [4.4, L('Biri sabit, biri değişir.', 'One is fixed, one changes.')], [8.1, L('Kayıt dünkü sayıyı arıyor.', 'The test wants yesterday’s number.')]], [10.2, 17.8, L('Sayıyı silince', 'Without the number'), [10.8, L('Yalnız “Sepet”. Kaç bağlantı uyar?', 'Just “Cart”. How many links match?')], [15, L('İkisi de.', 'Both.')]], [18, 24.2, L('Değişeni tarif et', 'Describe the change'), [18.6, L('Silme, kalıbını yaz.', 'Don’t drop it. Write its pattern.')]]],
+  ask: [14.4, L('name: “Sepet” yazdık. Kaç bağlantı uyar?', 'We wrote name: “Cart”. How many links match?'), ['0', '1', '2'], 2, L('Düz yazı verilen name parça arar: “Sepet (4)” de “Sepet ayarları” da uyar.', 'A plain string matches a part of the name: both “Cart (4)” and “Cart settings”.')],
+  keep: L('Kayıtta bugüne ait ne varsa<br>yarın kırılır.', 'Whatever belongs to today<br>breaks tomorrow.'),
+  lab: {
+    cam: [-20, 22, 1.15],
+    ctl: [['l', 'name', 'pick', 0, [`'${CT} (3)'`, `'${CT}'`, `/^${CT} \\(\\d+\\)$/`]], ['n', L('Sepetteki ürün', 'Items in the cart'), 'range', 3, 0, 12]],
+    goals: [
+      [L('Kaydı hiç değiştirmeden testi kır.', 'Break the test without changing the recording.'), v => v.l === 0 && v.n !== 3, { l: 0, n: 7 }, L('Kod aynı, veri değişti.', 'Same code, different data.')],
+      [L('Sepette 12 ürün varken tam bir bağlantı bul.', 'Find exactly one link with 12 items in the cart.'), v => v.l === 2 && v.n === 12, { l: 2, n: 12 }, L('Şimdi sayıyı gezdir: hep tek bağlantı.', 'Now move the number around: always one link.')]],
+    make(st) {
+      const A_ = sab(st), B_ = say3(st), C_ = ay(st)
+      return v => {
+        B_.text(`(${v.n})`); const m = v.l === 1 || v.l === 2 || v.n === 3, s = v.l === 1, k = m + s, col = k === 1 ? '#1f9d63' : '#c94250'
+        A_.color(m ? col : '#3f7fd1'); B_.color(m ? col : '#e0a92e'); C_.color(s ? col : '#5b6b84'); A_.to.z = B_.to.z = m ? 120 : 0; C_.to.z = s ? 120 : 0
+        return k === 1 ? ['ok', L('1 bağlantı bulundu.', '1 link found.')] : ['bad', k ? L('2 bağlantı: strict mode violation.', '2 links: strict mode violation.') : L('0 bağlantı: süre dolar.', '0 links: it times out.')]
+      }
+    } } })

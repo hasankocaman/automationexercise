@@ -238,8 +238,9 @@ test('QA Shop turu geçiş şeridinden açılır, ses iner, düğmesi dükkâna 
 test('film dizisi: ikinci film seçilir, oynar, sekme değişince baştan başlar', async ({ page }) => {
   await page.goto('/maestro/setup')
   await waitForAppReady(page)
+  const filmsOf = (tab: string) => Object.keys(TOPIC_FILMS).filter((k) => k.split('~')[0] === tab).length
   const series = page.getByTestId('film-series')
-  await expect(series.getByRole('button')).toHaveCount(7)
+  await expect(series.getByRole('button')).toHaveCount(filmsOf('maestro/setup'))
   const frame = page.locator('[data-testid="topic-film"] iframe')
   await expect(frame).toHaveAttribute('src', /s=maestro--setup~map&/)
   await series.getByRole('button').nth(1).click()
@@ -255,5 +256,5 @@ test('film dizisi: ikinci film seçilir, oynar, sekme değişince baştan başla
   await expect(frame).toHaveAttribute('src', /s=maestro--setup~emulator&/)
   await page.goto('/maestro/selectors')
   await expect(frame).toHaveAttribute('src', /s=maestro--selectors&/)
-  await expect(series.getByRole('button')).toHaveCount(4)
+  await expect(series.getByRole('button')).toHaveCount(filmsOf('maestro/selectors'))
 })

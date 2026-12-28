@@ -15,7 +15,15 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: 3D + tuğla + deneme alanı (2026-12-28, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
+### EN SON: 3D/tuğla film dalgası, 10 ders tamam (2026-12-29, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
+**Süren istek:** aynı anlatım kalan BÜTÜN derslerin her sekmesine. Yeni dalga için ayrıca yayın onayı al.
+- **Biten (her sekmede deneme alanlı film):** playwright 19, maestro 16, azure 6, browserstack 8, java 19, selenium 15, typescript 17, jenkins 5, postman 3, javascript 12. Toplam 521 konu filmi.
+- **Kalan (deneme alanlı / sekme):** what-is-testing 0/8, python 1/12, sql 0/20, api-testing 1/34, jmeter 0/2, security 0/10, git-github 0/10, docker 0/14, kubernetes 1/4, kafka 0/4, cypress 0/19, linux 0/5, advanced-algorithms 0/2, llm-agents 0/8, qa-frontend 0/5, jira 0/5, claude-ai 0/6, rest-assured 0/12, appium 0/2, test-automation 0/10, aws 0/1, gauge 0/1, bruno 0/1.
+- **CI:** testler dört makineye bölündü (`--shard`), tek makine 45 dk sınırına dayanmıştı.
+- **DENENMEDİ:** Jenkins'in kendisi, Postman Cloud Agent, Selenium Grid/BiDi/IDE, Maestro/Azure/BrowserStack servisleri. Bunlar belgeden; BrowserStack WebKit/Safari filmi, Jenkins'te her `sh`'ın ayrı shell'i ve `toBe`/`toEqual` farkı genel bilgiden. Sesler yazıya dökülüp karşılaştırıldı (JavaScript, Jenkins, Postman ve bazı Selenium/TypeScript EN hariç), kulakla dinlenmedi.
+- Tuzak: bilgisayar uykuya geçerse uzun test koşusu donar, "sürüyor" görünür. Günlüğün son yazılma saatine bak.
+
+### ÖNCEKİ (YAYINDA, 128fea7): 3D + tuğla + deneme alanı (2026-12-28, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
 **Süren istek:** "Bu anlatım güzel. Sırayla her sekmeye ekle: playwright, maestro, azure, browserstack, java, selenium, typescript, jenkins, postman, sonra diğer bütün dersler." Kapsam sayımı: sahnesinde `lab` olan sekmeler.
 **Kullanıcı isteği:** "3D model, animasyon, LEGO ya da daha iyi bildiğin anlatma yöntemi varsa Playwright ve Maestro derslerinde uygula."
 - Yeni araçlar: `public/films/solid.js` (CSS 3D: `box3`, cam kutu, `brick`, `ball3`, `tag3`), `public/films/lab.js` (film sonunda "Kendin dene": ayar, sonuç, iki görev). Toplam 411 konu filmi.
