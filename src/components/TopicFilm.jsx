@@ -17,6 +17,7 @@ export default function TopicFilm({ basePath, section, darkMode, language }) {
     // ?film=3 dizinin üçüncü filmini açar (paylaşılan bağlantı).
     const [picked, setPicked] = useState(() => series[Number(new URLSearchParams(window.location.search).get('film')) - 1] ?? null)
     const [ended, setEnded] = useState(null)
+    const [lab, setLab] = useState(null)
     // Sekme değişince seçim kendiliğinden düşer: anahtar yeni dizide yoktur.
     const key = series.includes(picked) ? picked : series[0]
     const title = TOPIC_FILMS[key]
@@ -27,6 +28,8 @@ export default function TopicFilm({ basePath, section, darkMode, language }) {
             if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return
             if (!e.data?.film) return
             trackEvent(`topic_film_${e.data.event}`, { film: e.data.film, language })
+            // Deneme alanı açılınca dar ekranda çerçeve uzar: 3D sahne ile kontroller üst üste sığmaz.
+            if (e.data.event.startsWith('lab')) return setLab(e.data.event === 'lab' ? key : null)
             setEnded(e.data.event === 'end' ? key : null)
         }
         window.addEventListener('message', onMessage)
@@ -44,7 +47,7 @@ export default function TopicFilm({ basePath, section, darkMode, language }) {
                 title={`${lang === 'tr' ? 'Konu filmi' : 'Topic film'}: ${name(title, language)}`}
                 loading="lazy"
                 allow="fullscreen; autoplay"
-                className="block w-full aspect-[14/13] sm:aspect-video rounded-2xl bg-[#0a0f14]"
+                className={`block w-full ${lab === key ? 'aspect-[4/9]' : 'aspect-[14/13]'} sm:aspect-video rounded-2xl bg-[#0a0f14]`}
             />
             <figcaption className={`mt-2 text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                 🎬 {name(title, language)}

@@ -26,6 +26,7 @@ function add(p, o) {
 }
 const last = (list, d) => { let r = d; for (const [a, v] of list) if (t >= a) r = v; return r }
 function drawObj(o) {
+  if (o.d3) return o.d3()
   const n = o.n
   if (o.tr) {
     const p = o.a <= 0 ? 1 : inOut(seg(o.a, o.a + .6)), q = inOut(seg(o.b, o.b + .5)), on = t >= o.a && t <= o.b + .5

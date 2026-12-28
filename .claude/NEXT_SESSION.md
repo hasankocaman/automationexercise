@@ -15,7 +15,17 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: "Sıfırdan Kur: Playwright + Cucumber" (2026-12-27, `feature/zero-to-pipeline-playwright`, kullanıcı yayın onayını verdi, main'e alındı; canlıyı doğrula)
+### EN SON: 3D + tuğla + deneme alanı (2026-12-28, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
+**Süren istek:** "Bu anlatım güzel. Sırayla her sekmeye ekle: playwright, maestro, azure, browserstack, java, selenium, typescript, jenkins, postman, sonra diğer bütün dersler." Kapsam sayımı: sahnesinde `lab` olan sekmeler.
+**Kullanıcı isteği:** "3D model, animasyon, LEGO ya da daha iyi bildiğin anlatma yöntemi varsa Playwright ve Maestro derslerinde uygula."
+- Yeni araçlar: `public/films/solid.js` (CSS 3D: `box3`, cam kutu, `brick`, `ball3`, `tag3`), `public/films/lab.js` (film sonunda "Kendin dene": ayar, sonuç, iki görev). Toplam 411 konu filmi.
+- 10 film: playwright `wait-mechanisms~force`, `handling-auth-and-sessions~context`, `iframe-alert-popup-multiple-tabs~iframe`, `test-organization-and-fixtures~bricks`, `parallel-cross-browser-ci-cd~bricks`;
+  maestro `selectors~tap-point`, `flow-anatomy~state`, `waiting-and-flakiness~nights`, `subflows-params-conditions~bricks`, `emulator-docker-and-kvm~boxes`.
+- Playwright iddiaları gerçek koşuyla doğrulandı (force, context, iframe, fixture sırası, fullyParallel). Maestro iddiaları belgeden; cihazda DENENMEDİ. Sesler yazıya dökülerek karşılaştırıldı, kulakla dinlenmedi.
+- Tuzak: ortak film dosyasına üst düzey `const` ekleme. `const U` yüzünden aynı adı kullanan üç eski film hiç açılmıyordu; `solid.js` adlarını `window`'a yazar. Ortak dosya değişince BÜTÜN filmleri açtır.
+- Tuzak: kapalı girdisi olmayan `cat >` arka planda sonsuza dek bekler.
+
+### ÖNCEKİ (YAYINDA, c6244e6): "Sıfırdan Kur: Playwright + Cucumber" (2026-12-27, `feature/zero-to-pipeline-playwright`, kullanıcı yayın onayını verdi, main'e alındı (c6244e6), canlıda doğrulandı)
 **Kullanıcı isteği:** "bir de java playwright ile beraber bu kurulumu anlat ... cucumber ... Yine azure+browserstack+docker ve maestro olsun.
 Sadece selenium yerine playwright olmalı."
 

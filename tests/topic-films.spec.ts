@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, Page } from '@playwright/test'
 import { SITE_FILMS, TOPIC_FILMS } from '../src/data/topicFilms.js'
 import { waitForAppReady } from './helpers/app-ready'
@@ -53,6 +54,40 @@ for (const key of Object.keys({ ...TOPIC_FILMS, ...SITE_FILMS })) {
       expect(await cut(), 'sığmayan soru').toEqual([])
       await ask.locator('.o button').nth((right + 1) % 3).click()
       expect(await cut(), 'sığmayan açıklama').toEqual([])
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+// Deneme alanı: 3D filmin parçaları izleyenin eline geçer. Her görev, sahnedeki çözümüyle gerçekten çözülür.
+const labs = Object.keys(TOPIC_FILMS).filter((k) => /^  lab: \{/m.test(readFileSync(`public/films/scenes/${k.replace('/', '--')}.js`, 'utf8')))
+for (const key of labs) {
+  test(`deneme alanı ${key}: görevler iki dilde çözülür, telefonda sığar`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    for (const lang of ['tr', 'en']) {
+      await page.setViewportSize(lang === 'tr' ? { width: 960, height: 540 } : { width: 267, height: 600 })
+      await openPlayer(page, key.replace('/', '--'), lang)
+      await page.locator('#try').click()
+      const lab = page.locator('#lab')
+      const goals = await page.evaluate(() => (window as any).LAB.goals.map((g: any[]) => g[2]))
+      const ctl: any[][] = await page.evaluate(() => (window as any).LAB.ctl.map((c: any[]) => c.slice(0, 3)))
+      expect(goals.length).toBeGreaterThan(1)
+      for (const [i, solution] of goals.entries()) {
+        await expect(lab.locator('.nx'), 'görev baştan çözülmüş gelmez').toBeHidden()
+        for (const [id, , type] of ctl) {
+          if (!(id in solution)) continue
+          const input = lab.locator(`[data-c="${id}"]`)
+          if (type === 'range') await input.fill(String(solution[id]))
+          else if (type === 'pick') await input.nth(solution[id]).click()
+          else if ((await input.getAttribute('aria-checked')) !== String(solution[id])) await input.click()
+        }
+        if (await lab.locator('.go').count()) await lab.locator('.go').click()
+        await expect(lab.locator('.nx')).toBeVisible({ timeout: 10000 })
+        expect(await lab.locator('.lp').evaluate((n) => n.scrollWidth - n.clientWidth), 'yatay taşma').toBeLessThanOrEqual(0)
+        if (i < goals.length) await lab.locator('.nx').click()
+      }
+      await expect(lab, 'son görevden sonra filme dönülür').toHaveCount(0)
     }
     expect(errors).toEqual([])
   })
@@ -220,5 +255,5 @@ test('film dizisi: ikinci film seçilir, oynar, sekme değişince baştan başla
   await expect(frame).toHaveAttribute('src', /s=maestro--setup~emulator&/)
   await page.goto('/maestro/selectors')
   await expect(frame).toHaveAttribute('src', /s=maestro--selectors&/)
-  await expect(series.getByRole('button')).toHaveCount(3)
+  await expect(series.getByRole('button')).toHaveCount(4)
 })

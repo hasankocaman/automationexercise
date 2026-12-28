@@ -11,3 +11,18 @@
 .pgw > .ub { height:50px; background:#e4e4e1; font-size:20px; line-height:50px; padding:0 24px; color:#6b6b66; }
 .ph { border-radius:52px; background:#111; box-shadow:0 0 0 3px #5557, 0 30px 70px var(--shade); }
 .ph > .sc { position:absolute; inset:16px; border-radius:38px; background:#fff; color:#1a1f24; overflow:hidden; }
+/* 3D katmanı (solid.js) */
+.d3 { position:absolute; width:0; height:0; perspective:2600px; }
+.d3 .rig, .s3 { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; }
+.fc { position:absolute; left:0; top:0; display:flex; align-items:center; justify-content:center; text-align:center; opacity:var(--o,1); background:var(--c); color:var(--ink); font-weight:700; line-height:1.2; overflow:hidden; outline:1px solid transparent; }
+.fc.f { box-shadow:inset 0 0 0 2px #ffffff2e; }
+.fc.t { background:color-mix(in srgb, var(--c) 78%, #fff); }
+.fc.l, .fc.r, .fc.b { background:color-mix(in srgb, var(--c) 68%, #000); }
+.fc.u { background:color-mix(in srgb, var(--c) 45%, #000); }
+.gl .fc { background:color-mix(in srgb, var(--c) 13%, transparent); box-shadow:inset 0 0 0 3px color-mix(in srgb, var(--c) 75%, transparent); }
+.gl .fc.f { align-items:flex-start; justify-content:flex-start; padding:16px 22px; }
+.fc.sd { background:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 72%, #000) 17px, transparent 18px) 0 0 / 60px 60px; box-shadow:none; }
+.fc.sd.tp { background:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 70%, #fff) 17px, transparent 18px) 0 0 / 60px 60px; }
+.tg { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; opacity:var(--o,1); font-weight:800; text-align:center; }
+.tg.cp { background:var(--hot); color:var(--on); padding:10px 24px; border-radius:40px; }
+.bl { position:absolute; border-radius:50%; opacity:var(--o,1); background:radial-gradient(circle at 34% 30%, #fff, var(--c) 45%, color-mix(in srgb, var(--c) 55%, #000)); }

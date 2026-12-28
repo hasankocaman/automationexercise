@@ -42,7 +42,7 @@
     const view = $('#view'), T = { play: L('Oynat', 'Play'), pause: L('Duraklat', 'Pause'), again: L('Baştan izle', 'Watch again') }
     const ui = el(`<div id="ui"><div id="sub" aria-live="polite"></div><button id="hit" aria-label="${T.play}"></button><div id="big">${ic('play')}</div>
       <div id="ctl"><button id="pp"></button><input id="bar" type="range" min="0" max="${TOTAL}" step="0.05" value="0" aria-label="${L('Film konumu', 'Film position')}"><span id="tm"></span><button id="cc">CC</button><button id="mu"></button><button id="fs" aria-label="${L('Tam ekran', 'Full screen')}">${ic('full')}</button></div>
-      <div id="ask" role="dialog"><p></p><div class="o"></div><div class="w"><span></span><button>${L('Devam et', 'Continue')}</button></div></div></div>`, document.body)
+      <div id="ask" role="dialog"><p></p><div class="o"></div><div class="w"><span></span><button>${L('Devam et', 'Continue')}</button></div></div>${window.LAB ? `<button id="try">🧪 ${L('Kendin dene', 'Try it yourself')}</button>` : ''}</div>`, document.body)
     const pp = $('#pp'), bar = $('#bar'), tm = $('#tm'), mu = $('#mu'), sub = $('#sub'), ask = $('#ask'), hit = $('#hit')
     const mmss = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`
 
@@ -97,7 +97,7 @@
       const c = $('#cap .txt'), on = spoken() ?? ($('#cap').style.visibility !== 'hidden' ? c.textContent : '')
       if (sub.textContent !== on) sub.textContent = on
     }
-    function label() { const k = playing ? 'pause' : pos >= TOTAL ? 'again' : 'play'; pp.innerHTML = ic(k); pp.ariaLabel = hit.ariaLabel = T[k]; root.classList.toggle('playing', playing) }
+    function label() { const k = playing ? 'pause' : pos >= TOTAL ? 'again' : 'play'; pp.innerHTML = ic(k); pp.ariaLabel = hit.ariaLabel = T[k]; root.classList.toggle('playing', playing); root.classList.toggle('ended', !playing && pos >= TOTAL) }
     function go(v) { pos = clamp(v, 0, TOTAL); seek(scene(pos)); paint() }
     function play() {
       if (pos >= TOTAL) { asked = false; go(0) }
@@ -124,6 +124,8 @@
       box.firstChild.focus()
     }
     $('.w button', ask).onclick = () => { root.classList.remove('asking'); play() }
+    const tell = event => { if (parent !== window) parent.postMessage({ film, event }, location.origin) }
+    if (window.LAB) $('#try').onclick = () => { if (playing) pause(); tell('lab'); const open = () => openLab(() => { tell('labclose'); $('#try').focus() }); window.openLab ? open() : load('lab.js', open) }
     const toggle = () => playing ? pause() : play()
     hit.onclick = pp.onclick = toggle
     // Çubukla sorunun gerisine dönülürse soru yeniden sorulur, ilerisine atlanırsa sorulmaz.
@@ -132,7 +134,7 @@
     mu.onclick = () => { muted = !muted; if (muted) hold(false); store('filmMuted', muted); vol(); paint() }
     $('#cc').onclick = () => { cc = !cc; store('filmCC', cc); captionMode(); paint() }
     if (document.fullscreenEnabled) $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); else $('#fs').remove()
-    addEventListener('keydown', e => { if (root.classList.contains('asking') || e.target.closest('#ctl')) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); bar.value = pos + (e.key === 'ArrowRight' ? 3 : -3); bar.oninput() } })
+    addEventListener('keydown', e => { if (root.classList.contains('asking') || root.classList.contains('labbing') || e.target.closest('#ctl')) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); bar.value = pos + (e.key === 'ArrowRight' ? 3 : -3); bar.oninput() } })
     addEventListener('mousemove', wake); addEventListener('resize', fit); document.addEventListener('visibilitychange', () => document.hidden && playing && pause())
     fit(); vol(); label(); ready.then(() => { if (!root.classList.contains('started')) { seek(POSTER); paint() } root.dataset.ready = '1' })
   }
