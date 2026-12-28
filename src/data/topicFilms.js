@@ -223,7 +223,7 @@ export const TOPIC_FILMS = {
   'java/advanced-oop': { tr: 'Az önce ekledin, yok diyor', en: 'You just added it. It says no' },
   'java/advanced-oop~which-method': { tr: '3D: Tipi BasePage, içi LoginPage. Hangi open() çalışır?', en: '3D: Typed BasePage, holds LoginPage. Which open() runs?' },
   'typescript/template-literals-and-null': { tr: '0 tekrar dedin, 3 kez tekrarladı', en: 'Zero retries that became three' },
-  'typescript/template-literals-and-null~object-object': { tr: 'Tuğlalarla: /users/[object Object], bunu ben yazmadım', en: 'In bricks: /users/[object Object], I didn’t write that' },
+  'typescript/template-literals-and-null~object-object': { tr: 'Tuğlalarla: Adrese id yerine bütün nesne yapıştı', en: 'In bricks: The whole object got glued into the address' },
   'javascript/dates-and-time': { tr: '31 Mart yazdın, 1 Mayıs çıktı', en: 'You wrote March 31 and got May 1' },
   'javascript/dates-and-time~short-day': { tr: '3D: 8 Mart’tan 9 Mart’a 0 gün', en: '3D: From March 8 to March 9: 0 days' },
   'javascript/regexp-regular-expressions': { tr: 'Bir true, bir false veren regex', en: 'The regex that changes its mind' },
