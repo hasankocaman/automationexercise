@@ -10,21 +10,58 @@
 
 ---
 
-## 🚩 OTURUM DEVİR NOTU (2026-12-27 · Opus) — BURADAN BAŞLA
+## 🚩 OTURUM DEVİR NOTU (2026-12-29 · Opus) — BURADAN BAŞLA
 
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: Canlı Kod paneli + kalan derslerin 3D filmleri (2026-12-29, `feature/film-3d-lab`)
-**Kullanıcı isteği:** "kod yazıldıkça uygulamada etkisi gösterilse ... bütün derslerde"; "sabaha kadar devam et, bana sorma sadece üret". Kullanıcı 2026-12-29'da yayın onayını verdi. Yeni dalga için ayrıca onay al.
-- **Canlı Kod:** `src/components/LiveCode.jsx` + `src/data/liveCode/<ders>.js`. Her satırın etkisi yandaki sahnede (tarayıcı / bellek / tablo / kutular), "Kodu değiştir" ile yanlış ve doğru yazım karşılaştırılır. Denetim `scripts/check-live-code.mjs` (build zincirinde), test `tests/live-code.spec.ts`.
-- **Filmler:** SQL, Python, Cypress, Docker, Git, Linux, REST Assured, Security, Test Automation, What is Testing, LLM Agents, Claude AI, QA Frontend, Jira, Kubernetes, Kafka, JMeter, Advanced Algorithms, Appium, AWS, Gauge, Bruno: film olan her sekmede deneme alanlı film var. api-testing'de 17/34, sıradaki iş kalan 17 sekme.
-- **DENENMEDİ (belgeden/genel bilgiden):** Docker, Jenkins, Kubernetes, Kafka, Express/Spring/Nest, Selenium Grid, Maestro, Appium, AWS, Azure, BrowserStack, Bruno, Gauge, Jira, güvenlik ve LLM örnekleri. Java, Python, JavaScript, SQL (SQLite), TypeScript, Git ve Cypress örneklerinin çoğu gerçekten koşuldu. Sesler kulakla dinlenmedi.
+### EN SON (YAYINDA, ca96866): Canlı Kod paneli + 177 deneme alanlı 3D film (2026-12-29, `main` ve `feature/film-3d-lab` aynı commit'te)
+**Durum:** commit edildi, GitHub testleri geçti, canlıda altı ders sayfası ve oynatıcı denendi. Yarım kalan kod yok. Bu devir notu ve `vite.config.js` düzeltmesi yayından SONRA yerelde commit edildi, push edilmedi.
+**Süren istek (kullanıcı):** 3D/tuğla film + "Kendin dene" alanı bütün derslerin her sekmesine; kod yazıldıkça etkisinin görsel gösterilmesi bütün derslerde. ca96866 için verilen yayın onayı yalnız o dalgaya aitti, yeni dalgada yeniden sor.
+
+**Bu oturumda yapılanlar**
+- **3D/tuğla film + deneme alanı:** konu filmi olan 315 sekmenin 298'inde var. Toplam 698 konu filmi + 37 ders tanıtım videosu.
+- **Canlı Kod:** `src/components/LiveCode.jsx` + `src/data/liveCode/<ders>.js`. Her satırın etkisi yandaki sahnede (tarayıcı / bellek / tablo / kutular); "Kodu değiştir" yanlış ve doğru yazımı karşılaştırır. 469 sekmenin 248'inde. Denetim `scripts/check-live-code.mjs` (build zincirinde), test `tests/live-code.spec.ts`.
+- **İzleme listesi:** `Documents/film-izleme-listesi.html` 735 filmi en yeniden eskiye gösterir; ders/tür süzgeci, arama, not alanı var. Yayındaki film canlı siteye, yayında olmayan localhost'a gider. Yenileme: `git fetch` sonra `node .claude/film-tools/list.mjs`. Satırların `data-k` anahtarını değiştirme, işaret ve notlar tarayıcıda onunla saklanır.
+- **CI:** testler dört makineye bölündü (`--shard`). Son yayın push'tan sonra yaklaşık 42 dakika sürdü; en uzun parça 38 dakikaydı, 45 dakikalık sınıra yakın. Bir sonraki büyük dalgada parça sayısını artırmayı değerlendir.
+- **Telefon düzeltmesi:** deneme alanında uzun düğme adı yana taşıyordu (`public/films/player.css`).
+
+**Sonraki oturumda yapılacaklar (sırayla)**
+1. **Kullanıcının film notları.** Kullanıcı listeyi izliyor, "Notlarımı kopyala" çıktısını yapıştıracak. Önce onları düzelt. Anlatım cümlesi değişirse sesi yeniden üret.
+2. **API Testing'in kalan 17 sekmesine deneme alanlı film:** a2, a3, b6, b7, b8, c2, c5, d3, e1, e6, f4, f6, h1, h4, h5, h6, i1. Her birinde şimdiden bir film var: önce `node .claude/film-tools/txt.mjs api-testing` ile oku, konusunu tekrarlama.
+3. **Canlı Kod'un kalan 221 sekmesi** (`node .claude/film-tools/lcov.mjs` adlarıyla listeler). Çoğu giriş, kurulum, ekosistem, mülakat. Kodu olanlardan başla: selenium `chrome-devtools-cdp-and-webdriver-bidi`, sql `indexes-and-views`, `sql-for-qa`, playwright `codegen`, `real-world`, maestro `example-flows`, claude-ai `ui-automation-selenium-and-playwright`. Kod etkisi olmayan sekmeye zorla sahne yazma.
+4. **Ses denetimi:** gece üretilen 177 filmin sesi metinle KARŞILAŞTIRILMADI; JavaScript, Jenkins, Postman ve bazı Selenium/TypeScript EN sesleri de. Araç: `.claude/film-tools/hear.py <tr|en> [film...]`. Hiçbir ses kulakla dinlenmedi.
+5. **Denenmeyen örnekleri dene (imkân olursa):** Docker, Jenkins, Kubernetes, Kafka, Express/Spring/Nest, Selenium Grid, Maestro, Appium, AWS, Azure, BrowserStack, Bruno, Gauge, Jira, Postman/Newman, güvenlik ve LLM örnekleri; API Testing filmlerinin çoğu. Bunlar belgeden ya da genel bilgiden. Java, Python, JavaScript, SQL (SQLite), TypeScript, Git, Cypress ve REST Assured örneklerinin çoğu gerçekten koşuldu.
+
+**Yeni film nasıl eklenir**
+1. `public/films/scenes/<ders>--<sekme>~<ad>.js` yaz. İskelet: `api-testing--b5-controller-restcontroller-path-query-param~seen-twice.js`. Film başına tek özel konu; `ask` gelmeden cevap söylenmez; iki görev, ilki hatayı ürettirir.
+2. localhost:5173 açıkken kareleri gör: `node .claude/film-tools/labsheet.mjs <tr|en> <çıktı.png> <en çok 3 film>`. Görevleri de çözer.
+3. Başlıkları `ornek-ap4.json` biçiminde `.claude/film-tools/<ad>.json` olarak yaz; `node .claude/film-tools/addfilms.mjs .claude/film-tools/<ad>.json`.
+4. Ses: `bash .claude/film-tools/queue.sh <ad> <ad>.json` (arka planda; listeyi de yeniler). `python .claude/film-tools/miss.py` 0 vermeli.
+5. `npm run build`, sonra `npx playwright test tests/topic-films.spec.ts --workers=3 -g "<ders>/.*~"`.
+- Ses motorları depoda DEĞİL, geçici klasörde: `C:/Users/1/AppData/Local/Temp/claude/s/979081482713/scratchpad/` altında `st` (Türkçe, supertonic), `tts` (İngilizce, piper + `en_US-ljspeech-high.onnx`, ffmpeg). Yolları `nar.sh` verir. Silinmişse `scripts/lesson-video/narrate.mjs` başındaki tarife göre yeniden kur.
+- Canlı Kod ekleme: `<ders>.add.js` = yardımcılar + `//---` + girdiler; `python .claude/film-tools/addlc.py <dosya>`. Son satırın `do` alanında `result` zorunlu.
+- `list.mjs`, `cov.mjs`, `lcov.mjs`, `queue.sh`, `labsheet.mjs` `.claude/film-tools/` altındadır; klasör commit edilmez, yalnız bu bilgisayarda durur.
+
+**Öğrenilen dersler**
+- **Bilgisayar uyursa test donar** ama "sürüyor" görünür. Günlüğün son yazılma saatine bak; gece işinde bilgisayarı uyanık tut, iş bitince bırak.
+- **Ses üretirken test/derleme koşma:** ikisi de yavaşlar, testler kararsızlaşır. Test koşarken `src/data/liveCode` ve `topicFilms.js`'i de değiştirme: test onları okur, `dist/` ise eskidir.
+- **Sesi olmayan film tam build'i kırar.** Önce ses, sonra build. `npx playwright test` build almaz; `dist/` tazeyse anlamlıdır.
+- **Ortak film dosyası** (`player.css`, `solid.js`, `lab.js`) değişince bütün deneme alanı testlerini koş. Üst düzey `const` ekleme, eski filmleri kırar.
+- **Uzun metin telefonda taşar.** Test İngilizceyi 267 px genişlikte dener ve gerçek kusur yakaladı; testi gevşetme.
+- **Başlıkta `[object Object]` gibi hata metni kullanma:** sayfa testleri onu gerçek hata sayar.
+- **Aracın davranışını koşarak doğrula.** Koşamıyorsan belgeden olduğunu kullanıcıya söyle.
+- **Uzun açık kalan Vite sunucusu belleği doldurdu** (2026-12-29): gece boyu açık olan süreç 18,6 GB'a çıktı, Windows "low virtual memory" uyarısı verdi. Kesin neden bulunmadı. Gece işinden önce ve sonra dev sunucusunu yeniden başlat, `node` belleğini ara ara ölç. `vite.config.js` geçerlidir, `vite.config.ts` okunmaz; `dist`, `playwright-report`, `test-results` izleme dışı bırakıldı (commit edildi, push edilmedi); bunun şişmeyi önlediği kanıtlanmadı.
+- **localhost kendiliğinden kapanabilir.** Kullanıcıya link vermeden önce yokla. Başlatma: `npx vite --port 5173 --strictPort`; ilk açılış yaklaşık yarım dakika yavaş, sonra hızlı.
+- **Toplu silme komutu yazma.** `rm -rf *` içeren bir denemeyi güvenlik denetimi durdurdu, hiç çalışmadı. Junction olan `node_modules`'u önce `rmdir` ile kaldır, sonra worktree'yi sil.
+- **Onayın kapsamı:** "sadece üret" üretime onaydır, yayına değil. Yayın için ayrıca sor.
+- **Uzun komutları bölüp aynı anda koş;** denetim script'i yaklaşık bir dakikada bitsin.
+
+**Commit'e GİRMEYECEKLER:** `Documents/film-izleme-listesi.html`, `Documents/telaffuz-karsilastirma.html`, `bash.exe.stackdump`, `supabase/.temp/*`, `.claude/film-tools/`.
 
 ### ÖNCEKİ (YAYINDA): 3D/tuğla film dalgası, 10 ders tamam (2026-12-29, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
 **Süren istek:** aynı anlatım kalan BÜTÜN derslerin her sekmesine. Yeni dalga için ayrıca yayın onayı al.
 - **Biten (her sekmede deneme alanlı film):** playwright 19, maestro 16, azure 6, browserstack 8, java 19, selenium 15, typescript 17, jenkins 5, postman 3, javascript 12. Toplam 521 konu filmi.
-- **Kalan (deneme alanlı / sekme):** what-is-testing 0/8, python 1/12, sql 0/20, api-testing 1/34, jmeter 0/2, security 0/10, git-github 0/10, docker 0/14, kubernetes 1/4, kafka 0/4, cypress 0/19, linux 0/5, advanced-algorithms 0/2, llm-agents 0/8, qa-frontend 0/5, jira 0/5, claude-ai 0/6, rest-assured 0/12, appium 0/2, test-automation 0/10, aws 0/1, gauge 0/1, bruno 0/1.
 - **CI:** testler dört makineye bölündü (`--shard`), tek makine 45 dk sınırına dayanmıştı.
 - **DENENMEDİ:** Jenkins'in kendisi, Postman Cloud Agent, Selenium Grid/BiDi/IDE, Maestro/Azure/BrowserStack servisleri. Bunlar belgeden; BrowserStack WebKit/Safari filmi, Jenkins'te her `sh`'ın ayrı shell'i ve `toBe`/`toEqual` farkı genel bilgiden. Sesler yazıya dökülüp karşılaştırıldı (JavaScript, Jenkins, Postman ve bazı Selenium/TypeScript EN hariç), kulakla dinlenmedi.
 - Tuzak: bilgisayar uykuya geçerse uzun test koşusu donar, "sürüyor" görünür. Günlüğün son yazılma saatine bak.

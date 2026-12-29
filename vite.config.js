@@ -58,5 +58,10 @@ export default defineConfig({
     server: {
         port: 5173,
         open: true,
+        // Çıktı klasörleri kaynak değildir: her build binlerce dosyayı yeniden
+        // yazar ve izlenirse açık duran dev sunucusuna boşuna yük bindirir.
+        watch: {
+            ignored: ['**/dist/**', '**/playwright-report/**', '**/test-results/**'],
+        },
     },
 })
