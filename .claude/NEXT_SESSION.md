@@ -15,6 +15,11 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
+### YAYINA GÖNDERİLDİ: 17 API Testing filmi + 26 Canlı Kod sekmesi (2026-12-29, kullanıcı onayıyla)
+Commit ve push öncesinde build, 34 Canlı Kod testi, 68 film testi ve 34 sesin metin karşılaştırması geçti. Toplam 715 konu filmi, 274 Canlı Kod sekmesi. Koşularak doğrulanmayanlar: PICT aracı, Chrome'un "Copy as cURL" menüsü, log varsayılanları; yeni Canlı Kod'da JPA ORDINAL, Postman, Cypress, Jenkins, Maestro, Awaitility, Jackson örnekleri (genel bilgiden).
+- `hear.py` yalnız `.../scratchpad/tts/v/Scripts/python.exe` ile çalışır (faster_whisper orada).
+- Ses üretimi işlemciyi %100'e dayarsa süreçlerin önceliğini BelowNormal yap; 17 film iki dilde yaklaşık 2 saat sürdü.
+
 ### EN SON (YAYINDA, ca96866): Canlı Kod paneli + 177 deneme alanlı 3D film (2026-12-29, `main` ve `feature/film-3d-lab` aynı commit'te)
 **Durum:** commit edildi, GitHub testleri geçti, canlıda altı ders sayfası ve oynatıcı denendi. Yarım kalan kod yok. Bu devir notu ve `vite.config.js` düzeltmesi yayından SONRA yerelde commit edildi, push edilmedi.
 **Süren istek (kullanıcı):** 3D/tuğla film + "Kendin dene" alanı bütün derslerin her sekmesine; kod yazıldıkça etkisinin görsel gösterilmesi bütün derslerde. ca96866 için verilen yayın onayı yalnız o dalgaya aitti, yeni dalgada yeniden sor.
@@ -28,8 +33,8 @@
 
 **Sonraki oturumda yapılacaklar (sırayla)**
 1. **Kullanıcının film notları.** Kullanıcı listeyi izliyor, "Notlarımı kopyala" çıktısını yapıştıracak. Önce onları düzelt. Anlatım cümlesi değişirse sesi yeniden üret.
-2. **API Testing'in kalan 17 sekmesine deneme alanlı film:** a2, a3, b6, b7, b8, c2, c5, d3, e1, e6, f4, f6, h1, h4, h5, h6, i1. Her birinde şimdiden bir film var: önce `node .claude/film-tools/txt.mjs api-testing` ile oku, konusunu tekrarlama.
-3. **Canlı Kod'un kalan 221 sekmesi** (`node .claude/film-tools/lcov.mjs` adlarıyla listeler). Çoğu giriş, kurulum, ekosistem, mülakat. Kodu olanlardan başla: selenium `chrome-devtools-cdp-and-webdriver-bidi`, sql `indexes-and-views`, `sql-for-qa`, playwright `codegen`, `real-world`, maestro `example-flows`, claude-ai `ui-automation-selenium-and-playwright`. Kod etkisi olmayan sekmeye zorla sahne yazma.
+2. **(YAPILDI, yayında değil)** API Testing'in kalan 17 sekmesinin deneme alanlı filmi ve sesi hazır.
+3. **Canlı Kod'un kalan 195 sekmesi** (`node .claude/film-tools/lcov.mjs` adlarıyla listeler). Kodu olan öncelikliler yazıldı; kalanların çoğu giriş, kurulum, ekosistem, mülakat. Kod etkisi olmayan sekmeye zorla sahne yazma.
 4. **Ses denetimi:** gece üretilen 177 filmin sesi metinle KARŞILAŞTIRILMADI; JavaScript, Jenkins, Postman ve bazı Selenium/TypeScript EN sesleri de. Araç: `.claude/film-tools/hear.py <tr|en> [film...]`. Hiçbir ses kulakla dinlenmedi.
 5. **Denenmeyen örnekleri dene (imkân olursa):** Docker, Jenkins, Kubernetes, Kafka, Express/Spring/Nest, Selenium Grid, Maestro, Appium, AWS, Azure, BrowserStack, Bruno, Gauge, Jira, Postman/Newman, güvenlik ve LLM örnekleri; API Testing filmlerinin çoğu. Bunlar belgeden ya da genel bilgiden. Java, Python, JavaScript, SQL (SQLite), TypeScript, Git, Cypress ve REST Assured örneklerinin çoğu gerçekten koşuldu.
 
