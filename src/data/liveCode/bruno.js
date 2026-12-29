@@ -1,0 +1,21 @@
+// Canlı Kod sahnesi. Davranış Bruno belgelerine dayanır, çalıştırılmadı.
+export default (L) => {
+    const login = (more) => ({ c: 'POST {{baseUrl}}/login', say: L('Giriş yapıldı, cevapta token geldi.', 'Logged in, and a token came back.'), do: { hot: 'res', in: { res: ['200 {"token":"abc"}'] }, ...more } })
+    const _l = (c, say, d = {}) => ({ c, say, do: d }), _v = (name, ...lines) => ({ name, lines })
+    const _x = (file, lang, title, boxes, init, ...variants) => ({ title, file, lang, stage: 'boxes', boxes, init, variants })
+    return {
+        'core-concepts': {
+            title: L('Giriş yaptım, sepet yine 401 diyor', 'I logged in, and the cart still says 401'), file: 'cart.bru', lang: 'text', stage: 'boxes', boxes: [['res', L('Cevap', 'Response')], ['var', L('Değişkenler', 'Variables')], ['req', L('Giden istek', 'Request sent')]], init: {},
+            variants: [
+                { name: L('Token saklanmadı', 'Token not saved'), lines: [login(), { c: 'GET {{baseUrl}}/cart\nauth:bearer { token: {{token}} }', say: L('token diye bir değişken yok. Yerine bir şey konmadı.', 'There’s no variable called token, so nothing was filled in.'), do: { hot: 'req', in: { res: ['200 {"token":"abc"}'], req: [['Bearer {{token}}', 'bad']] }, result: ['bad', '401 Unauthorized'] } }] },
+                { name: 'bru.setVar', lines: [login(), { c: 'script:post-response {\n  bru.setVar("token", res.body.token)\n}', say: L('Cevap gelince çalıştı ve token’ı bir değişkene koydu.', 'It ran when the response came, and put the token in a variable.'), do: { hot: 'var', in: { res: ['200 {"token":"abc"}'], var: ['token = abc'] } } }, { c: 'GET {{baseUrl}}/cart\nauth:bearer { token: {{token}} }', say: L('Bu kez yerine abc yazıldı.', 'This time, abc was filled in.'), do: { hot: 'req', in: { var: ['token = abc'], req: [['Bearer abc', 'ok']] }, result: ['ok', '200 OK'] } }] },
+            ],
+        },
+        'test-automation': _x('create-order.bru', 'javascript', L('CI’da her şey yeşil, sipariş yok', 'Everything is green on CI, and there’s no order'), [['c', L('Cevap', 'Response')], ['r', 'bru run']], { in: { c: [['500', 'bad']] } },
+            _v(L('test yok', 'no test'), _l('// no tests block', L('Sunucu 500 döndü. Bruno isteği yolladı ve cevap aldı, onun işi bu kadar.', 'The server said 500. Bruno sent the request and got a response. That’s all it was asked to do.'), { hot: 'c' }), _l('// bru run --env test', L('Neyin doğru olduğunu kimse söylemedi.', 'Nobody told it what “right” means.'), { hot: 'r', in: { c: [['500', 'bad']], r: [['✓', 'bad']] }, result: ['bad', L('Hata görülmedi', 'Nobody saw the error')] })),
+            _v('test()', _l('test("order is created", () => {\n  expect(res.getStatus()).to.equal(201);\n});', L('Beklediğimiz artık yazılı.', 'Now what we expect is written down.'), { hot: 'c' }), _l('// bru run --env test', L('201 beklendi, 500 geldi. Komut hatayla bitti, CI durdu.', 'It expected 201, and got 500. The command ended with an error, and CI stopped.'), { hot: 'r', in: { c: [['500', 'bad']], r: [['✘', 'ok']] }, result: ['ok', L('Hata yakalandı', 'It caught the error')] }))),
+        'common-errors': _x('get-order.bru', 'javascript', L('Adreste {{orderId}} yazısı olduğu gibi gitti', 'It sent the text {{orderId}} as it is'), [['v', L('Değişkenler', 'Variables')], ['u', L('Giden adres', 'Address sent')]], {},
+            _v(L('değişken yok', 'no variable'), _l('// environment: (none)', L('orderId adında bir değişken yok.', 'There’s no variable called orderId.'), { hot: 'v' }), _l('GET {{baseUrl}}/orders/{{orderId}}', L('Bruno bulamadığı adın yerine bir şey koymadı.', 'Bruno couldn’t find the name, so it put nothing in its place.'), { hot: 'u', in: { u: [['/orders/{{orderId}}', 'bad']] }, result: ['bad', '404'] })),
+            _v('bru.setVar', _l('// create-order.bru → script:post-response\nbru.setVar("orderId", res.body.id);', L('Sipariş açan istek, gelen numarayı sakladı.', 'The request that made the order kept its number.'), { hot: 'v', in: { v: ['orderId = 42'] } }), _l('GET {{baseUrl}}/orders/{{orderId}}', L('Yerine 42 kondu.', '42 went in its place.'), { hot: 'u', in: { v: ['orderId = 42'], u: [['/orders/42', 'ok']] }, result: ['ok', '200'] }))),
+    }
+}

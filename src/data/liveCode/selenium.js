@@ -1,0 +1,54 @@
+// Canlı Kod sahneleri. Hata adları Selenium 4.27 + Chrome ile çalıştırılarak doğrulandı.
+export default (L) => {
+    const ok = L('Sipariş alındı', 'Order placed')
+    const open = { c: 'driver.get("https://shop.test/checkout");', say: L('Ödeme sayfası açıldı.', 'The checkout page opened.'), do: { url: 'https://shop.test/checkout', page: 'pay' } }
+    const click = { c: 'driver.findElement(By.id("buy")).click();', say: L('Tıkladı. Sunucunun cevabı 2 saniye sürecek.', 'It clicked. The server’s answer will take 2 seconds.'), do: { hand: 'buy', look: 'buy' } }
+    const frame = { c: 'driver.findElement(By.id("card")).sendKeys("4242");', say: '', do: {} }
+    const list = [
+        { c: 'driver.get("https://shop.test/cart");', say: L('Sepette bir satır var.', 'There’s one row in the cart.'), do: { url: 'https://shop.test/cart', page: 'cart' } },
+    ]
+    const find = { c: 'WebElement row = driver.findElement(By.cssSelector("li"));', say: L('row, ekrandaki bu satırı tutuyor.', 'row is holding this row on the screen.'), do: { look: 'r1', hand: null } }
+    const refresh = { c: 'driver.findElement(By.id("refresh")).click();', say: L('Liste baştan çizildi. Aynı görünüyor ama satırlar yeni.', 'The list was drawn again. It looks the same, but the rows are new.'), do: { hand: 'ref', look: null, page: 'cart2' } }
+    const _l = (c, say, d = {}) => ({ c, say, do: d }), _v = (name, ...lines) => ({ name, lines })
+    const _b = (file, title, pages, ...variants) => ({ title, file, lang: 'java', stage: 'browser', init: {}, pages, variants })
+    const _u = 'https://shop.test/'
+    const _go = (p, say) => _l(`driver.get("${_u}${p}");`, say, { url: _u + p, page: 'a' })
+    const _s = L('Sil', 'Delete')
+    const _x = (file, lang, title, boxes, init, ...variants) => ({ title, file, lang, stage: 'boxes', boxes, init, variants })
+    return {
+        'wait-strategies': {
+            title: L('Mesaj 2 saniye sonra geliyor', 'The message comes 2 seconds later'), file: 'CheckoutTest.java', lang: 'java', stage: 'browser', init: {},
+            pages: { pay: [{ id: 'h', k: 'h', t: L('Ödeme', 'Checkout') }, { id: 'buy', k: 'btn', t: L('Satın al', 'Buy') }], done: [{ id: 'h', k: 'h', t: L('Ödeme', 'Checkout') }, { id: 'buy', k: 'btn', t: L('Satın al', 'Buy') }, { id: 'msg', k: 'p', t: ok }] },
+            variants: [
+                { name: L('Bekleme yok', 'No wait'), lines: [open, click, { c: 'driver.findElement(By.id("msg")).getText();', say: L('findElement o anda baktı, mesaj henüz yoktu. Bir daha bakmaz.', 'findElement looked right then, and the message wasn’t there yet. It doesn’t look again.'), do: { hand: null, look: null, result: ['bad', 'NoSuchElementException'] } }] },
+                { name: 'WebDriverWait', lines: [open, click, { c: 'new WebDriverWait(driver, Duration.ofSeconds(5))\n  .until(visibilityOfElementLocated(By.id("msg")));', say: L('Yarım saniyede bir baktı. 2 saniye sonra gördü ve hemen devam etti.', 'It looked every half second. After 2 seconds it saw it, and went straight on.'), wait: 500, do: { hand: null, look: 'msg', page: 'done' } }, { c: 'driver.findElement(By.id("msg")).getText();', say: L('5 saniyenin tamamını beklemedi.', 'It didn’t wait the full 5 seconds.'), do: { result: ['ok', ok] } }] },
+            ],
+        },
+        'frames-alerts-and-multiple-windows': {
+            title: L('Kart kutusu ekranda ama bulunamıyor', 'The card box is on screen but can’t be found'), file: 'PaymentTest.java', lang: 'java', stage: 'browser', init: {},
+            pages: { pay: [{ id: 'h', k: 'h', t: L('Ödeme', 'Checkout') }, { id: 'f', k: 'p', t: '<iframe id="pay">' }, { id: 'card', k: 'input', t: L('Kart numarası (iframe içinde)', 'Card number (inside the iframe)') }] },
+            variants: [
+                { name: L('Doğrudan ara', 'Look for it directly'), lines: [open, { ...frame, say: L('Yalnız ana sayfada aradı. iframe, sayfanın içindeki ayrı bir sayfadır.', 'It only searched the main page. An iframe is a separate page inside the page.'), do: { look: 'h', result: ['bad', 'NoSuchElementException'] } }] },
+                { name: 'switchTo().frame', lines: [open, { c: 'driver.switchTo().frame("pay");', say: L('Artık bütün aramalar iframe’in içinde yapılacak.', 'From now on, every search happens inside the iframe.'), do: { look: 'f' } }, { ...frame, say: L('Buldu ve yazdı.', 'It found the box and typed.'), do: { look: 'card', hand: 'card', els: { card: { v: '4242' } } } }, { c: 'driver.switchTo().defaultContent();', say: L('Ana sayfaya dönüldü. Unutursan sonraki aramalar iframe’de kalır.', 'Back to the main page. Forget this, and later searches stay in the iframe.'), do: { look: 'h', hand: null, result: ['ok', L('Kart yazıldı', 'Card typed')] } }] },
+            ],
+        },
+        'common-errors-and-solutions': {
+            title: L('Satır ekranda duruyor, test “bayat” diyor', 'The row is on screen, but the test says “stale”'), file: 'CartTest.java', lang: 'java', stage: 'browser', init: {},
+            pages: { cart: [{ id: 'r1', k: 'p', t: L('📘 Kitap', '📘 Book') }, { id: 'ref', k: 'btn', t: L('Yenile', 'Refresh') }], cart2: [{ id: 'r2', k: 'p', t: L('📘 Kitap', '📘 Book') }, { id: 'ref', k: 'btn', t: L('Yenile', 'Refresh') }] },
+            variants: [
+                { name: L('Önce bul, sonra yenile', 'Find, then refresh'), lines: [...list, find, refresh, { c: 'row.getText();', say: L('row, silinmiş olan eski satırı gösteriyor.', 'row points to the old row, which is gone.'), do: { hand: null, result: ['bad', 'StaleElementReferenceException'] } }] },
+                { name: L('Önce yenile, sonra bul', 'Refresh, then find'), lines: [...list, refresh, { ...find, do: { look: 'r2', hand: null } }, { c: 'row.getText();', say: L('Satır taze: çizimden sonra bulundu.', 'The row is fresh: it was found after the redraw.'), do: { result: ['ok', L('📘 Kitap', '📘 Book')] } }] },
+            ],
+        },
+        'locators': _b('CartTest.java', L('Kalem’i silecektim, Kitap silindi', 'I meant to delete the Pen, and deleted the Book'), { a: [{ id: 'k', k: 'h', t: L('Kitap', 'Book') }, { id: 'kb', k: 'btn', t: _s }, { id: 'p', k: 'h', t: L('Kalem', 'Pen') }, { id: 'pb', k: 'btn', t: _s }] },
+            _v('className', _go('cart', L('İki ürün, iki aynı düğme.', 'Two items, and two buttons that look the same.')), _l('driver.findElement(By.className("delete"))\n      .click();', L('findElement birden çok bulursa sormaz, ilkini alır.', 'If findElement finds more than one, it doesn’t ask. It takes the first.'), { look: 'kb', hand: 'kb', els: { k: { v: L('Kitap (silindi)', 'Book (deleted)') } }, result: ['bad', L('Yanlış ürün silindi', 'The wrong item was deleted')] })),
+            _v('xpath', _go('cart', L('İki ürün, iki aynı düğme.', 'Two items, and two buttons that look the same.')), _l(`driver.findElement(By.xpath(\n  "//li[contains(., '${L('Kalem', 'Pen')}')]//button")).click();`, L('Önce içinde Kalem geçen satır, sonra o satırın düğmesi.', 'First the row with Pen in it, then the button in that row.'), { look: 'pb', hand: 'pb', els: { p: { v: L('Kalem (silindi)', 'Pen (deleted)') } }, result: ['ok', L('Doğru ürün silindi', 'The right item was deleted')] }))),
+        'actions': _b('SearchTest.java', L('Kutuda eski arama duruyor', 'The old search is still in the box'), { a: [{ id: 'h', k: 'h', t: L('Ürün ara', 'Search') }, { id: 'q', k: 'input', t: L('Ara', 'Search') }] },
+            ...[['sendKeys', []], ['clear + sendKeys', [_l('driver.findElement(By.id("q")).clear();', L('Kutu boşaldı.', 'The box is empty.'), { look: 'q', hand: 'q', els: { q: { v: '' } } })]]].map(([n, mid], i) => _v(n, _l(`driver.get("${_u}search?q=pen");`, L('Kutu önceki aramayla geldi: pen.', 'The box came with the last search in it: pen.'), { url: _u + 'search?q=pen', page: 'a', els: { q: { v: 'pen' } } }), ...mid, _l('driver.findElement(By.id("q")).sendKeys("book");', i ? L('Yalnız yeni kelime yazıldı.', 'Only the new word was typed.') : L('sendKeys klavye gibidir: Olanın sonuna yazar, silmez.', 'sendKeys is like a keyboard. It types at the end, and deletes nothing.'), { look: 'q', hand: 'q', els: { q: { v: i ? 'book' : 'penbook' } }, result: [i ? 'ok' : 'bad', L('Aranan: ', 'Searched for: ') + (i ? 'book' : 'penbook')] })))),
+        'framework-architecture-solid-pom': _x('LoginPage.java', 'java', L('Düğmenin id’si değişti, kaç dosya bozuldu?', 'The button got a new id. How many files broke?'), [['p', L('Sayfa', 'Page')], ['t', L('Testler', 'Tests')]], { in: { p: ['#login'] } },
+            ...[[L('her testte', 'in every test'), 'driver.findElement(By.id("login")).click();', [['A ✘', 'bad'], ['B ✘', 'bad'], ['C ✘', 'bad']], ['bad', L('Üç dosya düzelteceksin', 'You have three files to fix')], L('Aynı satır üç testte de yazıyor. Üçü de eski id’yi arıyor.', 'The same line is in all three tests. All three look for the old id.')], ['LoginPage', 'class LoginPage {\n  By login = By.id("sign-in");  // tek yer\n}', [['A ✓', 'ok'], ['B ✓', 'ok'], ['C ✓', 'ok']], ['ok', L('Tek satır düzelttin', 'You fixed one line')], L('Testler LoginPage’e soruyor. Orayı düzeltince üçü de düzeldi.', 'The tests ask LoginPage. Fix it there, and all three are fixed.')]].map(([n, c, t, r, say]) => _v(n, _l(L('// id: login → sign-in', '// id: login → sign-in'), L('Developer düğmenin id’sini değiştirdi.', 'A developer changed the id of the button.'), { hot: 'p', in: { p: ['#sign-in'], t: ['A', 'B', 'C'] } }), _l(c.replace('tek yer', L('tek yer', 'one place')), say, { hot: 't', in: { p: ['#sign-in'], t }, result: r })))),
+        'selenium-grid-4-and-distributed-automation': _x('BaseTest.java', 'java', L('Paralel koştum, testler birbirinin tarayıcısını kullandı', 'I ran them in parallel, and they used each other’s browser'), [['a', 'Test A'], ['b', 'Test B'], ['d', L('Tarayıcı', 'Browser')]], {},
+            _v('static driver', _l('static WebDriver driver;', L('static: bütün testler için tek bir değişken.', 'static means one variable for all the tests.'), { hot: 'd' }), _l('driver.get("/cart");     // A', L('A sepeti açtı.', 'A opened the cart.'), { hot: 'd', in: { a: ['/cart'], d: ['/cart'] } }), _l('driver.get("/me");  // B', L('B aynı tarayıcıda profili açtı. A’nın sepeti gitti.', 'B opened the profile in the same browser. A’s cart is gone.'), { hot: 'a', in: { a: [['no cart', 'bad']], b: ['/me'], d: ['/me'] }, result: ['bad', 'A: NoSuchElementException'] })),
+            _v('ThreadLocal', _l('static ThreadLocal<WebDriver> driver = new ThreadLocal<>();', L('Adı tek, ama her thread’in kendi değeri var.', 'It has one name, but each thread has its own value.'), { hot: 'd' }), _l('driver.get().get("/cart");     // A\ndriver.get().get("/me");  // B', L('İki test, iki ayrı tarayıcı.', 'Two tests, and two browsers.'), { hot: 'd', in: { a: [['/cart', 'ok']], b: [['/me', 'ok']], d: ['A: /cart', 'B: /me'] }, result: ['ok', L('İkisi de geçti', 'Both passed')] }))),
+    }
+}

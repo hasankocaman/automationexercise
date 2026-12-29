@@ -31,6 +31,7 @@ import RagLabBlock from './RagLabBlock'
 import VideoSceneBlock from './VideoSceneBlock'
 import LessonVideoBlock from './LessonVideoBlock'
 import TopicFilm, { LessonFilmList } from './TopicFilm'
+import LiveCode from './LiveCode'
 import FoldedText from './FoldedText'
 import PromptInjectionArenaBlock from './PromptInjectionArenaBlock'
 import DriftMeterBlock from './DriftMeterBlock'
@@ -21088,6 +21089,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
                             {/* Konu filmi: önce izle, sonra oku. LessonVideoBlock gibi `blocks` dışında
                                 durur, kayıtlı quiz ilerlemesini kaydırmaz. */}
                             <TopicFilm basePath={basePath} section={sectionSlugForIndex(basePath, activeTab)} darkMode={darkMode} language={language} />
+                            <LiveCode basePath={basePath} section={sectionSlugForIndex(basePath, activeTab)} darkMode={darkMode} language={language} />
                             {/* Mülakat sekmesi OKUMA MODU: sorular ve model cevaplar herkese açık
                                 (arama motoru da aynı metni görür). Quiz eşiğine bağlı kalan yalnızca
                                 kendi cevabını yazma, AI değerlendirmesi ve sekmeyi tamamlama. */}

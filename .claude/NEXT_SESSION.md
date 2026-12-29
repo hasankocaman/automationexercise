@@ -15,7 +15,13 @@
 > Yeni oturumda yalnızca bu bölümü okumak yeterli. Altındaki bölümler ayrıntı ve
 > geçmiştir; ilgili konuya girince bak.
 
-### EN SON: 3D/tuğla film dalgası, 10 ders tamam (2026-12-29, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
+### EN SON: Canlı Kod paneli + kalan derslerin 3D filmleri (2026-12-29, `feature/film-3d-lab`)
+**Kullanıcı isteği:** "kod yazıldıkça uygulamada etkisi gösterilse ... bütün derslerde"; "sabaha kadar devam et, bana sorma sadece üret". Kullanıcı 2026-12-29'da yayın onayını verdi. Yeni dalga için ayrıca onay al.
+- **Canlı Kod:** `src/components/LiveCode.jsx` + `src/data/liveCode/<ders>.js`. Her satırın etkisi yandaki sahnede (tarayıcı / bellek / tablo / kutular), "Kodu değiştir" ile yanlış ve doğru yazım karşılaştırılır. Denetim `scripts/check-live-code.mjs` (build zincirinde), test `tests/live-code.spec.ts`.
+- **Filmler:** SQL, Python, Cypress, Docker, Git, Linux, REST Assured, Security, Test Automation, What is Testing, LLM Agents, Claude AI, QA Frontend, Jira, Kubernetes, Kafka, JMeter, Advanced Algorithms, Appium, AWS, Gauge, Bruno: film olan her sekmede deneme alanlı film var. api-testing'de 17/34, sıradaki iş kalan 17 sekme.
+- **DENENMEDİ (belgeden/genel bilgiden):** Docker, Jenkins, Kubernetes, Kafka, Express/Spring/Nest, Selenium Grid, Maestro, Appium, AWS, Azure, BrowserStack, Bruno, Gauge, Jira, güvenlik ve LLM örnekleri. Java, Python, JavaScript, SQL (SQLite), TypeScript, Git ve Cypress örneklerinin çoğu gerçekten koşuldu. Sesler kulakla dinlenmedi.
+
+### ÖNCEKİ (YAYINDA): 3D/tuğla film dalgası, 10 ders tamam (2026-12-29, `feature/film-3d-lab`, kullanıcı yayın onayını verdi)
 **Süren istek:** aynı anlatım kalan BÜTÜN derslerin her sekmesine. Yeni dalga için ayrıca yayın onayı al.
 - **Biten (her sekmede deneme alanlı film):** playwright 19, maestro 16, azure 6, browserstack 8, java 19, selenium 15, typescript 17, jenkins 5, postman 3, javascript 12. Toplam 521 konu filmi.
 - **Kalan (deneme alanlı / sekme):** what-is-testing 0/8, python 1/12, sql 0/20, api-testing 1/34, jmeter 0/2, security 0/10, git-github 0/10, docker 0/14, kubernetes 1/4, kafka 0/4, cypress 0/19, linux 0/5, advanced-algorithms 0/2, llm-agents 0/8, qa-frontend 0/5, jira 0/5, claude-ai 0/6, rest-assured 0/12, appium 0/2, test-automation 0/10, aws 0/1, gauge 0/1, bruno 0/1.

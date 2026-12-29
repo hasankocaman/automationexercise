@@ -6,6 +6,7 @@ import VideoSceneBlock from './VideoSceneBlock'
 import { useLocation } from 'react-router-dom'
 import LessonVideoBlock from './LessonVideoBlock'
 import TopicFilm, { LessonFilmList } from './TopicFilm'
+import LiveCode from './LiveCode'
 import { sectionIndexFromSlug, sectionSlugForIndex } from '../utils/sectionRoutes'
 import { foldTurkish } from '../utils/foldTurkish'
 
@@ -1116,6 +1117,7 @@ function SectionCard({ section, slug, labels, darkMode, data, neuroMode, recallP
 
                         <h2 className={`text-xl font-black leading-tight md:text-2xl ${darkMode ? 'text-white' : 'text-slate-950'}`}>{section.title}</h2>
                         <div className="mt-4"><TopicFilm basePath={BASE_PATH} section={slug} darkMode={darkMode} language={language} /></div>
+                        <LiveCode basePath={BASE_PATH} section={slug} darkMode={darkMode} language={language} />
 
                         <div
                             className="mt-4 rounded-lg border-l-4 p-4 text-sm leading-relaxed"

@@ -1,0 +1,22 @@
+// Canlı Kod sahnesi. Davranış Selenium belgelerine dayanır, bu sayfada çalıştırılmadı.
+export default (L) => {
+    const f = [{ id: 'h', k: 'h', t: L('Giriş', 'Log in') }, { id: 'u', k: 'input', t: L('Kullanıcı adı', 'Username') }, { id: 'b', k: 'btn', t: L('Giriş yap', 'Log in') }]
+    const open = { c: 'driver.get("https://shop.test/login");', say: L('Giriş sayfası açıldı.', 'The login page opened.'), do: { url: 'https://shop.test/login', page: 'f', els: { u: { v: 'ece' } } } }
+    const click = { c: 'driver.findElement(By.id("login")).click();', say: L('Düğmeye bastı. Sunucu şifreyi reddetti, ekrana hata geldi.', 'It clicked the button. The server rejected the password, and an error came up.'), do: { hand: 'b', page: 'e', look: 'a' } }
+    const _l = (c, say, d = {}) => ({ c, say, do: d }), _v = (name, ...lines) => ({ name, lines })
+    const _x = (file, lang, title, boxes, init, ...variants) => ({ title, file, lang, stage: 'boxes', boxes, init, variants })
+    return {
+        'your-first-automation-test': {
+            title: L('Giriş yapılamadı, test yeşil', 'The login failed, and the test is green'), file: 'LoginTest.java', lang: 'java', stage: 'browser', init: {}, pages: { f, e: [...f, { id: 'a', k: 'alert', t: L('Şifre yanlış', 'Wrong password') }] },
+            variants: [
+                { name: L('Kontrol yok', 'No check'), lines: [open, click, { c: '}', say: L('Test bitti. Kod ekrana bakmadı, çünkü bakmasını söylemedin.', 'The test ended. It didn’t look at the screen, because you never told it to.'), do: { hand: null, look: null, result: ['bad', L('Test geçti, giriş başarısız', 'Test passed, login failed')] } }] },
+                { name: 'assertEquals', lines: [open, click, { c: 'assertEquals("https://shop.test/home",\n    driver.getCurrentUrl());', say: L('“Ana sayfada mıyım?” diye sordu. Hâlâ giriş sayfasında.', 'It asked “am I on the home page?”. It’s still on the login page.'), do: { hand: null, look: 'a', result: ['ok', L('Test kaldı, sorunu yakaladı', 'The test failed, and caught the problem')] } }] },
+            ],
+        },
+        'why-does-automation-fail': _x('OrderTest.java', 'java', L('Testler tek tek geçiyor, birlikte kalıyor', 'The tests pass one by one, and fail together'), [['d', L('Veritabanı', 'Database')], ['t', L('Testler', 'Tests')]], {},
+            _v(L('ortak kullanıcı', 'a shared user'), _l('// test A\ndeleteUser("ece");', L('A testi işini yaptı: ece silindi.', 'Test A did its job: ece is deleted.'), { hot: 'd', in: { d: [['ece', 'off']], t: [['A ✓', 'ok']] } }), _l('// test B\nlogin("ece");', L('B de aynı kullanıcıya güveniyordu. Tek başına koşsa geçerdi.', 'B counted on the same user. On its own, it would have passed.'), { hot: 't', in: { d: [['ece', 'off']], t: [['A ✓', 'ok'], ['B ✘', 'bad']] }, result: ['bad', L('Sonuç sıraya bağlı', 'The result depends on the order')] })),
+            _v(L('kendi kullanıcısı', 'its own user'), _l('// test A\nvar a = createUser(); deleteUser(a);', L('A kendi kullanıcısını açtı ve sildi.', 'A made its own user, and deleted it.'), { hot: 'd', in: { d: [['user-81', 'off']], t: [['A ✓', 'ok']] } }), _l('// test B\nvar b = createUser(); login(b);', L('B’nin kullanıcısına kimse dokunmadı. Sıra değişse de geçer.', 'Nobody touched B’s user. It passes in any order.'), { hot: 't', in: { d: [['user-81', 'off'], 'user-82'], t: [['A ✓', 'ok'], ['B ✓', 'ok']] }, result: ['ok', L('Her sırada geçer', 'It passes in any order')] }))),
+        'build-from-zero': _x('pom.xml', 'xml', L('Test yazdım, Maven hiç görmedi', 'I wrote a test, and Maven never saw it'), [['f', L('Dosya', 'File')], ['r', 'mvn test']], {},
+            ...[['LoginCheck.java', [['Tests run: 0', 'bad']], ['bad', L('BUILD SUCCESS, ama 0 test', 'BUILD SUCCESS, but 0 tests')], L('Maven adı Test ile başlayan ya da Test, Tests, TestCase ile biten sınıflara bakar. Bu ad uymuyor.', 'Maven looks for classes that start with Test, or end in Test, Tests or TestCase. This name doesn’t fit.')], ['LoginTest.java', [['Tests run: 1', 'ok']], ['ok', L('1 test koştu', '1 test ran')], L('Ad kurala uydu, test bulundu.', 'The name fits, so it found the test.')]].map(([n, r, res, say]) => _v(n, _l(`src/test/java/${n}`, L('İçindeki test ikisinde de aynı.', 'The test inside is the same in both.'), { hot: 'f', in: { f: [n.replace('.java', '')] } }), _l('mvn test', say, { hot: 'r', in: { f: [n.replace('.java', '')], r }, result: res })))),
+    }
+}
