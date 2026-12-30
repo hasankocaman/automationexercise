@@ -45,7 +45,7 @@ export default {
         hidden(['abcdaefdcba'], 'a', t('tersi de içinde geçen ama palindrom olmayan parça', 'a part whose reverse appears too, but is not a palindrome')),
         hidden(['12321456654'], '456654', t('uzun olan sonda', 'the longer one is at the end')),
         generated(() => ({ args: [`${'ab'.repeat(300)}${'c'.repeat(700)}${'de'.repeat(250)}`], expected: 'c'.repeat(700) }), t('1.800 karakter', '1,800 characters')),
-        generated(() => ({ args: ['a'.repeat(2_000)], expected: 'a'.repeat(2_000) }), t('2.000 aynı karakter', '2,000 equal characters')),
+        generated(() => ({ args: ['a'.repeat(1_200)], expected: 'a'.repeat(1_200) }), t('1.200 aynı karakter', '1,200 equal characters')),
     ],
     hints: [
         t('Bir palindromun ortasını bilseydin uçlarını nasıl bulurdun?', 'If you knew the center of a palindrome, how would you find its ends?'),

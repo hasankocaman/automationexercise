@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom'
 import LessonVideoBlock from './LessonVideoBlock'
 import TopicFilm, { LessonFilmList } from './TopicFilm'
 import LiveCode from './LiveCode'
-import { PracticeCard, PracticeNavLink } from './algorithmPractice/PracticeCard'
+import { PracticeCard, PracticeNavLink, SectionPractice } from './algorithmPractice/PracticeCard'
 import { sectionIndexFromSlug, sectionSlugForIndex } from '../utils/sectionRoutes'
 import { foldTurkish } from '../utils/foldTurkish'
 
@@ -1171,6 +1171,9 @@ function SectionCard({ section, slug, labels, darkMode, data, neuroMode, recallP
                         <QuizCard quiz={section.quiz} labels={labels} darkMode={darkMode} onPass={handleQuizPass} />
                     </div>
                 </div>
+
+                {/* Kilit katmanının dışında: hiçbir soru kilitli değildir. */}
+                <SectionPractice slug={slug} darkMode={darkMode} language={language} />
 
                 {neuroMode && isUnlocked && (
                     <div className="mt-6 border-t pt-5">

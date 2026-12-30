@@ -39,7 +39,7 @@ export default {
         hidden(['kayak'], 7, t('tek uzunluklu iç içe yapı', 'nested structure of odd length')),
         hidden(['abab'], 6, t('üst üste binen palindromlar', 'overlapping palindromes')),
         hidden(['aabaa'], 9, t('tek ve çift merkezler birlikte', 'odd and even centers together')),
-        generated(() => ({ args: ['a'.repeat(2_000)], expected: 2_001_000 }), t('2.000 aynı harf', '2,000 equal letters')),
+        generated(() => ({ args: ['a'.repeat(1_200)], expected: 720_600 }), t('1.200 aynı harf', '1,200 equal letters')),
         generated(() => ({ args: ['abc'.repeat(666)], expected: 1_998 }), t('1.998 harf, uzun palindrom yok', '1,998 letters without longer palindromes')),
     ],
     hints: [

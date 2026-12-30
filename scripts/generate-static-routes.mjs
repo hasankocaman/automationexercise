@@ -1169,7 +1169,10 @@ const template = await readFile(indexPath, 'utf8')
 
 // Algoritma pratiği: her soru kendi veri dosyasından statik gövde alır.
 const PRACTICE_PATH = '/advanced-algorithms/practice'
-const practiceEntry = ROUTE_SEO.find((item) => item.path === PRACTICE_PATH)
+const PRACTICE_TEXT = {
+    tr: { siblings: 'Diğer algoritma soruları', hub: 'Algoritma Pratiği', input: 'Input', output: 'Output' },
+    en: { siblings: 'Other algorithm problems', hub: 'Algorithm Practice', input: 'Input', output: 'Output' },
+}
 const practiceLinks = PRACTICE_CATALOG.map((item) => ({ path: `${PRACTICE_PATH}/${item.id}`, label: item.title }))
 
 // Sekme kataloğu hub shell'lerinden ÖNCE hesaplanır: hub gövdesi kendi
@@ -1198,7 +1201,10 @@ for (const locale of LOCALES) {
         const html = replaceMeta(template, {
             ...localized,
             content: await routeContent(localized, locale),
-            sectionLinks: entry.path === PRACTICE_PATH ? practiceLinks : sectionLinksFor(entry.path, locale),
+            sectionLinks: entry.path === PRACTICE_PATH ? practiceLinks : [
+                ...sectionLinksFor(entry.path, locale),
+                ...(entry.path === '/advanced-algorithms' ? [{ path: PRACTICE_PATH, label: PRACTICE_TEXT[locale].hub }] : []),
+            ],
             updatedIso: lastModFor(entry.path),
         }, locale)
         const urlPath = localizedPath(entry.path, locale)
@@ -1284,11 +1290,6 @@ for (const locale of LOCALES) {
 console.log(`Generated ${sectionsWritten} section shells (${sectionsIndexable} indexable sections x ${LOCALES.length} locales).`)
 
 // ─── Algoritma pratiği soru shell'leri ───────────────────────────────────────
-const PRACTICE_TEXT = {
-    tr: { siblings: 'Diğer algoritma soruları', hub: 'Algoritma Pratiği', input: 'Input', output: 'Output' },
-    en: { siblings: 'Other algorithm problems', hub: 'Algorithm Practice', input: 'Input', output: 'Output' },
-}
-
 for (const { id, title } of PRACTICE_CATALOG) {
     const { default: problem } = await import(`../src/data/algorithmPractice/problems/${id}.js`)
     const path = `${PRACTICE_PATH}/${id}`
@@ -1309,9 +1310,8 @@ for (const { id, title } of PRACTICE_CATALOG) {
             prose: [...plain(problem.statement).split('\n\n'), ...examples, plain(problem.qaContext)],
             siblings: practiceLinks.filter((item) => item.path !== path),
             siblingsHeading: ui.siblings,
-            updatedIso: lastModFor('/advanced-algorithms'),
+            updatedIso: lastModFor(path),
             interviewQa: [],
-            noindex: Boolean(practiceEntry.noindex),
         }, locale)
         const routeDir = join(distDir, localizedPath(path, locale).replace(/^\//, ''))
         await mkdir(routeDir, { recursive: true })
@@ -1319,4 +1319,4 @@ for (const { id, title } of PRACTICE_CATALOG) {
     }
 }
 
-console.log(`Generated ${PRACTICE_CATALOG.length * LOCALES.length} algorithm practice shells (${practiceEntry.noindex ? 'noindex' : 'indexable'}).`)
+console.log(`Generated ${PRACTICE_CATALOG.length * LOCALES.length} algorithm practice shells.`)

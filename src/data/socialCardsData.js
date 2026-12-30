@@ -465,6 +465,19 @@ export const socialCardsData = {
                 en: "Sorting, binary search, graph traversal, state machines and complexity in visual labs.",
             },
         },
+        // 74 soru sayfası da bu kartı kullanır.
+        '/advanced-algorithms/practice': {
+            mark: '74',
+            accent: '#10b981',
+            headline: {
+                tr: "74 algoritma sorusunu kodla çöz",
+                en: "Solve 74 algorithm problems in code",
+            },
+            hook: {
+                tr: "Java, JavaScript ya da Python yaz; testler tarayıcında gerçekten çalışır ve hangisi kaldıysa gösterir.",
+                en: "Write Java, JavaScript or Python. Real tests run in your browser and show you which one failed.",
+            },
+        },
         '/qa-mentor': {
             mark: 'Map',
             headline: {

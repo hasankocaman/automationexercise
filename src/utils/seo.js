@@ -359,9 +359,6 @@ export const ROUTE_SEO = [
             title: 'Algoritma Pratiği: Kodunu Tarayıcıda Çalıştır | LearnQA.dev',
             description: 'Klasik mülakat algoritma sorularını Java, JavaScript ya da Python ile çöz. Kodun tarayıcıda gerçek testlerle çalışır, takılırsan ipucu alırsın.',
         },
-        // Sitemap'e GİRMEZ + shell'de robots=noindex: soru seti tamamlanana kadar.
-        // Soru sayfaları da aynı anahtara bakar (scripts/generate-static-routes.mjs).
-        noindex: true,
     },
     {
         // Soruların kendi başlığı veri dosyalarındadır: statik gövdeyi build,
@@ -695,10 +692,12 @@ export function ogCardRoutes() {
     return ROUTE_SEO.filter((entry) => !entry.noindex && !entry.dynamic)
 }
 
-/** `/sql/sql-joins` → `sql`, `/` → `home`, kartı olmayan sayfa → `home`. */
+/** `/sql/sql-joins` → `sql`, `/` → `home`, kartı olmayan sayfa → `home`.
+ *  İki parçalı kendi kartı olan sayfa ve altındakiler: `/a/b/c` → `a-b`. */
 export function ogImageSlug(routePath) {
-    const first = stripLocalePrefix(routePath).split('/').filter(Boolean)[0]
+    const [first, second] = stripLocalePrefix(routePath).split('/').filter(Boolean)
     if (!first) return 'home'
+    if (second && ogCardRoutes().some((entry) => entry.path === `/${first}/${second}`)) return `${first}-${second}`
     const hub = ROUTE_SEO.find((entry) => entry.path === `/${first}`)
     return hub && !hub.noindex && !hub.dynamic ? first : 'home'
 }

@@ -39,6 +39,16 @@ test.describe('Algoritma pratiği — liste', () => {
         }
     })
 
+    test('ders bölümü sonundaki öneriler soruya götürür', async ({ page }) => {
+        await open(page, '/advanced-algorithms')
+        const groups = page.getByTestId('section-practice')
+        await expect(groups).toHaveCount(4)
+        await expect(groups.getByRole('link')).toHaveCount(12)
+        await groups.getByRole('link', { name: /Number of Islands/ }).click()
+        await expect(page).toHaveURL(/practice\/number-of-islands$/)
+        await expect(editor(page)).toBeVisible()
+    })
+
     test('filtreler listeyi daraltır, adreste durur ve yenilemede korunur', async ({ page }) => {
         await open(page, '/advanced-algorithms/practice')
         const rows = page.getByTestId('problem-list').getByRole('listitem')
@@ -267,7 +277,7 @@ test.describe('Algoritma pratiği — soru', () => {
     test('soru adresi doğrudan açılır, kendi başlığını ve açıklamasını taşır', async ({ page, request }) => {
         const html = await (await request.get(`${LIST}/three-sum`)).text()
         expect(html).toContain('<title>3Sum Sorusu: Tarayıcıda Çöz | LearnQA.dev</title>')
-        expect(html).toContain('content="noindex')
+        expect(html).not.toContain('content="noindex')
 
         await openProblem(page, `${LIST}/three-sum`)
         await expect(page).toHaveTitle('3Sum Sorusu: Tarayıcıda Çöz | LearnQA.dev')

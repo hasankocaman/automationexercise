@@ -15,7 +15,7 @@ import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { setFlagsFromString } from 'node:v8'
 import { loadPyodide } from 'pyodide'
-import { CATALOG, CATEGORIES, DIFFICULTIES, PLANNED_TOTAL, START_HERE } from '../src/data/algorithmPractice/catalog.js'
+import { CATALOG, CATEGORIES, DIFFICULTIES, PLANNED_TOTAL, SECTION_PRACTICE, START_HERE } from '../src/data/algorithmPractice/catalog.js'
 import { localizeCode } from '../src/data/algorithmPractice/schema.js'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
 import { COMPARE_KINDS, compareSpec, judge, materializeTests, usesAvoided } from '../src/lib/algorithmPractice/judge.js'
@@ -43,6 +43,10 @@ for (const item of CATALOG) {
     if (!DIFFICULTIES.includes(item.difficulty)) fail(item.id, `bilinmeyen zorluk ${item.difficulty}`)
     if (!item.categories?.length || item.categories.some((c) => !CATEGORIES[c])) fail(item.id, 'kategori eksik ya da bilinmiyor')
     if (!files.includes(item.id)) fail(item.id, 'katalogda var ama dosyası yok')
+}
+for (const [slug, list] of Object.entries(SECTION_PRACTICE)) {
+    if (!SECTION_SLUGS['/advanced-algorithms'].some((s) => s.slug === slug)) fail('SECTION_PRACTICE', `bölüm yok: ${slug}`)
+    for (const id of list) if (!ids.includes(id)) fail('SECTION_PRACTICE', `${id} katalogda yok`)
 }
 for (const id of START_HERE) if (!ids.includes(id)) fail('START_HERE', `${id} katalogda yok`)
 
@@ -175,6 +179,13 @@ for (const { id, problem } of problems) {
         if (usesAvoided(problem, localizeCode(problem.solution[lang], problem, 'tr'), lang)) fail(id, `${lang} çözümü kendi uyarısını tetikliyor`)
         const solved = await runAll(problem, lang, localizeCode(problem.solution[lang], problem, 'tr'))
         solved.failures.forEach((f) => fail(`${id} ${lang} çözümü`, f))
+        // Makinede başka iş varken ölçüm 3 kat oynuyor (aynı kod 0,9 sn ve 2,7 sn).
+        // En iyi ölçüm kodun kendi süresidir; gerçekten yavaş kod üçünde de yavaş kalır.
+        for (let retry = 0; retry < 2 && solved.ms > TIME_LIMIT_MS[lang] / 2; retry++) {
+            const again = await runAll(problem, lang, localizeCode(problem.solution[lang], problem, 'tr'))
+            again.failures.forEach((f) => fail(`${id} ${lang} çözümü`, f))
+            solved.ms = Math.min(solved.ms, again.ms)
+        }
         if (solved.ms > slowest[lang][1]) slowest[lang] = [id, solved.ms]
         // Ziyaretçinin cihazı bu makineden yavaş olabilir: sınırın yarısı aşılmasın.
         if (solved.ms > TIME_LIMIT_MS[lang] / 2) fail(`${id} ${lang} çözümü`, `${Math.round(solved.ms)} ms, süre sınırına fazla yakın`)

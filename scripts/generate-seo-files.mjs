@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LOCALES, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath } from '../src/utils/seo.js'
+import { CATALOG as PRACTICE_CATALOG } from '../src/data/algorithmPractice/catalog.js'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
 import { buildSectionSeoIndex } from './lib/sectionSeo.mjs'
 import { isShallowRepo, lastModFor } from './lib/lastmod.mjs'
@@ -77,7 +78,7 @@ if (problems.length) {
 }
 const sectionEntries = Object.values(sectionIndex).flat().filter((entry) => entry.indexable)
 
-// ─── Sitemap: TEK dosya değil, DÖRT parça + bir indeks ────────────────────────
+// ─── Sitemap: TEK dosya değil, ALTI parça + bir indeks ────────────────────────
 // Neden bölündü: tek bir urlset'te 700+ URL varken Search Console "şu kadar
 // gönderildi, şu kadar dizine eklendi" bilgisini tek blok olarak verir. O rakam
 // "hangi grup takıldı?" sorusuna cevap veremez — Türkçe hub'lar mı girmiyor,
@@ -91,6 +92,8 @@ const sectionEntries = Object.values(sectionIndex).flat().filter((entry) => entr
 // `sitemap.xml` adı KORUNDU (artık içeriği indeks). Arama motoruna daha önce
 // bu adres bildirildiyse yeni bir gönderim gerekmez; indeksi gören motor
 // çocukları kendisi keşfeder.
+const practicePaths = PRACTICE_CATALOG.map(({ id }) => `/advanced-algorithms/practice/${id}`)
+
 const SITEMAP_GROUPS = LOCALES.flatMap((locale) => [
     {
         file: `sitemap-${locale}-hubs.xml`,
@@ -112,6 +115,17 @@ const SITEMAP_GROUPS = LOCALES.flatMap((locale) => [
             priority: '0.7',
             changefreq: 'monthly',
             lastmod: lastModFor(entry.routePath),
+        })),
+    },
+    {
+        // Algoritma soruları ders bölümü değildir; indekslenme oranı ayrı ölçülsün.
+        file: `sitemap-${locale}-practice.xml`,
+        urls: practicePaths.map((path) => ({
+            path,
+            locale,
+            priority: '0.7',
+            changefreq: 'monthly',
+            lastmod: lastModFor(path),
         })),
     },
 ])
@@ -152,7 +166,7 @@ ${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}  </sitemap>`
 
 console.log(
     `Generated robots.txt and sitemap index: ${SITEMAP_GROUPS.length} alt sitemap, `
-    + `${indexableRoutes.length} route + ${sectionEntries.length} bölüm x ${LOCALES.length} dil = ${totalUrls} URL.`,
+    + `${indexableRoutes.length} route + ${sectionEntries.length} bölüm + ${practicePaths.length} soru x ${LOCALES.length} dil = ${totalUrls} URL.`,
 )
 
 // ─── Görünür "son güncelleme" tarihi ─────────────────────────────────────────

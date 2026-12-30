@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { CATALOG } from '../../data/algorithmPractice/catalog'
-import { buttonClass, cardClass, mutedClass } from './parts'
+import { CATALOG, SECTION_PRACTICE, findInCatalog } from '../../data/algorithmPractice/catalog'
+import { DifficultyBadge, buttonClass, cardClass, mutedClass } from './parts'
 import { uiText } from './uiText'
 
 const PRACTICE_PATH = '/advanced-algorithms/practice'
@@ -18,6 +18,33 @@ export function PracticeCard({ darkMode, language }) {
                 <span className={`flex items-center justify-center ${buttonClass(darkMode, 'primary')}`}>{text.cardAction}</span>
             </Link>
         </section>
+    )
+}
+
+/** Ders bölümünün sonundaki soru önerileri; önerisi olmayan bölümde hiçbir şey basmaz. */
+export function SectionPractice({ slug, darkMode, language }) {
+    const ids = SECTION_PRACTICE[slug]
+    if (!ids) return null
+    const text = uiText(language)
+    return (
+        <aside data-testid="section-practice" aria-label={text.sectionPractice} className={`mt-6 border-t pt-4 ${darkMode ? 'border-slate-700' : 'border-slate-200'}`}>
+            <h3 className={`!text-base font-bold ${darkMode ? 'text-white' : 'text-slate-950'}`}>{text.sectionPractice}</h3>
+            <ul className="mt-2 grid gap-2 md:grid-cols-3">
+                {ids.map((id) => {
+                    const { title, difficulty } = findInCatalog(id)
+                    return (
+                        <li key={id}>
+                            <Link to={`${PRACTICE_PATH}/${id}`} className="w-full no-underline">
+                                <span className={`flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-bold ${darkMode ? 'border-slate-700 text-emerald-300 hover:border-emerald-400' : 'border-slate-300 text-emerald-800 hover:border-emerald-600'}`}>
+                                    {title}
+                                    <DifficultyBadge level={difficulty} text={text} dark={darkMode} />
+                                </span>
+                            </Link>
+                        </li>
+                    )
+                })}
+            </ul>
+        </aside>
     )
 }
 

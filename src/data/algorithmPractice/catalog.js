@@ -21,7 +21,7 @@ export const CATEGORIES = {
 
 export const DIFFICULTIES = ['easy', 'medium', 'hard']
 
-// Yayındaki soru sayısı buna ulaşınca denetim eksik kayıt da kabul etmez.
+// Denetim tam bu sayıyı ister.
 export const PLANNED_TOTAL = 74
 
 /** @type {{ id: string, title: string, categories: string[], difficulty: 'easy'|'medium'|'hard' }[]} */
@@ -104,6 +104,14 @@ export const CATALOG = [
 
 /** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */
 export const START_HERE = ['contains-duplicate', 'two-sum', 'valid-anagram', 'valid-parentheses', 'reverse-linked-list']
+
+/** Ders bölümü sonundaki öneriler: /advanced-algorithms bölüm slug'ı -> sorular. */
+export const SECTION_PRACTICE = {
+    '2-sorting-rank-bugs-by-release': ['merge-intervals', 'top-k-frequent-elements', 'non-overlapping-intervals'],
+    '3-binary-search-find-a-flaky': ['find-minimum-in-rotated-sorted-array', 'search-in-rotated-sorted-array', 'longest-increasing-subsequence'],
+    '4-graph-traversal-cover-user-flows': ['number-of-islands', 'course-schedule', 'clone-graph'],
+    '6-complexity-see-why-a-test': ['contains-duplicate', 'two-sum', 'longest-consecutive-sequence'],
+}
 
 export const findInCatalog = (id) => CATALOG.find((item) => item.id === id) || null
 
