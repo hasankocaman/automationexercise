@@ -90,6 +90,11 @@ export const CATALOG = [
     { id: 'decode-ways', title: 'Decode Ways', categories: ['dynamic-programming'], difficulty: 'medium' },
     { id: 'unique-paths', title: 'Unique Paths', categories: ['dynamic-programming'], difficulty: 'medium' },
     { id: 'jump-game', title: 'Jump Game', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'insert-interval', title: 'Insert Interval', categories: ['interval'], difficulty: 'medium' },
+    { id: 'merge-intervals', title: 'Merge Intervals', categories: ['interval'], difficulty: 'medium' },
+    { id: 'non-overlapping-intervals', title: 'Non-overlapping Intervals', categories: ['interval'], difficulty: 'medium' },
+    { id: 'meeting-rooms', title: 'Meeting Rooms', categories: ['interval'], difficulty: 'easy' },
+    { id: 'meeting-rooms-ii', title: 'Meeting Rooms II', categories: ['interval'], difficulty: 'medium' },
 ]
 
 /** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */
