@@ -1,6 +1,14 @@
 // Test hazırlama ve karşılaştırma. Sayfa ve denetim script'i aynı kodu kullanır.
 
 /** Üretilen (büyük) girdileri açar. Her çağrı taze veri döndürür. */
+/** Sorunun istemediği işlem kullanılmış mı? Engel değil uyarı; yorum ve metinler sayılmaz. */
+export function usesAvoided(problem, code, lang) {
+    if (!problem.avoid) return false
+    const comments = lang === 'python' ? /#.*/g : /\/\*[\s\S]*?\*\/|\/\/.*/g
+    const bare = code.replace(/'[^'\n]*'|"[^"\n]*"/g, '').replace(comments, '')
+    return problem.avoid.pattern.test(bare)
+}
+
 export function materializeTests(problem, { visibleOnly = false } = {}) {
     return problem.tests
         .filter((test) => !visibleOnly || test.visible)

@@ -112,6 +112,9 @@ export default function ResultPanel({ run, running, problem, language, text, dar
             <p role="status" data-testid="result-summary" className={`mt-1 font-semibold ${summaryTone}`}>
                 {running ? text.running : run ? summarize(run, text) : text.resultsEmpty}
             </p>
+            {!running && run?.avoided && (
+                <p data-testid="avoid-warning" className={`mt-1 text-sm ${dark ? 'text-amber-300' : 'text-amber-800'}`}>{problem.avoid.message[language]}</p>
+            )}
             {!running && fatal && (
                 <div className="mt-2">
                     {['syntax', 'compile', 'runtime'].includes(fatal.type) && <ErrorText error={fatal} text={text} dark={dark} />}

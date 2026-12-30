@@ -95,6 +95,11 @@ export const CATALOG = [
     { id: 'non-overlapping-intervals', title: 'Non-overlapping Intervals', categories: ['interval'], difficulty: 'medium' },
     { id: 'meeting-rooms', title: 'Meeting Rooms', categories: ['interval'], difficulty: 'easy' },
     { id: 'meeting-rooms-ii', title: 'Meeting Rooms II', categories: ['interval'], difficulty: 'medium' },
+    { id: 'sum-of-two-integers', title: 'Sum of Two Integers', categories: ['bit-manipulation'], difficulty: 'medium' },
+    { id: 'number-of-1-bits', title: 'Number of 1 Bits', categories: ['bit-manipulation'], difficulty: 'easy' },
+    { id: 'counting-bits', title: 'Counting Bits', categories: ['bit-manipulation'], difficulty: 'easy' },
+    { id: 'missing-number', title: 'Missing Number', categories: ['bit-manipulation'], difficulty: 'easy' },
+    { id: 'reverse-bits', title: 'Reverse Bits', categories: ['bit-manipulation'], difficulty: 'easy' },
 ]
 
 /** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */

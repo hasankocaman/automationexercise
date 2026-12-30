@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { CATALOG, CATEGORIES, findInCatalog, practiceTitle } from '../../data/algorithmPractice/catalog'
 import { localizeCode } from '../../data/algorithmPractice/schema'
 import { createEngine } from '../../lib/algorithmPractice/engine'
+import { usesAvoided } from '../../lib/algorithmPractice/judge'
 import {
     clearDraft, completeProblem, isRevealed, isSolved, markAttempted, markRevealed,
     readDraft, readLang, readStatuses, writeDraft, writeLang,
@@ -209,7 +210,7 @@ function Workspace({ entry, problem, engine, runtimeStatus, language, text, dark
             }
             setStatus(readStatuses().get(id) || (award ? 'solved' : 'attempted'))
         }
-        setRun({ report, mode, lang, award })
+        setRun({ report, mode, lang, award, avoided: usesAvoided(problem, codeRef.current[lang], lang) })
     }
 
     const reveal = () => { markRevealed(id); setRevealed(true) }

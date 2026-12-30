@@ -31,6 +31,7 @@
  * @property {'arg0'} [output]        in-place: dönüş değeri değil ilk argüman okunur
  * @property {string | { kind: string, tolerance?: number }} compare
  * @property {(x: { args, actual, expected }) => boolean} [check]  yalnızca `custom`
+ * @property {{ pattern: RegExp, message: Localized }} [avoid]  Koddaki istenmeyen işlem: yalnızca uyarır
  * @property {Localized[]} [comments] Koddaki {{0}}, {{1}}… yer tutucularının metni; bir
  *   açıklama JS, Python ve Java'da ortak kullanılır
  * @property {{ js: string, python: string, java: string }} starter

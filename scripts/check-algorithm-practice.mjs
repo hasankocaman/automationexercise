@@ -18,7 +18,7 @@ import { loadPyodide } from 'pyodide'
 import { CATALOG, CATEGORIES, DIFFICULTIES, PLANNED_TOTAL, START_HERE } from '../src/data/algorithmPractice/catalog.js'
 import { localizeCode } from '../src/data/algorithmPractice/schema.js'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
-import { COMPARE_KINDS, compareSpec, judge, materializeTests } from '../src/lib/algorithmPractice/judge.js'
+import { COMPARE_KINDS, compareSpec, judge, materializeTests, usesAvoided } from '../src/lib/algorithmPractice/judge.js'
 import { findSyntaxError, runJsTest } from '../src/lib/algorithmPractice/jsRuntime.js'
 import { PYODIDE_VERSION, createPyRuntime } from '../src/lib/algorithmPractice/pyRuntime.js'
 import { JAVA_TYPES, createJavaRuntime } from '../src/lib/algorithmPractice/javaRuntime.js'
@@ -34,7 +34,7 @@ const fail = (where, message) => errors.push(`${where}: ${message}`)
 // ─── 1. Katalog ──────────────────────────────────────────────────────────────
 const ids = CATALOG.map((item) => item.id)
 if (new Set(ids).size !== ids.length) fail('katalog', 'tekrarlı id var')
-if (ids.length > PLANNED_TOTAL) fail('katalog', `${ids.length} soru var, planlanan ${PLANNED_TOTAL}`)
+if (ids.length !== PLANNED_TOTAL) fail('katalog', `${ids.length} soru var, olması gereken ${PLANNED_TOTAL}`)
 const files = (await readdir(PROBLEMS_DIR)).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3))
 for (const file of files) if (!ids.includes(file)) fail(file, 'dosyası var ama katalogda yok')
 for (const item of CATALOG) {
@@ -44,7 +44,7 @@ for (const item of CATALOG) {
     if (!item.categories?.length || item.categories.some((c) => !CATEGORIES[c])) fail(item.id, 'kategori eksik ya da bilinmiyor')
     if (!files.includes(item.id)) fail(item.id, 'katalogda var ama dosyası yok')
 }
-if (ids.length === PLANNED_TOTAL) for (const id of START_HERE) if (!ids.includes(id)) fail('START_HERE', `${id} katalogda yok`)
+for (const id of START_HERE) if (!ids.includes(id)) fail('START_HERE', `${id} katalogda yok`)
 
 // ─── Biçim ───────────────────────────────────────────────────────────────────
 const TURKISH = /[ığşçöüİĞŞÇÖÜ]/
@@ -127,7 +127,7 @@ if (!shard && SHARDS > 1) {
         console.error('Algoritma pratiği denetimi başarısız.')
         process.exit(1)
     }
-    console.log(`Algorithm practice check passed: ${selected.length} soru (hedef ${PLANNED_TOTAL}).`)
+    console.log(`Algorithm practice check passed: ${selected.length} soru.`)
     process.exit(0)
 }
 
@@ -172,6 +172,7 @@ async function runAll(problem, lang, code, stopOnFail) {
 const slowest = Object.fromEntries(LANGS.map((lang) => [lang, ['', 0]]))
 for (const { id, problem } of problems) {
     for (const lang of LANGS) {
+        if (usesAvoided(problem, localizeCode(problem.solution[lang], problem, 'tr'), lang)) fail(id, `${lang} çözümü kendi uyarısını tetikliyor`)
         const solved = await runAll(problem, lang, localizeCode(problem.solution[lang], problem, 'tr'))
         solved.failures.forEach((f) => fail(`${id} ${lang} çözümü`, f))
         if (solved.ms > slowest[lang][1]) slowest[lang] = [id, solved.ms]

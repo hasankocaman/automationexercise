@@ -99,6 +99,19 @@ test.describe('Algoritma pratiği — soru', () => {
         expect(await xp(page)).toBe(0)
     })
 
+    test('istenmeyen işlem uyarı gösterir ama çözümü engellemez', async ({ page }) => {
+        await openProblem(page, `${LIST}/sum-of-two-integers`)
+        await writeCode(page, 'function getSum(a, b) { return a + b }')
+        await page.getByTestId('submit').click()
+        await expect(page.getByTestId('avoid-warning')).toBeVisible()
+        await expect(page.getByTestId('problem-status')).toContainText('Çözüldü')
+        // Yorumdaki işaret sayılmaz.
+        await writeCode(page, 'function getSum(a, b) {\n// a + b\nwhile (b) [a, b] = [a ^ b, (a & b) << 1]\nreturn a\n}')
+        await page.getByTestId('submit').click()
+        await expect(summary(page)).toContainText(/\d/)
+        await expect(page.getByTestId('avoid-warning')).toHaveCount(0)
+    })
+
     test('sonsuz döngü: süre aşımı çıkar, sayfa donmaz, sonraki çalıştırma normaldir', async ({ page }) => {
         await openProblem(page)
         await writeCode(page, 'function twoSum() {\n  while (true) {}\n}')
