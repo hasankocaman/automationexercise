@@ -71,6 +71,14 @@ export const CATALOG = [
     { id: 'word-search-ii', title: 'Word Search II', categories: ['tree'], difficulty: 'hard' },
     { id: 'top-k-frequent-elements', title: 'Top K Frequent Elements', categories: ['heap'], difficulty: 'medium' },
     { id: 'find-median-from-data-stream', title: 'Find Median from Data Stream', categories: ['heap'], difficulty: 'hard' },
+    { id: 'clone-graph', title: 'Clone Graph', categories: ['graph'], difficulty: 'medium' },
+    { id: 'course-schedule', title: 'Course Schedule', categories: ['graph'], difficulty: 'medium' },
+    { id: 'number-of-islands', title: 'Number of Islands', categories: ['graph'], difficulty: 'medium' },
+    { id: 'pacific-atlantic-water-flow', title: 'Pacific Atlantic Water Flow', categories: ['graph'], difficulty: 'medium' },
+    { id: 'longest-consecutive-sequence', title: 'Longest Consecutive Sequence', categories: ['graph'], difficulty: 'medium' },
+    { id: 'alien-dictionary', title: 'Alien Dictionary', categories: ['graph'], difficulty: 'hard' },
+    { id: 'graph-valid-tree', title: 'Graph Valid Tree', categories: ['graph'], difficulty: 'medium' },
+    { id: 'number-of-connected-components-in-an-undirected-graph', title: 'Number of Connected Components', categories: ['graph'], difficulty: 'medium' },
 ]
 
 /** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */
