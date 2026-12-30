@@ -352,6 +352,30 @@ export const ROUTE_SEO = [
         },
     },
     {
+        path: '/advanced-algorithms/practice',
+        title: 'Algorithm Practice: Run Your Code in the Browser | LearnQA.dev',
+        description: 'Solve classic interview algorithm problems in Java, JavaScript or Python. Your code runs in the browser against real tests, with step-by-step hints.',
+        tr: {
+            title: 'Algoritma Pratiği: Kodunu Tarayıcıda Çalıştır | LearnQA.dev',
+            description: 'Klasik mülakat algoritma sorularını Java, JavaScript ya da Python ile çöz. Kodun tarayıcıda gerçek testlerle çalışır, takılırsan ipucu alırsın.',
+        },
+        // Sitemap'e GİRMEZ + shell'de robots=noindex: soru seti tamamlanana kadar.
+        // Soru sayfaları da aynı anahtara bakar (scripts/generate-static-routes.mjs).
+        noindex: true,
+    },
+    {
+        // Soruların kendi başlığı veri dosyalarındadır: statik gövdeyi build,
+        // çalışma anındaki başlığı sayfa üretir. Bu girdi yalnızca yedektir.
+        path: '/advanced-algorithms/practice/:slug',
+        title: 'Algorithm Problem: Solve It in the Browser | LearnQA.dev',
+        description: 'Solve this algorithm problem in Java, JavaScript or Python, run real tests in your browser, and open step-by-step hints when you get stuck.',
+        tr: {
+            title: 'Algoritma Sorusu: Tarayıcıda Çöz | LearnQA.dev',
+            description: 'Bu algoritma sorusunu Java, JavaScript ya da Python ile çöz, testleri tarayıcıda çalıştır ve takıldığında kademeli ipuçlarını aç.',
+        },
+        dynamic: true,
+    },
+    {
         path: '/qa-mentor',
         title: 'How to Become a QA Engineer: Career Roadmap | LearnQA.dev',
         description: 'Wondering how to become a QA engineer? Get a personalized, step-by-step career roadmap based on your experience level, goals and tool preferences.',
@@ -616,6 +640,20 @@ export function getSeoForPath(pathname) {
                     hubPath,
                 }
             }
+        }
+    }
+
+    // Algoritma pratiği: /advanced-algorithms/practice[/soru]
+    if (segments[0] === 'advanced-algorithms' && segments[1] === 'practice' && segments.length <= 3) {
+        const isProblem = segments.length === 3
+        const entry = ROUTE_SEO.find((item) => item.path === `/advanced-algorithms/practice${isProblem ? '/:slug' : ''}`)
+        return {
+            ...seoFor(entry, locale),
+            path: `/${segments.join('/')}`,
+            urlPath: pathname,
+            locale,
+            dynamic: false,
+            isSection: isProblem,
         }
     }
 

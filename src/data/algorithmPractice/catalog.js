@@ -1,0 +1,47 @@
+// Algoritma pratiği kataloğu: liste sayfasının ihtiyaç duyduğu hafif bilgi.
+// Sorunun kendisi problems/<id>.js içindedir ve yalnızca açılınca iner.
+//
+// Yeni soru eklemek: 1) buraya bir satır, 2) problems/<id>.js.
+// `id` hem adrestir hem ilerleme anahtarıdır: yayınlandıktan sonra DEĞİŞMEZ.
+// Sıra, sayfadaki ve önceki/sonraki bağlantılarındaki sıradır.
+// Biçimi scripts/check-algorithm-practice.mjs denetler.
+
+export const CATEGORIES = {
+    array: 'Array',
+    matrix: 'Matrix',
+    string: 'String',
+    'linked-list': 'Linked List',
+    tree: 'Tree',
+    heap: 'Heap',
+    graph: 'Graph',
+    'dynamic-programming': 'Dynamic Programming',
+    interval: 'Interval',
+    'bit-manipulation': 'Bit Manipulation',
+}
+
+export const DIFFICULTIES = ['easy', 'medium', 'hard']
+
+// Yayındaki soru sayısı buna ulaşınca denetim eksik kayıt da kabul etmez.
+export const PLANNED_TOTAL = 74
+
+/** @type {{ id: string, title: string, categories: string[], difficulty: 'easy'|'medium'|'hard' }[]} */
+export const CATALOG = [
+    { id: 'two-sum', title: 'Two Sum', categories: ['array'], difficulty: 'easy' },
+    { id: 'three-sum', title: '3Sum', categories: ['array'], difficulty: 'medium' },
+    { id: 'rotate-image', title: 'Rotate Image', categories: ['matrix'], difficulty: 'medium' },
+    { id: 'encode-and-decode-strings', title: 'Encode and Decode Strings', categories: ['string'], difficulty: 'medium' },
+    { id: 'reverse-linked-list', title: 'Reverse Linked List', categories: ['linked-list'], difficulty: 'easy' },
+    { id: 'linked-list-cycle', title: 'Linked List Cycle', categories: ['linked-list'], difficulty: 'easy' },
+    { id: 'invert-binary-tree', title: 'Invert Binary Tree', categories: ['tree'], difficulty: 'easy' },
+    { id: 'find-median-from-data-stream', title: 'Find Median from Data Stream', categories: ['heap'], difficulty: 'hard' },
+]
+
+/** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */
+export const START_HERE = ['contains-duplicate', 'two-sum', 'valid-anagram', 'valid-parentheses', 'reverse-linked-list']
+
+export const findInCatalog = (id) => CATALOG.find((item) => item.id === id) || null
+
+/** Soru sayfasının <title>'ı; hem statik gövde hem sayfa bunu kullanır. */
+export const practiceTitle = (title, language) => (language === 'en'
+    ? `${title}: Solve It in the Browser | LearnQA.dev`
+    : `${title} Sorusu: Tarayıcıda Çöz | LearnQA.dev`)

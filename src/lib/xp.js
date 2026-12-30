@@ -17,13 +17,16 @@ function getTopicKey() {
     return (firstSegment || 'python').replace(/[^a-z0-9-]/gi, '-').toLowerCase()
 }
 
-function getStorageKey() {
-    return `learnqa_xp_${getTopicKey()}`
+// `topicKey` verilmezse anahtar adresin ilk parçasından türer. Bu, /en altında
+// her dersi tek "en" havuzuna yazar; aynı egzersizin iki dilde iki kez XP
+// vermemesi gereken modüller anahtarı kendisi verir.
+function getStorageKey(topicKey = getTopicKey()) {
+    return `learnqa_xp_${topicKey}`
 }
 
-function readState() {
+function readState(topicKey) {
     try {
-        const raw = localStorage.getItem(getStorageKey())
+        const raw = localStorage.getItem(getStorageKey(topicKey))
         if (raw) {
             const parsed = JSON.parse(raw)
             return {
@@ -35,8 +38,8 @@ function readState() {
     return { xp: 0, completed: [] }
 }
 
-function writeState(state) {
-    try { localStorage.setItem(getStorageKey(), JSON.stringify(state)) } catch { /* localStorage unavailable, skip persistence */ }
+function writeState(state, topicKey) {
+    try { localStorage.setItem(getStorageKey(topicKey), JSON.stringify(state)) } catch { /* localStorage unavailable, skip persistence */ }
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(XP_EVENT))
 }
 
@@ -62,27 +65,27 @@ export function getXP() {
     return readState().xp
 }
 
-export function addXP(amount) {
-    const state = readState()
+export function addXP(amount, topicKey) {
+    const state = readState(topicKey)
     const next = Math.max(0, state.xp + amount)
-    writeState({ ...state, xp: next })
+    writeState({ ...state, xp: next }, topicKey)
     // Günlük istatistik (Learning OS Faz 1) — birim değil, hedef doldurmaz.
     if (amount > 0) logXpEarned(amount)
     return next
 }
 
-export function getCompletedExercises() {
-    return readState().completed
+export function getCompletedExercises(topicKey) {
+    return readState(topicKey).completed
 }
 
-export function markExerciseComplete(id) {
-    const state = readState()
+export function markExerciseComplete(id, topicKey) {
+    const state = readState(topicKey)
     if (state.completed.includes(id)) return state.completed
     const next = [...state.completed, id]
-    writeState({ ...state, completed: next })
+    writeState({ ...state, completed: next }, topicKey)
     // Günlük hedef (Learning OS Faz 1): egzersiz yalnız İLK tamamlanmada
     // sayılır — yukarıdaki `completed` kontrolü çifte sayımı zaten engeller.
-    logActivity('exercise', `${getTopicKey()}:${id}`)
+    logActivity('exercise', `${topicKey || getTopicKey()}:${id}`)
     return next
 }
 

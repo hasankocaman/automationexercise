@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom'
 import LessonVideoBlock from './LessonVideoBlock'
 import TopicFilm, { LessonFilmList } from './TopicFilm'
 import LiveCode from './LiveCode'
+import { PracticeCard, PracticeNavLink } from './algorithmPractice/PracticeCard'
 import { sectionIndexFromSlug, sectionSlugForIndex } from '../utils/sectionRoutes'
 import { foldTurkish } from '../utils/foldTurkish'
 
@@ -1330,6 +1331,8 @@ function AdvancedAlgorithmsPage() {
                     </div>
                 </section>
 
+                <PracticeCard darkMode={darkMode} language={language} />
+
                 <LessonVideoBlock slug="advanced-algorithms" darkMode={darkMode} language={language} />
                 <LessonFilmList basePath={BASE_PATH} darkMode={darkMode} language={language} />
 
@@ -1360,6 +1363,7 @@ function AdvancedAlgorithmsPage() {
                                     )
                                 })}
                             </div>
+                            <PracticeNavLink darkMode={darkMode} language={language} />
                         </nav>
                     </aside>
 
