@@ -51,6 +51,10 @@ export const CATALOG = [
     { id: 'encode-and-decode-strings', title: 'Encode and Decode Strings', categories: ['string'], difficulty: 'medium' },
     { id: 'reverse-linked-list', title: 'Reverse Linked List', categories: ['linked-list'], difficulty: 'easy' },
     { id: 'linked-list-cycle', title: 'Linked List Cycle', categories: ['linked-list'], difficulty: 'easy' },
+    { id: 'merge-two-sorted-lists', title: 'Merge Two Sorted Lists', categories: ['linked-list'], difficulty: 'easy' },
+    { id: 'merge-k-sorted-lists', title: 'Merge k Sorted Lists', categories: ['linked-list', 'heap'], difficulty: 'hard' },
+    { id: 'remove-nth-node-from-end-of-list', title: 'Remove Nth Node From End of List', categories: ['linked-list'], difficulty: 'medium' },
+    { id: 'reorder-list', title: 'Reorder List', categories: ['linked-list'], difficulty: 'medium' },
     { id: 'invert-binary-tree', title: 'Invert Binary Tree', categories: ['tree'], difficulty: 'easy' },
     { id: 'find-median-from-data-stream', title: 'Find Median from Data Stream', categories: ['heap'], difficulty: 'hard' },
 ]

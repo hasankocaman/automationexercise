@@ -40,14 +40,18 @@
  * @property {string} [relatedSection]  /advanced-algorithms altındaki bölüm slug'ı
  */
 
-const TODO = { tr: 'Çözümünü buraya yaz', en: 'Write your solution here' }
+const SHARED_COMMENTS = {
+    todo: { tr: 'Çözümünü buraya yaz', en: 'Write your solution here' },
+    heap: {
+        tr: 'Hazır yardımcı: push(x), pop(), peek(), size. En küçük değer üsttedir; başka bir sıra için new MinHeap((a, b) => a.x < b.x)',
+        en: 'Provided helper: push(x), pop(), peek(), size. The smallest value is on top; for another order use new MinHeap((a, b) => a.x < b.x)',
+    },
+}
 
-/** Koddaki {{n}} ve {{todo}} yer tutucularını sayfanın dilinde doldurur. */
+/** Koddaki {{n}}, {{todo}} ve {{heap}} yer tutucularını sayfanın dilinde doldurur. */
 export function localizeCode(code, problem, language) {
     const lang = language === 'en' ? 'en' : 'tr'
-    return code.trim().replace(/\{\{(\d+|todo)\}\}/g, (_, key) => (
-        key === 'todo' ? TODO[lang] : problem.comments[Number(key)][lang]
-    ))
+    return code.trim().replace(/\{\{(\w+)\}\}/g, (_, key) => (SHARED_COMMENTS[key] || problem.comments[Number(key)])[lang])
 }
 
 /** Tekrarlanabilir sözde rastgele sayı: aynı tohum her koşuda aynı girdiyi verir. */

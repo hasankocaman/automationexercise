@@ -1,3 +1,4 @@
+import { MIN_HEAP } from '../minHeap.js'
 import { seededRandom } from '../schema.js'
 
 // Beklenen değer bağımsız bir yöntemle üretilir: sıralı array'e yerleştirme.
@@ -24,43 +25,6 @@ function makeStream(count) {
     }
     return { args: [names, params], expected }
 }
-
-const MIN_HEAP = `
-// {{4}}
-class MinHeap {
-    constructor() { this.items = [] }
-    get size() { return this.items.length }
-    peek() { return this.items[0] }
-    push(value) {
-        const a = this.items
-        let i = a.push(value) - 1
-        while (i > 0) {
-            const parent = (i - 1) >> 1
-            if (a[parent] <= a[i]) break
-            ;[a[parent], a[i]] = [a[i], a[parent]]
-            i = parent
-        }
-    }
-    pop() {
-        const a = this.items
-        const top = a[0]
-        const last = a.pop()
-        if (a.length) {
-            a[0] = last
-            let i = 0
-            while (true) {
-                let child = 2 * i + 1
-                if (child >= a.length) break
-                if (child + 1 < a.length && a[child + 1] < a[child]) child++
-                if (a[i] <= a[child]) break
-                ;[a[child], a[i]] = [a[i], a[child]]
-                i = child
-            }
-        }
-        return top
-    }
-}
-`
 
 /** @type {import('../schema.js').Problem} */
 export default {
@@ -101,7 +65,6 @@ export default {
         { tr: 'Büyük yarı: en küçüğü üstte', en: 'Upper half: the smallest is on top' },
         { tr: 'Önce küçük yarıya ekle, en büyüğünü büyük yarıya geçir', en: 'Add to the lower half, then move its largest to the upper half' },
         { tr: 'Küçük yarı hep eşit ya da bir fazla olsun', en: 'Keep the lower half equal or one larger' },
-        { tr: 'Hazır yardımcı: push(x), pop(), peek(), size. En küçük değer üsttedir', en: 'Provided helper: push(x), pop(), peek(), size. The smallest value is on top' },
         { tr: 'heapq hazır: heappush(h, x), heappop(h), h[0]. En küçük değer üsttedir', en: 'heapq is available: heappush(h, x), heappop(h), h[0]. The smallest value is on top' },
         { tr: 'PriorityQueue hazır: add(x), poll(), peek(), size(). En küçük değer üsttedir', en: 'PriorityQueue is available: add(x), poll(), peek(), size(). The smallest value is on top' },
     ],
@@ -120,7 +83,7 @@ class MedianFinder {
 }
 ${MIN_HEAP}`,
         python: `
-import heapq  # {{5}}
+import heapq  # {{4}}
 
 
 class MedianFinder:
@@ -136,7 +99,7 @@ class MedianFinder:
         java: `
 import java.util.*;
 
-// {{6}}
+// {{5}}
 class MedianFinder {
     public void addNum(int num) {
         // {{todo}}
