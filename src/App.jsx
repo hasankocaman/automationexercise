@@ -48,6 +48,8 @@ const SecurityPage = lazy(() => import('./components/SecurityPage'))
 const ManualTestingPage = lazy(() => import('./components/ManualTestingPage'))
 const AlgorithmsPage = lazy(() => import('./components/AlgorithmsPage'))
 const AdvancedAlgorithmsPage = lazy(() => import('./components/AdvancedAlgorithmsPage'))
+const AlgorithmPracticePage = lazy(() => import('./components/algorithmPractice/AlgorithmPracticePage'))
+const AlgorithmProblemPage = lazy(() => import('./components/algorithmPractice/AlgorithmProblemPage'))
 const QAMentorPage = lazy(() => import('./components/QAMentorPage'))
 const BackendPage = lazy(() => import('./components/BackendPage'))
 const BasitBackendPage = lazy(() => import('./components/BasitBackendPage'))
@@ -186,6 +188,8 @@ function App() {
                     <Route path="/manual-testing" element={<ManualTestingPage />} />
                     <Route path="/algorithms" element={<AlgorithmsPage />} />
                     <Route path="/advanced-algorithms" element={<AdvancedAlgorithmsPage />} />
+                    <Route path="/advanced-algorithms/practice" element={<AlgorithmPracticePage />} />
+                    <Route path="/advanced-algorithms/practice/:slug" element={<AlgorithmProblemPage />} />
                     <Route path="/qa-mentor" element={<QAMentorPage />} />
                     <Route path="/sprint" element={<SprintPage />} />
                     <Route path="/portfolio" element={<PortfolioPage />} />

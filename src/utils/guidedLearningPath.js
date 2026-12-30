@@ -53,6 +53,7 @@ export const NON_PATH_ROUTES = {
     '/leaderboard': 'XP liderlik tablosu — ders değil',
     '/qa-shop-backlog': 'QA Shop iç belgesi — 10. adımın şartname sayfasından ulaşılır',
     '/qa-shop-api': 'QA Shop API sözleşmesi — 10. adımın şartname sayfasından ulaşılır',
+    '/advanced-algorithms/practice': 'algoritma pratiği: ders değil, /advanced-algorithms dersinden ulaşılır',
 }
 
 // ─── Ders kataloğu: başlık + tek cümlelik açıklama (+ seçim rozeti) ─────────

@@ -104,7 +104,7 @@ Bu bir arıza değil; 8 haftalık, dışarıdan link almamış bir alan adının
 karşılığıdır.
 
 **Bakılacak asıl sayı toplam değil, ana sayfa site haritalarının indekslenme
-oranıdır.** Site haritası dörde bölünmüş olmasının tek sebebi bu: her grup
+oranıdır.** Site haritası altıya bölünmüş olmasının tek sebebi bu: her grup
 kendi "gönderilen / dizine eklenen" sayısını ayrı raporlar, böylece "hangi
 grup takıldı?" sorusu cevaplanabilir.
 
@@ -141,6 +141,8 @@ Ana sayfa site haritalarının indekslenme oranı **%70'i geçince**:
 
 - [ ] `sitemap-tr-sections.xml` gönder
 - [ ] `sitemap-en-sections.xml` gönder
+- [ ] `sitemap-tr-practice.xml` gönder (74 algoritma sorusu)
+- [ ] `sitemap-en-practice.xml` gönder (74 algoritma sorusu)
 
 Oran uzun süre düşük kalırsa bu bir hata değil, **sinyaldir**: bölüm
 sayfaları Google'a yeterince özgün görünmüyor demektir; o durumda yeni URL

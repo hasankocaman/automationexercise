@@ -2,6 +2,7 @@ import { access, readFile } from 'node:fs/promises'
 import {
     LOCALES, OG_IMAGE_SIZE, ROUTE_SEO, alternatesFor, canonicalUrl, localizedPath, ogImagePath, ogImageUrl, seoFor,
 } from '../src/utils/seo.js'
+import { CATALOG as PRACTICE_CATALOG, practiceTitle } from '../src/data/algorithmPractice/catalog.js'
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js'
 import { MIN_INDEXABLE_WORDS, buildSectionSeoIndex } from './lib/sectionSeo.mjs'
 import { AUTHOR, AUTHOR_ID, ORGANIZATION, ORGANIZATION_ID } from '../src/utils/authorship.js'
@@ -496,6 +497,40 @@ for (const locale of LOCALES) {
             const formatProblem = sectionMetaFormatProblem(title, description)
             if (formatProblem) errors.push(`${formatProblem}: ${urlPath}`)
         }
+    }
+}
+
+// ─── Algoritma soruları ──────────────────────────────────────────────────────
+// Her soru iki dilde kendi başlığı, açıklaması ve gövdesiyle yayınlanır ve
+// sitemap'te yer alır; pratik listesinin gövdesi hepsine bağlantı verir.
+for (const locale of LOCALES) {
+    const hub = '/advanced-algorithms/practice'
+    const sitemap = await readFile(new URL(`sitemap-${locale}-practice.xml`, distDir), 'utf8')
+    const hubHtml = await readFile(routeIndexPath(localizedPath(hub, locale)), 'utf8')
+    for (const { id, title } of PRACTICE_CATALOG) {
+        const path = `${hub}/${id}`
+        const urlPath = localizedPath(path, locale)
+        const { default: problem } = await import(`../src/data/algorithmPractice/problems/${id}.js`)
+        const html = await readFile(routeIndexPath(urlPath), 'utf8').catch(() => '')
+        if (!html) {
+            errors.push(`Missing generated HTML for problem ${urlPath}`)
+            continue
+        }
+        const fullTitle = practiceTitle(title, locale)
+        const description = problem.summary[locale]
+        if (!html.includes(`<title>${escapeHtml(fullTitle)}</title>`)) errors.push(`Missing/incorrect title in problem shell ${urlPath}`)
+        if (!html.includes(`<meta name="description" content="${escapeHtml(description)}" />`)) errors.push(`Missing/incorrect description in problem shell ${urlPath}`)
+        if (!html.includes(`<link rel="canonical" href="${canonicalUrl(urlPath)}" />`)) errors.push(`Missing/incorrect canonical in problem shell ${urlPath}`)
+        if (html.includes('name="robots" content="noindex')) errors.push(`Unexpected robots noindex in problem ${urlPath}`)
+        if (!html.includes('data-seo-section="true"')) errors.push(`Missing crawlable body for problem ${urlPath}`)
+        if (!sitemap.includes(`<loc>${canonicalUrl(urlPath)}</loc>`)) errors.push(`Problem missing from sitemap: ${urlPath}`)
+        if (!hubHtml.includes(`href="${urlPath}"`)) errors.push(`Practice hub does not link to ${urlPath}`)
+        for (const [seen, text, name] of [[seenTitles, fullTitle, 'title'], [seenDescriptions, description, 'description']]) {
+            const key = `${locale}|${text}`
+            if (seen.has(key)) errors.push(`Duplicate ${name}: ${urlPath} and ${seen.get(key)}`)
+            seen.set(key, urlPath)
+        }
+        await checkSocialImage(html, path, locale, urlPath)
     }
 }
 

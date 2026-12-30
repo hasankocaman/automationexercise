@@ -3537,7 +3537,8 @@ public class TriageQueue {
         cols: 2,
         items: [
           { icon: '🧠', route: '/algorithms', label: { tr: 'Temel Algoritmalar', en: 'Basic Algorithms' }, desc: { tr: 'QA mülakatlarında sıkça sorulan algoritma soruları, dizi/sicim işlemleri ve interaktif soru bankası.', en: 'Algorithm questions frequently asked in QA interviews, array/string operations, and interactive question bank.' } },
-          { icon: '🚀', route: '/advanced-algorithms', label: { tr: 'İleri Seviye Algoritmalar', en: 'Advanced Algorithms' }, desc: { tr: 'Arama ve sıralama algoritmaları, karmaşıklık analizi (Big O) ve gelişmiş problem çözme pratikleri.', en: 'Search and sort algorithms, complexity analysis (Big O), and advanced problem solving practices.' } }
+          { icon: '🚀', route: '/advanced-algorithms', label: { tr: 'İleri Seviye Algoritmalar', en: 'Advanced Algorithms' }, desc: { tr: 'Arama ve sıralama algoritmaları, karmaşıklık analizi (Big O) ve gelişmiş problem çözme pratikleri.', en: 'Search and sort algorithms, complexity analysis (Big O), and advanced problem solving practices.' } },
+          { icon: '⌨️', route: '/advanced-algorithms/practice', label: { tr: 'Algoritma Pratiği', en: 'Algorithm Practice' }, desc: { tr: '74 klasik mülakat sorusu: Java, JavaScript ya da Python ile kod yaz, testleri tarayıcıda çalıştır.', en: '74 classic interview problems: write Java, JavaScript or Python and run the tests in your browser.' } }
         ]
       },
       {

@@ -98,17 +98,19 @@ Bölüm adresi (slug) `npm run seo:section-slugs` ile bir kez üretilir ve DONDU
 - `/test-frameworks` — Framework Comparison, Playwright Language Comparison, Python Frameworks içeriklerinden zengin fallback.
 - `/java-document` — `public/documents/JavaNotesForProfessionals.md` build sırasında okunur, ilk chapter başlıkları crawl edilebilir şekilde HTML shell'e yazılır.
 
-### 6. robots.txt ve sitemap (indeks + dört alt sitemap)
+### 6. robots.txt ve sitemap (indeks + altı alt sitemap)
 `scripts/generate-seo-files.mjs` — build öncesinde `public/robots.txt` ve sitemap dosyalarını üretir.
 
-`sitemap.xml` **tek bir urlset DEĞİL, bir `sitemapindex`'tir**; URL'ler dil × sayfa tipi kırılımıyla dört çocuk dosyada durur:
+`sitemap.xml` **tek bir urlset DEĞİL, bir `sitemapindex`'tir**; URL'ler dil × sayfa tipi kırılımıyla altı çocuk dosyada durur:
 
 | Dosya | İçerik |
 |---|---|
 | `sitemap-tr-hubs.xml` | Türkçe ana sayfa/route URL'leri |
 | `sitemap-tr-sections.xml` | Türkçe bölüm (sekme) URL'leri |
+| `sitemap-tr-practice.xml` | Türkçe algoritma sorusu URL'leri (`/advanced-algorithms/practice/<soru>`) |
 | `sitemap-en-hubs.xml` | İngilizce ana sayfa/route URL'leri |
 | `sitemap-en-sections.xml` | İngilizce bölüm URL'leri |
+| `sitemap-en-practice.xml` | İngilizce algoritma sorusu URL'leri |
 
 **Neden bölündü:** Tek urlset'te Search Console "gönderilen / dizine eklenen" sayısını tek blok olarak raporlar; o rakam "hangi grup takıldı?" sorusuna cevap veremez. Grup başına ayrı dosya, her grubun indekslenme oranını ayrı ayrı ölçülebilir yapar.
 
@@ -230,7 +232,7 @@ Search Console verisi kesilir. Etiketin üstünde bu uyarı kod yorumu olarak
 duruyor.
 
 **Sitemap gönderimi KADEMELİ yapılır — indeks tek seferde gönderilmez.**
-Sitemap dörde bölünmüştür (dil × sayfa tipi) ve toplam 794 URL'in ~%89'u
+Sitemap altıya bölünmüştür (dil × sayfa tipi) ve toplam 794 URL'in ~%89'u
 bölüm (sekme) sayfasıdır: 710 bölüm / 42 hub. Yeni bir alan adının tarama
 bütçesi kısıtlı olduğu için hepsi birden sunulursa bütçe bölüm sayfalarına
 dağılır ve asıl indekslenmesi istenen hub sayfaları geride kalır.

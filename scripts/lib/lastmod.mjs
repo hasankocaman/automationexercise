@@ -40,6 +40,7 @@ const EXTRA_SOURCES = {
         'src/components/HomePage.jsx',
         'src/data/generated/interviewShowcase.js',
     ],
+    '/advanced-algorithms/practice': ['src/data/algorithmPractice'],
 }
 
 function newestCommitDate(files) {
@@ -57,7 +58,10 @@ export function lastModFor(routePath) {
 
     const config = DATA_MODULES[routePath]
     const relativeFile = config?.file?.replace('../../', '')
-    const files = relativeFile ? [relativeFile] : (EXTRA_SOURCES[routePath] || [])
+    // Algoritma soruları: her sayfanın kendi veri dosyası vardır.
+    const problemId = /^\/advanced-algorithms\/practice\/([a-z0-9-]+)$/.exec(routePath)?.[1]
+    const files = problemId ? [`src/data/algorithmPractice/problems/${problemId}.js`]
+        : relativeFile ? [relativeFile] : (EXTRA_SOURCES[routePath] || [])
     const iso = newestCommitDate(files)
     cache.set(routePath, iso)
     return iso

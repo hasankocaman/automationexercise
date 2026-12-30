@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom'
 import LessonVideoBlock from './LessonVideoBlock'
 import TopicFilm, { LessonFilmList } from './TopicFilm'
 import LiveCode from './LiveCode'
+import { PracticeCard, PracticeNavLink, SectionPractice } from './algorithmPractice/PracticeCard'
 import { sectionIndexFromSlug, sectionSlugForIndex } from '../utils/sectionRoutes'
 import { foldTurkish } from '../utils/foldTurkish'
 
@@ -1171,6 +1172,9 @@ function SectionCard({ section, slug, labels, darkMode, data, neuroMode, recallP
                     </div>
                 </div>
 
+                {/* Kilit katmanının dışında: hiçbir soru kilitli değildir. */}
+                <SectionPractice slug={slug} darkMode={darkMode} language={language} />
+
                 {neuroMode && isUnlocked && (
                     <div className="mt-6 border-t pt-5">
                         <FeynmanWorkspace lesson={section} labels={nLabels} darkMode={darkMode} />
@@ -1330,6 +1334,8 @@ function AdvancedAlgorithmsPage() {
                     </div>
                 </section>
 
+                <PracticeCard darkMode={darkMode} language={language} />
+
                 <LessonVideoBlock slug="advanced-algorithms" darkMode={darkMode} language={language} />
                 <LessonFilmList basePath={BASE_PATH} darkMode={darkMode} language={language} />
 
@@ -1340,7 +1346,9 @@ function AdvancedAlgorithmsPage() {
                     </div>
                 )}
 
-                <div className="mt-6 grid gap-5 lg:grid-cols-[250px_1fr]">
+                {/* Grid öğesi içeriğinden dar olamaz (min-width: auto); kod bloğu sütunu
+                    ekran dışına itiyordu. Sıfırlanınca kod kendi içinde kayar. */}
+                <div className="mt-6 grid gap-5 lg:grid-cols-[250px_1fr] [&>*]:min-w-0 [&_.grid>*]:min-w-0">
                     <aside className="lg:sticky lg:top-24 lg:self-start">
                         <nav className={`rounded-lg border p-3 ${darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'}`} aria-label={data.page.navTitle}>
                             <div className={`mb-3 text-sm font-black ${darkMode ? 'text-white' : 'text-slate-950'}`}>{data.page.navTitle}</div>
@@ -1360,6 +1368,7 @@ function AdvancedAlgorithmsPage() {
                                     )
                                 })}
                             </div>
+                            <PracticeNavLink darkMode={darkMode} language={language} />
                         </nav>
                     </aside>
 

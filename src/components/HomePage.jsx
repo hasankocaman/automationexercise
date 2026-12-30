@@ -67,6 +67,7 @@ const ALL_TOPIC_CATEGORIES = [
         items: [
             { to: '/algorithms', tr: 'Algoritma Temeli', en: 'Algorithms', testId: 'nav-algorithms' },
             { to: '/advanced-algorithms', tr: 'İleri Algoritmalar', en: 'Advanced Algorithms' },
+            { to: '/advanced-algorithms/practice', tr: 'Algoritma Pratiği', en: 'Algorithm Practice' },
             { to: '/java', tr: 'Java', en: 'Java', testId: 'nav-java' },
             { to: '/python', tr: 'Python', en: 'Python', testId: 'nav-python' },
             { to: '/typescript', tr: 'TypeScript', en: 'TypeScript', testId: 'nav-typescript' },

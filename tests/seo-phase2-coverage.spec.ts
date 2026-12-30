@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile, access } from 'node:fs/promises';
 import { ROUTE_SEO, LOCALES, localizedPath, SITE_URL } from '../src/utils/seo.js';
 import { buildSectionSeoIndex } from '../scripts/lib/sectionSeo.mjs';
+import { CATALOG as PRACTICE_CATALOG } from '../src/data/algorithmPractice/catalog.js';
 import { SECTION_SLUGS } from '../src/data/generated/sectionSlugs.js';
 import { waitForAppReady } from './helpers/app-ready';
 
@@ -74,7 +75,7 @@ test.beforeAll(async () => {
 });
 
 // Sitemap artık TEK dosya değil: `sitemap.xml` bir indeks, URL'ler dil × sayfa
-// tipi kırılımıyla dört çocuk dosyada duruyor (bkz. scripts/generate-seo-files.mjs).
+// tipi kırılımıyla altı çocuk dosyada duruyor (bkz. scripts/generate-seo-files.mjs).
 // Testler indeksin GÖSTERDİĞİ dosyaları okur — çocuk dosya adlarını burada
 // sabitlemek, üretim tarafı değişince testin sessizce eski dosyayı okumasına
 // (ve hep yeşil kalmasına) yol açardı.
@@ -98,15 +99,17 @@ async function readAllSitemapUrlBlocks(): Promise<string[]> {
 }
 
 test.describe('SEO Faz 2 — sitemap çıktısı (O4)', () => {
-    test('sitemap indeksi dört alt sitemap\'i gösterir ve hepsi diskte vardır', async () => {
+    test('sitemap indeksi altı alt sitemap\'i gösterir ve hepsi diskte vardır', async () => {
         const children = await readSitemapIndex();
         // Dil × sayfa tipi kırılımı: bir grup sessizce düşerse Search Console'da
         // o grubun indekslenme oranı ölçülemez hale gelir.
         const expected = [
             `${SITE_URL}/sitemap-tr-hubs.xml`,
             `${SITE_URL}/sitemap-tr-sections.xml`,
+            `${SITE_URL}/sitemap-tr-practice.xml`,
             `${SITE_URL}/sitemap-en-hubs.xml`,
             `${SITE_URL}/sitemap-en-sections.xml`,
+            `${SITE_URL}/sitemap-en-practice.xml`,
         ];
         expect(children.sort()).toEqual(expected.sort());
 
@@ -119,10 +122,10 @@ test.describe('SEO Faz 2 — sitemap çıktısı (O4)', () => {
     test('sitemap her route\'u İKİ dilde içerir ve her girdide hreflang alternatifleri vardır', async () => {
         const urlBlocks = await readAllSitemapUrlBlocks();
 
-        // (Hub route + indekslenebilir sekme) sayısının TAM İKİ KATI — bir dil
+        // (Hub route + indekslenebilir sekme + algoritma sorusu) sayısının TAM İKİ KATI — bir dil
         // sessizce düşerse yakalanır.
-        expect(urlBlocks, 'sitemap URL sayısı (route + sekme) × dil sayısına eşit olmalı')
-            .toHaveLength((SITEMAP_ROUTES.length + sectionUrlCount) * LOCALES.length);
+        expect(urlBlocks, 'sitemap URL sayısı (route + sekme + soru) × dil sayısına eşit olmalı')
+            .toHaveLength((SITEMAP_ROUTES.length + sectionUrlCount + PRACTICE_CATALOG.length) * LOCALES.length);
 
         const locs = urlBlocks.map((b) => b.match(/<loc>([^<]+)<\/loc>/)?.[1] ?? '');
         expect(new Set(locs).size, 'sitemap\'te mükerrer <loc> var').toBe(locs.length);
@@ -164,7 +167,7 @@ test.describe('SEO Faz 2 — sitemap çıktısı (O4)', () => {
         expect(res.status()).toBe(200);
         const indexBody = await res.text();
         const children = [...indexBody.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-        expect(children.length, 'indekste alt sitemap yok').toBe(LOCALES.length * 2);
+        expect(children.length, 'indekste alt sitemap yok').toBe(LOCALES.length * 3);
 
         let total = 0;
         for (const loc of children) {
@@ -172,7 +175,7 @@ test.describe('SEO Faz 2 — sitemap çıktısı (O4)', () => {
             expect(child.status(), `alt sitemap sunulamadı: ${loc}`).toBe(200);
             total += (await child.text()).split('<url>').length - 1;
         }
-        expect(total).toBe((SITEMAP_ROUTES.length + sectionUrlCount) * LOCALES.length);
+        expect(total).toBe((SITEMAP_ROUTES.length + sectionUrlCount + PRACTICE_CATALOG.length) * LOCALES.length);
     });
 });
 

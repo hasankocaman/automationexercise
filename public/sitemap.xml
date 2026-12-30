@@ -2,18 +2,26 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://learnqa.dev/sitemap-tr-hubs.xml</loc>
-    <lastmod>2026-12-27T20:32:04+03:00</lastmod>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://learnqa.dev/sitemap-tr-sections.xml</loc>
-    <lastmod>2026-12-27T20:32:04+03:00</lastmod>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://learnqa.dev/sitemap-tr-practice.xml</loc>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://learnqa.dev/sitemap-en-hubs.xml</loc>
-    <lastmod>2026-12-27T20:32:04+03:00</lastmod>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://learnqa.dev/sitemap-en-sections.xml</loc>
-    <lastmod>2026-12-27T20:32:04+03:00</lastmod>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://learnqa.dev/sitemap-en-practice.xml</loc>
+    <lastmod>2026-12-30T15:22:05+03:00</lastmod>
   </sitemap>
 </sitemapindex>
