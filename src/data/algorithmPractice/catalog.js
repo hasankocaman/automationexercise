@@ -27,7 +27,15 @@ export const PLANNED_TOTAL = 74
 /** @type {{ id: string, title: string, categories: string[], difficulty: 'easy'|'medium'|'hard' }[]} */
 export const CATALOG = [
     { id: 'two-sum', title: 'Two Sum', categories: ['array'], difficulty: 'easy' },
+    { id: 'best-time-to-buy-and-sell-stock', title: 'Best Time to Buy and Sell Stock', categories: ['array'], difficulty: 'easy' },
+    { id: 'contains-duplicate', title: 'Contains Duplicate', categories: ['array'], difficulty: 'easy' },
+    { id: 'product-of-array-except-self', title: 'Product of Array Except Self', categories: ['array'], difficulty: 'medium' },
+    { id: 'maximum-subarray', title: 'Maximum Subarray', categories: ['array'], difficulty: 'medium' },
+    { id: 'maximum-product-subarray', title: 'Maximum Product Subarray', categories: ['array'], difficulty: 'medium' },
+    { id: 'find-minimum-in-rotated-sorted-array', title: 'Find Minimum in Rotated Sorted Array', categories: ['array'], difficulty: 'medium' },
+    { id: 'search-in-rotated-sorted-array', title: 'Search in Rotated Sorted Array', categories: ['array'], difficulty: 'medium' },
     { id: 'three-sum', title: '3Sum', categories: ['array'], difficulty: 'medium' },
+    { id: 'container-with-most-water', title: 'Container With Most Water', categories: ['array'], difficulty: 'medium' },
     { id: 'rotate-image', title: 'Rotate Image', categories: ['matrix'], difficulty: 'medium' },
     { id: 'encode-and-decode-strings', title: 'Encode and Decode Strings', categories: ['string'], difficulty: 'medium' },
     { id: 'reverse-linked-list', title: 'Reverse Linked List', categories: ['linked-list'], difficulty: 'easy' },

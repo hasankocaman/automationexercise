@@ -58,3 +58,62 @@ export function seededRandom(seed) {
         return state / 4294967296
     }
 }
+
+// ─── Soru dosyası yazarken kullanılan kısaltmalar ────────────────────────────
+
+/** @returns {Localized} */
+export const t = (tr, en) => ({ tr, en })
+
+/** Örnek test: sayfada görünür, Çalıştır'da koşar. */
+export const example = (args, expected, label, note) => ({ args, expected, visible: true, label, ...(note && { note }) })
+/** Yalnızca Gönder'de koşan test. */
+export const hidden = (args, expected, label) => ({ args, expected, visible: false, label })
+/** Çalışırken üretilen büyük girdi. */
+export const generated = (make, label) => ({ make, visible: false, label })
+
+const JAVA_DEFAULTS = {
+    int: '0', long: '0', double: '0', boolean: 'false', String: '""',
+    'int[]': 'new int[0]', 'int[][]': 'new int[0][]',
+}
+const NODE_FIELDS = { ListNode: 'val, next', TreeNode: 'val, left, right' }
+
+/** Fonksiyon sorularının başlangıç kodu; imza `entry` ve `params`tan türer. */
+export function starterFor(entry, params) {
+    const names = params.map((p) => p.name)
+    const [[method, { params: types, returns }]] = Object.entries(entry.java.methods)
+    const signature = [...types, returns].join(' ')
+    const node = Object.keys(NODE_FIELDS).find((name) => signature.includes(name))
+    const fields = (mark) => (node ? `${mark} ${node}: ${NODE_FIELDS[node]}\n` : '')
+    const result = returns === 'void' ? '' : `
+        return ${JAVA_DEFAULTS[returns] ?? (returns.startsWith('List<') ? 'new ArrayList<>()' : 'null')};`
+    return {
+        js: `${fields('//')}function ${entry.js}(${names.join(', ')}) {
+    // {{todo}}
+}`,
+        python: `${fields('#')}def ${entry.python}(${names.map(snake).join(', ')}):
+    # {{todo}}
+    pass`,
+        java: `import java.util.*;
+
+${fields('//')}class ${entry.java.class} {
+    public ${returns} ${method}(${types.map((type, i) => `${type} ${names[i]}`).join(', ')}) {
+        // {{todo}}${result}
+    }
+}`,
+    }
+}
+
+const snake = (name) => name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+
+/** Tek fonksiyonlu soruların `entry` alanı: `functionEntry('maxProfit', ['int[]'], 'int')`. */
+export const functionEntry = (name, types, returns) => ({
+    js: name,
+    python: snake(name),
+    java: { class: 'Solution', methods: { [name]: { params: types, returns } } },
+})
+
+/** Aralıktaki deterministic tam sayılar. */
+export function randomInts(seed, count, min, max) {
+    const random = seededRandom(seed)
+    return Array.from({ length: count }, () => min + Math.floor(random() * (max - min + 1)))
+}
