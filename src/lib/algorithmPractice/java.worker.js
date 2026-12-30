@@ -7,7 +7,20 @@ let runtime = null
 async function readFile(name) {
     const response = await fetch(BASE + name)
     if (!response.ok) throw new Error(`${name}: ${response.status}`)
-    return new Int8Array(await response.arrayBuffer())
+    const bytes = new Int8Array(await response.arrayBuffer())
+    return name === 'compiler.wasm' ? unshared(bytes) : bytes
+}
+
+// Eski Chromium (143'te ölçüldü) derleyiciyi ısındıkça hatalı optimize edip
+// çökertiyor. Tarayıcı aynı baytlı WebAssembly'nin optimize kodunu worker'lar
+// arasında paylaştığı için temiz worker da çöküyordu. Sona eklenen, anlamı
+// olmayan rastgele bölüm her worker'a kendi kopyasını verir.
+function unshared(bytes) {
+    const section = [0, 10, 1, 120, ...crypto.getRandomValues(new Uint8Array(8))] // id, boy, ad boyu, "x", rastgele
+    const copy = new Int8Array(bytes.length + section.length)
+    copy.set(bytes)
+    copy.set(section, bytes.length)
+    return copy
 }
 
 async function run({ runId, code, spec, cases }) {
