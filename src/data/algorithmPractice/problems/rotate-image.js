@@ -4,11 +4,11 @@ const grid = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }
 /** @type {import('../schema.js').Problem} */
 export default {
     summary: {
-        tr: 'Rotate Image sorusunu tarayıcıda çöz: kare matrisi ek matris açmadan saat yönünde 90 derece döndür ve gerçek testlerle doğrula.',
+        tr: 'Rotate Image sorusunu tarayıcıda çöz: kare matrix\'i ek matrix açmadan saat yönünde 90 derece döndür ve gerçek testlerle doğrula.',
         en: 'Solve Rotate Image in your browser: rotate a square matrix 90 degrees clockwise in place and verify it with real tests.',
     },
     statement: {
-        tr: 'Bir tabletten alınan ekran görüntüsü yan kaydedilmiş. Piksel değerleri n × n boyutundaki `matrix` içinde.\n\nMatrisi saat yönünde 90 derece döndür. İşlemi **in-place** yap: verilen matrisin kendisini değiştir, ikinci bir matris oluşturma. Fonksiyonun bir şey döndürmesi gerekmez; testler `matrix`\'in son hâline bakar.',
+        tr: 'Bir tabletten alınan ekran görüntüsü yan kaydedilmiş. Piksel değerleri n × n boyutundaki `matrix` içinde.\n\nMatrix\'i saat yönünde 90 derece döndür. İşlemi **in-place** yap: verilen matrix\'in kendisini değiştir, ikinci bir matrix oluşturma. Fonksiyonun bir şey döndürmesi gerekmez; testler `matrix`\'in son hâline bakar.',
         en: 'A screenshot taken on a tablet was saved sideways. Its pixel values are in the n × n `matrix`.\n\nRotate the matrix 90 degrees clockwise. Do it **in place**: change the given matrix itself and do not create a second one. The function does not need to return anything; the tests look at the final state of `matrix`.',
     },
     qaContext: {
@@ -16,7 +16,7 @@ export default {
         en: 'In visual regression testing, images saved in different orientations must be aligned before comparison. In-place changes are also a classic test trap: the function modifies your input and the next assertion works with altered data.',
     },
     constraints: [
-        { tr: '1 ≤ n ≤ 60, matris her zaman karedir', en: '1 ≤ n ≤ 60, the matrix is always square' },
+        { tr: '1 ≤ n ≤ 60, matrix her zaman karedir', en: '1 ≤ n ≤ 60, the matrix is always square' },
         { tr: 'Ek bellek O(1) olmalı (testler bunu ölçmez, hedef olarak düşün)', en: 'Extra memory should be O(1) (the tests do not measure this, treat it as a goal)' },
     ],
     targetComplexity: 'O(n²)',
@@ -69,16 +69,16 @@ class Solution {
     ],
     hints: [
         { tr: 'Döndürmeyi tek hamlede düşünmek zor. Aynı sonucu veren iki basit işleme bölebilir misin?', en: 'Rotating in a single move is hard to picture. Can you split it into two simple operations with the same result?' },
-        { tr: 'Biri köşegene göre aynalama (transpose), diğeri satırı ters çevirmedir. İkisi de yalnızca yer değiştirmeyle, ek matris olmadan yapılır.', en: 'One is mirroring along the diagonal (transpose), the other is reversing a row. Both need only swaps and no extra matrix.' },
+        { tr: 'Biri köşegene göre aynalama (transpose), diğeri satırı ters çevirmedir. İkisi de yalnızca yer değiştirmeyle, ek matrix olmadan yapılır.', en: 'One is mirroring along the diagonal (transpose), the other is reversing a row. Both need only swaps and no extra matrix.' },
         { tr: 'Önce matrix[i][j] ile matrix[j][i] değerlerini j > i için yer değiştir. Sonra her satırı kendi içinde ters çevir. j\'yi 0\'dan başlatırsan her çift iki kez değişir ve başa dönersin.', en: 'First swap matrix[i][j] with matrix[j][i] for j > i. Then reverse every row in place. If j starts at 0, every pair is swapped twice and you end up where you started.' },
     ],
     solution: {
         approach: {
-            tr: 'Saat yönünde 90 derece dönüş, transpose ile satır ters çevirmenin birleşimidir. Transpose satırları sütun yapar, ters çevirme de sütunları doğru sıraya koyar. İki adım da matrisin üzerinde yer değiştirmeyle yapılır.',
+            tr: 'Saat yönünde 90 derece dönüş, transpose ile satır ters çevirmenin birleşimidir. Transpose satırları sütun yapar, ters çevirme de sütunları doğru sıraya koyar. İki adım da matrix\'in üzerinde yer değiştirmeyle yapılır.',
             en: 'A 90 degree clockwise rotation is a transpose followed by reversing each row. The transpose turns rows into columns, and the reversal puts the columns in the right order. Both steps are swaps on the matrix itself.',
         },
         bruteForce: {
-            tr: 'Yeni bir matris açıp her hücreyi hedefine kopyalamak daha kolaydır ama O(n²) ek bellek ister ve in-place şartını bozar.',
+            tr: 'Yeni bir matrix açıp her hücreyi hedefine kopyalamak daha kolaydır ama O(n²) ek bellek ister ve in-place şartını bozar.',
             en: 'Copying every cell to its target in a new matrix is easier, but it needs O(n²) extra memory and breaks the in-place rule.',
         },
         js: `
