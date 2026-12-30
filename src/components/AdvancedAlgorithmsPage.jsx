@@ -1346,7 +1346,9 @@ function AdvancedAlgorithmsPage() {
                     </div>
                 )}
 
-                <div className="mt-6 grid gap-5 lg:grid-cols-[250px_1fr]">
+                {/* Grid öğesi içeriğinden dar olamaz (min-width: auto); kod bloğu sütunu
+                    ekran dışına itiyordu. Sıfırlanınca kod kendi içinde kayar. */}
+                <div className="mt-6 grid gap-5 lg:grid-cols-[250px_1fr] [&>*]:min-w-0 [&_.grid>*]:min-w-0">
                     <aside className="lg:sticky lg:top-24 lg:self-start">
                         <nav className={`rounded-lg border p-3 ${darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'}`} aria-label={data.page.navTitle}>
                             <div className={`mb-3 text-sm font-black ${darkMode ? 'text-white' : 'text-slate-950'}`}>{data.page.navTitle}</div>

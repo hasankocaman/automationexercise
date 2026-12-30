@@ -49,6 +49,24 @@ test.describe('Algoritma pratiği — liste', () => {
         await expect(editor(page)).toBeVisible()
     })
 
+    for (const width of [375, 768, 1366]) {
+        test(`ders sayfası ${width} px genişlikte sağdan kesilmez`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 })
+            await open(page, '/advanced-algorithms')
+            await expect(page.getByTestId('section-practice')).toHaveCount(4)
+            // Kendi içinde kayan kod blokları sayılmaz; sayfa kökü taşmayı gizlediği
+            // için scrollWidth değil öğelerin sağ kenarı ölçülür.
+            const cut = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((el) => {
+                if (el.getBoundingClientRect().right <= window.innerWidth + 1) return false
+                for (let up = el.parentElement; up && up.tagName !== 'MAIN'; up = up.parentElement) {
+                    if (getComputedStyle(up).overflowX !== 'visible') return false
+                }
+                return true
+            }).map((el) => `${el.tagName}.${el.getAttribute('class')}`))
+            expect(cut).toEqual([])
+        })
+    }
+
     test('filtreler listeyi daraltır, adreste durur ve yenilemede korunur', async ({ page }) => {
         await open(page, '/advanced-algorithms/practice')
         const rows = page.getByTestId('problem-list').getByRole('listitem')
