@@ -79,6 +79,17 @@ export const CATALOG = [
     { id: 'alien-dictionary', title: 'Alien Dictionary', categories: ['graph'], difficulty: 'hard' },
     { id: 'graph-valid-tree', title: 'Graph Valid Tree', categories: ['graph'], difficulty: 'medium' },
     { id: 'number-of-connected-components-in-an-undirected-graph', title: 'Number of Connected Components', categories: ['graph'], difficulty: 'medium' },
+    { id: 'climbing-stairs', title: 'Climbing Stairs', categories: ['dynamic-programming'], difficulty: 'easy' },
+    { id: 'coin-change', title: 'Coin Change', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'longest-increasing-subsequence', title: 'Longest Increasing Subsequence', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'longest-common-subsequence', title: 'Longest Common Subsequence', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'word-break', title: 'Word Break', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'combination-sum-iv', title: 'Combination Sum IV', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'house-robber', title: 'House Robber', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'house-robber-ii', title: 'House Robber II', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'decode-ways', title: 'Decode Ways', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'unique-paths', title: 'Unique Paths', categories: ['dynamic-programming'], difficulty: 'medium' },
+    { id: 'jump-game', title: 'Jump Game', categories: ['dynamic-programming'], difficulty: 'medium' },
 ]
 
 /** "Buradan başla" sırası. Henüz eklenmemiş sorular listede atlanır. */
