@@ -25,8 +25,9 @@
  * @property {Localized[]} constraints
  * @property {string} [targetComplexity]
  * @property {{ js: string|string[], python: string|string[], java: JavaEntry }} entry
- * @property {{ name: string, type: 'json'|'list'|'lists'|'cycle-list'|'tree' }[]} params
- * @property {'json'|'list'|'tree'} [returns]
+ * @property {{ name: string, type: 'json'|'list'|'lists'|'cycle-list'|'tree'|'tree-node'|'graph' }[]} params
+ *   tree-node: ilk argümandaki ağacın, değeri verilen node'u; graph: komşuluk listesi
+ * @property {'json'|'list'|'tree'|'tree-node'|'graph'} [returns]  graph: klon, node paylaşamaz
  * @property {'arg0'} [output]        in-place: dönüş değeri değil ilk argüman okunur
  * @property {string | { kind: string, tolerance?: number }} compare
  * @property {(x: { args, actual, expected }) => boolean} [check]  yalnızca `custom`
@@ -79,7 +80,7 @@ const JAVA_DEFAULTS = {
     int: '0', long: '0', double: '0', boolean: 'false', String: '""',
     'int[]': 'new int[0]', 'int[][]': 'new int[0][]',
 }
-const NODE_FIELDS = { ListNode: 'val, next', TreeNode: 'val, left, right' }
+const NODE_FIELDS = { ListNode: 'val, next', TreeNode: 'val, left, right', Node: 'val, neighbors' }
 
 /** Fonksiyon sorularının başlangıç kodu; imza `entry` ve `params`tan türer. */
 export function starterFor(entry, params) {

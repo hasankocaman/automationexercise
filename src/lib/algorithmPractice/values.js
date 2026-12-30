@@ -29,6 +29,14 @@ export class TreeNode {
     }
 }
 
+/** Graph sorularında kullanıcıya `Node` adıyla verilir. */
+export class GraphNode {
+    constructor(val = 0, neighbors = []) {
+        this.val = val
+        this.neighbors = neighbors
+    }
+}
+
 export function arrayToList(values) {
     const dummy = new ListNode()
     let tail = dummy
@@ -106,6 +114,49 @@ export function treeToArray(root) {
     return out
 }
 
+// Komşuluk listesi: i. eleman, değeri i + 1 olan node'un komşularıdır.
+function arrayToGraph(adjacency) {
+    const nodes = adjacency.map((_, i) => new GraphNode(i + 1))
+    adjacency.forEach((list, i) => { nodes[i].neighbors = list.map((val) => nodes[val - 1]) })
+    return nodes[0] || null
+}
+
+function graphNodes(start) {
+    const seen = new Set(start ? [start] : [])
+    for (const node of seen) {
+        if (typeof node !== 'object' || node === null || !Array.isArray(node.neighbors)) throw new HarnessError('not-a-graph')
+        node.neighbors.forEach((next) => seen.add(next))
+    }
+    return seen
+}
+
+/** Klonu komşuluk listesine çevirir; orijinalden tek node bile kullanılamaz. */
+function cloneToArray(clone, original) {
+    const nodes = [...graphNodes(clone)]
+    const originals = graphNodes(original)
+    if (nodes.some((node) => originals.has(node))) throw new HarnessError('graph-shared')
+    return nodes.sort((a, b) => a.val - b.val).map((node) => node.neighbors.map((next) => next.val))
+}
+
+function findTreeNode(root, val) {
+    const stack = [root]
+    while (stack.length) {
+        const node = stack.pop()
+        if (!node) continue
+        if (node.val === val) return node
+        stack.push(node.left, node.right)
+    }
+    return null
+}
+
+/** `tree-node` parametresi, ilk argüman olan ağacın içindeki node'dur. */
+export function buildArgs(params, args) {
+    const built = []
+    args.forEach((arg, i) => built.push(params[i].type === 'tree-node'
+        ? findTreeNode(built[0], arg) : buildArg(params[i].type, arg)))
+    return built
+}
+
 /** Test verisindeki düz değeri, kullanıcının fonksiyonunun beklediği tipe çevirir. */
 export function buildArg(type, value) {
     switch (type) {
@@ -113,6 +164,7 @@ export function buildArg(type, value) {
         case 'lists': return value.map(arrayToList)
         case 'cycle-list': return buildCycleList(value)
         case 'tree': return arrayToTree(value)
+        case 'graph': return arrayToGraph(value)
         default: return value
     }
 }
@@ -120,10 +172,15 @@ export function buildArg(type, value) {
 // Kullanıcının döndürdüğü (ya da değiştirdiği) değeri düz veriye çevirir.
 // `undefined` bilerek korunur: "hiçbir şey döndürmedin" ile "boş liste
 // döndürdün" farklı hatalardır ve kullanıcı farkı görmelidir.
-export function readResult(type, value) {
+export function readResult(type, value, built = []) {
     if (value === undefined) return undefined
     if (type === 'list') return listToArray(value)
     if (type === 'tree') return treeToArray(value)
+    if (type === 'graph') return cloneToArray(value, built[0])
+    if (type === 'tree-node') {
+        if (value !== null && (typeof value !== 'object' || !('val' in value))) throw new HarnessError('not-a-tree-node')
+        return value && value.val
+    }
     return toPlain(value)
 }
 

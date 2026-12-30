@@ -1,7 +1,7 @@
 // Kullanıcının JavaScript kodunu çalıştırır. Tarayıcıda YALNIZCA worker içinden
 // çağrılır; Node'daki denetim script'i de aynı fonksiyonları kullanır.
 import {
-    HarnessError, ListNode, TreeNode, buildArg, formatValue, readResult, toPlain,
+    GraphNode, HarnessError, ListNode, TreeNode, buildArg, buildArgs, formatValue, readResult, toPlain,
 } from './values.js'
 
 const SOURCE_NAME = 'user-code.js'
@@ -66,7 +66,7 @@ export function findSyntaxError(code) {
     }
 }
 
-function callProblem(spec, exported, args) {
+function callProblem(spec, exported, load, args) {
     const names = [].concat(spec.entry)
     for (const name of names) {
         if (typeof exported[name] !== 'function') throw new HarnessError('missing-entry', name)
@@ -87,17 +87,18 @@ function callProblem(spec, exported, args) {
     if (spec.kind === 'codec') {
         const type = spec.params[0].type
         const encoded = exported[names[0]](buildArg(type, args[0]))
+        // decode taze yüklenen kodda koşar: girdiyi global değişkende saklamak geçmesin.
         // Ara biçim serbest ama METİN olmalı; yoksa girdiyi aynen döndürmek geçerdi.
         if (typeof encoded !== 'string') throw new HarnessError('encode-not-string', names[0])
-        return { value: readResult(type, exported[names[1]](encoded)) }
+        return { value: readResult(type, load()[names[1]](encoded)) }
     }
 
-    const built = args.map((arg, i) => buildArg(spec.params[i].type, arg))
+    const built = buildArgs(spec.params, args)
     const returned = exported[names[0]](...built)
     if (spec.output === 'arg0') {
         return { value: readResult(spec.params[0].type, built[0]), returned: returned !== undefined }
     }
-    return { value: readResult(spec.returns || 'json', returned) }
+    return { value: readResult(spec.returns || 'json', returned, built) }
 }
 
 /** Tek test. Kod her testte yeniden yüklenir: üst seviye değişkenler taşınmaz. */
@@ -109,14 +110,16 @@ export function runJsTest(code, spec, args) {
         .join(' '))
     globalThis.ListNode = ListNode
     globalThis.TreeNode = TreeNode
+    globalThis.Node = GraphNode
     globalThis.console = { ...realConsole, log: write, info: write, warn: write, error: write, debug: write }
 
     const started = now()
     let phase = 'load'
     try {
-        const exported = wrap(code, [].concat(spec.entry))()
+        const load = wrap(code, [].concat(spec.entry))
+        const first = load()
         phase = 'call'
-        const result = callProblem(spec, exported, args)
+        const result = callProblem(spec, first, load, args)
         return { ...result, logs: sink.read(), ms: now() - started }
     } catch (error) {
         const described = describeError(error)

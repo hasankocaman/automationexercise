@@ -24,6 +24,11 @@ class TreeNode:
         self.left = left
         self.right = right
 
+class Node:
+    def __init__(self, val=0, neighbors=None):
+        self.val = val
+        self.neighbors = neighbors if neighbors is not None else []
+
 class _HarnessError(Exception):
     def __init__(self, code, detail=''):
         super().__init__(code)
@@ -120,6 +125,48 @@ def _from_tree(root):
         out.pop()
     return out
 
+def _to_graph(adjacency):
+    nodes = [Node(i + 1) for i in range(len(adjacency))]
+    for node, values in zip(nodes, adjacency):
+        node.neighbors = [nodes[v - 1] for v in values]
+    return nodes[0] if nodes else None
+
+def _graph_nodes(start):
+    nodes = [start] if start is not None else []
+    seen = {id(start)}
+    for node in nodes:
+        if not isinstance(getattr(node, 'neighbors', None), list):
+            raise _HarnessError('not-a-graph')
+        for other in node.neighbors:
+            if id(other) not in seen:
+                seen.add(id(other))
+                nodes.append(other)
+    return nodes
+
+def _clone_to_array(clone, original):
+    nodes = _graph_nodes(clone)
+    originals = {id(n) for n in _graph_nodes(original)}
+    if any(id(n) in originals for n in nodes):
+        raise _HarnessError('graph-shared')
+    return [[_plain(o.val) for o in n.neighbors] for n in sorted(nodes, key=lambda n: n.val)]
+
+def _find_tree_node(root, val):
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        if node.val == val:
+            return node
+        stack += [node.left, node.right]
+    return None
+
+def _build_args(params, args):
+    built = []
+    for p, a in zip(params, args):
+        built.append(_find_tree_node(built[0], a) if p['type'] == 'tree-node' else _build(p['type'], a))
+    return built
+
 def _plain(value):
     budget = [_MAX_NODES]
     path = set()
@@ -155,19 +202,27 @@ def _build(kind, v):
         return _cycle_list(v)
     if kind == 'tree':
         return _to_tree(v)
+    if kind == 'graph':
+        return _to_graph(v)
     return v
 
-def _read(kind, v):
+def _read(kind, v, built=(None,)):
     if kind == 'list':
         return _from_list(v)
     if kind == 'tree':
         return _from_tree(v)
+    if kind == 'graph':
+        return _clone_to_array(v, built[0])
+    if kind == 'tree-node':
+        if v is not None and not hasattr(v, 'val'):
+            raise _HarnessError('not-a-tree-node')
+        return None if v is None else _plain(v.val)
     return _plain(v)
 
 def _snake(name):
     return re.sub(r'[A-Z]', lambda m: '_' + m.group(0).lower(), name)
 
-def _call(spec, ns, args):
+def _call(spec, ns, load, args):
     names = spec['entry'] if isinstance(spec['entry'], list) else [spec['entry']]
     for name in names:
         if not callable(ns.get(name)):
@@ -188,12 +243,12 @@ def _call(spec, ns, args):
         encoded = ns[names[0]](_build(t, args[0]))
         if not isinstance(encoded, str):
             raise _HarnessError('encode-not-string', names[0])
-        return {'value': _read(t, ns[names[1]](encoded))}
-    built = [_build(p['type'], a) for p, a in zip(spec['params'], args)]
+        return {'value': _read(t, load()[names[1]](encoded))}
+    built = _build_args(spec['params'], args)
     returned = ns[names[0]](*built)
     if spec.get('output') == 'arg0':
         return {'value': _read(spec['params'][0]['type'], built[0]), 'returned': returned is not None}
-    return {'value': _read(spec.get('returns') or 'json', returned)}
+    return {'value': _read(spec.get('returns') or 'json', returned, built)}
 
 def _user_line(error):
     lines = [f.lineno for f in traceback.extract_tb(error.__traceback__) if f.filename == _FILE]
@@ -210,6 +265,11 @@ def find_syntax_error(code):
     except ValueError as e:
         return json.dumps({'type': 'syntax', 'name': 'ValueError', 'message': str(e), 'line': None})
 
+def _load(code):
+    ns = {'__name__': '__main__', 'ListNode': ListNode, 'TreeNode': TreeNode, 'Node': Node}
+    exec(compile(code, _FILE, 'exec'), ns)
+    return ns
+
 def run_test(code, payload):
     data = json.loads(payload)
     log = _Log()
@@ -218,10 +278,9 @@ def run_test(code, payload):
     started = time.perf_counter()
     try:
         sys.stdout = sys.stderr = log
-        ns = {'__name__': '__main__', 'ListNode': ListNode, 'TreeNode': TreeNode}
-        exec(compile(code, _FILE, 'exec'), ns)
+        ns = _load(code)
         phase = 'call'
-        result = _call(data['spec'], ns, data['args'])
+        result = _call(data['spec'], ns, lambda: _load(code), data['args'])
     except _HarnessError as e:
         result = {'error': {'type': 'harness', 'code': e.code, 'detail': e.detail},
                   'fatal': e.code == 'missing-entry'}

@@ -21,6 +21,38 @@ const HELPERS = {
 }`,
 }
 
+// Yalnızca graph sorularında eklenir: `Node` adı kullanıcının kendi sınıfıyla çakışabilir.
+const GRAPH_NODE = `import java.util.*;
+public class Node {
+    public int val; public List<Node> neighbors;
+    public Node() { this(0); }
+    public Node(int val) { this(val, new ArrayList<>()); }
+    public Node(int val, List<Node> neighbors) { this.val = val; this.neighbors = neighbors; }
+}`
+const GRAPH_LIBRARY = String.raw`
+    static Node toGraph(Object v) {
+        List<Node> nodes = new ArrayList<>();
+        for (int i = 0; i < items(v).size(); i++) nodes.add(new Node(i + 1));
+        int i = 0; for (Object row : items(v)) { for (int n : toInts(row)) nodes.get(i).neighbors.add(nodes.get(n - 1)); i++; }
+        return nodes.isEmpty() ? null : nodes.get(0);
+    }
+    static List<Node> graphNodes(Node start) {
+        Map<Node, Boolean> seen = new IdentityHashMap<>(); List<Node> nodes = new ArrayList<>();
+        if (start != null) { nodes.add(start); seen.put(start, true); }
+        for (int q = 0; q < nodes.size(); q++) for (Node n : nodes.get(q).neighbors) if (seen.put(n, true) == null) nodes.add(n);
+        return nodes;
+    }
+    static void writeClone(StringBuilder out, Node clone, Node original) {
+        List<Node> nodes = graphNodes(clone); Map<Node, Boolean> originals = new IdentityHashMap<>();
+        for (Node n : graphNodes(original)) originals.put(n, true);
+        for (Node n : nodes) if (originals.containsKey(n)) throw new Fail("graph-shared", "");
+        nodes.sort((a, b) -> Integer.compare(a.val, b.val)); List<List<Integer>> rows = new ArrayList<>();
+        for (Node n : nodes) { List<Integer> row = new ArrayList<>(); for (Node m : n.neighbors) row.add(m.val); rows.add(row); }
+        write(out, rows);
+    }
+`
+const usesGraph = (spec) => spec.params.some((param) => param.type === 'graph')
+
 // Java tipi -> düz JSON değerini (Object v) o tipe çeviren ifade.
 const READ = {
     int: 'toInt(v)',
@@ -37,6 +69,7 @@ const READ = {
     ListNode: 'toList(v)',
     'ListNode[]': 'toLists(v)',
     TreeNode: 'toTree(v)',
+    Node: 'toGraph(v)',
 }
 export const JAVA_TYPES = Object.keys(READ)
 const read = (type, source) => READ[type].replaceAll(/\bv\b/g, source)
@@ -134,6 +167,17 @@ const RUNNER_LIBRARY = String.raw`
         return root;
     }
 
+    static TreeNode findNode(TreeNode root, int val) {
+        List<TreeNode> stack = new ArrayList<>(); stack.add(root);
+        while (!stack.isEmpty()) {
+            TreeNode n = stack.remove(stack.size() - 1);
+            if (n == null) continue;
+            if (n.val == val) return n;
+            stack.add(n.left); stack.add(n.right);
+        }
+        return null;
+    }
+
     // ── Java değeri -> JSON ──
     static void text(StringBuilder out, String s) {
         out.append('"');
@@ -212,16 +256,20 @@ function callSource(spec) {
         return `${className} target = new ${className}();
             String text = target.${encode}(${read(methods[encode].params[0], 'args.get(0)')});
             if (text == null) throw new Fail("encode-not-string", "${encode}");
-            ${methods[decode].returns} result = target.${decode}(text);
+            ${methods[decode].returns} result = new ${className}().${decode}(text);
             ${writeSource(methods[decode].returns, 'result')}`
     }
 
     const [name] = names
     const { params, returns } = methods[name]
-    const locals = params.map((type, i) => `${type} a${i} = ${read(type, `args.get(${i})`)};`).join(' ')
+    const value = (type, i) => (spec.params[i].type === 'tree-node'
+        ? `findNode(a0, toInt(args.get(${i})))` : read(type, `args.get(${i})`))
+    const locals = params.map((type, i) => `${type} a${i} = ${value(type, i)};`).join(' ')
     const call = `new ${className}().${name}(${params.map((_, i) => `a${i}`).join(', ')})`
     if (spec.output === 'arg0') return `${locals} ${call}; ${writeSource(params[0], 'a0')}`
-    return `${locals} ${returns} result = ${call}; ${writeSource(returns, 'result')}`
+    const write = spec.returns === 'graph' ? 'writeClone(out, result, a0);'
+        : spec.returns === 'tree-node' ? 'write(out, result == null ? null : result.val);' : writeSource(returns, 'result')
+    return `${locals} ${returns} result = ${call}; ${write}`
 }
 
 // null liste/ağaç boş sayılır; tipi ancak burada biliyoruz.
@@ -244,7 +292,7 @@ public class ${RUNNER} {
         System.out.println();
         System.out.println(input[1] + kind + out);
     }
-${RUNNER_LIBRARY}
+${RUNNER_LIBRARY}${usesGraph(spec) ? GRAPH_LIBRARY : ''}
 }`
 
 /** `int[] twoSum(int[], int)`: imza hatasında kullanıcıya gösterilir. */
@@ -281,6 +329,7 @@ export async function createJavaRuntime(load, readFile) {
             compiler.clearSourceFiles()
             compiler.clearOutputFiles()
             for (const [name, source] of Object.entries(HELPERS)) compiler.addSourceFile(name, source)
+            if (usesGraph(spec)) compiler.addSourceFile('Node.java', GRAPH_NODE)
             compiler.addSourceFile(`${RUNNER}.java`, runnerSource(spec))
             compiler.addSourceFile(userFile, code)
 
