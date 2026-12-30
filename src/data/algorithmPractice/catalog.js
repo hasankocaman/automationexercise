@@ -69,6 +69,7 @@ export const CATALOG = [
     { id: 'implement-trie', title: 'Implement Trie', categories: ['tree'], difficulty: 'medium' },
     { id: 'design-add-and-search-words-data-structure', title: 'Design Add and Search Words', categories: ['tree'], difficulty: 'medium' },
     { id: 'word-search-ii', title: 'Word Search II', categories: ['tree'], difficulty: 'hard' },
+    { id: 'top-k-frequent-elements', title: 'Top K Frequent Elements', categories: ['heap'], difficulty: 'medium' },
     { id: 'find-median-from-data-stream', title: 'Find Median from Data Stream', categories: ['heap'], difficulty: 'hard' },
 ]
 
