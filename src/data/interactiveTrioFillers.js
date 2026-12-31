@@ -1789,7 +1789,7 @@ function taskDescForCode(block, pageKey) {
   }
 }
 
-function makePracticeBlock(pageKey, sectionIndex, codeIndex, block, profile) {
+function makePracticeBlock(pageKey, sectionIndex, idKey, block, profile) {
   const info = profileText(profile)
   const trCode = codeFor(block, 'tr') || codeFor(block, 'en')
   const enCode = codeFor(block, 'en') || codeFor(block, 'tr')
@@ -1797,7 +1797,7 @@ function makePracticeBlock(pageKey, sectionIndex, codeIndex, block, profile) {
 
   return {
     type: 'code-playground',
-    id: `${pageKey}-auto-practice-${sectionIndex + 1}-${codeIndex + 1}`,
+    id: `${pageKey}-auto-practice-${sectionIndex + 1}-${idKey}`,
     label: {
       tr: `Micro Lab: ${info.tr}`,
       en: `Micro Lab: ${info.en}`,
@@ -1832,7 +1832,7 @@ function makePracticeBlock(pageKey, sectionIndex, codeIndex, block, profile) {
   }
 }
 
-function makeStepBlock(pageKey, sectionIndex, codeIndex, profile) {
+function makeStepBlock(pageKey, sectionIndex, idKey, profile) {
   const info = profileText(profile)
   const labelsTr = info.stepLabelsTr ?? DEFAULT_STEP_LABELS_TR
   const labelsEn = info.stepLabelsEn ?? DEFAULT_STEP_LABELS_EN
@@ -1840,7 +1840,7 @@ function makeStepBlock(pageKey, sectionIndex, codeIndex, profile) {
 
   return {
     type: 'step-animation',
-    id: `${pageKey}-auto-step-${sectionIndex + 1}-${codeIndex + 1}`,
+    id: `${pageKey}-auto-step-${sectionIndex + 1}-${idKey}`,
     title: {
       tr: `Adım Adım: ${info.tr}`,
       en: `Step by Step: ${info.en}`,
@@ -1860,12 +1860,12 @@ function makeStepBlock(pageKey, sectionIndex, codeIndex, profile) {
   }
 }
 
-function makeOrderBlock(pageKey, sectionIndex, codeIndex, profile) {
+function makeOrderBlock(pageKey, sectionIndex, idKey, profile) {
   const info = profileText(profile)
   return {
     type: 'challenge',
     variant: 'order-sort',
-    id: `${pageKey}-auto-order-${sectionIndex + 1}-${codeIndex + 1}`,
+    id: `${pageKey}-auto-order-${sectionIndex + 1}-${idKey}`,
     question: {
       tr: info.orderTr,
       en: info.orderEn,
@@ -1935,7 +1935,84 @@ export function fillMissingFeynman(data, defs) {
   })
 }
 
+// Yorumlar ve metinler çeviride değişir; koddaki adlar iki dilde çoğunlukla aynı kalır.
+const codeWords = (block, lang) => new Set(codeFor(block, lang).replace(/(#|\/\/|--).*$/gm, '').match(/[A-Za-z_]{3,}/g) || [])
+
+function similarity(a, b) {
+  let shared = 0
+  a.forEach((word) => { if (b.has(word)) shared += 1 })
+  const total = a.size + b.size - shared
+  return total ? shared / total : 0
+}
+
+const MIN_SIMILARITY = 0.6
+
+const codeEntriesOf = (blocks, lang) => blocks.flatMap((block, index) => (block?.type === 'code' ? [{ index, words: codeWords(block, lang) }] : []))
+
+// İki dildeki kod bloklarını sırayı bozmadan, toplam benzerlik en yüksek olacak
+// şekilde eşleştirir. Arada eşleşmeyen kalanlar iki tarafta aynı sayıdaysa
+// sırayla eşlenir.
+function alignCodeBlocks(en, tr) {
+  const score = en.map((a) => tr.map((b) => {
+    const value = similarity(a.words, b.words)
+    return value >= MIN_SIMILARITY ? value : 0
+  }))
+  const best = Array.from({ length: en.length + 1 }, () => new Array(tr.length + 1).fill(0))
+  for (let i = en.length - 1; i >= 0; i -= 1) {
+    for (let j = tr.length - 1; j >= 0; j -= 1) {
+      best[i][j] = Math.max(best[i + 1][j], best[i][j + 1], score[i][j] ? score[i][j] + best[i + 1][j + 1] : 0)
+    }
+  }
+  const pairs = new Map()
+  let i = 0
+  let j = 0
+  let gapEn = []
+  let gapTr = []
+  const closeGap = () => {
+    if (gapEn.length === gapTr.length) gapEn.forEach((entry, n) => pairs.set(entry.index, gapTr[n].index))
+    gapEn = []
+    gapTr = []
+  }
+  while (i < en.length && j < tr.length) {
+    if (score[i][j] && best[i][j] === score[i][j] + best[i + 1][j + 1]) {
+      closeGap()
+      pairs.set(en[i].index, tr[j].index)
+      i += 1
+      j += 1
+    } else if (best[i][j] === best[i + 1][j]) gapEn.push(en[i++])
+    else gapTr.push(tr[j++])
+  }
+  gapEn.push(...en.slice(i))
+  gapTr.push(...tr.slice(j))
+  closeGap()
+  return pairs
+}
+
+// Egzersiz id'si kod bloğunun sırasından türer ve XP o id'ye bir kez verilir.
+// Ayrı TR/EN ağaçlarında bir dilde araya fazladan blok girince aynı egzersiz
+// farklı id alıp iki kez XP veriyordu. EN bloğu bu yüzden TR'deki karşılığının
+// sırasını kullanır; yalnız EN'de olan blok TR'deki başka bir egzersizle
+// çakışmasın diye ayrı işaretlenir. TR id'leri hiç değişmez.
+function canonicalIdKeys(data) {
+  const byBlocks = new Map()
+  ;(data?.en?.sections || []).forEach((section, sectionIndex) => {
+    const enBlocks = section?.blocks
+    const trBlocks = data?.tr?.sections?.[sectionIndex]?.blocks
+    if (!Array.isArray(enBlocks) || !Array.isArray(trBlocks) || trBlocks === enBlocks) return
+    const en = codeEntriesOf(enBlocks, 'en')
+    const tr = codeEntriesOf(trBlocks, 'tr')
+    const pairs = alignCodeBlocks(en, tr)
+    const trIndexes = new Set(tr.map((entry) => entry.index))
+    byBlocks.set(enBlocks, new Map(en.map(({ index }) => {
+      if (pairs.has(index)) return [index, String(pairs.get(index) + 1)]
+      return [index, trIndexes.has(index) ? `en${index + 1}` : String(index + 1)]
+    })))
+  })
+  return byBlocks
+}
+
 export function fillMissingCodeTrios(data, pageKey) {
+  const canonical = canonicalIdKeys(data) // bloklar eklenmeden ÖNCE hesaplanır
   const roots = data?.en || data?.tr ? [data.en, data.tr].filter(Boolean) : [data]
   const seenBlocks = new WeakSet()
 
@@ -1976,14 +2053,15 @@ export function fillMissingCodeTrios(data, pageKey) {
 
         if (!needsPractice && !needsStep && !needsOrder) continue
 
+        const idKey = canonical.get(blocks)?.get(index) ?? String(index + 1)
         const additions = []
-        if (needsPractice) additions.push(makePracticeBlock(pageKey, sectionIndex, index, block, profile))
+        if (needsPractice) additions.push(makePracticeBlock(pageKey, sectionIndex, idKey, block, profile))
         if (needsStep) {
-          additions.push(makeStepBlock(pageKey, sectionIndex, index, profile))
+          additions.push(makeStepBlock(pageKey, sectionIndex, idKey, profile))
           addedStepProfiles.add(profile)
         }
         if (needsOrder) {
-          additions.push(makeOrderBlock(pageKey, sectionIndex, index, profile))
+          additions.push(makeOrderBlock(pageKey, sectionIndex, idKey, profile))
           addedOrderProfiles.add(profile)
         }
 

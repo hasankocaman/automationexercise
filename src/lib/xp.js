@@ -7,19 +7,23 @@
 // doesn't earn XP twice.
 
 import { logActivity, logXpEarned } from './activityLog'
+import { stripLocalePrefix } from '../utils/seo'
 
 const XP_EVENT = 'learnqa-xp-changed'
 const LEGACY_LAB_KEY = 'manual_testing_lab_python'
+// Eskiden /en altındaki HER ders bu tek havuza yazıyordu; aynı egzersiz iki
+// dilde iki kez XP veriyordu. Artık yazılmaz; içindeki XP toplamda sayılmaya,
+// tamamlanan egzersizler de tamamlanmış görünmeye devam eder.
+const LEGACY_EN_KEY = 'learnqa_xp_en'
 
 function getTopicKey() {
     if (typeof window === 'undefined') return 'python'
-    const firstSegment = window.location.pathname.split('/').filter(Boolean)[0]
+    const firstSegment = stripLocalePrefix(window.location.pathname).split('/').filter(Boolean)[0]
     return (firstSegment || 'python').replace(/[^a-z0-9-]/gi, '-').toLowerCase()
 }
 
-// `topicKey` verilmezse anahtar adresin ilk parçasından türer. Bu, /en altında
-// her dersi tek "en" havuzuna yazar; aynı egzersizin iki dilde iki kez XP
-// vermemesi gereken modüller anahtarı kendisi verir.
+// `topicKey` verilmezse anahtar adresin dil önekinden sonraki ilk parçasıdır:
+// /python ve /en/python aynı havuzu paylaşır.
 function getStorageKey(topicKey = getTopicKey()) {
     return `learnqa_xp_${topicKey}`
 }
@@ -36,6 +40,13 @@ function readState(topicKey) {
         }
     } catch { /* fall through to default */ }
     return { xp: 0, completed: [] }
+}
+
+function legacyEnglishCompleted() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(LEGACY_EN_KEY))
+        return Array.isArray(parsed?.completed) ? parsed.completed : []
+    } catch { return [] }
 }
 
 function writeState(state, topicKey) {
@@ -75,12 +86,14 @@ export function addXP(amount, topicKey) {
 }
 
 export function getCompletedExercises(topicKey) {
-    return readState(topicKey).completed
+    const own = readState(topicKey).completed
+    const legacy = legacyEnglishCompleted()
+    return legacy.length ? [...new Set([...own, ...legacy])] : own
 }
 
 export function markExerciseComplete(id, topicKey) {
     const state = readState(topicKey)
-    if (state.completed.includes(id)) return state.completed
+    if (state.completed.includes(id) || legacyEnglishCompleted().includes(id)) return getCompletedExercises(topicKey)
     const next = [...state.completed, id]
     writeState({ ...state, completed: next }, topicKey)
     // Günlük hedef (Learning OS Faz 1): egzersiz yalnız İLK tamamlanmada
