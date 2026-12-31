@@ -3575,7 +3575,7 @@ function SaveProgressButton({ pageKey, tabIndex, tabLabel, routePath }) {
             : 'bg-sky-500 shadow-[0_4px_16px_rgba(14,165,233,0.5)]'
 
     return (
-        <span className="group fixed bottom-4 right-[140px] z-[999]">
+        <span data-floating="button" className="group fixed bottom-4 right-[140px] z-[999]">
             <button
                 onClick={handleClick}
                 disabled={status === 'saving'}

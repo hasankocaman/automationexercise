@@ -9,6 +9,7 @@ import ChatWidget from './components/ChatWidget'
 import CommentsWidget from './components/CommentsWidget'
 import HomeButton from './components/HomeButton'
 import RoadmapButton from './components/RoadmapButton'
+import useFloatingControlsAutoHide from './hooks/useFloatingControlsAutoHide'
 import MentorNudge from './components/MentorNudge'
 import { recordSnapshot } from './lib/mentorSnapshots'
 import { SECTION_ROUTE_PATHS } from './utils/sectionRoutes'
@@ -127,6 +128,9 @@ function App() {
     // giriş başına günde bir kez zayıflık snapshot'ı al (gün başına idempotent,
     // veri yoksa no-op). Böylece "N gündür" sayımı HomePage'e uğramasa da ilerler.
     useEffect(() => { try { recordSnapshot() } catch { /* localStorage kapalı olabilir */ } }, [])
+
+    // Telefonda yüzen düğmeler okurken ve yazarken içeriğin önünden çekilir.
+    useFloatingControlsAutoHide()
 
     // basename (/en) router tarafından zaten soyulur; burada çıplak yol görünür.
     const normalizedPath = useLocation().pathname.replace(/\/+$/, '') || '/'

@@ -45,6 +45,7 @@ export default function HomeButton() {
         <button
             type="button"
             data-testid="back-to-top-btn"
+            data-floating="button"
             onClick={basaDon}
             aria-label={etiket}
             title={etiket}
