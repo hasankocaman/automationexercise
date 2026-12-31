@@ -59,17 +59,25 @@ function acquire(lang) {
 
 export const warm = (lang) => { acquire(lang) }
 
-async function execute(lang, payload) {
+async function execute(lang, payload, onProgress) {
     const slot = acquire(lang)
     if (!await slot.ready) return { loadFailed: true }
     const id = ++counter
+    let partial = ''
     const result = await new Promise((resolve) => {
         let timer = setTimeout(() => resolve({ timeout: true }), START_LIMIT_MS)
         slot.onMessage = (message) => {
             if (message?.id !== id) return
             clearTimeout(timer)
             if (message.type === 'done') resolve(message.result)
-            else timer = setTimeout(() => resolve({ timeout: true }), TIME_LIMIT_MS[lang])
+            else {
+                if (message.type === 'progress' && message.output !== partial) {
+                    partial = message.output
+                    onProgress?.(partial)
+                }
+                // Her haber süreyi yeniler: beklemek serbest, takılmak değil.
+                timer = setTimeout(() => resolve({ timeout: true, output: partial }), TIME_LIMIT_MS[lang])
+            }
         }
         slot.worker.postMessage({ id, ...payload })
     })
@@ -84,9 +92,9 @@ async function execute(lang, payload) {
     return result
 }
 
-/** @returns {Promise<{ output?: string, error?: string, timeout?: true, loadFailed?: true }>} */
-export function runCode(lang, payload) {
-    const next = (queues[lang] || Promise.resolve()).then(() => execute(lang, payload))
+/** @returns {Promise<{ output?: string, error?: string, timeout?: true, stopped?: true, loadFailed?: true }>} */
+export function runCode(lang, payload, onProgress) {
+    const next = (queues[lang] || Promise.resolve()).then(() => execute(lang, payload, onProgress))
     queues[lang] = next.catch(() => {})
     return next
 }

@@ -2317,7 +2317,7 @@ function PyodideEditor({ defaultCode, height = '180px', onFirstSuccess, expected
     const localizedExpected = expected != null ? tx(expected, language) : null
     const [code, setCode] = useState(localizedDefaultCode)
     const isTr = language === 'tr'
-    const { status, output, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'python', expected: localizedExpected, onFirstSuccess, isTr })
+    const { status, output, failed, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'python', expected: localizedExpected, onFirstSuccess, isTr })
     const ready = status === 'ready' || status === 'error' // yükleme hatasında düğme açık kalır: basmak yeniden dener
 
     useEffect(() => {
@@ -2337,7 +2337,7 @@ function PyodideEditor({ defaultCode, height = '180px', onFirstSuccess, expected
                 </button>
             </div>
             <textarea value={code} onChange={e => setCode(e.target.value)} style={{ display: 'block', width: '100%', minHeight: height, background: '#12121f', color: '#cdd6f4', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', border: 'none', padding: '14px 16px', resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} spellCheck={false} />
-            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: output.startsWith('❌') ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
+            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: failed ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
             {passed === true && (
                 <div style={{ padding: '8px 16px', background: '#0d0d1a', borderTop: '1px solid #1e1e3a', color: '#10b981', fontSize: '12px', fontWeight: 700 }}>
                     ✅ {isTr ? 'Doğru! Çıktı bekleneni karşılıyor.' : 'Correct! Output matches what is expected.'}
@@ -2372,7 +2372,7 @@ function TSEditor({ defaultCode, height = '180px', onFirstSuccess, expected, tas
     const localizedExpected = expected != null ? tx(expected, language) : null
     const [code, setCode] = useState(localizedDefaultCode)
     const isTr = language === 'tr'
-    const { output, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, fail, reset } = useLessonRun({ lang: 'js', expected: localizedExpected, onFirstSuccess, isTr })
+    const { output, failed, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, fail, reset } = useLessonRun({ lang: 'js', expected: localizedExpected, onFirstSuccess, isTr })
     const [babelReady, setBabelReady] = useState(!!window.Babel)
 
     useEffect(() => {
@@ -2407,7 +2407,7 @@ function TSEditor({ defaultCode, height = '180px', onFirstSuccess, expected, tas
                 <button onClick={run} disabled={!babelReady || running} style={{ background: babelReady ? '#2563eb' : '#313148', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 16px', fontSize: '12px', fontWeight: 600, cursor: babelReady ? 'pointer' : 'not-allowed' }}>{running ? '⏳' : '▶ Run'}</button>
             </div>
             <textarea value={code} onChange={e => setCode(e.target.value)} style={{ display: 'block', width: '100%', minHeight: height, background: '#12121f', color: '#cdd6f4', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', border: 'none', padding: '14px 16px', resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} spellCheck={false} />
-            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: output.startsWith('❌') ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
+            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: failed ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
             {passed === true && (
                 <div style={{ padding: '8px 16px', background: '#0d0d1a', borderTop: '1px solid #1e1e3a', color: '#10b981', fontSize: '12px', fontWeight: 700 }}>
                     ✅ {isTr ? 'Doğru! Çıktı bekleneni karşılıyor.' : 'Correct! Output matches what is expected.'}
@@ -2442,7 +2442,7 @@ function JSEditor({ defaultCode, height = '180px', onFirstSuccess, expected, tas
     const localizedExpected = expected != null ? tx(expected, language) : null
     const [code, setCode] = useState(localizedDefaultCode)
     const isTr = language === 'tr'
-    const { output, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'js', expected: localizedExpected, onFirstSuccess, isTr })
+    const { output, failed, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'js', expected: localizedExpected, onFirstSuccess, isTr })
 
     useEffect(() => {
         setCode(localizedDefaultCode)
@@ -2459,7 +2459,7 @@ function JSEditor({ defaultCode, height = '180px', onFirstSuccess, expected, tas
                 <button onClick={run} disabled={running} style={{ background: '#f59e0b', color: '#000', border: 'none', borderRadius: '6px', padding: '5px 16px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>{running ? '⏳' : '▶ Run'}</button>
             </div>
             <textarea value={code} onChange={e => setCode(e.target.value)} style={{ display: 'block', width: '100%', minHeight: height, background: '#12121f', color: '#cdd6f4', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', border: 'none', padding: '14px 16px', resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} spellCheck={false} />
-            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: output.startsWith('❌') ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
+            {output && <pre style={{ margin: 0, padding: '10px 16px', background: '#0d0d1a', color: failed ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e1e3a', whiteSpace: 'pre-wrap' }}>{output}</pre>}
             {passed === true && (
                 <div style={{ padding: '8px 16px', background: '#0d0d1a', borderTop: '1px solid #1e1e3a', color: '#10b981', fontSize: '12px', fontWeight: 700 }}>
                     ✅ {isTr ? 'Doğru! Çıktı bekleneni karşılıyor.' : 'Correct! Output matches what is expected.'}
@@ -2495,7 +2495,7 @@ function SQLEditor({ defaultCode, schema, height = '120px', onFirstSuccess, expe
     const localizedExpected = expected != null ? tx(expected, language) : null
     const [code, setCode] = useState(localizedDefaultCode)
     const isTr = language === 'tr'
-    const { status, output, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'sql', expected: localizedExpected, onFirstSuccess, isTr })
+    const { status, output, failed, passed, celebrating, stopCelebrating, running, attempts, run: runLesson, reset } = useLessonRun({ lang: 'sql', expected: localizedExpected, onFirstSuccess, isTr })
     const ready = status === 'ready' || status === 'error' // yükleme hatasında düğme açık kalır: basmak yeniden dener
 
     useEffect(() => {
@@ -2520,7 +2520,7 @@ function SQLEditor({ defaultCode, schema, height = '120px', onFirstSuccess, expe
             <textarea value={code} onChange={e => setCode(e.target.value)} spellCheck={false}
                 style={{ display: 'block', width: '100%', minHeight: height, background: '#0c1a2e', color: '#7dd3fc', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', border: 'none', padding: '14px 16px', resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} />
             {output && (
-                <pre style={{ margin: 0, padding: '10px 16px', background: '#060f1e', color: output.startsWith('❌') ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e3a5f', whiteSpace: 'pre-wrap', overflowX: 'auto' }}>
+                <pre style={{ margin: 0, padding: '10px 16px', background: '#060f1e', color: failed ? '#ef4444' : (passed === false ? '#f59e0b' : '#10b981'), fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', borderTop: '1px solid #1e3a5f', whiteSpace: 'pre-wrap', overflowX: 'auto' }}>
                     {output}
                 </pre>
             )}

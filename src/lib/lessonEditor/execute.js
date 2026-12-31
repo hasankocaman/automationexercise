@@ -1,5 +1,5 @@
 // Ders editörlerindeki kodu çalıştıran saf işlevler (yalnızca worker'dan çağrılır).
-// Dönüş: { output } ya da { error }.
+// Dönüş: { output } ya da { error }; JavaScript'te hatadan önceki çıktı da gelir.
 
 // Sınırsız çıktı, süre dolmadan da sekmeyi boğar; fazlası kesilir.
 const MAX_OUTPUT = 100_000
@@ -7,7 +7,55 @@ const clip = (text) => (text.length > MAX_OUTPUT ? `${text.slice(0, MAX_OUTPUT)}
 
 const messageOf = (error) => String(error?.message ?? error)
 
-export function executeJs(code) {
+// Bekleyen zamanlayıcı ya da istek kalmayınca kod bitmiş sayılır; hiç
+// durdurulmayan bir setInterval ise bu süre sonunda kesilir.
+export const ASYNC_LIMIT_MS = 5000
+const PROGRESS_MS = 100
+const SETTLE_MS = 30 // yakalanmamış promise hatası mikrotasklardan SONRA bildirilir; ondan önce bitirme
+const FETCH_BODY_MS = 500 // cevap geldikten sonra .json()/.text() okuması için pay
+
+/** Worker'ın genel zamanlayıcılarını sayarak "bekleyen iş var mı?" sorusunu cevaplar. */
+function trackAsyncWork(scope, onSettled) {
+    // Yerel işlevler scope'a bağlanmalı: başka bir nesne üstünden çağrılırsa tarayıcı reddeder.
+    const later = scope.setTimeout.bind(scope)
+    const every = scope.setInterval.bind(scope)
+    const cancelLater = scope.clearTimeout.bind(scope)
+    const cancelEvery = scope.clearInterval.bind(scope)
+    const request = scope.fetch?.bind(scope)
+    const pending = new Set()
+    const release = (key) => { pending.delete(key); later(onSettled, SETTLE_MS) }
+    const call = (handler, args) => (typeof handler === 'function' ? handler(...args) : (0, eval)(handler))
+
+    scope.setTimeout = (handler, delay, ...args) => {
+        const id = later(() => { try { call(handler, args) } finally { release(id) } }, delay)
+        pending.add(id)
+        return id
+    }
+    scope.setInterval = (handler, delay, ...args) => {
+        const id = every(() => call(handler, args), delay)
+        pending.add(id)
+        return id
+    }
+    scope.clearTimeout = scope.clearInterval = (id) => { cancelLater(id); cancelEvery(id); release(id) }
+    if (request) {
+        scope.fetch = (...args) => {
+            const key = {}
+            pending.add(key)
+            const response = request(...args)
+            const done = () => later(() => release(key), FETCH_BODY_MS)
+            response.then(done, done)
+            return response
+        }
+    }
+    return { later, every, isIdle: () => pending.size === 0 }
+}
+
+/**
+ * Kodu çalıştırır ve setTimeout / await sonrasında yazılan satırları da bekler.
+ * Global zamanlayıcıları değiştirdiği için her çalıştırma temiz worker ister.
+ * @returns {Promise<{ output: string, error?: string, stopped?: true }>}
+ */
+export function executeJs(code, onProgress, scope = self) {
     const logs = []
     let size = 0
     const push = (line) => {
@@ -15,15 +63,30 @@ export function executeJs(code) {
         size += line.length + 1
         logs.push(line)
     }
-    try {
-        new Function('console', code)({
-            log: (...a) => push(a.map((x) => (typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x))).join(' ')),
-            error: (...a) => push('❌ ' + a.join(' ')),
-        })
-        return { output: clip(logs.join('\n')) }
-    } catch (error) {
-        return { error: messageOf(error) }
-    }
+    const text = () => clip(logs.join('\n'))
+
+    return new Promise((resolve) => {
+        const finish = (extra) => resolve({ output: text(), ...extra })
+        const work = trackAsyncWork(scope, () => { if (work.isIdle()) finish() })
+        const failWith = (event, error) => { event.preventDefault(); finish({ error: messageOf(error) }) }
+        scope.addEventListener('error', (event) => failWith(event, event.error ?? event.message))
+        scope.addEventListener('unhandledrejection', (event) => failWith(event, event.reason))
+
+        try {
+            new Function('console', code)({
+                log: (...a) => push(a.map((x) => (typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x))).join(' ')),
+                error: (...a) => push('❌ ' + a.join(' ')),
+            })
+        } catch (error) {
+            return finish({ error: messageOf(error) })
+        }
+        onProgress(text())
+        // Düzenli haber, ana thread'e worker'ın döngüde takılmadığını da söyler.
+        work.every(() => onProgress(text()), PROGRESS_MS)
+        work.later(() => finish({ stopped: true }), ASYNC_LIMIT_MS)
+        work.later(() => { if (work.isIdle()) finish() }, SETTLE_MS)
+        return undefined
+    })
 }
 
 export function executePython(pyodide, code) {

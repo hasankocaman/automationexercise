@@ -3,9 +3,9 @@ export function serve(load) {
     const post = self.postMessage.bind(self) // kullanıcı kodu self'i değiştirebilir
     load().then(
         (execute) => {
-            self.onmessage = ({ data }) => {
+            self.onmessage = async ({ data }) => {
                 post({ type: 'started', id: data.id })
-                post({ type: 'done', id: data.id, result: execute(data) })
+                post({ type: 'done', id: data.id, result: await execute(data, (output) => post({ type: 'progress', id: data.id, output })) })
             }
             post({ type: 'ready' })
         },
