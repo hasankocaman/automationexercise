@@ -10,23 +10,24 @@ jobs:
     name: test (${{ matrix.id }})
     runs-on: ubuntu-24.04
     # Testler altı makineye bölünür; `needs: test` altısının DA geçmesini bekler.
-    # Playwright parçaları süreye değil test SAYISINA göre böler: en yavaş iki
-    # dosya hep son parçaya düşüp onu 43 dk'ya çıkarmıştı (2026-12-31). O ikisi
-    # kendi 2 parçasında, geri kalan her şey 4 parçada koşar. İki grup aynı
-    # desenin --grep / --grep-invert hâli olduğu için hiçbir test dışarıda kalmaz.
+    # Playwright parçaları süreye değil test SAYISINA göre böler. Filmlerin
+    # "deneme alanı" testleri (314 adet, her biri ~8 sn) listede arka arkaya
+    # durduğu için aynı parçaya düşüp 45 dk sınırını aşıyordu (2026-12-31).
+    # Onlar 3 parçada, geri kalan her şey 3 parçada koşar. İki grup aynı desenin
+    # --grep / --grep-invert hâli olduğu için hiçbir test dışarıda kalmaz.
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: 1, filter: --grep-invert, shard: 1/4 }
-          - { id: 2, filter: --grep-invert, shard: 2/4 }
-          - { id: 3, filter: --grep-invert, shard: 3/4 }
-          - { id: 4, filter: --grep-invert, shard: 4/4 }
-          - { id: 5, filter: --grep, shard: 1/2 }
-          - { id: 6, filter: --grep, shard: 2/2 }
+          - { id: 1, filter: --grep-invert, shard: 1/3 }
+          - { id: 2, filter: --grep-invert, shard: 2/3 }
+          - { id: 3, filter: --grep-invert, shard: 3/3 }
+          - { id: 4, filter: --grep, shard: 1/3 }
+          - { id: 5, filter: --grep, shard: 2/3 }
+          - { id: 6, filter: --grep, shard: 3/3 }
     env:
-      SLOW_SPECS: topic-pages-ui|video-scene
+      SLOW_TESTS: deneme alan
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       VITE_ENABLE_PREMIUM: ${{ secrets.VITE_ENABLE_PREMIUM }}
@@ -54,7 +55,7 @@ jobs:
       # aynı build iki kez alınırdı. SEO / içerik bütünlüğü / mülakat denetimi
       # geçitleri build'in içinde olduğu için hâlâ testlerden önce koşuyor.
       - name: Build + Playwright E2E tests (dist üzerinde)
-        run: npm run test:e2e -- ${{ matrix.filter }} "$SLOW_SPECS" --shard=${{ matrix.shard }}
+        run: npm run test:e2e -- ${{ matrix.filter }} "$SLOW_TESTS" --shard=${{ matrix.shard }}
 
       - name: Upload Playwright report
         if: failure()
