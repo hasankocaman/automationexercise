@@ -16,16 +16,26 @@ concurrency:
 
 jobs:
   test:
+    name: test (${{ matrix.id }})
     runs-on: ubuntu-24.04
-    # 1114 test tek makinede 35 dk sürüyordu; her film dalgası bunu uzatıp 45 dk
-    # sınırına dayadı (2026-12-29). Testler eksiltilmedi, dört makineye bölündü:
-    # `needs: test` dört parçanın DA geçmesini bekler.
+    # Testler altı makineye bölünür; `needs: test` altısının DA geçmesini bekler.
+    # Playwright parçaları süreye değil test SAYISINA göre böler: en yavaş iki
+    # dosya hep son parçaya düşüp onu 43 dk'ya çıkarmıştı (2026-12-31). O ikisi
+    # kendi 2 parçasında, geri kalan her şey 4 parçada koşar. İki grup aynı
+    # desenin --grep / --grep-invert hâli olduğu için hiçbir test dışarıda kalmaz.
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { id: 1, filter: --grep-invert, shard: 1/4 }
+          - { id: 2, filter: --grep-invert, shard: 2/4 }
+          - { id: 3, filter: --grep-invert, shard: 3/4 }
+          - { id: 4, filter: --grep-invert, shard: 4/4 }
+          - { id: 5, filter: --grep, shard: 1/2 }
+          - { id: 6, filter: --grep, shard: 2/2 }
     env:
+      SLOW_SPECS: topic-pages-ui|video-scene
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       VITE_ENABLE_PREMIUM: ${{ secrets.VITE_ENABLE_PREMIUM }}
@@ -53,13 +63,13 @@ jobs:
       # aynı build iki kez alınırdı. SEO / içerik bütünlüğü / mülakat denetimi
       # geçitleri build'in içinde olduğu için hâlâ testlerden önce koşuyor.
       - name: Build + Playwright E2E tests (dist üzerinde)
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
+        run: npm run test:e2e -- ${{ matrix.filter }} "$SLOW_SPECS" --shard=${{ matrix.shard }}
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.id }}
           path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
@@ -68,7 +78,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ matrix.shard }}
+          name: test-results-${{ matrix.id }}
           path: test-results/
           retention-days: 14
           if-no-files-found: ignore
