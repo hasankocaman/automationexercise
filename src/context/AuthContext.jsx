@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
 import { recordLocalCompletedRoute } from '../utils/careerMapProfile'
 import { trackEvent } from '../lib/analytics'
@@ -16,6 +16,37 @@ export function AuthProvider({ children }) {
     const [profile, setProfile] = useState(null)
     const [loading, setLoading] = useState(isSupabaseConfigured)
     const [earnedBadges, setEarnedBadges] = useState([])
+    // Üyenin daha önce tamamladığı konular: XP yalnızca ilk tamamlanmada verilir.
+    // Girişte BİR kez okunur; tamamlama anında sorulsaydı kayıt geç yazılır, hemen
+    // sayfadan ayrılan üyenin ilerlemesi kaybolabilirdi.
+    const completedTopics = useRef({ userId: null, ready: null })
+
+    function loadCompletedTopics(userId) {
+        if (completedTopics.current.userId === userId) return completedTopics.current.ready
+        const ready = (async () => {
+            const topics = new Set()
+            const PAGE = 1000 // sunucunun tek cevapta döndürdüğü en fazla satır
+            for (let from = 0; ; from += PAGE) {
+                // `status` yerine completed_at: "kaldığın yeri kaydet" status'u 'started'
+                // yapabilir, completed_at ise silinmez.
+                const { data, error } = await supabase
+                    .from('user_progress')
+                    .select('lesson_slug, topic_slug')
+                    .eq('user_id', userId)
+                    .not('completed_at', 'is', null)
+                    .order('lesson_slug')
+                    .order('topic_slug')
+                    .range(from, from + PAGE - 1)
+                // Okunamazsa hak edilmiş XP kaybolmasın diye liste eksik kalır.
+                if (error) { console.error('loadCompletedTopics failed:', error); break }
+                data.forEach((row) => topics.add(`${row.lesson_slug}|${row.topic_slug}`))
+                if (data.length < PAGE) break
+            }
+            return topics
+        })()
+        completedTopics.current = { userId, ready }
+        return ready
+    }
 
     useEffect(() => {
         if (!isSupabaseConfigured) return
@@ -57,12 +88,14 @@ export function AuthProvider({ children }) {
             setSession(data.session)
             loadProfile(data.session).finally(() => active && setLoading(false))
             loadBadges(data.session)
+            if (data.session) loadCompletedTopics(data.session.user.id)
         })
 
         const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
             setSession(nextSession)
             loadProfile(nextSession)
             loadBadges(nextSession)
+            if (nextSession) loadCompletedTopics(nextSession.user.id)
         })
 
         return () => {
@@ -171,6 +204,10 @@ export function AuthProvider({ children }) {
             .eq('user_id', session.user.id)
             .eq('lesson_slug', lessonSlug)
         if (error) { console.error('resetLessonProgress failed:', error); throw error }
+        const topics = await loadCompletedTopics(session.user.id)
+        for (const key of topics) {
+            if (key.startsWith(`${lessonSlug}|`)) topics.delete(key)
+        }
     }
 
     const LESSON_XP = 10
@@ -189,13 +226,24 @@ export function AuthProvider({ children }) {
     // için gerçek XP/rozet satırı oluşturur; anonim kullanıcı için sadece progress kaydı
     // (yukarıdaki saveProgress zaten anonim de çalışır).
     async function markTopicCompleted({ lessonSlug, topicSlug, topicLabel, routePath }) {
-        await saveProgress({ lessonSlug, topicSlug, topicLabel, routePath, status: 'completed' })
+        // İşareti kaldırıp yeniden koymak ya da ikinci cihazda işaretlemek XP vermez.
+        const topics = isSupabaseConfigured && session ? await loadCompletedTopics(session.user.id) : null
+        const topicKey = `${lessonSlug}|${topicSlug}`
+        const firstTime = Boolean(topics) && !topics.has(topicKey)
+        topics?.add(topicKey)
+        try {
+            await saveProgress({ lessonSlug, topicSlug, topicLabel, routePath, status: 'completed' })
+        } catch (error) {
+            // Kaydedilemeyen tamamlanma XP de almadı; yeniden denenebilmeli.
+            if (firstTime) topics.delete(topicKey)
+            throw error
+        }
         // Anonim + üye TÜM kullanıcılar için tetiklenir (SEO Faz 2 §7.3) — hangi
         // sayfada ders tamamlandığını ölçer, üyelik/XP akışından bağımsız.
         trackEvent('lesson_completed', { route: routePath })
         if (!isSupabaseConfigured || !session) return { badges: [], xpAwarded: 0 }
 
-        const xpAwarded = await awardXp(LESSON_XP)
+        const xpAwarded = firstTime ? await awardXp(LESSON_XP) : 0
 
         const { count, error: countError } = await supabase
             .from('user_progress')

@@ -39,6 +39,9 @@ async function open() {
     else await page.goto(existsSync(own) ? `${pathToFileURL(own)}?lang=${lang}` : `${pathToFileURL(join(HERE, 'film.html'))}?s=${lesson}&lang=${lang}`)
     await page.waitForFunction(() => window.ready)
     await page.evaluate(() => window.ready.then(() => {}))
+    // Videoya yedek yazı tipi gömülmesin: sayfada kabul edilir, kayıtta edilmez.
+    const missing = await page.evaluate(() => window.missingFonts || [])
+    if (missing.length) throw new Error(`Yazı tipi inemedi: ${missing.join(', ')}`)
     return page
 }
 

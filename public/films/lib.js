@@ -87,7 +87,9 @@ const flash = at => vis($('#flash'), t > at ? .3 * Math.exp(-(t - at) * 6) : 0)
 function start({ duration, poster, music, cues, draw }) {
   Object.assign(window, { DURATION: duration, POSTER: poster, MUSIC: music, CUES: cues })
   window.seek = v => { t = v; draw() }
-  window.ready = document.fonts.ready.then(() => Promise.all(['700 30px "JetBrains Mono"', '800 60px "Plus Jakarta Sans"', '400 30px "JetBrains Mono"', '600 30px "Plus Jakarta Sans"', '700 30px "Plus Jakarta Sans"'].map(f => document.fonts.load(f, 'şığ A'))))
+  // Yazı tipi inemezse film yedek yazı tipiyle açılır; kayıt aracı (render.mjs) bu listeye bakıp durur.
+  window.missingFonts = []
+  window.ready = document.fonts.ready.then(() => Promise.all(['700 30px "JetBrains Mono"', '800 60px "Plus Jakarta Sans"', '400 30px "JetBrains Mono"', '600 30px "Plus Jakarta Sans"', '700 30px "Plus Jakarta Sans"'].map(f => document.fonts.load(f, 'şığ A').catch(() => { window.missingFonts.push(f) }))))
   seek(Number(Q.get('t') || 0))
   if (Q.get('play')) { const s = performance.now(), f = () => { seek(((performance.now() - s) / 1000) % duration); requestAnimationFrame(f) }; f() }
 }
