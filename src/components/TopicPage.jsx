@@ -20217,6 +20217,32 @@ function TSErrorAnimationBlock({ block, darkMode, language }) {
 
 // ─── TopicPage ────────────────────────────────────────────────────────────────
 
+const titleKey = (hero) => (hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+// Sayfanın ilerleme anahtarı her iki dilde de TÜRKÇE başlıktan türer (ustalık
+// hesabı da bu anahtarı okur, bkz. masteryManifest).
+const progressKeyOf = (data) => titleKey((data?.tr || data?.en)?.hero)
+
+// İngilizce sayfa ilerlemeyi bir süre kendi başlığının anahtarına YAZIP Türkçe
+// anahtardan OKUDU; o kayıtlar hiç görünmedi. Bir kez ortak anahtara taşınır.
+function recoverEnglishProgress(data) {
+    const key = progressKeyOf(data)
+    const enKey = titleKey(data?.en?.hero)
+    if (!enKey || enKey === key) return
+    // Sekme düzeni değişmiş derslerde eski kaydın hangi düzene ait olduğu bilinemez;
+    // yanlış sekmeyi "bitti" göstermektense taşınmaz.
+    if (data?.progressMigration) return
+    for (const prefix of ['progress', 'quizProgress', 'quizScore', 'quizAttempted']) {
+        try {
+            const raw = localStorage.getItem(`${prefix}_${enKey}`)
+            if (!raw) continue
+            const current = JSON.parse(localStorage.getItem(`${prefix}_${key}`) || '{}')
+            // Sekme bazında birleşir; aynı sekmede ortak kayıt önceliklidir.
+            localStorage.setItem(`${prefix}_${key}`, JSON.stringify({ ...JSON.parse(raw), ...current }))
+            localStorage.removeItem(`${prefix}_${enKey}`)
+        } catch { /* bozuk kayıt sayfanın açılmasını engellemez */ }
+    }
+}
+
 // CP3 sekme atomikleştirme migrasyonu: Bir sayfanın sekme SAYISI/SIRASI değiştiğinde
 // (örn. Docker 7 → 14 sekme) localStorage'daki index-anahtarlı ilerleme verisi
 // (`progress_*`, `quizProgress_*`, `quizScore_*`, `quizAttempted_*` — hepsi
@@ -20238,7 +20264,7 @@ function migrateTabProgress(data) {
     const migration = data?.progressMigration
     if (!migration?.version || !(migration.tabMap || migration.tabMaps)) return
     const d = data['tr'] || data['en']
-    const pageKey = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+    const pageKey = progressKeyOf(data)
     if (!pageKey || migratedProgressPages.has(pageKey)) return
     migratedProgressPages.add(pageKey)
     try {
@@ -20360,18 +20386,17 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     // yapısı değişmiş sayfalarda eski index-bazlı veriyi yeni düzene çevir
     // (idempotent — bkz. migrateTabProgress tanımı).
     migrateTabProgress(data)
+    recoverEnglishProgress(data)
     const [completedTabs, setCompletedTabs] = useState(() => {
         try {
-            const d = data['tr'] || data['en']
-            const key = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+            const key = progressKeyOf(data)
             const saved = localStorage.getItem(`progress_${key}`)
             return saved ? JSON.parse(saved) : {}
         } catch { return {} }
     })
     const [quizVerifiedTabs, setQuizVerifiedTabs] = useState(() => {
         try {
-            const d = data['tr'] || data['en']
-            const key = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+            const key = progressKeyOf(data)
             const saved = localStorage.getItem(`quizProgress_${key}`)
             return saved ? JSON.parse(saved) : {}
         } catch { return {} }
@@ -20392,8 +20417,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     // tutar — { [tabIndex]: { [blockIndex]: true } }. %60 eşiği bu sayım üzerinden hesaplanır.
     const [quizCorrectBlocks, setQuizCorrectBlocks] = useState(() => {
         try {
-            const d = data['tr'] || data['en']
-            const key = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+            const key = progressKeyOf(data)
             const saved = localStorage.getItem(`quizScore_${key}`)
             return saved ? JSON.parse(saved) : {}
         } catch { return {} }
@@ -20402,8 +20426,7 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     // "hiç denenmedi" (🔒) ile "denendi ama %60'ı geçemedi" (✗) ayrımı için gerekli.
     const [quizAttempted, setQuizAttempted] = useState(() => {
         try {
-            const d = data['tr'] || data['en']
-            const key = (d?.hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+            const key = progressKeyOf(data)
             const saved = localStorage.getItem(`quizAttempted_${key}`)
             return saved ? JSON.parse(saved) : {}
         } catch { return {} }
@@ -20480,7 +20503,9 @@ function TopicPage({ data, gradient, bgLight, extraBanner, headerExtra, showQaMe
     const isSectionUrl = slugTabIndex >= 0 && slugTabIndex === activeTab
         && Boolean(tx(sections?.[activeTab]?.title, language))
     const SectionTitleTag = isSectionUrl ? 'h1' : 'h2'
-    const pageKey = (hero?.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+    // Dile göre DEĞİŞMEZ: aynı sekme iki dilde iki ayrı ders gibi kaydedilirse
+    // ilerleme kaybolur ve XP ikinci kez verilir.
+    const pageKey = progressKeyOf(data)
     // Yalnızca hub URL'inde (ilk sekme) gösterilir: cevap SAYFANIN tanımıdır,
     // tek tek bölümlerin değil.
     const seoAnswerText = activeTab === 0 ? textValue(seoAnswer, language) : ''
