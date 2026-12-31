@@ -93,6 +93,7 @@ export default function RoadmapButton() {
                 ref={buttonRef}
                 type="button"
                 data-testid="roadmap-btn"
+                data-floating="button"
                 onClick={toggle}
                 aria-label={etiket}
                 title={etiket}

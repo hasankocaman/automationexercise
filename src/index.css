@@ -633,3 +633,16 @@ button, a, [role="button"] {
 @media (min-width: 768px) {
   [data-testid="ocean-progress"] { bottom: 256px !important; right: 1rem !important; }
 }
+
+/* Telefonda yüzen düğmeler okurken/yazarken içeriğin önünden çekilir
+   (useFloatingControlsAutoHide). Klavyeyle odaklanan düğme yine görünür. */
+@media (max-width: 767px) {
+  [data-floating] { transition: opacity 0.2s ease; }
+  [data-floating-hidden] [data-floating="button"]:not(:focus-visible):not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-floating-hidden] [data-floating="button"]:not(:focus-visible):not(:has(:focus-visible)) * {
+    pointer-events: none;
+  }
+}

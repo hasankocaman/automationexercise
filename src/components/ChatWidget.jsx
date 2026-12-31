@@ -53,7 +53,7 @@ export default function ChatWidget() {
     }
 
     return (
-        <div className="fixed bottom-4 right-4 z-[999] flex flex-col items-end gap-3">
+        <div data-floating={open ? 'open' : 'button'} className="fixed bottom-4 right-4 z-[999] flex flex-col items-end gap-3">
             {open && (
                 <div className="flex max-h-[calc(100vh-7rem)] w-[min(20rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-indigo-700/40 bg-slate-900 shadow-2xl">
                     <div className="flex items-center justify-between bg-indigo-600 px-4 py-2.5">
